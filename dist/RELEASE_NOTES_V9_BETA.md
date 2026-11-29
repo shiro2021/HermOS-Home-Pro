@@ -1,4 +1,21 @@
-# HermOS V9.02 Beta
+# HermOS V9.03 Beta
+
+Test build of the V9.02 fixes (no new features). Version label "HermOS V9.03 Beta (Genode 26.08)",
+release files `HermOS-V9.03-beta-*`.
+
+## Pre-build tests (29 Nov, cloud workspace, QEMU 9.2.4 TCG, no Genode toolchain)
+
+| Check | Result |
+|---|---|
+| Forge host test (`tools/shiro-brain/forge_test.cc`) | PASS |
+| Installer core host test (`repos/hermos/tools/installer_test`) on a 16 GB blank disk: primary and backup GPT valid, HERMOS-DATA = partition 4, 15360 MiB | PASS |
+| `set-grub-gfxpayload.py` on a system image, then installed by the installer core: boots without media at 1920x1080 (was 1280x800), data partition found, `/home` writable | PASS |
+| Desktop scene at 1920x1080 / 1280x800 (host scene preview): no smeared edges, taskbar full width; 1536x1024 pixel-identical | PASS |
+| `desktop_builder` syntax check against Genode headers | PASS (0 errors, same 4 warnings) |
+| Full Genode build, Reboot Now via acpica, new desktop binary on 16:9 | NOT TESTED (needs the laptop build) |
+
+Note: on the installed disk GRUB picks 1920x1080, not 1536x1024 (that GRUB only offers the firmware's mode
+list; the live ISO's GRUB can set 1536x1024). With the 16:9 fix the desktop fills either.
 
 ## Changes in V9.02 (BUILT, not yet boot-tested end to end)
 
@@ -86,7 +103,7 @@ branch, images outside git, and a reproducible build command.
 |---|---|---|
 | Build (`tools/build-hermos-v9-beta.sh`) | NOT TESTED | |
 | ISO boots to the desktop in QEMU (UEFI) | NOT TESTED | |
-| System window shows "HermOS V9.02 Beta" | NOT TESTED | |
+| System window shows "HermOS V9.03 Beta" | NOT TESTED | |
 | Reboot Now restarts the VM (installer complete screen) | NOT TESTED | |
 | Installed disk boots in the ISO's screen mode, no smeared edges | NOT TESTED | |
 | `Meta+A` / pane X hides pane **and** rail; slim bar brings both back | NOT TESTED | |
