@@ -1,3 +1,26 @@
+# HermOS V10 Beta
+
+First build meant for **bare metal**. Contains everything up to V9.03 plus:
+
+- **Bare-metal safe by default**: the live ISO gives every SATA/NVMe disk read-only at the driver level, and the
+  installer refuses before the first write ("Installing is off in this build"). HermOS has no USB storage driver,
+  so on real hardware the only disks it sees are the computer's own. Test builds that install to a disposable QEMU
+  image are made with `HERMOS_ALLOW_INSTALL=1` (`--hermos-allow-install yes`) and named `-installer.iso`.
+- **Built-in laptop keyboard and touchpad**: Genode's PS/2 driver (i8042) now runs next to USB HID; Genode's
+  event_filter merges both. Both come from `pkg/drivers_interactive-pc`, which HermOS already imports.
+- Bare-metal guide: `repos/hermos/doc/BARE_METAL.md` (USB stick, firmware settings, checklist, known limits).
+- Version label "HermOS V10 Beta (Genode 26.08)"; release files `HermOS-V10-beta-live.iso` / `-installer.iso`.
+
+Checked without a Genode build: `desktop_builder` syntax check against Genode headers (0 errors, same 4 warnings);
+Genode's pci_decode publishes the `ps2` and `acpi` devices the new platform policies name; ps2/event_filter wiring
+follows Genode's own `drivers_interactive-pc` configuration.
+
+| V10 check | Status |
+|---|---|
+| Live ISO boots on bare metal; screen, keyboard, touchpad | NOT TESTED |
+| Installer refuses on the live ISO; disks unchanged | NOT TESTED |
+| Installer ISO (QEMU): install, Reboot Now, installed boot, persistence | NOT TESTED |
+
 # HermOS V9.03 Beta
 
 Test build of the V9.02 fixes (no new features). Version label "HermOS V9.03 Beta (Genode 26.08)",

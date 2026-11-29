@@ -21,6 +21,8 @@ export PATH=$(dirname "$CROSS_DEV_PREFIX"):$PATH
 build=$genode/build/x86_64
 brain_opt=""
 [[ -n ${HERMOS_BRAIN_MODEL:-} ]] && brain_opt="--hermos-brain-model $HERMOS_BRAIN_MODEL"
+# disk writes (installer + data partition) only for test builds; default = all disks read-only
+[[ ${HERMOS_ALLOW_INSTALL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-allow-install yes"
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")
 
 echo "== 1/3 system disk image"

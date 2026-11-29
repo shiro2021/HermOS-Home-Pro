@@ -2766,6 +2766,15 @@ namespace Hermos {
 
 	void _install_begin()
 	{
+		/* bare-metal safety: builds without --hermos-allow-install yes give every
+		 * disk read-only; refuse before the first write instead of failing midway */
+		if (!_blk_info.writeable) {
+			_inst_error = "Installing is off in this build: disks are read-only (bare-metal safety)";
+			_install_phase = INST_FAILED; _installer_step = 3;
+			log("HermOS installer: refused, the target disk is read-only (build without --hermos-allow-install yes)");
+			_install_release_data_hold();
+			return;
+		}
 		uint32_t const now = _unix_now();
 		uint64_t const seed = ((uint64_t)_timer.elapsed_ms() << 32) ^ now ^ ((uint64_t)(uintptr_t)this >> 4);
 		Installer::Params p { _system_img.local_addr<uint8_t>(), _system_img.size(),
@@ -3580,7 +3589,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V9.03 Beta (Genode 26.08)");
+			_cpy(si.version, sizeof si.version, "HermOS V10 Beta (Genode 26.08)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);

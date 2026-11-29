@@ -93,7 +93,7 @@ config
     + service IO_PORT | + parent
     + any-service | + parent
 
-+ start drivers | caps: 2900 | ram: 160M | managing_system: yes
++ start drivers | caps: 3200 | ram: 164M | managing_system: yes
   + binary init
   + provides | + service Block
   + route
@@ -410,11 +410,19 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
 
 #
 # drivers subsystem: the interactive driver stack without block/network.
-# usb_hid submits its event stream straight to event_to_input (label "usb"),
-# which turns it into an Input session for desktop_builder.
+# usb_hid (label "usb") and the PS/2 driver for built-in laptop keyboards and
+# touchpads (label "ps2") feed event_filter, which merges both into the single
+# event stream that event_to_input turns into an Input session for desktop_builder.
 #
+# Disk writes: off unless the build asks for them with --hermos-allow-install yes.
+# By default every SATA/NVMe disk is read-only at the driver level and the
+# installer refuses, so a bare-metal boot cannot change the computer's disks.
+# QEMU test builds that install to a disposable image pass the option.
+#
+set disk_writeable no
+if {[cmd_arg --hermos-allow-install no] eq "yes"} { set disk_writeable yes }
 set drivers_config_fd [open "bin/hermos_drivers.config" "WRONLY CREAT TRUNC"]
-puts $drivers_config_fd {
+puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable] {
 config
 + parent-provides
   + service IRQ
@@ -498,6 +506,7 @@ config
     + policy | label_prefix: ahci | + pci | class: AHCI
     + policy | label_prefix: nvme | + pci | class: NVME
     + policy | label_prefix: acpica | + device | name: acpi
+    + policy | label_prefix: ps2    | + device | name: ps2
 
 # acpica performs the system reset requested by the installer's "Reboot Now"
 # (desktop_builder reports system state="reset"; Genode's platform driver does
@@ -534,11 +543,42 @@ config
 + start usb_hid | caps: 180 | ram: 10M
   + route
     + service ROM | label: report | + child report_rom
-    + service Event | + parent | label: usb
+    + service Event | + child event_filter | label: usb
     + service Usb   | + child usb
     + any-service
       + parent
       + any-child
+
+# built-in laptop keyboard and touchpad (i8042), from pkg/drivers_interactive-pc
++ start ps2 | caps: 100 | ram: 2M
+  + config
+  + route
+    + service Dma      | + child platform
+    + service Platform | + child platform
+    + service Event    | + child event_filter | label: ps2
+    + service ROM      | + parent
+    + service PD       | + parent
+    + service CPU      | + parent
+    + service LOG      | + parent
+    + service Timer    | + parent
+
+# merges USB and PS/2 input; no character mapping, desktop_builder maps keys itself
++ start event_filter | caps: 100 | ram: 2M
+  + provides | + service Event
+  + config
+    + output
+      + merge
+        + input | name: usb
+        + input | name: ps2
+    + policy | label: usb | input: usb
+    + policy | label: ps2 | input: ps2
+  + route
+    + service Event | + parent | label: usb
+    + service ROM   | + parent
+    + service PD    | + parent
+    + service CPU   | + parent
+    + service LOG   | + parent
+    + service Timer | + parent
 
 + start mac_report_rom
   + binary report_rom
@@ -573,22 +613,22 @@ config
   + provides | + service Block
   + config | atapi: no
     + report | ports: yes
-    + policy | label: desktop_builder -> ahci0 | device: 0 | writeable: yes
-    + policy | label: desktop_builder -> ahci1 | device: 1 | writeable: yes
-    + policy | label: desktop_builder -> ahci2 | device: 2 | writeable: yes
-    + policy | label: desktop_builder -> ahci3 | device: 3 | writeable: yes
-    + policy | label: desktop_builder -> ahci4 | device: 4 | writeable: yes
-    + policy | label: desktop_builder -> ahci5 | device: 5 | writeable: yes
-    + policy | label: desktop_builder -> ahci6 | device: 6 | writeable: yes
-    + policy | label: desktop_builder -> ahci7 | device: 7 | writeable: yes
-    + policy | label: apps -> data_ahci0 | device: 0 | writeable: yes
-    + policy | label: apps -> data_ahci1 | device: 1 | writeable: yes
-    + policy | label: apps -> data_ahci2 | device: 2 | writeable: yes
-    + policy | label: apps -> data_ahci3 | device: 3 | writeable: yes
-    + policy | label: apps -> data_ahci4 | device: 4 | writeable: yes
-    + policy | label: apps -> data_ahci5 | device: 5 | writeable: yes
-    + policy | label: apps -> data_ahci6 | device: 6 | writeable: yes
-    + policy | label: apps -> data_ahci7 | device: 7 | writeable: yes
+    + policy | label: desktop_builder -> ahci0 | device: 0 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci1 | device: 1 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci2 | device: 2 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci3 | device: 3 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci4 | device: 4 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci5 | device: 5 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci6 | device: 6 | writeable: @DISK_WRITEABLE@
+    + policy | label: desktop_builder -> ahci7 | device: 7 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci0 | device: 0 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci1 | device: 1 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci2 | device: 2 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci3 | device: 3 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci4 | device: 4 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci5 | device: 5 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci6 | device: 6 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_ahci7 | device: 7 | writeable: @DISK_WRITEABLE@
   + route
     + service Dma      | + child platform
     + service Platform | + child platform
@@ -601,8 +641,8 @@ config
   + provides | + service Block
   + config | max_hmb_size: 16M
     + report | namespaces: yes
-    + policy | label: desktop_builder -> nvme0 | writeable: yes
-    + policy | label: apps -> data_nvme0 | writeable: yes
+    + policy | label: desktop_builder -> nvme0 | writeable: @DISK_WRITEABLE@
+    + policy | label: apps -> data_nvme0 | writeable: @DISK_WRITEABLE@
   + route
     + service Dma      | + child platform
     + service Platform | + child platform
@@ -611,7 +651,7 @@ config
       + parent
       + any-child
 -
-}
+}]
 close $drivers_config_fd
 
 # (terminal sandbox + apps.config removed — cells now boot empty and are
