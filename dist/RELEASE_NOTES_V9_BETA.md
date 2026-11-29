@@ -2,24 +2,28 @@
 
 First build meant for **bare metal**. Contains everything up to V9.03 plus:
 
-- **Bare-metal safe by default**: the live ISO gives every SATA/NVMe disk read-only at the driver level, and the
-  installer refuses before the first write ("Installing is off in this build"). HermOS has no USB storage driver,
-  so on real hardware the only disks it sees are the computer's own. Test builds that install to a disposable QEMU
-  image are made with `HERMOS_ALLOW_INSTALL=1` (`--hermos-allow-install yes`) and named `-installer.iso`.
+- **Live OS with installer**: `HermOS-V10-beta.iso` runs live and changes nothing; installing is an explicit step.
+  New: the installer shows what is on the selected disk ("holds 3 partitions: EFI System Partition, ubuntu -
+  ALL WILL BE ERASED") before the erase confirmation. Installing erases the whole disk; HermOS has no USB storage
+  driver, so on a laptop the listed disks are the computer's own.
+- **Look-only variant** for computers that must not change: `HERMOS_NO_INSTALL=1` (`--hermos-allow-install no`)
+  makes every SATA/NVMe disk read-only at the driver level; the installer refuses before the first write.
 - **Built-in laptop keyboard and touchpad**: Genode's PS/2 driver (i8042) now runs next to USB HID; Genode's
   event_filter merges both. Both come from `pkg/drivers_interactive-pc`, which HermOS already imports.
 - Bare-metal guide: `repos/hermos/doc/BARE_METAL.md` (USB stick, firmware settings, checklist, known limits).
-- Version label "HermOS V10 Beta (Genode 26.08)"; release files `HermOS-V10-beta-live.iso` / `-installer.iso`.
+- Version label "HermOS V10 Beta (Genode 26.08)"; release files `HermOS-V10-beta.iso` (and `-look-only.iso`).
 
 Checked without a Genode build: `desktop_builder` syntax check against Genode headers (0 errors, same 4 warnings);
+partition summary host test (GPT with 5 long names, GPT with an unnamed partition, MBR, blank, installed HermOS disk);
 Genode's pci_decode publishes the `ps2` and `acpi` devices the new platform policies name; ps2/event_filter wiring
 follows Genode's own `drivers_interactive-pc` configuration.
 
 | V10 check | Status |
 |---|---|
 | Live ISO boots on bare metal; screen, keyboard, touchpad | NOT TESTED |
-| Installer refuses on the live ISO; disks unchanged | NOT TESTED |
-| Installer ISO (QEMU): install, Reboot Now, installed boot, persistence | NOT TESTED |
+| Installer shows existing partitions of the selected disk | NOT TESTED |
+| QEMU: install, Reboot Now, installed boot, persistence | NOT TESTED |
+| Look-only build: installer refuses, disks unchanged | NOT TESTED |
 
 # HermOS V9.03 Beta
 

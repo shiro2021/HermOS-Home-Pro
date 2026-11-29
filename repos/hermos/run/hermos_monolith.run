@@ -414,13 +414,14 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
 # touchpads (label "ps2") feed event_filter, which merges both into the single
 # event stream that event_to_input turns into an Input session for desktop_builder.
 #
-# Disk writes: off unless the build asks for them with --hermos-allow-install yes.
-# By default every SATA/NVMe disk is read-only at the driver level and the
-# installer refuses, so a bare-metal boot cannot change the computer's disks.
-# QEMU test builds that install to a disposable image pass the option.
+# Disk writes: HermOS runs live and changes nothing until the user installs. The
+# installer is the only writer of whole disks; it requires choosing a disk, shows
+# the partitions on it and asks for an explicit erase confirmation.
+# --hermos-allow-install no builds a look-only image: every SATA/NVMe disk is
+# read-only at the driver level and the installer refuses (kiosks, demos).
 #
-set disk_writeable no
-if {[cmd_arg --hermos-allow-install no] eq "yes"} { set disk_writeable yes }
+set disk_writeable yes
+if {[cmd_arg --hermos-allow-install yes] eq "no"} { set disk_writeable no }
 set drivers_config_fd [open "bin/hermos_drivers.config" "WRONLY CREAT TRUNC"]
 puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable] {
 config

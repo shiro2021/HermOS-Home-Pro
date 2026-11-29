@@ -10,8 +10,8 @@
 # existing OUTDIR, so every build is kept. It runs tools/build-hermos-v5.sh
 # (the V8 build) and renames the results:
 #
-#   HermOS-V10-beta-live.iso        bare-metal safe ISO: every disk read-only, installer refuses
-#   HermOS-V10-beta-installer.iso   with HERMOS_ALLOW_INSTALL=1: installs; QEMU test images only
+#   HermOS-V10-beta.iso             live system + installer (installs only when the user chooses to)
+#   HermOS-V10-beta-look-only.iso   with HERMOS_NO_INSTALL=1: all disks read-only, installer refuses
 #   HermOS-V10-beta-system.img      installed-system disk image
 #   SHA256SUMS                         checksums of both        -> attach to the release
 #   build-*.log                        build logs
@@ -26,7 +26,7 @@ repo=$(cd -- "$here/.." && pwd)
 ver=V10-beta
 out=${1:-$repo/release/$ver}
 kind=live
-[[ ${HERMOS_ALLOW_INSTALL:-0} == 1 ]] && kind=installer
+[[ ${HERMOS_NO_INSTALL:-0} == 1 ]] && kind=look-only
 
 : "${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.08 tree (see repos/hermos/doc/BUILD.md)}"
 if [[ -z ${HERMOS_BRAIN_MODEL:-} && ${HERMOS_ALLOW_NO_BRAIN:-0} != 1 ]]; then
@@ -55,16 +55,17 @@ trap 'rm -rf "$work"' EXIT
 "$here/build-hermos-v5.sh" "$work"
 
 mkdir -p "$out"
-mv "$work/HermOS-installer.iso" "$out/HermOS-$ver-$kind.iso"
+iso="HermOS-$ver.iso"; [[ $kind == look-only ]] && iso="HermOS-$ver-look-only.iso"
+mv "$work/HermOS-installer.iso" "$out/$iso"
 mv "$work/HermOS-system.img"    "$out/HermOS-$ver-system.img"
 cp "$work"/build-*.log "$out/"
-(cd "$out" && sha256sum "HermOS-$ver-$kind.iso" "HermOS-$ver-system.img" > SHA256SUMS)
+(cd "$out" && sha256sum "$iso" "HermOS-$ver-system.img" > SHA256SUMS)
 
 {
 	echo "commit:      $(git -C "$repo" rev-parse HEAD)"
 	echo "dirty:       $(git -C "$repo" status --porcelain --untracked-files=no | wc -l) changed files"
 	echo "genode tree: $HERMOS_GENODE_DIR ($(git -C "$HERMOS_GENODE_DIR" rev-parse HEAD 2>/dev/null || echo 'not a git tree'))"
-	echo "variant:     $kind ($( [[ $kind == live ]] && echo "all disks read-only, installer refuses" || echo "installer writes disks: QEMU test images only"))"
+	echo "variant:     $kind ($( [[ $kind == live ]] && echo "live system + installer" || echo "all disks read-only, installer refuses"))"
 	echo "brain model: ${HERMOS_BRAIN_MODEL:-none} $( [[ -n ${HERMOS_BRAIN_MODEL:-} ]] && sha256sum "$HERMOS_BRAIN_MODEL" | cut -d' ' -f1)"
 	echo "built:       $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -n)"
 } > "$out/BUILD-INFO.txt"

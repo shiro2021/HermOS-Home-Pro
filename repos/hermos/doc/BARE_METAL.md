@@ -1,17 +1,24 @@
 # HermOS V10 Beta on bare metal
 
-How to boot HermOS directly on a PC or laptop from a USB stick, without changing
-anything on the computer.
+How to boot HermOS directly on a PC or laptop from a USB stick, try it live, and
+install it if you want to.
 
-## Which ISO
+## Live first, install only if you choose
 
-| File | Use |
-|---|---|
-| `HermOS-V10-beta-live.iso` | **Bare metal.** Every SATA/NVMe disk is read-only at the driver level; the installer shows the disks but refuses to install ("Installing is off in this build"). Nothing on the computer can be changed. |
-| `HermOS-V10-beta-installer.iso` | QEMU tests only, with a disposable disk image. Built with `HERMOS_ALLOW_INSTALL=1`. **Do not boot it on a computer whose disks you want to keep.** |
+`HermOS-V10-beta.iso` boots as a **live system**: nothing on the computer changes.
+Installing is a separate, explicit step from "Install HermOS":
 
-HermOS has no USB storage driver, so on bare metal the only disks it sees are the
-computer's internal ones. That is why the bare-metal ISO never writes.
+1. choose the target disk (model and size are shown),
+2. read what is on it: "holds 3 partitions: EFI System Partition, ubuntu - ALL WILL BE ERASED",
+3. tick "I understand this will erase the selected disk", then "Install HermOS".
+
+**Installing erases the whole selected disk.** HermOS does not install next to another
+system. HermOS has no USB storage driver, so on a laptop the disks it lists are the
+computer's own: install only to a disk you want to give to HermOS completely.
+
+`HermOS-V10-beta-look-only.iso` (built with `HERMOS_NO_INSTALL=1`) cannot install at all:
+every disk is read-only at the driver level. Use it to demo or test on a computer you
+must not change.
 
 ## Write the USB stick (Ubuntu)
 
@@ -19,7 +26,7 @@ Use a stick whose contents you do not need; it is overwritten completely.
 
     lsblk -o NAME,SIZE,MODEL,TRAN          # find the stick: TRAN = usb, e.g. sdb
     sha256sum -c SHA256SUMS                # check the download first
-    sudo dd if=HermOS-V10-beta-live.iso of=/dev/sdX bs=4M conv=fsync status=progress
+    sudo dd if=HermOS-V10-beta.iso of=/dev/sdX bs=4M conv=fsync status=progress
 
 Replace `sdX` with the stick (the whole device, not a partition like `sdb1`). Writing
 to the wrong device destroys its data: check `lsblk` twice. Then `sync` and unplug.
@@ -41,7 +48,7 @@ to the wrong device destroys its data: check `lsblk` twice. Then `sync` and unpl
 | USB keyboard / mouse | Work as in QEMU |
 | Pane and rail | Meta+A hides both, slim bar brings them back; Meta+D hides/shows all Cells |
 | Terminal | Opens from the Agents pane; `uname -a` |
-| Installer | Lists the internal disk(s) but refuses: "Installing is off in this build" |
+| Installer (look only!) | Open it, check the disk and the partition warning, then **go back** unless you mean to erase that disk |
 | Network | Wired Ethernet via iPXE drivers (common Intel/Realtek); no Wi-Fi driver |
 | Switching off | Hold the power button for a few seconds (ACPI power-off is not enabled in this build) |
 

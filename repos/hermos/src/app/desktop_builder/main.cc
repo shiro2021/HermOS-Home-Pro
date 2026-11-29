@@ -453,6 +453,8 @@ namespace Hermos {
 			Genode::String<64>  model { };
 			uint64_t            block_count { 0 };
 			unsigned            block_size  { 0 };
+			bool                existing_known { false };   /* partition table read */
+			Installer::Existing existing { };               /* what an install would erase */
 
 			uint64_t bytes() const { return block_count * block_size; }
 		};
@@ -581,16 +583,23 @@ namespace Hermos {
 		{
 			_data_label = ""; _data_model = ""; _data_part = 0; _data_bytes = 0;
 			if (_block.constructed()) return;                  /* the installer owns a disk right now */
-			for (int i = 0; i < _disk_count && !_data_part; ++i) {
-				Disk const &d = _disks[i];
+			/* every disk once: also note what is on it, so the installer can say what
+			 * it would erase (the first HERMOS-DATA found becomes /home) */
+			for (int i = 0; i < _disk_count; ++i) {
+				Disk &d = _disks[i];
+				d.existing_known = false;
 				if (d.block_size != 512) continue;
 				try {
 					_block.construct(_env, &_block_alloc, 256 * 1024, Genode::Session_label(d.label.string()));
 					_block->sigh(_block_sigh);       /* without this the I/O acknowledgement never arrives */
 					_blk_info = _block->info();
+					d.existing_known = Installer::existing_partitions(_inst_io, d.existing);
 					Installer::PartInfo pi;
-					bool const gpt = Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
 					_block.destruct();
+					if (d.existing_known)
+						log("HermOS disk ", d.label.string(), ": ", d.existing.count, " partition(s)",
+						    d.existing.names[0] ? " - " : "", (char const *)d.existing.names);
 					if (gpt && pi.found) {
 						_data_label = d.label; _data_model = d.model;
 						_data_part = pi.number; _data_bytes = pi.bytes();
@@ -2766,12 +2775,12 @@ namespace Hermos {
 
 	void _install_begin()
 	{
-		/* bare-metal safety: builds without --hermos-allow-install yes give every
-		 * disk read-only; refuse before the first write instead of failing midway */
+		/* look-only builds (--hermos-allow-install no) give every disk read-only;
+		 * refuse before the first write instead of failing midway */
 		if (!_blk_info.writeable) {
-			_inst_error = "Installing is off in this build: disks are read-only (bare-metal safety)";
+			_inst_error = "Installing is off in this look-only build: the disks are read-only";
 			_install_phase = INST_FAILED; _installer_step = 3;
-			log("HermOS installer: refused, the target disk is read-only (build without --hermos-allow-install yes)");
+			log("HermOS installer: refused, the target disk is read-only (look-only build)");
 			_install_release_data_hold();
 			return;
 		}
@@ -2853,9 +2862,21 @@ namespace Hermos {
 				Genode::String<128> const line(d.nvme ? "NVMe  " : "SATA  ", d.model, "  -  ",
 				                               (unsigned)(d.bytes() / (1024ull * 1024 * 1024)), " GB");
 				_clip_text(s, dx + 70, 282, 14.0f, 420, _white(), line.string());
-				Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count,
-				                             d.block_size == 512 ? "" : "   (unsupported sector size)");
-				_text(s, dx + 70, 308, 11.0f, d.block_size == 512 ? _muted() : _solar(), sub.string());
+				/* what is on the disk now: an install erases all of it */
+				if (d.block_size != 512) {
+					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "   (unsupported sector size)");
+					_text(s, dx + 70, 308, 11.0f, _solar(), sub.string());
+				} else if (d.existing_known && d.existing.count > 0) {
+					Genode::String<160> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "  -  holds ",
+					                              d.existing.count, d.existing.count == 1 ? " partition" : " partitions",
+					                              d.existing.names[0] ? ": " : "", (char const *)d.existing.names,
+					                              "  -  ALL WILL BE ERASED");
+					_clip_text(s, dx + 70, 308, 11.0f, 420, _solar(), sub.string());
+				} else {
+					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count,
+					                             d.existing_known ? "  -  empty" : "");
+					_text(s, dx + 70, 308, 11.0f, _muted(), sub.string());
+				}
 			} else {
 				_text(s, dx + 24, 293, 14.0f, _solar(), "No disk found. Attach a SATA or NVMe disk.");
 			}
