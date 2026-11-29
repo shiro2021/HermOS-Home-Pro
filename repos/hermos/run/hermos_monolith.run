@@ -45,6 +45,7 @@ set hermos_build {
 	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl lib/libssh lib/libssl lib/libcrypto lib/zlib
 	server/event_to_input server/report_rom timer
 	driver/rtc
+	app/acpica
 	driver/ahci
 	driver/nvme
 	server/part_block lib/vfs_rump server/tar_rom
@@ -92,12 +93,13 @@ config
     + service IO_PORT | + parent
     + any-service | + parent
 
-+ start drivers | caps: 2500 | ram: 160M | managing_system: yes
++ start drivers | caps: 2900 | ram: 160M | managing_system: yes
   + binary init
   + provides | + service Block
   + route
     + service ROM | label: config | + parent | label: hermos_drivers.config
     + service ROM | label: platform -> system | + child report_rom
+    + service ROM | label: acpica -> system   | + child report_rom
     + service Report | + child report_rom
     + service Timer | + child timer
     + service Event | + child event_to_input
@@ -141,6 +143,7 @@ config
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
     + policy | label: desktop_builder -> nvme_controller | report: drivers -> nvme -> controller
     + policy | label: drivers -> platform -> system | report: desktop_builder -> system
+    + policy | label: drivers -> acpica -> system   | report: desktop_builder -> system
     + policy | label: theme_engine -> screen_state | report: desktop_builder -> screen_state
     + policy | label: desktop_builder -> dock_state | report: bottom_dock -> dock_state
   + route
@@ -494,6 +497,27 @@ config
     + policy | label_prefix: nic | info: yes | + pci | class: ETHERNET
     + policy | label_prefix: ahci | + pci | class: AHCI
     + policy | label_prefix: nvme | + pci | class: NVME
+    + policy | label_prefix: acpica | + device | name: acpi
+
+# acpica performs the system reset requested by the installer's "Reboot Now"
+# (desktop_builder reports system state="reset"; Genode's platform driver does
+# not act on that ROM, acpica with reset: yes does, via the ACPI FADT reset
+# register). Poweroff stays off; no ACPI event reports are generated.
++ start acpica | caps: 400 | ram: 8M
+  + config | reset: yes | poweroff: no | report: no
+  + route
+    + service ROM | label: system | + parent
+    + service Platform            | + child platform
+    + service IRQ                 | + parent
+    + service IO_MEM              | + parent
+    + service IO_PORT             | + parent
+    + service ROM                 | + parent
+    + service PD                  | + parent
+    + service RM                  | + parent
+    + service CPU                 | + parent
+    + service LOG                 | + parent
+    + service Timer               | + parent
+    + service Report              | + parent
 
 + start usb | caps: 200 | ram: 16M
   + binary pc_usb_host

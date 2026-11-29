@@ -1,4 +1,30 @@
-# HermOS V9.01 Beta
+# HermOS V9.02 Beta
+
+## Changes in V9.02 (BUILT, not yet boot-tested end to end)
+
+- **Reboot Now restarts the computer**: the reset request now goes to Genode's acpica (ACPI reset); up to V9.01 it
+  went only to the platform driver, which ignores it. Build note: `tool/ports/prepare_port acpica` once.
+- **Installed system uses the same screen modes as the live ISO**: the installed disk's GRUB said
+  `gfxpayload=auto` (QEMU: 1280x800). The release build now writes the ISO's mode list into it.
+- **No smeared screen edges on 16:9 and 16:10 screens**: the wallpaper fills the whole screen and the taskbar spans
+  the full width. 3:2 screens (1536x1024) look exactly as before.
+- Version label: "HermOS V9.02 Beta (Genode 26.08)".
+
+## V9.01 test in QEMU (29 Nov, release ISO from `iso/V9.01-beta`, sha256 0203a5a6…)
+
+| Check | Result |
+|---|---|
+| Boot to desktop, no mock-up Cells, version label | PASS |
+| Meta+A / pane X hide pane and rail, slim bar restores | PASS |
+| Rail System tile (System Cell closed first), Files tile, dimmed tiles | PASS |
+| Meta+D hide/show all Cells | PASS |
+| Terminal commands and file write | PASS |
+| Shiro Brain answer | NOT CONCLUSIVE (prompt received; no answer in 13 min under software emulation on 2 cores) |
+| Install blocked without the erase confirmation | PASS |
+| Install to 16 GB disk, verified by read-back; GPT incl. backup header | PASS |
+| Reboot Now | FAIL (fixed in V9.02, see above) |
+| Boot installed disk without ISO | PASS (but 1280x800 with smeared edges; fixed in V9.02) |
+| File survives a hard power-off | PASS |
 
 ## Changes in V9.01 (BUILT, not yet boot-tested)
 
@@ -60,7 +86,9 @@ branch, images outside git, and a reproducible build command.
 |---|---|---|
 | Build (`tools/build-hermos-v9-beta.sh`) | NOT TESTED | |
 | ISO boots to the desktop in QEMU (UEFI) | NOT TESTED | |
-| System window shows "HermOS V9.01 Beta" | NOT TESTED | |
+| System window shows "HermOS V9.02 Beta" | NOT TESTED | |
+| Reboot Now restarts the VM (installer complete screen) | NOT TESTED | |
+| Installed disk boots in the ISO's screen mode, no smeared edges | NOT TESTED | |
 | `Meta+A` / pane X hides pane **and** rail; slim bar brings both back | NOT TESTED | |
 | `Meta+D` hides all Cells, second press shows them again | NOT TESTED | |
 | Rail: System and Files tiles open their Cells; Network/Devices/Settings dimmed | NOT TESTED | |

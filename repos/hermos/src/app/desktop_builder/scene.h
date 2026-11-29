@@ -131,7 +131,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V9.01 Beta" };
+	char version[56]  { "HermOS V9.02 Beta" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -769,11 +769,16 @@ static inline void draw_taskbar(Ctx &g, State const &st)
 	if (sh <= 0.002f) return;
 	float const full = TASKBAR_H;
 	float const y = TASKBAR_RECT.y + (1.0f - sh) * (full + 8);
-	Rect const r { 0, y, DW, full };
-	float const dx = DW - 1090.0f;               /* the status cluster is anchored to the right edge */
+	/* the bar spans the whole screen width, also beyond the 3:2 design area on wider
+	 * screens (design coordinates of the canvas edges); the HermOS button stays where
+	 * its hit box is (design x < 110) */
+	float const left  = -g.ox / g.k;
+	float const right = (float(g.c.w) - g.ox) / g.k;
+	Rect const r { left, y, right - left, full };
+	float const dx = right - 1090.0f;            /* the status cluster is anchored to the right edge */
 	Poly p; chamfer_poly(p, g.X(r.x), g.Y(r.y), g.L(r.w), g.L(r.h), 0, g.L(14), 0, 0);
 	fill_poly(g.c, p, VGrad { g.Y(r.y), g.Y(r.y + r.h), Rgba { 14, 15, 18, 0.93f }, Rgba { 8, 9, 11, 0.95f } });
-	g.ln(0, r.y + 0.5f, DW, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
+	g.ln(left, r.y + 0.5f, right, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
 
 	/* small emblem + wordmark */
 	draw_image(g.c, g.a.compass, g.X(10), g.Y(y + 4), g.L(20), g.L(20),
@@ -956,11 +961,16 @@ static inline void draw_wallpaper(Ctx &g)
 	Canvas &c = g.c;
 	Image const &w = g.a.wall;
 	if (!w.rgba) { for (int i = 0; i < c.w * c.h; ++i) c.px[i] = 0x10161c; return; }
-	/* cover-fit with the design-space centre preserved */
+	/* cover-fit over the whole canvas, centred. The UI uses the letterboxed design
+	 * mapping (g.k = min scale); sampling the wallpaper through that mapping left the
+	 * pillarbox margins on screens wider than 3:2 (16:9, 16:10) to the edge clamp of
+	 * the sampler, which drew smeared stripes. At exactly 3:2 both mappings agree. */
+	float const kc  = maxf(float(c.w) / DW, float(c.h) / DH);
+	float const oxc = (float(c.w) - DW * kc) * 0.5f, oyc = (float(c.h) - DH * kc) * 0.5f;
 	for (int y = 0; y < c.h; ++y) {
-		float const v = (float(y) - g.oy) / g.k * float(w.h) / DH;
+		float const v = (float(y) - oyc) / kc * float(w.h) / DH;
 		for (int x = 0; x < c.w; ++x) {
-			float const u = (float(x) - g.ox) / g.k * float(w.w) / DW;
+			float const u = (float(x) - oxc) / kc * float(w.w) / DW;
 			Rgba const s = sample(w, u, v);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}

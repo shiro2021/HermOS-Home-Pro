@@ -39,7 +39,7 @@ function carries one of these marks:
 | Wired NIC (iPXE driver: Intel e1000 family etc.) | VERIFIED | DHCP lease obtained in QEMU. Which real cards work is not known. |
 | Real-time clock | VERIFIED | Taskbar clock shows the correct date and time. |
 | Event distribution to the desktop (`event_to_input`) | VERIFIED | |
-| Reboot (ACPI reset via the platform driver) | BUILT | Wired and routed; never pressed in a test. |
+| Reboot (ACPI reset via acpica) | BUILT | V9.02, not yet boot-tested. Up to V9.01 the "system state=reset" report went only to the platform driver, which does not reset the machine: tested 29 Nov in QEMU, "reboot requested" logged, no reset. V9.02 starts Genode's acpica with `reset: yes` in the driver subsystem and routes the report to it (needs the acpica port: `tool/ports/prepare_port acpica`). |
 | Power off, suspend, battery, brightness | ABSENT | The platform driver can suspend; nothing asks it to. |
 | Audio, Wi-Fi, Bluetooth, camera, SD reader | ABSENT | Taskbar speaker/network glyphs are VISUAL. |
 | GPU drivers, multi-monitor | ABSENT | Boot framebuffer only. |
@@ -128,7 +128,7 @@ function carries one of these marks:
 | Install: read-back verification | VERIFIED | It caught an NVMe truncation bug. |
 | Refuses an image without a real payload | VERIFIED | |
 | Installer releases the mounted `/home` first | VERIFIED | Data services stop, install runs, `/home` is restored if the install fails. Tested with `/home` mounted: install verified, other data disk byte-identical. |
-| Reboot after install | BUILT | |
+| Reboot after install | BUILT | "Reboot Now" uses the reset above; FAIL in V9.01 (29 Nov, QEMU). |
 | Use of the data partition | PARTIAL | Terminal `/home` is mounted from it (tested live, QEMU). Files app and an installed-disk boot test are still to do. |
 | Persistent user files, settings, installed apps | ABSENT | The installed OS runs from RAM like the live one. |
 | Updates, rollback, recovery | ABSENT | The Updates window is a mock-up. |
@@ -159,3 +159,6 @@ function carries one of these marks:
 3. `hermes_files` and `desktop_builder` needed `exec_static_constructors()`
    (fixed for both); other components were not checked for the same fault.
 4. ~~An API-key-looking string is committed in a run script.~~ Removed from the tree; it remains in git history, so the key must be rotated.
+
+| Installed system screen mode | BUILT | V9.02, not yet boot-tested end to end. The installed disk's grub.cfg said `gfxpayload=auto` (QEMU: 1280x800); the release build now sets the ISO's mode list with `repos/hermos/tools/disk/set-grub-gfxpayload.py`. Tested on an installed V9.01 disk in QEMU: GRUB picked 1920x1080 (its list skips 1536x1024 there), data intact. |
+| Desktop on screens wider than 3:2 (16:9, 16:10) | BUILT | V9.02. Wallpaper is cover-scaled over the whole screen and the taskbar spans the full width; before, the side margins showed smeared edge pixels (seen 29 Nov at 1280x800 and 1920x1080). Host scene preview: fixed at 1920x1080 and 1280x800, pixel-identical at 1536x1024. |

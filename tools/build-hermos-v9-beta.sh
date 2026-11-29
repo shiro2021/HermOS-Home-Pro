@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# Build the HermOS V9.x Beta release files (currently V9.01 Beta) on the development laptop.
+# Build the HermOS V9.x Beta release files (currently V9.02 Beta) on the development laptop.
 #
 #   HERMOS_GENODE_DIR=<Genode 26.08 tree> \
 #   HERMOS_BRAIN_MODEL=<shiro-mini .gguf> \
 #     tools/build-hermos-v9-beta.sh [OUTDIR]
 #
-# OUTDIR defaults to release/V9.01-beta. The script refuses to overwrite an
+# OUTDIR defaults to release/V9.02-beta. The script refuses to overwrite an
 # existing OUTDIR, so every build is kept. It runs tools/build-hermos-v5.sh
 # (the V8 build) and renames the results:
 #
-#   HermOS-V9.01-beta-installer.iso   UEFI/BIOS installer ISO  -> attach to the release
-#   HermOS-V9.01-beta-system.img   installed-system disk image
+#   HermOS-V9.02-beta-installer.iso   UEFI/BIOS installer ISO  -> attach to the release
+#   HermOS-V9.02-beta-system.img   installed-system disk image
 #   SHA256SUMS                         checksums of both        -> attach to the release
 #   build-*.log                        build logs
 #
@@ -22,7 +22,7 @@ set -euo pipefail
 
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(cd -- "$here/.." && pwd)
-ver=V9.01-beta
+ver=V9.02-beta
 out=${1:-$repo/release/$ver}
 
 : "${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.08 tree (see repos/hermos/doc/BUILD.md)}"
@@ -41,8 +41,8 @@ if [[ -e $out ]]; then
 	exit 2
 fi
 
-grep -q '"HermOS V9.01 Beta (Genode 26.08)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
-	echo "error: the desktop's version string is not 'HermOS V9.01 Beta'; wrong branch?" >&2
+grep -q '"HermOS V9.02 Beta (Genode 26.08)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
+	echo "error: the desktop's version string is not 'HermOS V9.02 Beta'; wrong branch?" >&2
 	exit 2
 }
 
