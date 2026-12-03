@@ -72,6 +72,7 @@ The output is a HermOS cell for the task, not a copy of the program.
 |---|---|
 | A Windows-only program | **VM**: Windows VM cell (VirtualBox on Genode/NOVA) with shared folders, started like any cell. Wine is not possible (needs Linux and X11). |
 | **Games** | **PARKED** (2026-12-03): not worked on for now. Direction when resumed: VM. Limits to test before promising anything: the VM's 3D/GPU acceleration on Genode, and anti-cheat software that refuses to run in VMs. Expect older and lighter games to work first; GPU passthrough would be a separate, later project. NOT TESTED. |
+| Games, long-term idea (2026-12-03) | **Browser** route, "one day": cloud gaming (e.g. GeForce Now, Xbox Cloud Gaming) streams native games into a browser tab, plus WebGL/WebGPU browser games. Needs a browser engine on Genode with fast (ideally hardware) video decode, WebRTC and low-latency input, WebGL/WebGPU over Genode GPU drivers (Mesa), and possibly licensed DRM (Widevine), likely the hardest part. Builds on the browser port (priority 1). Idea only. |
 | Teams, Zoom, WhatsApp, Spotify | Web versions in the browser cell |
 | OneDrive / Dropbox sync | Cell: sync client against the public APIs |
 | Start menu | **No**: the Hermes command bar and launcher replace it |
