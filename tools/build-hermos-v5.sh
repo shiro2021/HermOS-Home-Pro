@@ -10,7 +10,7 @@
 #                   payload, made bootable under BIOS and UEFI.
 #
 # Environment: HERMOS_GENODE_DIR (Genode 26.08 tree with repos/hermos linked in,
-# see repos/hermos/doc/BUILD.md) and CROSS_DEV_PREFIX.
+# see repos/hermos/doc/BUILD.md) and CROSS_DEV_PREFIX. Needs debugfs (e2fsprogs).
 set -euo pipefail
 [[ $# -eq 1 ]] || { echo "usage: $0 OUTDIR" >&2; exit 2; }
 out=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -21,12 +21,17 @@ export PATH=$(dirname "$CROSS_DEV_PREFIX"):$PATH
 build=$genode/build/x86_64
 brain_opt=""
 [[ -n ${HERMOS_BRAIN_MODEL:-} ]] && brain_opt="--hermos-brain-model $HERMOS_BRAIN_MODEL"
+# look-only build: all disks read-only, installer refuses (default: live + installer)
+[[ ${HERMOS_NO_INSTALL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-allow-install no"
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")
 
 echo "== 1/3 system disk image"
 "${run[@]}" RUN_OPT="--include image/disk --include boot_dir/nova --hermos-build-only yes $brain_opt" \
   > "$out/build-system-image.log" 2>&1
 cp "$build/var/run/hermos_monolith.img" "$out/HermOS-system.img"
+# Genode's image/disk writes "set gfxpayload=auto"; give the installed system the
+# same video-mode list as the live ISO (repos/hermos/tools/iso/grub.cfg).
+python3 "$here/../repos/hermos/tools/disk/set-grub-gfxpayload.py" "$out/HermOS-system.img"
 sgdisk -p "$out/HermOS-system.img" | tail -4
 
 echo "== 2/3 installer ISO (payload = system image)"

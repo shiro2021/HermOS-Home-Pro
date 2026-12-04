@@ -453,6 +453,8 @@ namespace Hermos {
 			Genode::String<64>  model { };
 			uint64_t            block_count { 0 };
 			unsigned            block_size  { 0 };
+			bool                existing_known { false };   /* partition table read */
+			Installer::Existing existing { };               /* what an install would erase */
 
 			uint64_t bytes() const { return block_count * block_size; }
 		};
@@ -581,16 +583,23 @@ namespace Hermos {
 		{
 			_data_label = ""; _data_model = ""; _data_part = 0; _data_bytes = 0;
 			if (_block.constructed()) return;                  /* the installer owns a disk right now */
-			for (int i = 0; i < _disk_count && !_data_part; ++i) {
-				Disk const &d = _disks[i];
+			/* every disk once: also note what is on it, so the installer can say what
+			 * it would erase (the first HERMOS-DATA found becomes /home) */
+			for (int i = 0; i < _disk_count; ++i) {
+				Disk &d = _disks[i];
+				d.existing_known = false;
 				if (d.block_size != 512) continue;
 				try {
 					_block.construct(_env, &_block_alloc, 256 * 1024, Genode::Session_label(d.label.string()));
 					_block->sigh(_block_sigh);       /* without this the I/O acknowledgement never arrives */
 					_blk_info = _block->info();
+					d.existing_known = Installer::existing_partitions(_inst_io, d.existing);
 					Installer::PartInfo pi;
-					bool const gpt = Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
 					_block.destruct();
+					if (d.existing_known)
+						log("HermOS disk ", d.label.string(), ": ", d.existing.count, " partition(s)",
+						    d.existing.names[0] ? " - " : "", (char const *)d.existing.names);
 					if (gpt && pi.found) {
 						_data_label = d.label; _data_model = d.model;
 						_data_part = pi.number; _data_bytes = pi.bytes();
@@ -1838,8 +1847,9 @@ namespace Hermos {
 		{
 			float const k    = float(_w) / Scene::DW;
 			float const slim = _sstate.right_slim * k;                      /* the slim bar stays */
-			float const rail = _sstate.right_rail * k;                      /* so does the rail beside it */
-			return int(float(_sb_w) * _sstate.right.t + slim * (1.0f - _sstate.right.t) + rail);
+			float const rail = _sstate.right_rail * k;                      /* the rail leaves with the pane */
+			float const t    = _sstate.right.t;
+			return int(float(_sb_w) * t + slim * (1.0f - t) + rail * t);
 		}
 
 		/* Step 3: the normalized snap slots from the theme_state report */
@@ -2765,6 +2775,15 @@ namespace Hermos {
 
 	void _install_begin()
 	{
+		/* look-only builds (--hermos-allow-install no) give every disk read-only;
+		 * refuse before the first write instead of failing midway */
+		if (!_blk_info.writeable) {
+			_inst_error = "Installing is off in this look-only build: the disks are read-only";
+			_install_phase = INST_FAILED; _installer_step = 3;
+			log("HermOS installer: refused, the target disk is read-only (look-only build)");
+			_install_release_data_hold();
+			return;
+		}
 		uint32_t const now = _unix_now();
 		uint64_t const seed = ((uint64_t)_timer.elapsed_ms() << 32) ^ now ^ ((uint64_t)(uintptr_t)this >> 4);
 		Installer::Params p { _system_img.local_addr<uint8_t>(), _system_img.size(),
@@ -2843,9 +2862,21 @@ namespace Hermos {
 				Genode::String<128> const line(d.nvme ? "NVMe  " : "SATA  ", d.model, "  -  ",
 				                               (unsigned)(d.bytes() / (1024ull * 1024 * 1024)), " GB");
 				_clip_text(s, dx + 70, 282, 14.0f, 420, _white(), line.string());
-				Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count,
-				                             d.block_size == 512 ? "" : "   (unsupported sector size)");
-				_text(s, dx + 70, 308, 11.0f, d.block_size == 512 ? _muted() : _solar(), sub.string());
+				/* what is on the disk now: an install erases all of it */
+				if (d.block_size != 512) {
+					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "   (unsupported sector size)");
+					_text(s, dx + 70, 308, 11.0f, _solar(), sub.string());
+				} else if (d.existing_known && d.existing.count > 0) {
+					Genode::String<160> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "  -  holds ",
+					                              d.existing.count, d.existing.count == 1 ? " partition" : " partitions",
+					                              d.existing.names[0] ? ": " : "", (char const *)d.existing.names,
+					                              "  -  ALL WILL BE ERASED");
+					_clip_text(s, dx + 70, 308, 11.0f, 420, _solar(), sub.string());
+				} else {
+					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count,
+					                             d.existing_known ? "  -  empty" : "");
+					_text(s, dx + 70, 308, 11.0f, _muted(), sub.string());
+				}
 			} else {
 				_text(s, dx + 24, 293, 14.0f, _solar(), "No disk found. Attach a SATA or NVMe disk.");
 			}
@@ -3161,6 +3192,53 @@ namespace Hermos {
 		{ return x >= cx - r && x <= cx + r && y >= cy - r && y <= cy + r; }
 
 		/* ---- floating window manager: z-order, hit-test, drag/resize ---- */
+
+		/* a Cell slot that can be shown again: Welcome and System always, a slot with a running
+		 * app, or a mock-up Cell when the preview is on (same rule as the taskbar restore) */
+		bool _restorable(int i)
+		{
+			return i < 2 || _preview || _app_kind[i] != APP_NONE || _gui_root.cells().at(i);
+		}
+
+		/* Meta+D: with any Cell open, hide all open Cells and remember them; with none open,
+		 * show the remembered Cells again (only those that still have something to show) */
+		bool _desk_saved[NUM_CELLS] { };
+
+		void _toggle_show_desktop()
+		{
+			bool any_open = false;
+			for (int i = 0; i < NUM_CELLS; ++i) if (_win_open[i]) any_open = true;
+
+			if (any_open) {
+				for (int i = 0; i < NUM_CELLS; ++i) { _desk_saved[i] = _win_open[i]; _win_open[i] = false; }
+				log("HermOS: all Cells hidden (Meta+D)");
+				return;
+			}
+			for (int i = 0; i < NUM_CELLS; ++i) {
+				if (_desk_saved[i] && _restorable(i)) _win_open[i] = true;
+				_desk_saved[i] = false;
+			}
+			log("HermOS: Cells shown again (Meta+D)");
+		}
+
+		/* rail tile "System": show the System Cell (slot 1) unless an app took that slot */
+		void _show_system_cell()
+		{
+			if (_app_kind[1] != APP_NONE || _gui_root.cells().at(1)) {
+				log("HermOS: System Cell slot is held by an app; not shown");
+				return;
+			}
+			_win_open[1] = true;
+			_bring_to_front(1);
+		}
+
+		/* rail tile "Files": bring a running Files app forward, or start one */
+		void _show_files()
+		{
+			for (int i = 0; i < MAX_APPS; ++i)
+				if (_app_kind[i] == APP_FILES) { _win_open[i] = true; _bring_to_front(i); return; }
+			_launch_app(APP_FILES);
+		}
 
 		void _bring_to_front(int cell)
 		{
@@ -3532,7 +3610,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V8 (Genode 26.08)");
+			_cpy(si.version, sizeof si.version, "HermOS V10 Beta (Genode 26.08)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);
@@ -3694,6 +3772,9 @@ namespace Hermos {
 			if (m.hit(_shits.pane_reveal, x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
 			if (m.hit(_shits.pane_close, x, y) && _sstate.right.visible()) { _sstate.right.toggle(); _dirty = true; return true; }
 			if (m.hit(_shits.rail[0], x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
+			/* the other live rail tiles; Network, Devices and Settings have no component yet */
+			if (m.hit(_shits.rail[1], x, y)) { _show_system_cell(); _dirty = true; return true; }
+			if (m.hit(_shits.rail[2], x, y)) { _show_files();       _dirty = true; return true; }
 
 			/* sidebar: start an app, or stop a running one */
 			for (int i = 0; i < _sstate.app_count; ++i) {
@@ -4179,6 +4260,7 @@ namespace Hermos {
 						case Input::KEY_B:        _sstate.bottom.toggle(); _dirty = true; return;
 						case Input::KEY_A:        _sstate.right.toggle();  _dirty = true; return;   /* Agents & Workers */
 						case Input::KEY_K:        _kill_focused();         return;                  /* Kill Mode */
+						case Input::KEY_D:        _toggle_show_desktop();  _dirty = true; return;   /* hide/show all Cells */
 						case Input::KEY_T:        _toggle_tile();  return;
 						case Input::KEY_LEFT:     _quick_tile(0);  return;
 						case Input::KEY_RIGHT:    _quick_tile(1);  return;

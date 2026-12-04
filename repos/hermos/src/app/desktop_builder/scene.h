@@ -131,7 +131,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V8" };
+	char version[56]  { "HermOS V10 Beta" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -196,6 +196,9 @@ struct State
 	bool  win_hosted[6] { };               /* an app owns the content area       */
 	bool  search_focus  { false };
 	int   rail_active   { 0 };             /* Agents */
+	/* rail tiles with a real target: Agents (pane), System (System Cell), Files (hermos_files).
+	 * Network, Devices and Settings have no component yet: drawn dimmed and not clickable. */
+	bool  rail_live[6]  { true, true, true, false, false, false };
 	int   hover_win     { -1 };
 	int   order[6]      { 0, 1, 2, 3, 4, 5 };   /* z-order, bottom -> top */
 };
@@ -621,7 +624,9 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 		bool const act = i == st.rail_active;
 		hits.rail[i] = { 1128 - 26, cy - 26, 52, 64 };     /* tile + label */
 		if (act) hex_tile_v(g, 1128, cy, 46, 52, true); else hex_tile_v(g, 1128, cy, 44, 50, false);
-		Rgba const ic = act ? Rgba { 255, 164, 64, 1.0f } : Rgba { 236, 238, 240, 0.96f };
+		bool const live = st.rail_live[i];
+		Rgba const ic = act ? Rgba { 255, 164, 64, 1.0f }
+		              : live ? Rgba { 236, 238, 240, 0.96f } : Rgba { 236, 238, 240, 0.34f };
 		switch (i) {
 		case 0: Icon::agents(g, 1128, cy, 1.0f, ic); break;
 		case 1: Icon::gear(g, 1128, cy, 0.95f, ic); break;
@@ -630,7 +635,7 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 		case 4: Icon::devices(g, 1128, cy, 1.0f, ic); break;
 		case 5: Icon::gear(g, 1128, cy, 0.95f, ic); break;
 		}
-		g.textc(g.f.med, 1128, cy + 25.5f, 11.4f, Rgba { 245, 246, 248, 0.97f }, names[i]);
+		g.textc(g.f.med, 1128, cy + 25.5f, 11.4f, Rgba { 245, 246, 248, live ? 0.97f : 0.38f }, names[i]);
 	}
 	/* badge on Agents: the number of apps that are really running */
 	int running = 0;
@@ -764,11 +769,16 @@ static inline void draw_taskbar(Ctx &g, State const &st)
 	if (sh <= 0.002f) return;
 	float const full = TASKBAR_H;
 	float const y = TASKBAR_RECT.y + (1.0f - sh) * (full + 8);
-	Rect const r { 0, y, DW, full };
-	float const dx = DW - 1090.0f;               /* the status cluster is anchored to the right edge */
+	/* the bar spans the whole screen width, also beyond the 3:2 design area on wider
+	 * screens (design coordinates of the canvas edges); the HermOS button stays where
+	 * its hit box is (design x < 110) */
+	float const left  = -g.ox / g.k;
+	float const right = (float(g.c.w) - g.ox) / g.k;
+	Rect const r { left, y, right - left, full };
+	float const dx = right - 1090.0f;            /* the status cluster is anchored to the right edge */
 	Poly p; chamfer_poly(p, g.X(r.x), g.Y(r.y), g.L(r.w), g.L(r.h), 0, g.L(14), 0, 0);
 	fill_poly(g.c, p, VGrad { g.Y(r.y), g.Y(r.y + r.h), Rgba { 14, 15, 18, 0.93f }, Rgba { 8, 9, 11, 0.95f } });
-	g.ln(0, r.y + 0.5f, DW, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
+	g.ln(left, r.y + 0.5f, right, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
 
 	/* small emblem + wordmark */
 	draw_image(g.c, g.a.compass, g.X(10), g.Y(y + 4), g.L(20), g.L(20),
@@ -951,11 +961,16 @@ static inline void draw_wallpaper(Ctx &g)
 	Canvas &c = g.c;
 	Image const &w = g.a.wall;
 	if (!w.rgba) { for (int i = 0; i < c.w * c.h; ++i) c.px[i] = 0x10161c; return; }
-	/* cover-fit with the design-space centre preserved */
+	/* cover-fit over the whole canvas, centred. The UI uses the letterboxed design
+	 * mapping (g.k = min scale); sampling the wallpaper through that mapping left the
+	 * pillarbox margins on screens wider than 3:2 (16:9, 16:10) to the edge clamp of
+	 * the sampler, which drew smeared stripes. At exactly 3:2 both mappings agree. */
+	float const kc  = maxf(float(c.w) / DW, float(c.h) / DH);
+	float const oxc = (float(c.w) - DW * kc) * 0.5f, oyc = (float(c.h) - DH * kc) * 0.5f;
 	for (int y = 0; y < c.h; ++y) {
-		float const v = (float(y) - g.oy) / g.k * float(w.h) / DH;
+		float const v = (float(y) - oyc) / kc * float(w.h) / DH;
 		for (int x = 0; x < c.w; ++x) {
-			float const u = (float(x) - g.ox) / g.k * float(w.w) / DW;
+			float const u = (float(x) - oxc) / kc * float(w.w) / DW;
 			Rgba const s = sample(w, u, v);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}
@@ -1021,7 +1036,8 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 	c.ink = &st.ink; c.inactive = false;
 	Ctx g = make_ctx(c, f, a);
 	/* the right group: the navigation rail and the Agents & Workers pane slide out to the edge
-	 * together; the rail stays at the edge so the pane can be brought back with its Agents tile */
+	 * together and both leave the screen; only the slim bar stays, and it (or Meta+A) brings
+	 * both back */
 	{
 		float const sh = st.right.shown();
 		float const pane_w = st.right.thickness;
@@ -1046,7 +1062,9 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 		for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i] = none; hits.app_play[i] = none; }
 		hits.app_play_n = 0;
 
-		float const rdx = (1.0f - sh) * (pane_w - slim);        /* rail: ends docked beside the slim bar */
+		/* rail: slides past the screen edge (its left edge is at x 1082, so pane + rail + margin
+		 * clears it); drawing is clipped to the canvas, and its hit boxes leave the screen too */
+		float const rdx = (1.0f - sh) * (pane_w + st.right_rail + 12.0f);
 		Ctx gr = g; gr.ox += g.L(rdx);
 		draw_rail(gr, st, hits);
 		for (int i = 0; i < 6; ++i) hits.rail[i].x += rdx;

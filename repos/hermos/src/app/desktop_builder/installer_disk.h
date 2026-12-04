@@ -622,6 +622,75 @@ static inline bool find_partition(Io &io, char const *name, PartInfo &out)
 	return true;
 }
 
+/*
+ * What is on a disk already, so the installer can say what it would erase:
+ * the number of partitions (GPT, or else a classic MBR) and the names of the
+ * first GPT partitions ("EFI system partition, ubuntu, ..."; MBR has no names).
+ * Returns false only when the disk could not be read.
+ */
+struct Existing
+{
+	enum Table { NONE, GPT, MBR } table = NONE;
+	unsigned count = 0;
+	char     names[64] { };    /* ASCII, comma separated, truncated with "..." */
+};
+
+static inline bool existing_partitions(Io &io, Existing &out)
+{
+	static uint8_t sec[SECTOR];
+	static uint8_t entries[128 * 128];
+	out = Existing();
+	if (!io.read(io.ctx, SECTOR, sec, SECTOR)) return false;
+	static char const sig[8] = { 'E','F','I',' ','P','A','R','T' };
+	if (same(sec, sig, 8) && get32(sec + 12) == 92) {
+		uint32_t const n = get32(sec + 80), esz = get32(sec + 84);
+		if (esz == 128 && n > 0 && n <= 128
+		 && io.read(io.ctx, get64(sec + 72) * SECTOR, entries, (size_t)n * esz)) {
+			out.table = Existing::GPT;
+			size_t pos = 0;
+			bool   full = false;               /* names no longer fit: ", ..." written */
+			for (uint32_t i = 0; i < n; ++i) {
+				uint8_t const *e = entries + i * 128;
+				bool used = false; for (int k = 0; k < 16; ++k) if (e[k]) used = true;
+				if (!used) continue;
+				out.count++;
+				/* append the name (UTF-16LE -> ASCII, non-ASCII as '?') */
+				char name[37]; int len = 0;
+				for (int k = 0; k < 36; ++k) {
+					uint16_t const c = (uint16_t)(e[56 + 2 * k] | (e[57 + 2 * k] << 8));
+					if (!c) break;
+					name[len++] = (c >= 32 && c < 127) ? (char)c : '?';
+				}
+				name[len] = 0;
+				if (!len || full) continue;
+				size_t const need = (pos ? 2 : 0) + (size_t)len;
+				/* keep room for ", ..." (5) and the terminating zero */
+				if (pos + need + 6 > sizeof(out.names)) {
+					char const *more = pos ? ", ..." : "...";
+					for (int k = 0; more[k]; ++k) out.names[pos++] = more[k];
+					out.names[pos] = 0;
+					full = true;
+					continue;
+				}
+				if (pos) { out.names[pos++] = ','; out.names[pos++] = ' '; }
+				for (int k = 0; k < len; ++k) out.names[pos++] = name[k];
+				out.names[pos] = 0;
+			}
+			return true;
+		}
+	}
+	/* no GPT: a classic MBR with partition entries? */
+	if (!io.read(io.ctx, 0, sec, SECTOR)) return false;
+	if (sec[510] == 0x55 && sec[511] == 0xaa) {
+		for (int i = 0; i < 4; ++i) {
+			uint8_t const *p = sec + 446 + 16 * i;
+			if (p[4] != 0 && p[4] != 0xee && get32(p + 12) != 0) out.count++;
+		}
+		if (out.count) out.table = Existing::MBR;
+	}
+	return true;
+}
+
 } /* namespace Installer */
 
 #endif /* _HERMOS_INSTALLER_DISK_H_ */
