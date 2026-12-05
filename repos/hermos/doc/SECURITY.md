@@ -76,6 +76,36 @@ or AI can draw over. It shows exactly what will happen (the action, the cell, it
 involved) and takes the key touch. An approval is a **capability grant**, scoped to that action and
 revoked afterwards. Every approval and denial is written to an audit log.
 
+## 5a. Permission check when a cell is created
+
+Every new cell triggers a permission check, shown by the approval cell (section 5), before it gets any
+capability. This applies to cells the user installs, cells Hermes or Shiro generates, and cells that
+arrive with an update.
+
+The prompt shows, from the cell's manifest (Capability Broker):
+
+* who made it (user, Hermes/Shiro, signed package) and whether its manifest validated;
+* every capability it asks for, in plain words: network, files (which), devices (camera, microphone,
+  USB), AI access (local / cloud), other cells it wants to talk to;
+* the proposed security level and its RAM/caps budget.
+
+The user can grant or deny **each permission separately**, change the level, or refuse the cell. A cell
+starts only with what was granted; anything denied is simply not routed. A cell that cannot work without
+a denied permission says so instead of failing silently.
+
+Rules:
+
+1. **Nothing before the check.** No cell runs before its permissions are granted; denying all means it
+   is not started.
+2. **New permission, new check.** If an update or a running cell asks for more than was granted, the
+   check appears again, showing only what is new. Removing permissions never needs a check.
+3. **AI-made cells are checked like any other**, and are proposed at least at Medium until reviewed.
+4. **No prompt floods.** One-task worker cells (section 3, rule 4) are not checked one by one: they may
+   only use profiles from the Director's allowlist (D-019), and the user's approval of the task covers
+   the workers it spawns at that level. A worker that needs anything outside its profile triggers a check.
+5. **Reviewable later.** Settings lists every cell with its granted permissions and level; any
+   permission can be revoked there at any time.
+
 ## 6. Recovery
 
 Losing the key, a dead laptop or a TPM reset must never lock the owner out for good:
@@ -98,6 +128,7 @@ Losing the key, a dead laptop or a TPM reset must never lock the owner out for g
 | AI level rules, high-water mark | TO DO |
 | Worker ends itself after its job; budget timeout; result carries level | TO DO |
 | Approval cell, audit log | TO DO |
+| Permission check on cell creation (per-permission grant, re-check on new permissions) | TO DO |
 | FIDO2 security key | TO DO |
 | Per-cell encryption keys | TO DO |
 | TPM disk unlock | TO DO (needs a TPM driver) |
@@ -107,5 +138,5 @@ Losing the key, a dead laptop or a TPM reset must never lock the owner out for g
 ## 8. Order of work (proposal)
 
 Level field in cell manifests + system floors -> level marks drawn by the compositor -> approval cell
-(confirm with keyboard first, key touch later) -> worker self-end + parent budget -> AI level rules in
+(confirm with keyboard first, key touch later) -> permission check on cell creation -> worker self-end + parent budget -> AI level rules in
 MyKee/Hermes -> FIDO2 key -> per-cell keys on tresor -> recovery -> TPM.
