@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HermOS permission check</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.oct{clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% calc(100% - 28px),calc(100% - 28px) 100%,28px 100%,0 calc(100% - 28px),0 28px)}
+.octi{clip-path:polygon(27px 0,calc(100% - 27px) 0,100% 27px,100% calc(100% - 27px),calc(100% - 27px) 100%,27px 100%,0 calc(100% - 27px),0 27px)}
+.wall{background:url(/_blob/1dee727d8d5f5eaa97f74568bd676c1b) center/cover}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #FFB061;outline-offset:2px}
+a{color:#FFB061}a:hover{color:#FFD2A0}
+</style>
+</helmet>
+<div class="wall" style="width:1536px;height:1024px;position:relative;overflow:hidden;color:#F2F3F5">
+<div style="position:absolute;inset:0;background:rgba(6,7,10,0.62)"></div>
+
+<div style="position:absolute;left:24px;bottom:44px;padding:8px 14px;border:1px dashed rgba(255,176,97,0.7);border-radius:6px;background:rgba(10,11,14,0.8);font-size:13px;font-weight:600;letter-spacing:0.08em;color:#FFB061">DESIGN MOCKUP — NOT A SCREENSHOT · SECURITY.md §5a</div>
+
+<div style="position:absolute;left:388px;top:48px;width:760px;filter:drop-shadow(0 0 18px rgba(255,138,31,0.45))">
+<div class="oct" style="background:{{rim}};padding:2px">
+<div class="octi" style="background:#121418;display:flex;flex-direction:column">
+
+<div style="height:52px;display:flex;align-items:center;gap:12px;padding:0 34px;background:repeating-linear-gradient(45deg,#1c1f24 0 2px,#15171b 2px 4px);border-bottom:1px solid #2a2d33">
+<img src="/_blob/56867ef941000dd824c59a3b2b21ebca" alt="" style="width:26px;height:26px">
+<span style="font-size:15px;font-weight:600">Approval</span>
+<span style="font-size:13px;color:#A9AEB6">· trusted system cell</span>
+<div style="flex-grow:1"></div>
+<span style="display:flex;gap:5px" aria-label="Approval cell level: High"><i style="width:8px;height:8px;border-radius:50%;background:#FF8A1F"></i><i style="width:8px;height:8px;border-radius:50%;background:#FF8A1F"></i><i style="width:8px;height:8px;border-radius:50%;background:#FF8A1F"></i></span>
+</div>
+
+<div style="padding:26px 44px 30px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;gap:18px;align-items:center">
+<div class="oct" style="width:64px;height:64px;flex-shrink:0;background:#22252b;display:flex;align-items:center;justify-content:center">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFB061" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-size:26px;font-weight:700">“Photo Organizer” wants to start</h1>
+<div style="font-size:14px;color:#C3C7CE">Made by <b style="color:#F2F3F5">Shiro (AI-generated)</b> · manifest checked by the Capability Broker <span style="color:#7BD88F">✓ valid</span></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#A9AEB6">SECURITY LEVEL</div>
+<div style="display:flex;gap:10px">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="3">
+<button disabled="{{lv.disabled}}" aria-pressed="{{lv.on}}" onClick="{{lv.pick}}" style="{{lv.style}}">{{lv.label}}</button>
+</sc-for>
+</div>
+<div style="font-size:13px;color:#A9AEB6">AI-made cells start at Medium or higher until you have reviewed them.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#A9AEB6">IT ASKS FOR · GRANT EACH ONE SEPARATELY</div>
+<div style="display:flex;flex-direction:column;border:1px solid #2a2d33;border-radius:10px;overflow:hidden">
+<sc-for list="{{perms}}" as="p" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid #22252b;background:#16181c">
+<div style="flex-grow:1;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:500">{{p.title}}</span>
+<span style="font-size:13px;color:#A9AEB6">{{p.why}}</span>
+</div>
+<button aria-pressed="{{p.on}}" aria-label="{{p.aria}}" onClick="{{p.flip}}" style="{{p.track}}"><span style="{{p.knob}}"></span></button>
+<span style="width:58px;font-size:13px;font-weight:600;color:{{p.stateColor}}">{{p.state}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;gap:24px;font-size:13px;color:#C3C7CE">
+<span>Budget: <b style="color:#F2F3F5">256 MB RAM · 300 caps</b></span>
+<span>Denied permissions are simply not routed to the cell.</span>
+</div>
+
+<div style="display:flex;gap:12px;align-items:center">
+<button style="height:48px;padding:0 22px;border-radius:10px;border:1px solid #3a3e45;background:#1a1c20;color:#F2F3F5;font-size:15px;font-weight:600">Refuse cell</button>
+<div style="flex-grow:1"></div>
+<span style="font-size:13px;color:#A9AEB6">{{summary}}</span>
+<button style="height:48px;padding:0 22px;border-radius:10px;border:none;background:#FF8A1F;color:#16110A;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16110A" stroke-width="1.8" aria-hidden="true"><rect x="7" y="2" width="10" height="14" rx="3"/><circle cx="12" cy="9" r="2"/><path d="M10 16v4h4v-4"/></svg>
+Start · touch your key</button>
+</div>
+</div>
+
+<div style="padding:12px 44px;border-top:1px solid #2a2d33;font-size:12px;color:#A9AEB6;background:#101215">Shown in the reserved approval area — apps and AI cannot draw here. Every grant and refusal goes to the audit log; you can revoke any permission later in Settings.</div>
+</div>
+</div>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:28px;background:rgba(10,11,14,0.92);display:flex;align-items:center;padding:0 14px;gap:8px;font-size:12px;color:#C3C7CE">
+<img src="/_blob/56867ef941000dd824c59a3b2b21ebca" alt="" style="width:16px;height:16px">HermOS
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rim":{"editor":"color","default":"#FF8A1F","options":["#FF8A1F","#8A8F98"]},"$preview":{"width":1536,"height":1024}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { level: 'Medium', on: { read: true, write: false, net: false, cam: false, ai: true, cloud: false, files: true } };
+  }
+  renderVals() {
+    const s = this.state;
+    const P = [
+      ['read', 'Files: read your Pictures folder', 'To find and sort your photos'],
+      ['write', 'Files: change your Pictures folder', 'To move photos into albums'],
+      ['files', 'Talk to the Files cell', 'To open a photo where it lives'],
+      ['ai', 'AI: local Shiro Brain', 'To recognise what is in a photo, on this machine'],
+      ['cloud', 'AI: cloud model', 'Medium level: asks again each session'],
+      ['net', 'Network', 'To download a better recognition model'],
+      ['cam', 'Camera', 'To take new photos']
+    ];
+    const perms = P.map(([k, title, why]) => {
+      const on = !!s.on[k];
+      return {
+        title, why, on, aria: (on ? 'Deny: ' : 'Grant: ') + title,
+        state: on ? 'Granted' : 'Denied', stateColor: on ? '#FFB061' : '#A9AEB6',
+        track: 'width:46px;height:26px;border-radius:13px;border:none;padding:3px;display:flex;justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? '#FF8A1F' : '#3a3e45'),
+        knob: 'width:20px;height:20px;border-radius:50%;background:' + (on ? '#16110A' : '#C3C7CE'),
+        flip: () => this.setState({ on: { ...s.on, [k]: !on } })
+      };
+    });
+    const levels = ['Low', 'Medium', 'High'].map((l, i) => {
+      const sel = s.level === l, dis = l === 'Low';
+      return {
+        label: '•'.repeat(i + 1) + '  ' + l, on: sel, disabled: dis,
+        pick: () => this.setState({ level: l }),
+        style: 'height:44px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:600;' +
+          (sel ? 'border:1px solid #FF8A1F;background:rgba(255,138,31,0.16);color:#FFD2A0' :
+           dis ? 'border:1px solid #2a2d33;background:#15171a;color:#6E737B;cursor:not-allowed' :
+                 'border:1px solid #3a3e45;background:#1a1c20;color:#F2F3F5')
+      };
+    });
+    const n = perms.filter((p) => p.on).length;
+    return { perms, levels, rim: this.props.rim ?? '#FF8A1F', summary: n + ' of ' + perms.length + ' granted · level ' + s.level };
+  }
+}
+</script>
+</body>
+</html>
