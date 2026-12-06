@@ -157,10 +157,13 @@ jobs:
             mkdir -p contrib/cache
             for u in "https://github.com/madler/zlib/releases/download/v$ver/zlib-$ver.tar.xz" \
                      "https://zlib.net/fossils/zlib-$ver.tar.xz"; do
-              curl -fsSL -o "contrib/cache/${sha}_zlib-$ver.tar.xz" "$u" \
-                && echo "$sha  contrib/cache/${sha}_zlib-$ver.tar.xz" | sha256sum -c - && break
+              echo "fetch $u" >> "$RUNNER_TEMP/log/port-zlib.log"
+              curl -fsSL -o "contrib/cache/${sha}_zlib-$ver.tar.xz" "$u" >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1 \
+                && echo "$sha  contrib/cache/${sha}_zlib-$ver.tar.xz" | sha256sum -c - >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1 && break
               rm -f "contrib/cache/${sha}_zlib-$ver.tar.xz"
             done
+            # the failed wget left an empty archive in the port directory: start that port afresh
+            rm -rf contrib/zlib-*
             if tool/ports/prepare_port zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1; then
               echo "port zlib ok (from the GitHub release)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
               failed=$(echo " $failed " | sed 's/ zlib / /')
