@@ -62,20 +62,41 @@ jobs:
             autoconf2.69 autogen yasm xsltproc rpcsvc-proto acpica-tools perl gnupg ninja-build cmake qemu-utils >> "$RUNNER_TEMP/log/apt.log" 2>&1 \
             || { echo "apt-get install failed" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; tail -30 "$RUNNER_TEMP/log/apt.log"; exit 1; }
 
+      - name: Genode source cache (restore)
+        id: genode_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/genode-src.tar
+          key: genode-src-${{ env.GENODE_TAG }}-v1
+
       - name: Genode source (tag ${{ env.GENODE_TAG }})
         run: |
           cd "$RUNNER_TEMP"
-          ok=0
-          for i in 1 2 3 4 5; do
-            rm -rf genode
-            git clone --depth 1 --branch "$GENODE_TAG" https://codeberg.org/genodelabs/genode.git genode \
-              >> "$RUNNER_TEMP/log/clone.log" 2>&1 && { ok=1; break; }
-            echo "clone attempt $i failed" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; sleep 30
-          done
-          [ $ok = 1 ] || { echo "Genode clone from Codeberg failed 5 times" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1; }
+          if [ -f genode-src.tar ]; then
+            tar xf genode-src.tar
+            echo "genode source from the cache" >> "$RUNNER_TEMP/log/STATUS.txt"
+          else
+            ok=0
+            for i in 1 2 3 4 5 6 7 8; do
+              rm -rf genode
+              git clone --depth 1 --branch "$GENODE_TAG" https://codeberg.org/genodelabs/genode.git genode \
+                >> "$RUNNER_TEMP/log/clone.log" 2>&1 && { ok=1; break; }
+              echo "clone attempt $i failed ($(tail -1 "$RUNNER_TEMP/log/clone.log"))" >> "$RUNNER_TEMP/log/STATUS.txt"
+              sleep $((i * 30))
+            done
+            [ $ok = 1 ] || { echo "Genode clone from Codeberg failed 8 times" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1; }
+            tar cf genode-src.tar genode
+          fi
           git -C genode log -1 --format='genode %H %cd' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           ln -s "$GITHUB_WORKSPACE/repos/hermos" genode/repos/hermos
           echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
+
+      - name: Genode source cache (save)
+        if: steps.genode_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/genode-src.tar
+          key: genode-src-${{ env.GENODE_TAG }}-v1
 
       - name: Tool chain version
         run: |
