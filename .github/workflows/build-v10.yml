@@ -52,19 +52,27 @@ jobs:
 
       - name: Host packages
         run: |
-          sudo apt-get update -q
+          for i in 1 2 3; do sudo apt-get update -q >> "$RUNNER_TEMP/log/apt.log" 2>&1 && break; sleep 20; done
+          echo "host packages" >> "$RUNNER_TEMP/log/STATUS.txt"
           sudo apt-get install -y -q make gcc g++ libxml2-utils git expect tcl byacc bison flex gawk \
             autoconf automake libtool gperf texinfo libgmp-dev libmpfr-dev libmpc-dev \
             xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools e2fsprogs gdisk parted fdisk \
             xz-utils wget curl unzip patch subversion rsync bc python3 python3-pip cpio file \
             libelf-dev libssl-dev zlib1g-dev pkg-config libncurses-dev libexpat1-dev \
-            autoconf2.69 autogen yasm xsltproc rpcsvc-proto acpica-tools perl gnupg ninja-build cmake qemu-utils
+            autoconf2.69 autogen yasm xsltproc rpcsvc-proto acpica-tools perl gnupg ninja-build cmake qemu-utils >> "$RUNNER_TEMP/log/apt.log" 2>&1 \
+            || { echo "apt-get install failed" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; tail -30 "$RUNNER_TEMP/log/apt.log"; exit 1; }
 
       - name: Genode source (tag ${{ env.GENODE_TAG }})
         run: |
           cd "$RUNNER_TEMP"
-          git clone --depth 1 --branch "$GENODE_TAG" https://codeberg.org/genodelabs/genode.git genode \
-            || git clone --depth 1 --branch "$GENODE_TAG" https://github.com/genodelabs/genode.git genode
+          ok=0
+          for i in 1 2 3 4 5; do
+            rm -rf genode
+            git clone --depth 1 --branch "$GENODE_TAG" https://codeberg.org/genodelabs/genode.git genode \
+              >> "$RUNNER_TEMP/log/clone.log" 2>&1 && { ok=1; break; }
+            echo "clone attempt $i failed" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; sleep 30
+          done
+          [ $ok = 1 ] || { echo "Genode clone from Codeberg failed 5 times" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1; }
           git -C genode log -1 --format='genode %H %cd' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           ln -s "$GITHUB_WORKSPACE/repos/hermos" genode/repos/hermos
           echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
