@@ -256,7 +256,13 @@ jobs:
           rel="$GITHUB_WORKSPACE/release/V10-beta"
           ls -l "$rel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           work="$RUNNER_TEMP/isobranch"; rm -rf "$work"; mkdir -p "$work"; cd "$work"
-          git init -q -b iso/V10-beta
+          # never overwrite an ISO someone else (e.g. the laptop) pushed: use iso/V10-beta-ci then
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          target=iso/V10-beta
+          if git ls-remote --exit-code "$url" refs/heads/iso/V10-beta >/dev/null 2>&1; then target=iso/V10-beta-ci; fi
+          git init -q -b "$target"
+          git config user.name  "HermOS CI"
+          git config user.email "ci@users.noreply.github.com"
           mkdir dist
           iso=$(cd "$rel" && ls HermOS-V10-beta*.iso | head -1)
           size=$(stat -c %s "$rel/$iso")
@@ -272,12 +278,8 @@ jobs:
           printf 'HermOS V10 Beta ISO, built by CI from %s.\nNOT boot-tested by a person yet.\n' "$GITHUB_SHA" > README.md
           git add -A
           git commit -q -m "HermOS V10 Beta ISO (CI build of $GITHUB_SHA)"
-          # never overwrite an ISO someone else (e.g. the laptop) pushed: use iso/V10-beta-ci then
-          target=iso/V10-beta
-          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code "$url" refs/heads/iso/V10-beta >/dev/null 2>&1; then target=iso/V10-beta-ci; fi
-          git branch -m "$target"
-          git push -f "$url" "$target"
+          git push -f "$url" "$target" 2>&1 | tail -5 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          git ls-remote --exit-code "$url" "refs/heads/$target" >/dev/null
           echo "pushed $target" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
       - name: Push the logs to ci/v10-log
