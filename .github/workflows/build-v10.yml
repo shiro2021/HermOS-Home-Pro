@@ -1,0 +1,177 @@
+#
+# Build the HermOS V10 Beta ISO (with the Shiro Brain) on a GitHub runner and
+# push it to branch iso/V10-beta. Logs of every run go to branch ci/v10-log,
+# so the result can be read with plain git.
+#
+# Runs on a push to branch ci/build-v10, or by hand (workflow_dispatch).
+# Build recipe: repos/hermos/doc/BUILD.md and tools/build-hermos-v9-beta.sh.
+#
+name: Build HermOS V10 Beta ISO
+
+on:
+  push:
+    branches: [ ci/build-v10 ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-v10
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      GENODE_TAG: "26.08"
+      HERMOS_HARDWARE_CELL: "1"
+      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Check out HermOS
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Start the log
+        run: |
+          mkdir -p "$RUNNER_TEMP/log"
+          echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}, commit ${GITHUB_SHA}, started $(date -u +%FT%TZ)" > "$RUNNER_TEMP/log/STATUS.txt"
+
+      - name: Host packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q make gcc g++ libxml2-utils git expect tcl byacc bison flex gawk \
+            autoconf automake libtool gperf texinfo libgmp-dev libmpfr-dev libmpc-dev \
+            xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools e2fsprogs gdisk parted fdisk \
+            xz-utils wget curl unzip patch subversion rsync bc python3 python3-pip cpio file \
+            libelf-dev libssl-dev zlib1g-dev pkg-config gnupg ninja-build cmake qemu-utils
+
+      - name: Genode source (tag ${{ env.GENODE_TAG }})
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone --depth 1 --branch "$GENODE_TAG" https://codeberg.org/genodelabs/genode.git genode \
+            || git clone --depth 1 --branch "$GENODE_TAG" https://github.com/genodelabs/genode.git genode
+          git -C genode log -1 --format='genode %H %cd' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          ln -s "$GITHUB_WORKSPACE/repos/hermos" genode/repos/hermos
+          echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
+
+      - name: Genode tool chain
+        run: |
+          tc=$(sed -n 's/^TOOL_CHAIN_VERSION *= *//p' "$GENODE/tool/tool_chain")
+          echo "tool chain $tc" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          if wget -q -O tc.tar.xz "https://sourceforge.net/projects/genode/files/genode-toolchain/$tc/genode-toolchain-$tc-x86_64.tar.xz/download" \
+             && xz -t tc.tar.xz; then
+            sudo tar xPf tc.tar.xz
+          else
+            echo "no prebuilt tool chain $tc: building it" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            sudo "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc)
+          fi
+          sudo ln -snf "$tc" /usr/local/genode/tool/current
+          /usr/local/genode/tool/current/bin/genode-x86-gcc --version | head -1 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+
+      - name: Build directory
+        run: |
+          cd "$GENODE"
+          tool/create_builddir x86_64
+          conf=build/x86_64/etc/build.conf
+          sed -i '/^REPOSITORIES/d' "$conf"
+          for r in base-nova base os demo hermos libports ports gems pc dde_linux dde_ipxe; do
+            echo "REPOSITORIES += \$(GENODE_DIR)/repos/$r" >> "$conf"
+          done
+          echo "MAKE += -j$(nproc)" >> "$conf"
+          cat "$conf" > "$RUNNER_TEMP/log/build.conf"
+
+      - name: Ports
+        run: |
+          cd "$GENODE"
+          tool/ports/prepare_port -j4 curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
+            bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe acpica llama \
+            2>&1 | tail -50 | tee "$RUNNER_TEMP/log/ports.log"
+
+      - name: Shiro Brain model
+        run: |
+          git fetch -q origin model/shiro-mini
+          git show origin/model/shiro-mini:model/shiro-mini.gguf > "$RUNNER_TEMP/shiro-mini.gguf"
+          echo "01c1d94b99c17acdda7d561b6bd0c91e33b1d3721ce089454269127f0f7957a2  $RUNNER_TEMP/shiro-mini.gguf" | sha256sum -c -
+          echo "HERMOS_BRAIN_MODEL=$RUNNER_TEMP/shiro-mini.gguf" >> "$GITHUB_ENV"
+
+      - name: Build the ISO (missing ports are prepared and the build retried)
+        run: |
+          set +e
+          export HERMOS_GENODE_DIR="$GENODE"
+          for attempt in 1 2 3; do
+            rm -rf "$GITHUB_WORKSPACE/release/V10-beta"
+            tools/build-hermos-v9-beta.sh > "$RUNNER_TEMP/log/build-attempt-$attempt.log" 2>&1
+            rc=$?
+            mkdir -p "$RUNNER_TEMP/log/attempt-$attempt"
+            cp "$GITHUB_WORKSPACE"/release/V10-beta.logs/build-*.log "$GITHUB_WORKSPACE"/release/V10-beta/build-*.log \
+               "$RUNNER_TEMP/log/attempt-$attempt/" 2>/dev/null
+            rm -rf "$GITHUB_WORKSPACE/release/V10-beta.logs"
+            [ $rc -eq 0 ] && break
+            missing=$(cat "$RUNNER_TEMP/log/build-attempt-$attempt.log" "$RUNNER_TEMP/log/attempt-$attempt"/*.log 2>/dev/null \
+                      | sed -n 's|.*tool/ports/prepare_port ||p' | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ')
+            echo "attempt $attempt failed (rc $rc); missing ports: ${missing:-none found}" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            [ -z "$missing" ] && break
+            (cd "$GENODE" && tool/ports/prepare_port -j4 $missing) >> "$RUNNER_TEMP/log/ports.log" 2>&1
+          done
+          echo "build rc $rc" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          exit $rc
+
+      - name: Boot smoke test (serial log, 4 minutes, no KVM needed)
+        if: success()
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -q qemu-system-x86 ovmf
+          iso=$(ls release/V10-beta/HermOS-V10-beta*.iso | head -1)
+          timeout 240 qemu-system-x86_64 -machine q35 -m 4096 -smp 2 -cpu max \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot || true
+          tail -60 "$RUNNER_TEMP/log/serial-boot.log" || true
+
+      - name: Push the ISO to iso/V10-beta
+        if: success()
+        run: |
+          set -e
+          git config user.name  "HermOS CI"
+          git config user.email "ci@users.noreply.github.com"
+          rel="$GITHUB_WORKSPACE/release/V10-beta"
+          ls -l "$rel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          work="$RUNNER_TEMP/isobranch"; rm -rf "$work"; mkdir -p "$work"; cd "$work"
+          git init -q -b iso/V10-beta
+          mkdir dist
+          iso=$(cd "$rel" && ls HermOS-V10-beta*.iso | head -1)
+          size=$(stat -c %s "$rel/$iso")
+          if [ "$size" -gt 95000000 ]; then
+            split -b 90M -d "$rel/$iso" "dist/$iso.part"
+            echo "Join with: cat $iso.part* > $iso   (then: sha256sum -c SHA256SUMS)" > dist/JOIN.txt
+          else
+            cp "$rel/$iso" dist/
+          fi
+          cp "$rel/SHA256SUMS" "$rel/BUILD-INFO.txt" dist/
+          echo "genode: $(git -C "$GENODE" rev-parse HEAD) (tag $GENODE_TAG)" >> dist/BUILD-INFO.txt
+          echo "built by GitHub Actions run $GITHUB_RUN_ID; hardware cell: on" >> dist/BUILD-INFO.txt
+          printf 'HermOS V10 Beta ISO, built by CI from %s.\nNOT boot-tested by a person yet.\n' "$GITHUB_SHA" > README.md
+          git add -A
+          git commit -q -m "HermOS V10 Beta ISO (CI build of $GITHUB_SHA)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" iso/V10-beta
+          echo "pushed iso/V10-beta" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+
+      - name: Push the logs to ci/v10-log
+        if: always()
+        run: |
+          echo "finished $(date -u +%FT%TZ), job status: ${{ job.status }}" >> "$RUNNER_TEMP/log/STATUS.txt"
+          df -h / >> "$RUNNER_TEMP/log/STATUS.txt" || true
+          cd "$RUNNER_TEMP/log"
+          for f in $(find . -name "*.log"); do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 4000000 ] && tail -c 4000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
+          git init -q -b ci/v10-log
+          git config user.name  "HermOS CI"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "V10 build log, run $GITHUB_RUN_ID (${{ job.status }})"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/v10-log

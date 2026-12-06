@@ -24,6 +24,8 @@ brain_opt=""
 # look-only build: all disks read-only, installer refuses (default: live + installer)
 [[ ${HERMOS_NO_INSTALL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-allow-install no"
 [[ ${HERMOS_HARDWARE_CELL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-hardware-cell yes"
+# extra run-tool options, e.g. --depot-auto-update (CI builds missing depot archives itself)
+[[ -n ${HERMOS_RUN_OPT_EXTRA:-} ]] && brain_opt="$brain_opt $HERMOS_RUN_OPT_EXTRA"
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")
 
 echo "== 1/3 system disk image"

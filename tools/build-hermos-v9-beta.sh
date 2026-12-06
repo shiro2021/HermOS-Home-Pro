@@ -50,7 +50,8 @@ grep -q '"HermOS V10 Beta (Genode 26.08)"' "$repo/repos/hermos/src/app/desktop_b
 }
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/hermos-$ver.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+# keep the build logs next to OUTDIR when the build fails
+trap 'if [[ ! -e $out/SHA256SUMS ]]; then mkdir -p "$out.logs"; cp "$work"/build-*.log "$out.logs/" 2>/dev/null; fi; rm -rf "$work"' EXIT
 
 "$here/build-hermos-v5.sh" "$work"
 
