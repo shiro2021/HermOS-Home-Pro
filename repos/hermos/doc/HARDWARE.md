@@ -14,6 +14,24 @@ The first system cell recognises the hardware and the network, Bluetooth include
 * Hardware facts are read separately by the System cell and the installer's Computer screen
   (`platform_info`, block info). There is no single inventory and no Bluetooth (BLUETOOTH.md).
 
+## Step 1 in code (2026-12-06): the inventory, NOT TESTED on Genode
+
+* `include/hermos_hw/inventory.h`: classification core (PCI class codes, USB device/interface
+  classes incl. Bluetooth E0/01/01, vendor names, state from evidence: PCI `used` / USB `acquired`
+  = working; a driver exists in HermOS but none holds the device = found; none = no driver).
+  Host test `tools/hardware_test/hardware_test.cc`: 22 checks PASS (QEMU q35 devices, laptop parts,
+  Bluetooth, truncation).
+* `src/app/hermos_hardware`: Genode component; reads ROMs `pci_devices` and `usb_devices`, publishes
+  report `hardware` (one `device` per recognised device + counts) and logs a one-line summary.
+  Syntax-checked against the Genode 26.08 headers with Genode's strict flags
+  (`-Wextra -Weffc++ -Werror -Wsuggest-override -Wconversion`); not compiled with the Genode tool chain.
+* Run script: opt-in `--hermos-hardware-cell yes` (build: `HERMOS_HARDWARE_CELL=1`). The cell runs in
+  the drivers subsystem with only ROM (two device reports), Report and LOG; drivers quota +100 caps,
+  +2 MiB. Without the flag the generated drivers config is byte-identical to before (checked with tclsh).
+  The report reaches the top-level report_rom (`verbose: yes`), so it appears in the boot log.
+* Known limit: "no driver" means "not in this HermOS build" (e.g. Genode has a Wi-Fi driver that
+  HermOS does not include yet).
+
 ## Design
 
 1. **Recognition cell (the brain), no hardware access.** It reads what Genode already reports:

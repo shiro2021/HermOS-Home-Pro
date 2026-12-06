@@ -53,6 +53,11 @@ set hermos_build {
 }
 set brain_model [cmd_arg --hermos-brain-model ""]
 if {$brain_model ne ""} { lappend hermos_build app/shiro_brain lib/llama }
+# Hardware & network cell, step 1: the inventory (doc/HARDWARE.md, D-025). Opt-in until it has
+# booted once: --hermos-hardware-cell yes. It runs inside the drivers subsystem with only two
+# ROMs (the platform and USB device reports), one Report ("hardware") and the log.
+set hardware_cell [expr {[cmd_arg --hermos-hardware-cell no] eq "yes"}]
+if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
 build $hermos_build
 
 set hermos_config {
@@ -442,6 +447,9 @@ if {$ai_url eq ""} {
 }
 set mykee_routes [string trimright "$brain_local_route$ai_cloud_route" ","]
 
+if {$hardware_cell} {
+	set hermos_config [string map {"caps: 3200 | ram: 164M" "caps: 3300 | ram: 166M"} $hermos_config]
+}
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
@@ -463,7 +471,22 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
 set disk_writeable yes
 if {[cmd_arg --hermos-allow-install yes] eq "no"} { set disk_writeable no }
 set drivers_config_fd [open "bin/hermos_drivers.config" "WRONLY CREAT TRUNC"]
-puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable] {
+set hw_policy ""; set hw_child ""
+if {$hardware_cell} {
+	set hw_policy "\n  | + policy | label: hermos_hardware -> pci_devices | report: platform -> devices\n  | + policy | label: hermos_hardware -> usb_devices | report: usb -> devices"
+	set hw_child {
++ start hermos_hardware | caps: 100 | ram: 2M
+  + route
+    + service ROM | label: pci_devices | + child report_rom
+    + service ROM | label: usb_devices | + child report_rom
+    + service Report | label: hardware | + parent
+    + service ROM | + parent
+    + service PD  | + parent
+    + service CPU | + parent
+    + service LOG | + parent
+}
+}
+puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_POLICY@ $hw_policy @HW_CHILD@ $hw_child] {
 config
 + parent-provides
   + service IRQ
@@ -507,13 +530,13 @@ config
   + config
   | + policy | label: pci_decode -> system | report: acpi -> acpi
   | + policy | label: platform -> devices  | report: pci_decode -> devices
-  | + policy | label: usb_hid -> report    | report: usb -> devices
+  | + policy | label: usb_hid -> report    | report: usb -> devices@HW_POLICY@
   + route
     + service LOG | + parent
     + service PD  | + parent
     + service CPU | + parent
     + service ROM | + parent
-
+@HW_CHILD@
 + start pci_decode | caps: 100 | ram: 2M
   + route
     + service Report              | + child report_rom
