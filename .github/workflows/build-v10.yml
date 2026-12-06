@@ -75,8 +75,9 @@ jobs:
           echo "TC=$tc" >> "$GITHUB_ENV"
           sudo mkdir -p /usr/local/genode/tool && sudo chown -R "$USER" /usr/local/genode
 
-      - name: Tool chain cache
-        uses: actions/cache@v4
+      - name: Tool chain cache (restore)
+        id: tc_cache
+        uses: actions/cache/restore@v4
         with:
           path: /usr/local/genode/tool/${{ env.TC }}
           key: genode-toolchain-${{ env.TC }}-x86-c-cxx-v1
@@ -115,6 +116,13 @@ jobs:
           ln -snf "$tc" /usr/local/genode/tool/current
           /usr/local/genode/tool/current/bin/genode-x86-gcc --version | head -1 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
+      - name: Tool chain cache (save, even if a later step fails)
+        if: steps.tc_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /usr/local/genode/tool/${{ env.TC }}
+          key: genode-toolchain-${{ env.TC }}-x86-c-cxx-v1
+
       - name: Build directory
         run: |
           cd "$GENODE"
@@ -130,10 +138,18 @@ jobs:
       - name: Ports
         run: |
           cd "$GENODE"
-          set -o pipefail
-          tool/ports/prepare_port -j4 curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
-            bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe acpica llama \
-            2>&1 | tail -50 | tee "$RUNNER_TEMP/log/ports.log"
+          # one port at a time, so one failure names itself and the others still get prepared
+          failed=""
+          for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
+                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe acpica llama; do
+            if tool/ports/prepare_port "$p" > "$RUNNER_TEMP/log/port-$p.log" 2>&1; then
+              echo "port $p ok" >> "$RUNNER_TEMP/log/ports.log"; rm -f "$RUNNER_TEMP/log/port-$p.log"
+            else
+              echo "port $p FAILED (log: port-$p.log)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
+              failed="$failed $p"
+            fi
+          done
+          [ -z "$failed" ] || { echo "failed ports:$failed"; exit 1; }
 
       - name: Shiro Brain model
         run: |
