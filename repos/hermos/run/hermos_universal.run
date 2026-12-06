@@ -244,7 +244,7 @@ config
         + dir ssl
           + rom | name: ca-bundle.crt | binary: no
       + dir config
-        + inline mykee.conf | : {"routes":[@MYKEE_LOCAL_ROUTE@{"name":"master-proxy","url":"https://api.deepseek.com/chat/completions","model":"deepseek-chat"}]}
+        + inline mykee.conf | : {"routes":[@MYKEE_LOCAL_ROUTE@@MYKEE_CLOUD_ROUTE@]}
       + dir ai
         + rom | name: mykee.key | binary: no
       + dir mykee
@@ -307,8 +307,35 @@ if {$brain_model ne ""} {
 	set brain_child [string map [list @BRAIN_EXTRA_VFS@ [string trimright $brain_extra_vfs "\n"]] $brain_child_text]
 }
 
+#
+# Cloud AI route (D-022: MyKee is optional, the convenient default). One cloud route, after the local one:
+#   HERMOS_MYKEE_URL set -> route "mykee" (model HERMOS_MYKEE_MODEL, default "auto"): the MyKee service
+#   otherwise            -> route "direct" to HERMOS_AI_URL / HERMOS_AI_MODEL, without MyKee
+#                           (default: DeepSeek, as in every build so far)
+# The key file (HERMOS_MYKEE_KEY_FILE) must be the key of the chosen route.
+#
+proc hermos_env {name default} {
+	if {[info exists ::env($name)] && $::env($name) ne ""} { return $::env($name) }
+	return $default
+}
+set ai_url [hermos_env HERMOS_MYKEE_URL ""]
+if {$ai_url ne ""} {
+	set ai_name mykee
+	set ai_model [hermos_env HERMOS_MYKEE_MODEL auto]
+} else {
+	set ai_name direct
+	set ai_url   [hermos_env HERMOS_AI_URL https://api.deepseek.com/chat/completions]
+	set ai_model [hermos_env HERMOS_AI_MODEL deepseek-chat]
+}
+foreach v [list $ai_url $ai_model] {
+	if {[regexp {["\\\s|]} $v]} { puts stderr "error: AI route value '$v' contains a quote, backslash, space or '|'"; exit 1 }
+}
+if {![string match https://* $ai_url]} { puts stderr "error: AI route URL '$ai_url' must start with https://"; exit 1 }
+set ai_cloud_route "{\"name\":\"$ai_name\",\"url\":\"$ai_url\",\"model\":\"$ai_model\"}"
+puts "AI cloud route: $ai_name -> $ai_url (model $ai_model)"
+
 install_config [string map [list @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
-                                 @MYKEE_LOCAL_ROUTE@ $brain_local_route @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]
+                                 @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_CLOUD_ROUTE@ $ai_cloud_route @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]
 
 #
 # drivers subsystem: the interactive driver stack without block/network.

@@ -4,9 +4,10 @@
  * A Genode *libc* component. It is the single backend the AI agent talks to:
  *
  *   * one MyKee key lives at /ai/mykee.key (written by the installer);
- *   * an ordered route list lives at /config/mykee.conf (JSON), each route an
- *     OpenAI-compatible /chat/completions endpoint (master-proxy gateway first,
- *     then fallbacks);
+ *   * an ordered route list lives at /config/mykee.conf (JSON): the local Shiro
+ *     route first (local://shiro), then one OpenAI-compatible /chat/completions
+ *     route, either the MyKee service or a provider used directly (D-022: MyKee
+ *     is optional, set by the build);
  *   * the prompt arrives as the /mykee/mykee_request report (written by
  *     hermes_agent_cpp) and the answer leaves as /mykee/mykee_response;
  *   * a prompt is routed down the list — the first route that returns a usable
