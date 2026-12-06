@@ -45,53 +45,53 @@ anything else reused) in the image and in the release notes.
 8. **Engine updates:** candidate -> verify provenance/integrity -> rollback point -> stage -> test ->
    activate -> keep or roll back (master prompt, section 8).
 
-## AI gateway: MyKee only (D-022, target, not locked)
+## AI gateway: MyKee optional, the convenient default (D-022, target, not locked)
 
-Owner's decision (2026-12-05): **every use of an LLM in HermOS goes through MyKee**, local or remote,
-so that the official HermOS can be funded through MyKee.
+Owner's decision (2026-12-06, replaces the "MyKee only" draft of 2026-12-05): **MyKee is optional.**
+It is the easiest way to use LLMs in HermOS, and that convenience is how it helps fund the official
+HermOS, not a lock-in.
 
 ### Rule
 
-1. **MyKee is the only AI provider.** No cell talks to an LLM directly. A cell that wants AI declares
-   "AI access" in its manifest; the only route that can satisfy it is a session to MyKee.
-2. **Local models too.** Model cells (Shiro Engine) accept sessions only from MyKee; MyKee's
-   `local://` route stays first, so local AI keeps working offline and costs nothing per request.
-3. **Only MyKee reaches AI services on the network.** MyKee gets its own network domain on the
-   `nic_router`; it alone holds the MyKee key and speaks TLS to the AI routes (as today).
-4. **Bring your own key goes through MyKee too** (BYOK route), so users are never forced to pay twice
-   and every request is still counted and metered by MyKee.
-5. **The Capability Broker refuses** a cell whose manifest asks for its own LLM endpoint or bundles an
-   AI key; the permission check (SECURITY.md 5a) shows "AI: via MyKee" for every AI permission.
-6. **Visible, not hidden.** Settings shows which MyKee route answered and what it costs; the master
-   prompt's "observable" rule applies.
+1. **MyKee is the default AI route, never the only one.** A fresh HermOS offers MyKee first (one key,
+   all models), and the user can skip it, remove it or replace it at any time.
+2. **Other routes are allowed:** the user's own provider key used directly (without MyKee), another
+   gateway, or local models only. Settings > AI lists the routes and their order; the user picks.
+3. **Local first in every case.** The local Shiro route works without MyKee, without a key and offline.
+4. **Same security rules on every route.** Cell levels apply whichever route answers (SECURITY.md 3):
+   High never leaves the machine, Medium asks before using a cloud route, Low may use any route.
+5. **Apps may bring their own AI endpoint**, but they must declare it in their manifest; the permission
+   check (SECURITY.md 5a) shows it as "AI: direct to <host>", next to "AI: via MyKee" when MyKee is set
+   up, and the user grants or denies it. AI keys are held only by the AI route cells, never by apps.
+6. **Visible.** Settings shows which route answered each request and, where known, what it cost.
 
-### What this can and cannot enforce (honest limits)
+### What makes MyKee the convenient choice
 
-* **Enforceable by Genode routing:** the AI session (only MyKee provides it), model cells (only MyKee
-  may connect), the key (only MyKee holds it), HermOS's own components (Hermes, Shiro, Forge).
-* **Not fully enforceable technically:** a cell that is granted general network access could call an AI
-  web API itself over HTTPS; `nic_router` filters by IP address, not by host name, and AI services share
-  cloud IPs with everything else. Mitigations: grant network only when needed (permission check), give
-  networked cells a HermOS DNS resolver that refuses known AI API host names, and enforce rule 5 in the
-  Capability Broker and in the HermOS cell store.
-* **Websites stay open:** a person using an AI chat website in the browser is not blocked. The rule is
-  about apps and the OS, not about what people may visit.
-* **Licence:** Genode is licensed under the GNU AGPL v3, and HermOS ships with Genode, so anyone may
-  study, change and redistribute the code, including removing this rule in their own build. Funding
-  therefore rests on the **official HermOS builds, the HermOS name and the MyKee service**, not on a
-  technical lock. (Not legal advice; check the licence position before the first public release.)
+* **One step in the installer:** sign in or paste one MyKee key, or skip.
+* **One key for all models,** with automatic fallback when a provider is down (exists today:
+  MyKee's fallback chain).
+* **One bill and one usage view** instead of one account per AI provider.
+* **Bring your own key inside MyKee too,** for users who already pay a provider but want MyKee's
+  routing, fallback and overview.
+* **Works out of the box:** Hermes, Shiro and every cell that asks for "AI" get MyKee without setup.
+
+Funding comes from people choosing MyKee because it is easier, from the official HermOS builds and the
+HermOS name. Genode is licensed under the GNU AGPL v3 and HermOS ships with it, so the code can be
+forked anyway; a lock would not hold and would cost trust. (Not legal advice; check the licence position
+before the first public release.)
 
 ### State today
 
 | Part | State |
 |---|---|
-| MyKee is the only component holding the AI key and speaking TLS to AI routes | BUILT (run script) |
-| MyKee `local://shiro` route before cloud routes | BUILT |
-| `hermes_agent` reaches AI only through MyKee's report/ROM pair | BUILT |
-| `hermes_agent` and the browser still get a `Nic` session on the same `downlink` domain as MyKee | TO CHANGE: own domains; Hermes keeps only what its status page needs |
-| The "master-proxy" route points straight at `api.deepseek.com` | TO CHANGE: must point at the MyKee service for funding/metering |
-| AI as a Genode session served only by MyKee; model cells accept only MyKee | TO DO |
-| Capability Broker rule 5, DNS resolver for networked cells, Settings cost view | TO DO |
+| MyKee router: route list with fallback chain, local `local://shiro` route first | BUILT |
+| MyKee holds the AI key; `hermes_agent` reaches AI only through MyKee's report/ROM pair | BUILT |
+| The "master-proxy" route points straight at `api.deepseek.com` | TO CHANGE: point at the MyKee service once it exists |
+| Settings > AI (choose, order, remove routes; direct provider keys without MyKee) | TO DO |
+| Installer step: MyKee key or skip | TO DO |
+| Manifest field for an app's own AI endpoint, shown in the permission check | TO DO |
+| Per-request route and cost view | TO DO |
+| `hermes_agent` and the browser share MyKee's `downlink` network domain | TO CHANGE: own domains (security, not funding) |
 
 ## Not now
 
