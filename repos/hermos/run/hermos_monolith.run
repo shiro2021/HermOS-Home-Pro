@@ -269,7 +269,7 @@ config
         + dir ssl
           + rom | name: ca-bundle.crt | binary: no
       + dir config
-        + inline mykee.conf | : {"routes":[@MYKEE_LOCAL_ROUTE@@MYKEE_CLOUD_ROUTE@]}
+        + inline mykee.conf | : {"routes":[@MYKEE_ROUTES@]}
       + dir ai
         + rom | name: mykee.key | binary: no
       + dir mykee
@@ -412,8 +412,8 @@ if {$brain_model ne ""} {
 #
 # Cloud AI route (D-022: MyKee is optional, the convenient default). One cloud route, after the local one:
 #   HERMOS_MYKEE_URL set -> route "mykee" (model HERMOS_MYKEE_MODEL, default "auto"): the MyKee service
-#   otherwise            -> route "direct" to HERMOS_AI_URL / HERMOS_AI_MODEL, without MyKee
-#                           (default: DeepSeek, as in every build so far)
+#   HERMOS_AI_URL set    -> route "direct" to that provider, without MyKee (model HERMOS_AI_MODEL)
+#   neither              -> no cloud route: local AI only (no URL is built in)
 # The key file (HERMOS_MYKEE_KEY_FILE) must be the key of the chosen route.
 #
 proc hermos_env {name default} {
@@ -426,20 +426,26 @@ if {$ai_url ne ""} {
 	set ai_model [hermos_env HERMOS_MYKEE_MODEL auto]
 } else {
 	set ai_name direct
-	set ai_url   [hermos_env HERMOS_AI_URL https://api.deepseek.com/chat/completions]
-	set ai_model [hermos_env HERMOS_AI_MODEL deepseek-chat]
+	set ai_url   [hermos_env HERMOS_AI_URL ""]
+	set ai_model [hermos_env HERMOS_AI_MODEL default]
 }
 foreach v [list $ai_url $ai_model] {
 	if {[regexp {["\\\s|]} $v]} { puts stderr "error: AI route value '$v' contains a quote, backslash, space or '|'"; exit 1 }
 }
-if {![string match https://* $ai_url]} { puts stderr "error: AI route URL '$ai_url' must start with https://"; exit 1 }
-set ai_cloud_route "{\"name\":\"$ai_name\",\"url\":\"$ai_url\",\"model\":\"$ai_model\"}"
-puts "AI cloud route: $ai_name -> $ai_url (model $ai_model)"
+if {$ai_url eq ""} {
+	set ai_cloud_route ""
+	puts "AI cloud route: none (neither HERMOS_MYKEE_URL nor HERMOS_AI_URL is set): local AI only"
+} else {
+	if {![string match https://* $ai_url]} { puts stderr "error: AI route URL '$ai_url' must start with https://"; exit 1 }
+	set ai_cloud_route "{\"name\":\"$ai_name\",\"url\":\"$ai_url\",\"model\":\"$ai_model\"}"
+	puts "AI cloud route: $ai_name -> $ai_url (model $ai_model)"
+}
+set mykee_routes [string trimright "$brain_local_route$ai_cloud_route" ","]
 
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
-                                 @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_CLOUD_ROUTE@ $ai_cloud_route \
+                                 @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]
 
 #

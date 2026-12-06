@@ -264,6 +264,9 @@ namespace {
 	std::string mykee_route(std::vector<Route> const &routes, std::string const &prompt,
 	                        std::string const &key, bool rng_ok)
 	{
+		if (routes.empty())
+			return "error: no AI is set up in this image: no local model and no AI route";
+
 		for (auto const &r : routes) {
 			bool const local = r.url.compare(0, 8, "local://") == 0;
 			if (!local && (key.empty() || !rng_ok)) {

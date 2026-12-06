@@ -86,7 +86,7 @@ before the first public release.)
 |---|---|
 | MyKee router: route list with fallback chain, local `local://shiro` route first | BUILT |
 | MyKee holds the AI key; `hermes_agent` reaches AI only through MyKee's report/ROM pair | BUILT |
-| Cloud route chosen by the build: `HERMOS_MYKEE_URL` = MyKee route; else `HERMOS_AI_URL`/`HERMOS_AI_MODEL` = provider used directly (default DeepSeek). The misleading "master-proxy" name is gone | DONE in the run scripts (V10), route logic checked with tclsh; NOT TESTED on Genode. The MyKee service URL does not exist yet |
+| Cloud route chosen by the build: `HERMOS_MYKEE_URL` = MyKee route; `HERMOS_AI_URL`/`HERMOS_AI_MODEL` = provider used directly; neither = local AI only. No AI URL is built in | DONE in the run scripts (V10), route logic checked with tclsh; NOT TESTED on Genode. The MyKee service URL does not exist yet |
 | Settings > AI (choose, order, remove routes; direct provider keys without MyKee) | TO DO |
 | Installer step: MyKee key or skip | TO DO |
 | Manifest field for an app's own AI endpoint, shown in the permission check | TO DO |

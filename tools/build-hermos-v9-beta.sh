@@ -67,7 +67,8 @@ cp "$work"/build-*.log "$out/"
 	echo "genode tree: $HERMOS_GENODE_DIR ($(git -C "$HERMOS_GENODE_DIR" rev-parse HEAD 2>/dev/null || echo 'not a git tree'))"
 	echo "variant:     $kind ($( [[ $kind == live ]] && echo "live system + installer" || echo "all disks read-only, installer refuses"))"
 	if [[ -n ${HERMOS_MYKEE_URL:-} ]]; then echo "ai route:    mykee $HERMOS_MYKEE_URL (model ${HERMOS_MYKEE_MODEL:-auto})"
-	else echo "ai route:    direct ${HERMOS_AI_URL:-https://api.deepseek.com/chat/completions} (model ${HERMOS_AI_MODEL:-deepseek-chat})"; fi
+	elif [[ -n ${HERMOS_AI_URL:-} ]]; then echo "ai route:    direct $HERMOS_AI_URL (model ${HERMOS_AI_MODEL:-default})"
+	else echo "ai route:    none (local AI only)"; fi
 	echo "brain model: ${HERMOS_BRAIN_MODEL:-none} $( [[ -n ${HERMOS_BRAIN_MODEL:-} ]] && sha256sum "$HERMOS_BRAIN_MODEL" | cut -d' ' -f1)"
 	echo "built:       $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -n)"
 } > "$out/BUILD-INFO.txt"
