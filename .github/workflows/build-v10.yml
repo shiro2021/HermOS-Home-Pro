@@ -70,15 +70,26 @@ jobs:
 
       - name: Genode tool chain
         run: |
+          set -o pipefail
+          L="$RUNNER_TEMP/log/toolchain.log"
           tc=$(sed -n 's/^TOOL_CHAIN_VERSION *= *//p' "$GENODE/tool/tool_chain")
           echo "tool chain $tc" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-          if wget -q -O tc.tar.xz "https://sourceforge.net/projects/genode/files/genode-toolchain/$tc/genode-toolchain-$tc-x86_64.tar.xz/download" \
-             && xz -t tc.tar.xz; then
+          f="genode-toolchain-$tc-x86_64.tar.xz"; ok=0
+          for u in "https://downloads.sourceforge.net/project/genode/genode-toolchain/$tc/$f" \
+                   "https://sourceforge.net/projects/genode/files/genode-toolchain/$tc/$f/download" \
+                   "https://master.dl.sourceforge.net/project/genode/genode-toolchain/$tc/$f?viasf=1"; do
+            echo "try $u" >> "$L"
+            if curl -fL --retry 3 -A "Mozilla/5.0" -o tc.tar.xz "$u" >> "$L" 2>&1 && xz -t tc.tar.xz >> "$L" 2>&1; then ok=1; break; fi
+            file tc.tar.xz >> "$L" 2>&1 || true
+          done
+          if [ $ok = 1 ]; then
+            echo "prebuilt tool chain $tc downloaded" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
             sudo tar xPf tc.tar.xz
           else
-            echo "no prebuilt tool chain $tc: building it" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-            sudo "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc)
+            echo "no prebuilt tool chain $tc: building it (log: toolchain.log)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            (cd "$RUNNER_TEMP" && "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc) SUDO=sudo) >> "$L" 2>&1
           fi
+          ls /usr/local/genode/tool/ >> "$L" 2>&1 || true
           sudo ln -snf "$tc" /usr/local/genode/tool/current
           /usr/local/genode/tool/current/bin/genode-x86-gcc --version | head -1 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
@@ -97,6 +108,7 @@ jobs:
       - name: Ports
         run: |
           cd "$GENODE"
+          set -o pipefail
           tool/ports/prepare_port -j4 curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
             bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe acpica llama \
             2>&1 | tail -50 | tee "$RUNNER_TEMP/log/ports.log"
