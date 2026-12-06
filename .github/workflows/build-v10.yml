@@ -104,9 +104,11 @@ jobs:
           else
             echo "no prebuilt tool chain $tc: building it (log: toolchain.log)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
             # C and C++ only: HermOS needs no Ada, Go or gdb (and the Ada build needs a matching host GNAT)
-            (cd "$RUNNER_TEMP" && "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc) SUDO= \
-               ENABLE_FEATURES="c c++" INSTALL_LOCATION=/usr/local/genode/tool/$tc \
-               BINUTILS_CONFIG_x86="--disable-x86-relax-relocations --disable-gprofng") >> "$L" 2>&1
+            # gprofng (a profiler, not needed) does not link with Ubuntu 24.04's bison:
+            # a config.site turns it off in every binutils configure, bootstrap included
+            echo "enable_gprofng=no" > "$RUNNER_TEMP/config.site"
+            (cd "$RUNNER_TEMP" && CONFIG_SITE="$RUNNER_TEMP/config.site" "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc) SUDO= \
+               ENABLE_FEATURES="c c++" INSTALL_LOCATION=/usr/local/genode/tool/$tc) >> "$L" 2>&1
             echo "tool chain built" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           fi
           ls /usr/local/genode/tool/ >> "$L" 2>&1 || true
