@@ -59,7 +59,7 @@ jobs:
             xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools e2fsprogs gdisk parted fdisk \
             xz-utils wget curl unzip patch subversion rsync bc python3 python3-pip cpio file \
             libelf-dev libssl-dev zlib1g-dev pkg-config libncurses-dev libexpat1-dev \
-            autoconf2.69 autogen yasm xsltproc rpcsvc-proto acpica-tools perl gnupg ninja-build cmake qemu-utils >> "$RUNNER_TEMP/log/apt.log" 2>&1 \
+            autoconf2.69 autogen yasm xsltproc rpcsvc-proto acpica-tools perl gnupg ninja-build cmake qemu-utils e2tools >> "$RUNNER_TEMP/log/apt.log" 2>&1 \
             || { echo "apt-get install failed" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; tail -30 "$RUNNER_TEMP/log/apt.log"; exit 1; }
 
       - name: Genode source cache (restore)
