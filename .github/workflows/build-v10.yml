@@ -105,7 +105,8 @@ jobs:
             echo "no prebuilt tool chain $tc: building it (log: toolchain.log)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
             # C and C++ only: HermOS needs no Ada, Go or gdb (and the Ada build needs a matching host GNAT)
             (cd "$RUNNER_TEMP" && "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc) SUDO= \
-               ENABLE_FEATURES="c c++" INSTALL_LOCATION=/usr/local/genode/tool/$tc) >> "$L" 2>&1
+               ENABLE_FEATURES="c c++" INSTALL_LOCATION=/usr/local/genode/tool/$tc \
+               BINUTILS_CONFIG_x86="--disable-x86-relax-relocations --disable-gprofng") >> "$L" 2>&1
             echo "tool chain built" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           fi
           ls /usr/local/genode/tool/ >> "$L" 2>&1 || true
@@ -197,8 +198,13 @@ jobs:
           printf 'HermOS V10 Beta ISO, built by CI from %s.\nNOT boot-tested by a person yet.\n' "$GITHUB_SHA" > README.md
           git add -A
           git commit -q -m "HermOS V10 Beta ISO (CI build of $GITHUB_SHA)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" iso/V10-beta
-          echo "pushed iso/V10-beta" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          # never overwrite an ISO someone else (e.g. the laptop) pushed: use iso/V10-beta-ci then
+          target=iso/V10-beta
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code "$url" refs/heads/iso/V10-beta >/dev/null 2>&1; then target=iso/V10-beta-ci; fi
+          git branch -m "$target"
+          git push -f "$url" "$target"
+          echo "pushed $target" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
       - name: Push the logs to ci/v10-log
         if: always()
