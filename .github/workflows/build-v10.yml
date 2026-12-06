@@ -149,7 +149,25 @@ jobs:
               failed="$failed $p"
             fi
           done
-          [ -z "$failed" ] || { echo "failed ports:$failed"; exit 1; }
+          # zlib.net keeps only the newest release; the same file is a GitHub release asset.
+          # Put it into Genode's download cache (<sha>_<name>), checked against the port's SHA.
+          if echo " $failed " | grep -q " zlib "; then
+            pf=$(ls repos/*/ports/zlib.port | head -1)
+            ver=$(sed -n 's/^VERSION *:= *//p' "$pf"); sha=$(sed -n 's/^SHA(zlib) *:= *//p' "$pf")
+            mkdir -p contrib/cache
+            for u in "https://github.com/madler/zlib/releases/download/v$ver/zlib-$ver.tar.xz" \
+                     "https://zlib.net/fossils/zlib-$ver.tar.xz"; do
+              curl -fsSL -o "contrib/cache/${sha}_zlib-$ver.tar.xz" "$u" \
+                && echo "$sha  contrib/cache/${sha}_zlib-$ver.tar.xz" | sha256sum -c - && break
+              rm -f "contrib/cache/${sha}_zlib-$ver.tar.xz"
+            done
+            if tool/ports/prepare_port zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1; then
+              echo "port zlib ok (from the GitHub release)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
+              failed=$(echo " $failed " | sed 's/ zlib / /')
+            fi
+          fi
+          failed=$(echo $failed)
+          [ -z "$failed" ] || { echo "failed ports: $failed"; exit 1; }
 
       - name: Shiro Brain model
         run: |
