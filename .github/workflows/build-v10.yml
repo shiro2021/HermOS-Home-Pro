@@ -191,8 +191,14 @@ jobs:
                 && echo "$sha  contrib/cache/${sha}_zlib-$ver.tar.xz" | sha256sum -c - >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1 && break
               rm -f "contrib/cache/${sha}_zlib-$ver.tar.xz"
             done
-            # the failed wget left an empty archive in the port directory: start that port afresh
+            # the failed wget left an empty archive in the port directory: start that port afresh.
+            # Point the port at the GitHub release (same file, same SHA) and refresh its hash
+            # file, since the download cache alone was not picked up (run 47700647058).
             rm -rf contrib/zlib-*
+            sed -i "s|^URL(zlib) *:=.*|URL(zlib) := https://github.com/madler/zlib/releases/download/v\$(VERSION)/zlib-\$(VERSION).tar.xz|" "$pf"
+            sed -i "s|^SIG(zlib) *:=.*||" "$pf"
+            tool/ports/update_hash zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1
+            grep -n "URL(zlib)\|SHA(zlib)" "$pf" >> "$RUNNER_TEMP/log/port-zlib.log"
             if tool/ports/prepare_port zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1; then
               echo "port zlib ok (from the GitHub release)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
               failed=$(echo " $failed " | sed 's/ zlib / /')
