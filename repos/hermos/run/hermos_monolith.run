@@ -150,7 +150,7 @@ config
     + policy | label: mykee_router -> mykee_request   | report: hermes_agent -> mykee_request
 @BRAIN_POLICY@
     + policy | label: hermes_agent -> mykee_response  | report: mykee_router -> mykee_response
-    + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state
+    + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state@HW_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
     + policy | label: desktop_builder -> nvme_controller | report: drivers -> nvme -> controller
     + policy | label: drivers -> platform -> system | report: desktop_builder -> system
@@ -178,7 +178,7 @@ config
     + service ROM | label: theme_state | + child report_rom
     + service ROM | label: dock_state | + child report_rom
     + service ROM | label: ahci_ports | + child report_rom
-    + service ROM | label: nvme_controller | + child report_rom
+    + service ROM | label: nvme_controller | + child report_rom@HW_DESKTOP_ROUTE@
     + service Rtc         | + child pc_rtc
     + service Timer       | + child timer
     + service Block       | + child drivers
@@ -447,11 +447,17 @@ if {$ai_url eq ""} {
 }
 set mykee_routes [string trimright "$brain_local_route$ai_cloud_route" ","]
 
+set hw_desktop_route ""; set hw_report_policy ""
 if {$hardware_cell} {
 	set hermos_config [string map {"caps: 3200 | ram: 164M" "caps: 3300 | ram: 166M"} $hermos_config]
+	# the System Cell's Hardware page reads the cell's report
+	append desktop_preview " | hardware: yes"
+	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
+	set hw_report_policy "\n    + policy | label: desktop_builder -> hardware | report: drivers -> hermos_hardware -> hardware"
 }
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
+                                 @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]

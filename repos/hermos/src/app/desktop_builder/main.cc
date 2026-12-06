@@ -406,6 +406,9 @@ namespace Hermos {
 
 		/* ---- what the desktop really knows (see _sync_sysinfo) ---- */
 		Constructible<Attached_rom_dataspace> _platform_info { };
+		/* the hardware cell's inventory (doc/HARDWARE.md); opened only with config hardware="yes" */
+		bool _hardware_enabled { false };
+		Constructible<Attached_rom_dataspace> _hardware_rom { };
 		bool _preview     { false };   /* show the mock-up preview windows (config: preview="yes") */
 		bool _ai_waiting  { false };   /* a prompt was sent and no answer has come back yet */
 
@@ -2899,6 +2902,13 @@ namespace Hermos {
 			_stroke_rrect(dx, 472, 560, 48, 12, _accent_r, _accent_g, _accent_b);
 			_text(s, dx + 20, 486, 14.0f, _solar(), _mykee_key.string());
 
+			/* this computer, from the hardware cell's report (only when the build runs it) */
+			_sync_hardware();
+			if (_sstate.hw_known) {
+				Genode::String<120> const hwl("This computer: ", (char const *)_sstate.hw_summary, "  (System > Hardware)");
+				_clip_text(s, dx, 532, 11.0f, 560, _muted(), hwl.string());
+			}
+
 			/* confirmation checkbox */
 			_fill_rrect(dx, 560, 18, 18, 4, 40, 48, 60);
 			_stroke_rrect(dx, 560, 18, 18, 4, _accent_r, _accent_g, _accent_b);
@@ -3653,6 +3663,34 @@ namespace Hermos {
 				if (_data_part) d = Genode::String<72>(d, ", data ", (unsigned)(_data_bytes >> 30), " GB");
 				_cpy(si.storage, sizeof si.storage, d.string());
 			} else _cpy(si.storage, sizeof si.storage, "no disk found");
+
+			_sync_hardware();
+		}
+
+		/* The System Cell's Hardware page shows the hardware cell's report as it is:
+		 * name, category and state of each device, plus the report's own counts. */
+		void _sync_hardware()
+		{
+			Scene::State &st = _sstate;
+			st.hw_enabled = _hardware_enabled; st.hw_known = false; st.hw_count = 0; st.hw_total = 0;
+			if (!_hardware_enabled) return;
+			if (!_hardware_rom.constructed()) { try { _hardware_rom.construct(_env, "hardware"); } catch (...) { return; } }
+			_hardware_rom->update();
+			Node const hw = _hardware_rom->node();
+			if (!hw.has_type("hardware")) return;
+			st.hw_known = true;
+			hw.for_each_sub_node("device", [&] (Node const &d) {
+				st.hw_total++;
+				if (st.hw_count >= Scene::MAX_HW_ENTRIES) return;
+				Scene::HwEntry &e = st.hw[st.hw_count++];
+				_cpy(e.name,     sizeof e.name,     d.attribute_value("name",     Genode::String<40>("?")).string());
+				_cpy(e.category, sizeof e.category, d.attribute_value("category", Genode::String<12>("")).string());
+				_cpy(e.state,    sizeof e.state,    d.attribute_value("state",    Genode::String<12>("")).string());
+			});
+			unsigned const working = hw.attribute_value("working", 0U), found = hw.attribute_value("found", 0U),
+			               none = hw.attribute_value("no_driver", 0U);
+			_cpy(st.hw_summary, sizeof st.hw_summary,
+			     Genode::String<72>(working, " working, ", found, " found but not started, ", none, " without a HermOS driver").string());
 		}
 
 		/* The sidebar lists what really runs and what can really be started. */
@@ -3798,6 +3836,20 @@ namespace Hermos {
 				Scene::Rect const r = Scene::welcome_install_rect(
 					{ float(_win_x(0)), float(_win_y(0)), float(_cell_w(0)), float(_cell_h(0)) });
 				if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) { _open_installer(); return true; }
+			}
+
+			/* the System Cell's menu: Overview and Hardware have pages; only when it is the topmost Cell here */
+			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) {
+				int const idx = _draw_order[oi];
+				if (!_win_open[idx] || !_in_cell(idx, x, y)) continue;
+				if (idx != 1 || _app_kind[1] != APP_NONE) break;
+				Scene::WinRect const wr { float(_win_x(1)), float(_win_y(1)), float(_cell_w(1)), float(_cell_h(1)) };
+				for (int k = 0; k < 2; ++k) {
+					Scene::Rect const r = Scene::system_nav_rect(wr, k);
+					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_sstate.sys_page = k; _dirty = true; return true; }
+				}
+				break;
 			}
 
 			/* window control buttons, topmost window under the pointer first */
@@ -4395,6 +4447,7 @@ namespace Hermos {
 			 * The mock-up preview windows (Files, Hydroponics, Create Worker, Updates)
 			 * show invented content and are off unless config preview="yes". */
 			_preview = _config.node().attribute_value("preview", false);
+			_hardware_enabled = _config.node().attribute_value("hardware", false);
 			if (!_preview) for (int i = 2; i < NUM_CELLS; ++i) _win_open[i] = false;
 
 			/* installable disks, reported by the ahci/nvme drivers */

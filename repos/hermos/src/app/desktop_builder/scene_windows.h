@@ -150,14 +150,66 @@ static inline void win_welcome(Loc &l, State const &st)
 
 /* ------------------------------------------------------------------ 1: System */
 
+/* the System Cell's Hardware page: the hardware cell's inventory, as reported (doc/HARDWARE.md) */
+static inline void win_system_hardware(Loc &l, State const &st)
+{
+	Fonts &f = l.g.f;
+	l.text(f.med, 333, 80, 20, Pal::white, "Hardware");
+	if (st.hw_enabled && !st.hw_known) {
+		fit_text(l, f.reg, 333, 120, 14, 560, Rgba { 196, 200, 206, 1.0f },
+		         "Waiting for the hardware cell's report...");
+		return;
+	}
+	if (!st.hw_known) {
+		fit_text(l, f.reg, 333, 120, 14, 560, Rgba { 196, 200, 206, 1.0f },
+		         "The hardware list is not available in this build.");
+		fit_text(l, f.reg, 333, 146, 14, 560, Rgba { 196, 200, 206, 1.0f },
+		         "It comes from the hardware cell (build option HERMOS_HARDWARE_CELL=1).");
+		return;
+	}
+	fit_text(l, f.reg, 333, 112, 14, 560, Rgba { 196, 200, 206, 1.0f }, st.hw_summary);
+	static float const row0 = 150, step = 26;
+	for (int i = 0; i < st.hw_count; ++i) {
+		HwEntry const &e = st.hw[i];
+		float const y = row0 + float(i) * step;
+		bool const working = e.state[0] == 'w', found = e.state[0] == 'f';
+		Rgba const st_col = working ? Rgba { 155, 227, 172, 1.0f }
+		                  : found   ? Rgba { 232, 234, 238, 0.97f }
+		                            : Rgba { 255, 194, 122, 1.0f };
+		char const *st_txt = working ? "working" : found ? "found, not started" : "no driver yet";
+		fit_text(l, f.reg, 333, y - 10, 13.5f, 330, Rgba { 232, 234, 238, 0.97f }, e.name);
+		fit_text(l, f.reg, 672, y - 10, 13.5f, 90, Rgba { 170, 174, 182, 1.0f }, e.category);
+		fit_text(l, f.med, 770, y - 10, 13.5f, 130, st_col, st_txt);
+		if (i + 1 < st.hw_count) l.ln(333, y + 12.5f, 895, y + 12.5f, 1.0f, Rgba { 92, 88, 84, 0.35f });
+	}
+	if (st.hw_total > st.hw_count) {
+		char const *more = "More devices are in the hardware report.";
+		fit_text(l, f.reg, 333, row0 + float(st.hw_count) * step - 10, 13, 560, Rgba { 170, 174, 182, 1.0f }, more);
+	}
+}
+
+/* canvas rect of entry i of the System Cell's menu (same mapping as welcome_install_rect) */
+static inline Rect system_nav_rect(WinRect const &r, int i)
+{
+	static float const ys[10] = { 125, 163, 199, 235, 271, 307, 342, 378, 411, 446 };
+	WinRef const &ref = WIN_REF[1];
+	float const sc = minf(r.w / ref.w, r.h / ref.h);
+	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
+	auto Y = [&](float cy) { return r.y + (cy / 1.9f - ref.oy) * sc; };
+	if (i < 0 || i > 9) return { 0, 0, 0, 0 };
+	return { X(78), Y(ys[i] - 18), (283 - 78) / 1.9f * sc, 36 / 1.9f * sc };
+}
+
 static inline void win_system(Loc &l, State const &st)
 {
 	Fonts &f = l.g.f; Canvas &c = l.g.c;
 	l.text(f.med, 88, 62, 21, Pal::white, "System");
 	static char const *const items[10] = { "Overview", "Hardware", "Storage", "Network", "Displays", "Audio", "Users", "Updates", "Security", "About" };
 	static float const ys[10] = { 125, 163, 199, 235, 271, 307, 342, 378, 411, 446 };
-	for (int i = 0; i < 10; ++i) nav_item(l, f.med, f.reg, 100, 124, ys[i], 14.5f, items[i], i == 0, i % 7, 78, 283, 40);
+	for (int i = 0; i < 10; ++i) nav_item(l, f.med, f.reg, 100, 124, ys[i], 14.5f, items[i], i == st.sys_page, i % 7, 78, 283, 40);
 	l.ln(295, 88, 295, 468, 1.0f, Rgba { 92, 78, 62, 0.7f });
+
+	if (st.sys_page == 1) { win_system_hardware(l, st); win_controls(l, 758, 0, 810, 853, 43, false); return; }
 
 	l.text(f.med, 333, 80, 20, Pal::white, "System Overview");
 	/* preview thumbnail (the live wallpaper) */

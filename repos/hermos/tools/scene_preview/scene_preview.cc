@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stb_image.h>
 #include "scene.h"
+#include <hermos_hw/inventory.h>   /* -I repos/hermos/include, for HERMOS_PREVIEW_HARDWARE */
 
 static unsigned char *slurp(char const *path, size_t *n)
 {
@@ -68,6 +69,35 @@ int main(int argc, char **argv)
 		{ "Files", "Ready", 0, false, -1 }, { "Terminal", "Ready", 1, false, -1 }, { "Install HermOS", "Live session", 2, false, -1 } };
 	for (auto &d : demo) { auto &a = st.apps[st.app_count++]; setstr(a.name, sizeof a.name, d.n); setstr(a.sub, sizeof a.sub, d.sub); a.kind = d.kind; a.active = d.act; a.slot = d.slot; }
 	for (int i = 3; i < 6; ++i) st.win_open[i] = false;
+	/* HERMOS_PREVIEW_HARDWARE=1: the System Cell's Hardware page, filled by the real classification
+	 * core (hermos_hw/inventory.h) from the device set of a QEMU q35 machine with a USB tablet and an
+	 * Intel Bluetooth dongle. "held" = what the platform/USB reports would say with HermOS's drivers. */
+	if (getenv("HERMOS_PREVIEW_HARDWARE")) {
+		using namespace Hermos::Hw;
+		st.sys_page = 1; st.hw_enabled = st.hw_known = true; st.active_win = 1;
+		for (int oi = 0, j = 0; oi < 6; ++oi) if (oi != 1) st.order[j++] = oi; st.order[5] = 1;
+		unsigned working = 0, found = 0, none = 0;
+		auto add = [&] (Kind const &k, unsigned vendor, char const *product, bool held) {
+			if (k.category == Category::IGNORED) return;
+			State const s_ = state_of(k, held);
+			working += s_ == State::WORKING; found += s_ == State::NOT_STARTED; none += s_ == State::NO_DRIVER;
+			st.hw_total++;
+			if (st.hw_count >= Scene::MAX_HW_ENTRIES) return;
+			Scene::HwEntry &e = st.hw[st.hw_count++];
+			display_name(e.name, sizeof e.name, vendor, k, product);
+			setstr(e.category, sizeof e.category, category_label(k.category));
+			setstr(e.state, sizeof e.state, state_label(s_));
+		};
+		struct { unsigned v; unsigned long cls; bool held; } pci[] = {
+			{ 0x8086, 0x060000, false }, { 0x1234, 0x030000, true }, { 0x8086, 0x010601, true },
+			{ 0x8086, 0x020000, true },  { 0x1b36, 0x0c0330, true }, { 0x8086, 0x040300, false } };
+		for (auto &d : pci) add(pci_kind(d.cls), d.v, nullptr, d.held);
+		Usb_iface const tablet[] = { { 0x03, 0x00, 0x00 } }, bt[] = { { 0xe0, 0x01, 0x01 } };
+		add(usb_kind(0x00, tablet, 1), 0x0627, "QEMU USB Tablet", true);
+		add(usb_kind(0xe0, bt, 1), 0x8087, nullptr, false);
+		snprintf(st.hw_summary, sizeof st.hw_summary, "%u working, %u found but not started, %u without a HermOS driver",
+		         working, found, none);
+	}
 	if (argc > 6) { st.left.pinned = atoi(argv[6]) != 0; st.left.t = st.left.pinned ? 1.0f : 0.0f; }
 	if (argc > 7) { st.bottom.pinned = false; st.bottom.mode = atoi(argv[7]) ? Scene::Visibility::AlwaysVisible : Scene::Visibility::Hidden; st.bottom.t = atoi(argv[7]) ? 1.0f : 0.0f; }
 	else st.bottom.t = 1.0f;

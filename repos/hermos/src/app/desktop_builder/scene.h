@@ -141,6 +141,15 @@ struct SysInfo
 	char network[56]  { "" };
 };
 
+/* one device from the hardware cell's "hardware" report (doc/HARDWARE.md) */
+struct HwEntry
+{
+	char name[40]     { "" };
+	char category[12] { "" };
+	char state[12]    { "" };   /* working | found | no_driver */
+};
+enum { MAX_HW_ENTRIES = 12 };
+
 /* an app/service the sidebar lists: running ones on top, launchable ones below */
 struct AppEntry
 {
@@ -201,6 +210,16 @@ struct State
 	bool  rail_live[6]  { true, true, true, false, false, false };
 	int   hover_win     { -1 };
 	int   order[6]      { 0, 1, 2, 3, 4, 5 };   /* z-order, bottom -> top */
+
+	/* System Cell page: 0 Overview, 1 Hardware (the other menu entries have no page yet) */
+	int     sys_page    { 0 };
+	/* the hardware cell's inventory; hw_known is false when this build has no hardware cell */
+	bool    hw_enabled  { false };  /* this build runs the hardware cell */
+	bool    hw_known    { false };  /* its report has arrived */
+	HwEntry hw[MAX_HW_ENTRIES] { };
+	int     hw_count    { 0 };
+	int     hw_total    { 0 };      /* devices in the report, may exceed MAX_HW_ENTRIES */
+	char    hw_summary[72] { "" };
 };
 
 /* design <-> canvas mapping (one uniform scale, letterboxed) */

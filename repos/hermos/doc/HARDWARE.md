@@ -29,6 +29,14 @@ The first system cell recognises the hardware and the network, Bluetooth include
   the drivers subsystem with only ROM (two device reports), Report and LOG; drivers quota +100 caps,
   +2 MiB. Without the flag the generated drivers config is byte-identical to before (checked with tclsh).
   The report reaches the top-level report_rom (`verbose: yes`), so it appears in the boot log.
+* Step 2 (same day): the System Cell's **Hardware** menu entry now opens a page listing the report
+  (name, category, state, counts); "Overview" returns. The installer's disk screen shows one line
+  "This computer: ...". Both read ROM `hardware` only when the desktop config has `hardware: yes`
+  (set by the same build flag); without it the page says the list is not in this build, and while
+  the report is still missing it says it is waiting. Header check: 0 errors (the 4 known warnings
+  are elsewhere). Host render of the real drawing code with the q35 sample device set:
+  `assets/design/previews/system-hardware-page*.png` (`tools/scene_preview`, env
+  `HERMOS_PREVIEW_HARDWARE=1`). Not a Genode screenshot.
 * Known limit: "no driver" means "not in this HermOS build" (e.g. Genode has a Wi-Fi driver that
   HermOS does not include yet).
 
