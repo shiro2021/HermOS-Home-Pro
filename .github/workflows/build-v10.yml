@@ -43,6 +43,12 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/log"
           echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}, commit ${GITHUB_SHA}, started $(date -u +%FT%TZ)" > "$RUNNER_TEMP/log/STATUS.txt"
+          # an early marker, so a watcher sees the run has started
+          m="$RUNNER_TEMP/marker"; mkdir -p "$m"; cp "$RUNNER_TEMP/log/STATUS.txt" "$m/"; echo running >> "$m/STATUS.txt"
+          git -C "$m" init -q -b ci/v10-log
+          git -C "$m" -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -q --allow-empty -m "V10 build run $GITHUB_RUN_ID started" 
+          git -C "$m" add -A && git -C "$m" -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -q --amend -m "V10 build run $GITHUB_RUN_ID started"
+          git -C "$m" push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/v10-log
 
       - name: Host packages
         run: |
