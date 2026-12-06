@@ -57,7 +57,7 @@ jobs:
             autoconf automake libtool gperf texinfo libgmp-dev libmpfr-dev libmpc-dev \
             xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools e2fsprogs gdisk parted fdisk \
             xz-utils wget curl unzip patch subversion rsync bc python3 python3-pip cpio file \
-            libelf-dev libssl-dev zlib1g-dev pkg-config gnupg ninja-build cmake qemu-utils
+            libelf-dev libssl-dev zlib1g-dev pkg-config libncurses-dev libexpat1-dev gnupg ninja-build cmake qemu-utils
 
       - name: Genode source (tag ${{ env.GENODE_TAG }})
         run: |
@@ -68,6 +68,18 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/repos/hermos" genode/repos/hermos
           echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
 
+      - name: Tool chain version
+        run: |
+          tc=$(sed -n 's/^TOOL_CHAIN_VERSION *= *//p' "$GENODE/tool/tool_chain")
+          echo "TC=$tc" >> "$GITHUB_ENV"
+          sudo mkdir -p /usr/local/genode/tool && sudo chown -R "$USER" /usr/local/genode
+
+      - name: Tool chain cache
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/genode/tool/${{ env.TC }}
+          key: genode-toolchain-${{ env.TC }}-x86-c-cxx-v1
+
       - name: Genode tool chain
         run: |
           set -o pipefail
@@ -75,22 +87,28 @@ jobs:
           tc=$(sed -n 's/^TOOL_CHAIN_VERSION *= *//p' "$GENODE/tool/tool_chain")
           echo "tool chain $tc" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           f="genode-toolchain-$tc-x86_64.tar.xz"; ok=0
-          for u in "https://downloads.sourceforge.net/project/genode/genode-toolchain/$tc/$f" \
+          [ -x "/usr/local/genode/tool/$tc/bin/genode-x86-gcc" ] && ok=2
+          [ $ok = 2 ] || for u in "https://downloads.sourceforge.net/project/genode/genode-toolchain/$tc/$f" \
                    "https://sourceforge.net/projects/genode/files/genode-toolchain/$tc/$f/download" \
                    "https://master.dl.sourceforge.net/project/genode/genode-toolchain/$tc/$f?viasf=1"; do
             echo "try $u" >> "$L"
             if curl -fL --retry 3 -A "Mozilla/5.0" -o tc.tar.xz "$u" >> "$L" 2>&1 && xz -t tc.tar.xz >> "$L" 2>&1; then ok=1; break; fi
             file tc.tar.xz >> "$L" 2>&1 || true
           done
-          if [ $ok = 1 ]; then
+          if [ -x "/usr/local/genode/tool/$tc/bin/genode-x86-gcc" ]; then
+            echo "tool chain $tc from the cache" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          elif [ $ok = 1 ]; then
             echo "prebuilt tool chain $tc downloaded" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-            sudo tar xPf tc.tar.xz
+            sudo tar xPf tc.tar.xz && sudo chown -R "$USER" /usr/local/genode
           else
             echo "no prebuilt tool chain $tc: building it (log: toolchain.log)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-            (cd "$RUNNER_TEMP" && "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc) SUDO=sudo) >> "$L" 2>&1
+            # C and C++ only: HermOS needs no Ada, Go or gdb (and the Ada build needs a matching host GNAT)
+            (cd "$RUNNER_TEMP" && "$GENODE/tool/tool_chain" x86 MAKE_JOBS=$(nproc) SUDO= \
+               ENABLE_FEATURES="c c++" INSTALL_LOCATION=/usr/local/genode/tool/$tc) >> "$L" 2>&1
+            echo "tool chain built" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           fi
           ls /usr/local/genode/tool/ >> "$L" 2>&1 || true
-          sudo ln -snf "$tc" /usr/local/genode/tool/current
+          ln -snf "$tc" /usr/local/genode/tool/current
           /usr/local/genode/tool/current/bin/genode-x86-gcc --version | head -1 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
       - name: Build directory
