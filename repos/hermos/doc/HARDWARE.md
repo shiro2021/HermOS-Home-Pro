@@ -1,0 +1,58 @@
+# Hardware and network recognition: the first HermOS cell
+
+**Status: TARGET v1 (2026-12-06). Not locked. Nothing implemented beyond "Today".** Decision D-025.
+
+## Idea (owner, 2026-12-06)
+
+The first system cell recognises the hardware and the network, Bluetooth included. Everything else
+(installer, desktop, Settings, the agent) asks it what the machine has.
+
+## Today (honest)
+
+* The driver set is fixed in the run script (`hermos_monolith.run`, `drivers` subsystem): platform,
+  acpica, pci_decode, framebuffer, ps2, usb_host + usb_hid, event_filter, ahci/nvme, nic.
+* Hardware facts are read separately by the System cell and the installer's Computer screen
+  (`platform_info`, block info). There is no single inventory and no Bluetooth (BLUETOOTH.md).
+
+## Design
+
+1. **Recognition cell (the brain), no hardware access.** It reads what Genode already reports:
+   the platform driver's device list (PCI, ACPI; `pci_decode`), `usb_host`'s device list, block
+   devices, framebuffer/connector state, network-driver state. It builds one **hardware inventory**
+   (a report): CPU, memory, display, storage, wired network, Wi-Fi, Bluetooth, audio, camera, input,
+   battery.
+2. **Driver cells (the hands).** For each device it chooses the driver and writes the configuration
+   that starts it; each driver gets only its own device (platform-driver policy), so one failing driver
+   takes nothing else down and can be restarted alone. Genode/Sculpt mechanisms may be reused; the
+   policy is HermOS's own (master prompt section 3).
+3. **Honest states per device:** `working` (driver running), `found, no driver yet` (e.g. Bluetooth
+   today), `off` (switched off by the user), `driver failed` (with restart), `not present`.
+   Unknown values are shown as unknown, never guessed.
+4. **Network included, without network access:** it recognises the wired and Wi-Fi hardware and starts
+   their drivers; choosing a Wi-Fi network is done in Settings; the recognition cell itself has no Nic.
+5. **Bluetooth from day one:** the controller is recognised by its USB IDs even before a driver exists
+   and shown as `found, no driver yet`.
+6. **The inventory is a permission:** hardware IDs can fingerprint a machine. Installer, Settings and the
+   agent may read it; any other cell gets it only through the permission check (SECURITY.md 5a).
+7. **Hardware support report:** the user can export the inventory (devices + states, no personal data)
+   to help HermOS add missing drivers. Export only on request.
+
+## Users
+
+* Installer "Computer" screen and the System cell: show the inventory instead of reading hardware
+  themselves.
+* Agent (AGENT.md): answers "what can this computer do?"; tools exist only for working devices.
+* Settings: device list, turn devices off/on, restart a failed driver.
+
+## Mockup
+
+`assets/design/mockups/hardware-cell/` (design mockup, not a screenshot; example data).
+
+## First steps
+
+1. Inventory from existing reports (PCI, USB, block, framebuffer) -> one `hardware` report; host tests
+   with captured report samples; QEMU run (emulated NIC, USB, disks).
+2. System cell and installer Computer screen read the inventory.
+3. Recognise Bluetooth controllers by USB class (0xE0/0x01/0x01) and known IDs.
+4. Dynamic driver start from the inventory (replaces the fixed driver list), one driver at a time,
+   starting with the NIC.
