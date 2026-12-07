@@ -42,3 +42,15 @@ same files rebuilt as a hybrid image (GPT + protective MBR, EFI System partition
 | Writing with balenaEtcher / booting a real USB stick | NOT TESTED | needs the user's machine |
 
 `tools/iso/make-hybrid-iso.sh` now builds this layout.
+
+## 2026-12-07: V10.1 (mouse) and V10.2 (drawing speed)
+
+Bare-metal report from the owner: the mouse looked bad and the desktop responded very slowly.
+
+| Build | Branch | sha256 (ISO) | QEMU result |
+|---|---|---|---|
+| V10.1: pointer-only fast path, antialiased arrow cursor | `iso/V10.1-beta` | see SHA256SUMS there | PASS: boots from a raw-disk (USB-style) image in 18 s; cursor drawn and moves without leftovers |
+| V10.2: wallpaper cache, 1-Lipschitz skipping in fill/stroke/glow, no per-second redraw | `iso/V10.2-beta` | 1d9c7aed7570ab311ce9e5a276eda457f9b9903d391093c29c93c7861b313d00 | PASS: boots from a raw-disk image in 18 s; desktop identical; System > Hardware works; hardware cell reports |
+
+Measured on the host with the real scene code at 1920x1080: base layer 88 ms -> 34 ms per change; output
+pixel-identical. Speed on the N97 itself: NOT TESTED (needs the owner's laptop).
