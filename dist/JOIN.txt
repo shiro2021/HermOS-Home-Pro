@@ -1,0 +1,1 @@
+Join with: cat HermOS-V10-beta.iso.part* > HermOS-V10-beta.iso   (then: sha256sum -c SHA256SUMS)
