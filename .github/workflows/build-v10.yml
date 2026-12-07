@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.08"
+      ISO_BRANCH: "iso/V10.1-beta"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
@@ -258,8 +259,8 @@ jobs:
           work="$RUNNER_TEMP/isobranch"; rm -rf "$work"; mkdir -p "$work"; cd "$work"
           # never overwrite an ISO someone else (e.g. the laptop) pushed: use iso/V10-beta-ci then
           url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
-          target=iso/V10-beta
-          if git ls-remote --exit-code "$url" refs/heads/iso/V10-beta >/dev/null 2>&1; then target=iso/V10-beta-ci; fi
+          target="$ISO_BRANCH"
+          if git ls-remote --exit-code "$url" "refs/heads/$ISO_BRANCH" >/dev/null 2>&1; then target="$ISO_BRANCH-ci"; fi
           git init -q -b "$target"
           git config user.name  "HermOS CI"
           git config user.email "ci@users.noreply.github.com"
@@ -275,7 +276,7 @@ jobs:
           cp "$rel/SHA256SUMS" "$rel/BUILD-INFO.txt" dist/
           echo "genode: $(git -C "$GENODE" rev-parse HEAD) (tag $GENODE_TAG)" >> dist/BUILD-INFO.txt
           echo "built by GitHub Actions run $GITHUB_RUN_ID; hardware cell: on" >> dist/BUILD-INFO.txt
-          printf 'HermOS V10 Beta ISO, built by CI from %s.\nNOT boot-tested by a person yet.\n' "$GITHUB_SHA" > README.md
+          printf 'HermOS ISO (%s), built by CI from %s.\nNOT boot-tested by a person yet.\n' "$ISO_BRANCH" "$GITHUB_SHA" > README.md
           git add -A
           git commit -q -m "HermOS V10 Beta ISO (CI build of $GITHUB_SHA)"
           git push -f "$url" "$target" 2>&1 | tail -5 | tee -a "$RUNNER_TEMP/log/STATUS.txt"

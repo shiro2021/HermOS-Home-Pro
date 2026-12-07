@@ -646,6 +646,16 @@ namespace Hermos {
 		size_t _prompt_len  { 0 };
 
 		int  _pointer_x { 0 }, _pointer_y { 0 };
+
+		/*
+		 * Pointer fast path (V10.1): a full frame at 1920x1080 is two 8 MiB copies plus the scene,
+		 * far too slow to follow the mouse on a small CPU. The scene path leaves a clean frame
+		 * (without the cursor) in _back_px; a pure pointer move then only restores the pixels under
+		 * the old cursor from it and draws the cursor at the new place, refreshing two small rects.
+		 */
+		bool _pointer_moved { false };
+		bool _clean_valid   { false };   /* _back_px holds exactly the scanout minus the cursor */
+		int  _cur_x { 0 }, _cur_y { 0 }, _cur_w { 0 }, _cur_h { 0 };   /* last cursor rect on screen */
 		bool _dirty     { false };
 		bool _paused     { false };
 		bool _panel_open { true };
@@ -1942,12 +1952,93 @@ namespace Hermos {
 			return last;
 		}
 
+		/* arrow cursor mask, built once per screen height: fill and outline coverage 0..255 */
+		enum { CUR_MAX_W = 40, CUR_MAX_H = 56 };
+		uint8_t _cur_fill[CUR_MAX_H][CUR_MAX_W] { };
+		uint8_t _cur_line[CUR_MAX_H][CUR_MAX_W] { };
+		int     _cur_mw { 0 }, _cur_mh { 0 }, _cur_for_h { -1 };
+
+		static bool _in_arrow(float x, float y)
+		{
+			static float const P[7][2] = { { 0, 0 }, { 0, 17 }, { 4.2f, 13.2f }, { 7.0f, 19.6f },
+			                               { 9.7f, 18.5f }, { 6.9f, 12.4f }, { 12.2f, 12.4f } };
+			bool in = false;
+			for (int i = 0, j = 6; i < 7; j = i++) {
+				float const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1];
+				if (((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) in = !in;
+			}
+			return in;
+		}
+
+		void _build_cursor_mask()
+		{
+			float const sc = _h >= 1400 ? 2.0f : (_h >= 1000 ? 1.5f : 1.0f);
+			_cur_mw = _min2(CUR_MAX_W, int(13.0f * sc) + 4);
+			_cur_mh = _min2(CUR_MAX_H, int(21.0f * sc) + 4);
+			float const r = 1.15f / sc;   /* outline width: about one screen pixel */
+			for (int py = 0; py < _cur_mh; ++py)
+				for (int px = 0; px < _cur_mw; ++px) {
+					int f = 0, o = 0;
+					for (int sy = 0; sy < 4; ++sy)
+						for (int sx = 0; sx < 4; ++sx) {
+							float const x = (float(px - 1) + (float(sx) + 0.5f) / 4.0f) / sc;
+							float const y = (float(py - 1) + (float(sy) + 0.5f) / 4.0f) / sc;
+							if (_in_arrow(x, y)) { f++; continue; }
+							if (_in_arrow(x - r, y) || _in_arrow(x + r, y) || _in_arrow(x, y - r) || _in_arrow(x, y + r)
+							 || _in_arrow(x - r * 0.7f, y - r * 0.7f) || _in_arrow(x + r * 0.7f, y - r * 0.7f)
+							 || _in_arrow(x - r * 0.7f, y + r * 0.7f) || _in_arrow(x + r * 0.7f, y + r * 0.7f)) o++;
+						}
+					_cur_fill[py][px] = uint8_t(f * 255 / 16);
+					_cur_line[py][px] = uint8_t(o * 255 / 16);
+				}
+			_cur_for_h = _h;
+		}
+
+		/* draws the cursor into _px; colours are blended over the clean frame when there is one */
 		void _cursor()
 		{
-			int const x = _pointer_x, y = _pointer_y;
-			for (int i = 0; i < 12; ++i)
-				_h_line(x + i, y + i, 12 - i, 255, 160, 70);
-			_set(x, y, 255, 255, 255);
+			if (_cur_for_h != _h) _build_cursor_mask();
+			int const x0 = _pointer_x - 1, y0 = _pointer_y - 1;
+			Pixel const *base = _clean_valid ? _back_px : _px;
+			for (int py = 0; py < _cur_mh; ++py) {
+				int const y = y0 + py;
+				if (y < 0 || y >= _h) continue;
+				for (int px = 0; px < _cur_mw; ++px) {
+					int const x = x0 + px;
+					if (x < 0 || x >= _w) continue;
+					unsigned const f = _cur_fill[py][px], o = _cur_line[py][px];
+					if (!f && !o) continue;
+					Pixel const b = base[y * _w + x];
+					unsigned r = b.r(), g = b.g(), bl = b.b();
+					/* dark outline, then Solar Orange fill */
+					r  = (r  * (255 - o) + 18 * o) / 255;
+					g  = (g  * (255 - o) + 14 * o) / 255;
+					bl = (bl * (255 - o) + 10 * o) / 255;
+					r  = (r  * (255 - f) + 255 * f) / 255;
+					g  = (g  * (255 - f) + 138 * f) / 255;
+					bl = (bl * (255 - f) +  31 * f) / 255;
+					_px[y * _w + x] = Pixel(uint8_t(r), uint8_t(g), uint8_t(bl));
+				}
+			}
+			_cur_x = x0; _cur_y = y0; _cur_w = _cur_mw; _cur_h = _cur_mh;
+		}
+
+		/* pointer moved and nothing else changed: repair the old cursor rect, draw the new one */
+		void _move_cursor()
+		{
+			if (!_clean_valid || !_back_px) { _render(); return; }
+			int const ox = _cur_x, oy = _cur_y, ow = _cur_w, oh = _cur_h;
+			for (int y = _max2(0, oy); y < _min2(_h, oy + oh); ++y) {
+				int const x = _max2(0, ox), xe = _min2(_w, ox + ow);
+				if (xe > x) Genode::memcpy(_px + y * _w + x, _back_px + y * _w + x, size_t(xe - x) * 4);
+			}
+			_cursor();
+			auto refresh = [&] (int x, int y, int w, int h) {
+				int const x1 = _max2(0, x), y1 = _max2(0, y), x2 = _min2(_w, x + w), y2 = _min2(_h, y + h);
+				if (x2 > x1 && y2 > y1) _fb.refresh(Rect(Point(x1, y1), Area(unsigned(x2 - x1), unsigned(y2 - y1))));
+			};
+			refresh(ox, oy, ow, oh);
+			refresh(_cur_x, _cur_y, _cur_w, _cur_h);
 		}
 
 		/*
@@ -3026,7 +3117,9 @@ namespace Hermos {
 
 	void _render()
 		{
+			_pointer_moved = false;
 			if (_scene_ready && !_server_mode) { _render_scene(); return; }
+			_clean_valid = false;
 
 			_blit_wallpaper();
 
@@ -3786,8 +3879,9 @@ namespace Hermos {
 			Surface<Pixel> surface(_px, Area(unsigned(_w), unsigned(_h)));
 			if (_installer_mode) draw_installer(surface);
 			_draw_ai_response(surface);
-			_cursor();
 			if (_px != scanout) { Genode::memcpy(scanout, _px, size_t(_w) * size_t(_h) * 4); _px = scanout; }
+			_clean_valid = (_back_px != nullptr);   /* the back buffer is now the frame without cursor */
+			_cursor();
 			_fb.refresh(Rect(Point(0, 0), _fb.mode().area));
 		}
 
@@ -3797,8 +3891,10 @@ namespace Hermos {
 			Scene::Map const m = Scene::map_for(_w, _h);
 			int const px = _pointer_x, py = _pointer_y;
 			bool const lv = _sstate.left.visible(), bv = _sstate.bottom.visible();
+			bool const lh = _sstate.left.hovering, bh = _sstate.bottom.hovering;
 			_sstate.left.hovering   = m.hit(_shits.left_grip, px, py)   || (lv && m.hit(_shits.left_panel, px, py));
 			_sstate.bottom.hovering = m.hit(_shits.bottom_grip, px, py) || (bv && m.hit(Scene::TASKBAR_RECT, px, py));
+			if (lh != _sstate.left.hovering || bh != _sstate.bottom.hovering) _dirty = true;
 		}
 
 		/* returns true when the click was consumed by the scene chrome */
@@ -4265,7 +4361,7 @@ namespace Hermos {
 				ev.handle_absolute_motion([&] (int x, int y) {
 					_pointer_x = x * (_w - 1) / 32767;
 					_pointer_y = y * (_h - 1) / 32767;
-					_dirty = true;
+					if (_scene_ready) _pointer_moved = true; else _dirty = true;
 				});
 
 				ev.handle_relative_motion([&] (int x, int y) {
@@ -4275,7 +4371,7 @@ namespace Hermos {
 					if (_pointer_y < 0) _pointer_y = 0;
 					if (_pointer_x >= _w) _pointer_x = _w - 1;
 					if (_pointer_y >= _h) _pointer_y = _h - 1;
-					_dirty = true;
+					if (_scene_ready) _pointer_moved = true; else _dirty = true;
 				});
 
 				/* apply an active drag/resize to the pointer's new position */
@@ -4353,6 +4449,7 @@ namespace Hermos {
 			});
 
 			if (_dirty) { _render(); _dirty = false; }
+			else if (_pointer_moved) { _pointer_moved = false; _move_cursor(); }
 		}
 
 		Main(Env &env) : _env(env)
