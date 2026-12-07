@@ -24,7 +24,10 @@ partly unreadable.
 | Bluetooth | NO DRIVER (expected) | "Bluetooth Radio: no driver yet" (USB) |
 | Webcam, audio, card reader | NO DRIVER | "HD WebCam", "Intel audio", "USB2.0-CRW": no driver yet |
 | System Overview storage line | FAIL | "Storage: no disk found" on the installed system |
-| Terminal, Files | NOT TESTED | |
+| Terminal | FAIL | cell opens and shows "Running", but only a cursor block, no shell prompt (same as in QEMU: bash never starts) |
+| Files | FAIL | cell opens and shows "Running", but its content stays empty |
+| Agents panel | BUG | Terminal and Files listed twice: under Active (Running) and under Inactive |
+| Hardware summary | PASS | "4 working, 1 found but not started, 9 without a HermOS driver" |
 
 Hardware list as shown (first 12 of more): Intel graphics (found, not started: the desktop uses the boot
 framebuffer), Intel USB 3 controller (working), Intel serial bus controllers (no driver yet), Intel
@@ -35,16 +38,18 @@ report."
 ## Design and layout problems seen
 
 1. Installer window: washed-out, low-contrast glass; very small text at 1920x1080.
-2. Wallpaper on 16:9: mirrored left-right (two suns), visible on the installed desktop.
+2. Wallpaper on 16:9: mirrored left-right (two suns) in one photo; normal in the later photos (to check).
 3. Cells do not scale with the resolution: text in the System cell is tiny; the Welcome cell
    (maximised) covers the rail.
 4. Hardware page: 12 rows only; the NVMe disk is not among them.
 
 ## Fix list (proposal, in order)
 
+0. Terminal and Files start but show nothing (bash never starts; Files empty): the same cause is likely.
 1. Shiro does not answer on real hardware: read the log; probably RAM/threads or the model route.
 2. Touchpad: I2C HID driver (Genode has `i2c_hid` for some Intel laptops) in the driver set.
 3. Storage line "no disk found" on NVMe systems.
 4. Wi-Fi: Realtek chip; check which one (PCI ID) and whether any Genode driver covers it.
-5. Layout: scale cells and text to the screen; fix the mirrored wallpaper; installer contrast.
-6. Hardware page: scrolling, all devices.
+5. New Cells open on top of each other (Files exactly over Terminal).
+6. Layout: scale cells and text to the screen; fix the mirrored wallpaper; installer contrast.
+7. Hardware page: scrolling, all devices.
