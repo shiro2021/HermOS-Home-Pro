@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.08"
-      ISO_BRANCH: "iso/V10.2-beta"
+      ISO_BRANCH: "iso/V10.3-beta"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
