@@ -45,7 +45,7 @@ report."
 
 ## Fix list (proposal, in order)
 
-0. Terminal and Files start but show nothing. **Cause found:** the build never enabled `repos/dde_rump`, so `vfs_rump.lib.so` was missing (CI log: "Library-description file 'vfs_rump.mk' is missing"). On the installed system `data_fs` stops ("parent denied ROM-session vfs_rump.lib.so"), and Terminal's vfs and Files both wait on its File_system session forever, so bash stays "incomplete". Fixed for V10.3: dde_rump repo + port in CI, and the run script now stops if the rump libraries are missing. Status: NOT TESTED until V10.3 boots.
+0. Terminal and Files start but show nothing. **Cause found:** the build never enabled `repos/dde_rump`, so `vfs_rump.lib.so` was missing (CI log: "Library-description file 'vfs_rump.mk' is missing"). On the installed system `data_fs` stops ("parent denied ROM-session vfs_rump.lib.so"), and Terminal's vfs and Files both wait on its File_system session forever, so bash stays "incomplete". Fixed for V10.3: dde_rump repo + port in CI, and the run script now stops if the rump libraries are missing. V10.3 in QEMU (installed disk, 1920x1080): data_fs starts, Terminal shows `bash-5.3#` and writes /home/persist.txt; after a power-off and reboot Files lists persist.txt (13 B) and lost+found. QEMU PASS; bare metal NOT TESTED. (init still reports bash as "incomplete": that flag is not a sign of a hang.)
 1. Shiro does not answer on real hardware: read the log; probably RAM/threads or the model route.
 2. Touchpad: I2C HID driver (Genode has `i2c_hid` for some Intel laptops) in the driver set.
 3. Storage line "no disk found" on NVMe systems.
