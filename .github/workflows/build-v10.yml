@@ -159,7 +159,8 @@ jobs:
           tool/create_builddir x86_64
           conf=build/x86_64/etc/build.conf
           sed -i '/^REPOSITORIES/d' "$conf"
-          for r in base-nova base os demo hermos libports ports gems pc dde_linux dde_ipxe; do
+          # dde_rump: the ext2 file system (vfs_rump) for the installed system's data partition
+          for r in base-nova base os demo hermos libports ports gems pc dde_linux dde_ipxe dde_rump; do
             echo "REPOSITORIES += \$(GENODE_DIR)/repos/$r" >> "$conf"
           done
           echo "MAKE += -j$(nproc)" >> "$conf"
@@ -171,7 +172,7 @@ jobs:
           # one port at a time, so one failure names itself and the others still get prepared
           failed=""
           for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
-                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe acpica llama; do
+                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama; do
             if tool/ports/prepare_port "$p" > "$RUNNER_TEMP/log/port-$p.log" 2>&1; then
               echo "port $p ok" >> "$RUNNER_TEMP/log/ports.log"; rm -f "$RUNNER_TEMP/log/port-$p.log"
             else

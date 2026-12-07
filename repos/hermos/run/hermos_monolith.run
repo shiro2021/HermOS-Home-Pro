@@ -827,6 +827,18 @@ if {$brain_model ne ""} {
 		if {[file exists [file rootname $brain_model].$ext]} { exec cp -f [file rootname $brain_model].$ext bin/shiro.$ext; lappend boot_modules shiro.$ext }
 	}
 }
+# The data partition (Terminal's and Files' /home on an installed system) needs the
+# rump ext2 libraries. A build without repos/dde_rump only prints "Library-description
+# file 'vfs_rump.mk' is missing" and goes on, and the installed system's Terminal and
+# Files then wait forever (V10 bare-metal test). Stop the build instead.
+foreach lib {vfs_rump.lib.so rump.lib.so rump_fs.lib.so} {
+	if {![file exists bin/$lib]} {
+		puts stderr "Error: $lib was not built (is repos/dde_rump in REPOSITORIES and the dde_rump port prepared?)"
+		exit 1
+	}
+	if {[lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
+}
+
 build_boot_image $boot_modules
 
 if {[cmd_arg --hermos-build-only no] eq "yes"} {
