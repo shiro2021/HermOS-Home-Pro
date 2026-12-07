@@ -26,3 +26,19 @@ This is emulation, not bare metal.
 
 Not tested: bare metal, PS/2 on real hardware, Wi-Fi/Bluetooth (no drivers), partition warning with an
 existing partitioned disk.
+
+## 2026-12-07: USB stick fix
+
+The first upload had no partition table, so balenaEtcher refused it ("no valid partition table") and it
+could not boot from a USB stick (QEMU had booted it as a CD only). The ISO on `iso/V10-beta` is now the
+same files rebuilt as a hybrid image (GPT + protective MBR, EFI System partition), sha256
+1574cea9f0f558cccf3efb4353ee1ae322417d47f47be6c1a6e7f16c70f66b7f.
+
+| Check | Status | Evidence |
+|---|---|---|
+| Partition table | PASS | GPT: ISO data 80.9M, EFI System 8M |
+| Boots under UEFI written raw to a disk (as on a USB stick) | PASS | QEMU: desktop after 33 s |
+| Still boots as a CD | PASS | QEMU: desktop after 54 s |
+| Writing with balenaEtcher / booting a real USB stick | NOT TESTED | needs the user's machine |
+
+`tools/iso/make-hybrid-iso.sh` now builds this layout.
