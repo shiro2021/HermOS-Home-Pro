@@ -3700,6 +3700,12 @@ namespace Hermos {
 			ok &= _scene_load_image("/assets/hydro_big.png",     _sassets.hydro_big);
 			_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
 			_back_px  = (Pixel *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
+			/* V10.1: the scaled wallpaper is computed once and copied afterwards (about half the
+			 * cost of a full scene frame at 1080p) */
+			try {
+				_sassets.wall_cache = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
+				_sassets.wall_cap   = size_t(_w) * size_t(_h);
+			} catch (...) { _sassets.wall_cache = nullptr; _sassets.wall_cap = 0; }
 			_scene_ready = ok && _scene_px != nullptr;
 			log("HermOS scene: ", _scene_ready ? "ready (immediate-mode desktop)"
 			                                   : "assets missing, using the legacy renderer");
@@ -3720,7 +3726,8 @@ namespace Hermos {
 			_cpy(si.uptime, sizeof si.uptime,
 			     mins >= 60 ? Genode::String<32>(mins / 60, " h ", mins % 60, " min").string()
 			   : mins >= 1  ? Genode::String<32>(mins, " min").string()
-			                : Genode::String<32>(secs, " s").string());
+			                : Genode::String<32>("under a minute").string());
+			(void)secs;   /* V10.1: a seconds counter forced a full scene redraw every second */
 
 			/* this release has no RAM-usage query for a component; the heaps know what they hold */
 			size_t const held = _asset_heap.consumed() + _heap.consumed();

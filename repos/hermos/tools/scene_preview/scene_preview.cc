@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stb_image.h>
 #include "scene.h"
+#include <time.h>
 #include <hermos_hw/inventory.h>   /* -I repos/hermos/include, for HERMOS_PREVIEW_HARDWARE */
 
 static unsigned char *slurp(char const *path, size_t *n)
@@ -104,6 +105,22 @@ int main(int argc, char **argv)
 
 	static uint32_t *buf; buf = (uint32_t *)calloc((size_t)W * H, 4);
 	Scene::Canvas c { buf, W, H };
+	if (getenv("HERMOS_PREVIEW_BENCH")) {
+		auto now = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6; };
+		static uint32_t cachebuf[1920 * 1200]; assets.wall_cache = cachebuf; assets.wall_cap = 1920 * 1200;
+		double t0 = now(); for (int i = 0; i < 10; ++i) Scene::render_base(c, fonts, assets, st, hits);
+		double t1 = now(); for (int i = 0; i < 10; ++i) Scene::render_top(c, fonts, assets, st, [] (void *, int) { }, nullptr);
+		double t2 = now(); for (int i = 0; i < 10; ++i) Scene::render_panels(c, fonts, assets, st, hits);
+		double t3 = now();
+		{ double w0 = now(); Scene::Ctx g = Scene::make_ctx(c, fonts, assets); for (int i = 0; i < 10; ++i) Scene::draw_wallpaper(g);
+		  double w1 = now(); for (int i = 0; i < 10; ++i) Scene::draw_header(g);
+		  double w2 = now(); for (int i = 0; i < 10; ++i) Scene::draw_greeting_search(g, st);
+		  double w3 = now();
+		  for (int i = 0; i < 6; ++i) if (st.win_open[i]) { double a0 = now(); for (int k = 0; k < 10; ++k) Scene::draw_window(g, i, st.win[i], i == st.active_win, st.win_hosted[i], st); fprintf(stderr, "window %d: %.1f ms (%.0fx%.0f)\n", i, (now()-a0)/10, st.win[i].w * g.k, st.win[i].h * g.k); }
+		  { double a0 = now(); for (int k = 0; k < 10; ++k) { Scene::WinGeom wg { st.win[0].x, st.win[0].y, st.win[0].w, st.win[0].h, 1 }; Scene::window_frame(g, wg, true, false, st.frame); } fprintf(stderr, "frame only (win 0): %.1f ms\n", (now()-a0)/10); }
+		  fprintf(stderr, "wallpaper %.1f ms, header %.1f ms, greeting %.1f ms\n", (w1-w0)/10, (w2-w1)/10, (w3-w2)/10); }
+		fprintf(stderr, "per frame: base %.1f ms, top %.1f ms, panels %.1f ms\n", (t1-t0)/10, (t2-t1)/10, (t3-t2)/10);
+	}
 	Scene::render(c, fonts, assets, st, hits);
 
 	FILE *o = fopen(argv[3], "wb"); fprintf(o, "P6\n%d %d\n255\n", W, H);

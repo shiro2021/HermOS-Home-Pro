@@ -168,7 +168,7 @@ config
   + config
     + dock | height: 100 | trigger: 2
 
-+ start desktop_builder | caps: 1000 | ram: 96M
++ start desktop_builder | caps: 1000 | ram: 112M
   + provides | + service Gui
   + route
     + service Framebuffer | + child hermos_fb

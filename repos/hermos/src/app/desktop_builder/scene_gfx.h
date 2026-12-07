@@ -211,13 +211,22 @@ static inline void fill_sd(Canvas &c, float bx0, float by0, float bx1, float by1
 {
 	int const x0 = int(floorf_(bx0)) - 1, y0 = int(floorf_(by0)) - 1;
 	int const x1 = int(floorf_(bx1)) + 2, y1 = int(floorf_(by1)) + 2;
+	/* V10.1: every sd here changes by at most 1 per pixel (1-Lipschitz), so after one
+	 * evaluation the next floor(|d| - 0.5) pixels are known to be fully outside (skipped)
+	 * or fully inside (painted without evaluating sd again). Same pixels, same colours. */
+	int const xe = x1 > c.w ? c.w : x1;
 	for (int y = y0 < 0 ? 0 : y0; y < (y1 > c.h ? c.h : y1); ++y)
-		for (int x = x0 < 0 ? 0 : x0; x < (x1 > c.w ? c.w : x1); ++x) {
+		for (int x = x0 < 0 ? 0 : x0; x < xe; ) {
 			float const d = sd(float(x) + 0.5f, float(y) + 0.5f);
-			float const cov = clampf(0.5f - d, 0, 1);
-			if (cov <= 0) continue;
-			Rgba const k = col(float(x) + 0.5f, float(y) + 0.5f);
-			put(c, x, y, k.r, k.g, k.b, k.a * cov);
+			if (d >= 0.5f) { int const k = int(d - 0.5f); x += k > 1 ? k : 1; continue; }
+			int run = d <= -0.5f ? int(-d - 0.5f) : 0;
+			if (run < 1) run = 1;
+			for (int e = x + run; x < e && x < xe; ++x) {
+				float const cov = run > 1 ? 1.0f : clampf(0.5f - d, 0, 1);
+				if (cov <= 0) continue;
+				Rgba const k = col(float(x) + 0.5f, float(y) + 0.5f);
+				put(c, x, y, k.r, k.g, k.b, k.a * cov);
+			}
 		}
 }
 
@@ -227,13 +236,16 @@ static inline void stroke_sd(Canvas &c, float bx0, float by0, float bx1, float b
 {
 	int const x0 = int(floorf_(bx0 - t)) - 1, y0 = int(floorf_(by0 - t)) - 1;
 	int const x1 = int(floorf_(bx1 + t)) + 2, y1 = int(floorf_(by1 + t)) + 2;
+	float const half = t * 0.5f + 0.5f;
+	int const xe = x1 > c.w ? c.w : x1;
 	for (int y = y0 < 0 ? 0 : y0; y < (y1 > c.h ? c.h : y1); ++y)
-		for (int x = x0 < 0 ? 0 : x0; x < (x1 > c.w ? c.w : x1); ++x) {
+		for (int x = x0 < 0 ? 0 : x0; x < xe; ) {
 			float const d = sd(float(x) + 0.5f, float(y) + 0.5f);
-			float const cov = clampf(t * 0.5f + 0.5f - fabsf_(d), 0, 1);
-			if (cov <= 0) continue;
+			float const cov = clampf(half - fabsf_(d), 0, 1);
+			if (cov <= 0) { int const k = int(fabsf_(d) - half); x += k > 1 ? k : 1; continue; }   /* 1-Lipschitz skip */
 			Rgba const k = col(float(x) + 0.5f, float(y) + 0.5f);
 			put(c, x, y, k.r, k.g, k.b, k.a * cov);
+			++x;
 		}
 }
 
@@ -244,11 +256,14 @@ static inline void glow_sd(Canvas &c, float bx0, float by0, float bx1, float by1
 {
 	int const x0 = int(floorf_(bx0 - reach)), y0 = int(floorf_(by0 - reach));
 	int const x1 = int(floorf_(bx1 + reach)) + 1, y1 = int(floorf_(by1 + reach)) + 1;
+	int const xe = x1 > c.w ? c.w : x1;
 	for (int y = y0 < 0 ? 0 : y0; y < (y1 > c.h ? c.h : y1); ++y)
-		for (int x = x0 < 0 ? 0 : x0; x < (x1 > c.w ? c.w : x1); ++x) {
+		for (int x = x0 < 0 ? 0 : x0; x < xe; ) {
 			float const d = sd(float(x) + 0.5f, float(y) + 0.5f);
-			if (d <= 0 || d > reach) continue;
+			if (d <= 0)     { int const k = int(-d);        x += k > 1 ? k : 1; continue; }   /* 1-Lipschitz skip */
+			if (d > reach)  { int const k = int(d - reach); x += k > 1 ? k : 1; continue; }
 			put(c, x, y, col.r, col.g, col.b, col.a * expf_(-d / sigma));
+			++x;
 		}
 }
 

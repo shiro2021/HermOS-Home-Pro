@@ -95,7 +95,15 @@ static inline Rect client_area(Rect screen, Panel const &left, Panel const &bott
 /* --------------------------------------------------------- assets + fonts */
 
 struct Fonts  { Font reg, med, semi; };
-struct Assets { Image wall, compass, hydro_thumb, hydro_big; };
+struct Assets
+{
+	Image wall, compass, hydro_thumb, hydro_big;
+
+	/* the wallpaper scaled to the canvas, computed once (V10.1); optional, owned by the caller */
+	uint32_t     *wall_cache { nullptr };
+	unsigned long wall_cap   { 0 };      /* capacity in pixels */
+	int           wall_cw    { 0 }, wall_ch { 0 };
+};
 
 struct WinRect { float x, y, w, h; };
 
@@ -984,6 +992,12 @@ static inline void draw_wallpaper(Ctx &g)
 	 * mapping (g.k = min scale); sampling the wallpaper through that mapping left the
 	 * pillarbox margins on screens wider than 3:2 (16:9, 16:10) to the edge clamp of
 	 * the sampler, which drew smeared stripes. At exactly 3:2 both mappings agree. */
+	unsigned long const n = (unsigned long)c.w * (unsigned long)c.h;
+	if (g.a.wall_cache && g.a.wall_cw == c.w && g.a.wall_ch == c.h) {
+		uint32_t const *src = g.a.wall_cache;
+		for (unsigned long i = 0; i < n; ++i) c.px[i] = src[i];
+		return;
+	}
 	float const kc  = maxf(float(c.w) / DW, float(c.h) / DH);
 	float const oxc = (float(c.w) - DW * kc) * 0.5f, oyc = (float(c.h) - DH * kc) * 0.5f;
 	for (int y = 0; y < c.h; ++y) {
@@ -993,6 +1007,10 @@ static inline void draw_wallpaper(Ctx &g)
 			Rgba const s = sample(w, u, v);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}
+	}
+	if (g.a.wall_cache && g.a.wall_cap >= n) {
+		for (unsigned long i = 0; i < n; ++i) g.a.wall_cache[i] = c.px[i];
+		g.a.wall_cw = c.w; g.a.wall_ch = c.h;
 	}
 }
 
