@@ -82,3 +82,20 @@ The first system cell recognises the hardware and the network, Bluetooth include
 3. Recognise Bluetooth controllers by USB class (0xE0/0x01/0x01) and known IDs.
 4. Dynamic driver start from the inventory (replaces the fixed driver list), one driver at a time,
    starting with the NIC.
+
+## Laptop findings (ACEMAGIC N97, V10 bare-metal test)
+
+**Touchpad (I2C HID).** Genode has `pc_i2c_hid` (repo `pc`, `src/driver/i2c_hid/pc`, run scripts
+`run/i2c_hid*.run`). It supports Intel LPSS I2C controllers from Tiger Lake on, Alder Lake N included
+(the N97 is Alder Lake N). It cannot find the touchpad by itself: the config must give the touchpad's
+GPIO interrupt pin (`irq`), I2C address (`bus_addr`), HID descriptor register (`hid_addr`), GPIO chip
+name, and the controller timing (`fmcn` hcnt/lcnt/hold_time). Genode does not read these from ACPI yet
+(README of the driver). They are machine-specific; the known sets in the run script are for Fujitsu,
+Framework, HP and StarLabs machines, not this one. Next step: a small acpica-based probe cell that finds
+the HID-over-I2C device (`_CID` PNP0C50/ACPI0C50) and reports its `_CRS` (I2cSerialBus address, GpioInt
+pin) and `_DSM` HID address, so the driver config can be generated per machine. Until then: a USB mouse.
+(Checked in a Genode 26.02 tree; the 26.08 tree is reachable only from CI.)
+
+**Wi-Fi (Realtek).** Genode's `wifi` driver (`dde_linux`) carries Intel `iwlwifi` only. No Genode driver
+covers Realtek Wi-Fi chips. Options: a wired USB-Ethernet adapter (if its chip has a driver), or porting
+the matching Realtek driver (rtw88/rtw89) into the `dde_linux` wifi driver (large work).
