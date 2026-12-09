@@ -92,10 +92,25 @@ int main(int argc, char **argv)
 		struct { unsigned v; unsigned long cls; bool held; } pci[] = {
 			{ 0x8086, 0x060000, false }, { 0x1234, 0x030000, true }, { 0x8086, 0x010601, true },
 			{ 0x8086, 0x020000, true },  { 0x1b36, 0x0c0330, true }, { 0x8086, 0x040300, false } };
-		for (auto &d : pci) add(pci_kind(d.cls), d.v, nullptr, d.held);
 		Usb_iface const tablet[] = { { 0x03, 0x00, 0x00 } }, bt[] = { { 0xe0, 0x01, 0x01 } };
-		add(usb_kind(0x00, tablet, 1), 0x0627, "QEMU USB Tablet", true);
-		add(usb_kind(0xe0, bt, 1), 0x8087, nullptr, false);
+		if (strcmp(getenv("HERMOS_PREVIEW_HARDWARE"), "laptop") == 0) {
+			/* about what the ACEMAGIC N97 reports (14 devices): checks the two-column layout */
+			struct { unsigned v; unsigned long cls; bool held; } lp[] = {
+				{ 0x8086, 0x030000, true }, { 0x8086, 0x010601, true }, { 0x8086, 0x010802, true },
+				{ 0x10ec, 0x028000, false }, { 0x8086, 0x040300, false }, { 0x8086, 0x0c8000, false },
+				{ 0x8086, 0x0c8000, false }, { 0x8086, 0x0c8000, false }, { 0x8086, 0x0c0330, true },
+				{ 0x8086, 0x078000, false } };
+			for (auto &d : lp) add(pci_kind(d.cls), d.v, nullptr, d.held);
+			Usb_iface const cam[] = { { 0x0e, 0x01, 0x00 } }, mouse[] = { { 0x03, 0x01, 0x02 } }, crw[] = { { 0x08, 0x06, 0x50 } };
+			add(usb_kind(0xef, cam, 1), 0x0c45, "HD WebCam", false);
+			add(usb_kind(0xe0, bt, 1), 0x0bda, "Bluetooth Radio", false);
+			add(usb_kind(0x00, crw, 1), 0x0bda, "USB2.0-CRW", false);
+			add(usb_kind(0x00, mouse, 1), 0x046d, "USB Optical Mouse", true);
+		} else {
+			for (auto &d : pci) add(pci_kind(d.cls), d.v, nullptr, d.held);
+			add(usb_kind(0x00, tablet, 1), 0x0627, "QEMU USB Tablet", true);
+			add(usb_kind(0xe0, bt, 1), 0x8087, nullptr, false);
+		}
 		snprintf(st.hw_summary, sizeof st.hw_summary, "%u working, %u found but not started, %u without a HermOS driver",
 		         working, found, none);
 	}

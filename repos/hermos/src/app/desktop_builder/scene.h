@@ -156,7 +156,7 @@ struct HwEntry
 	char category[12] { "" };
 	char state[12]    { "" };   /* working | found | no_driver */
 };
-enum { MAX_HW_ENTRIES = 12 };
+enum { MAX_HW_ENTRIES = 24 };   /* one column up to 12, two columns up to 24 */
 
 /* an app/service the sidebar lists: running ones on top, launchable ones below */
 struct AppEntry
@@ -589,6 +589,18 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 	float const ttl_h = line_height(g.f.med, l.greet_font * g.k) / g.k;
 	float const sub_top = l.y - 2.0f * l.spacing - sub_h;
 	float const ttl_top = sub_top - l.spacing - ttl_h;
+	/* a soft dark halo under the greeting keeps it legible over bright parts of the
+	 * wallpaper (snow, sky); drawn into the cached base layer, so it costs nothing per frame */
+	auto halo = [&] (Font &fnt, float y, float size, char const *txt) {
+		static float const d[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { .7f, .7f }, { -.7f, .7f }, { .7f, -.7f }, { -.7f, -.7f } };
+		for (int k = 0; k < 2; ++k) {
+			float const r = k ? 1.6f : 3.2f;
+			for (auto const &o : d)
+				g.textc(fnt, cx + o[0] * r, y + o[1] * r + 1.0f, size, Rgba { 6, 10, 18, k ? 0.28f : 0.16f }, txt);
+		}
+	};
+	halo(g.f.med, ttl_top, l.greet_font, "Good Morning");
+	halo(g.f.reg, sub_top, l.sub_font, "How can I help you today?");
 	g.textc(g.f.med, cx, ttl_top, l.greet_font, Pal::white, "Good Morning");
 	g.textc(g.f.reg, cx, sub_top, l.sub_font, Rgba { 245, 247, 250, 0.95f }, "How can I help you today?");
 
@@ -998,12 +1010,14 @@ static inline void draw_wallpaper(Ctx &g)
 		for (unsigned long i = 0; i < n; ++i) c.px[i] = src[i];
 		return;
 	}
-	float const kc  = maxf(float(c.w) / DW, float(c.h) / DH);
-	float const oxc = (float(c.w) - DW * kc) * 0.5f, oyc = (float(c.h) - DH * kc) * 0.5f;
+	/* cover-fit by the image's own proportions (the wallpaper is 16:9 since V10.4; the
+	 * earlier 3:2 file was a screenshot cut-out whose right third was a mirrored copy) */
+	float const kc  = maxf(float(c.w) / float(w.w), float(c.h) / float(w.h));
+	float const oxc = (float(c.w) - float(w.w) * kc) * 0.5f, oyc = (float(c.h) - float(w.h) * kc) * 0.5f;
 	for (int y = 0; y < c.h; ++y) {
-		float const v = (float(y) - oyc) / kc * float(w.h) / DH;
+		float const v = (float(y) - oyc) / kc;
 		for (int x = 0; x < c.w; ++x) {
-			float const u = (float(x) - oxc) / kc * float(w.w) / DW;
+			float const u = (float(x) - oxc) / kc;
 			Rgba const s = sample(w, u, v);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}

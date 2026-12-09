@@ -697,7 +697,7 @@ namespace Hermos {
 
 		/* palette */
 		static Color _glass() { return Color::rgb(19, 29, 42); }
-		static Color _muted() { return Color::rgb(187, 202, 216); }
+		static Color _muted() { return Color::rgb(206, 216, 226); }
 		static Color _white() { return Color::rgb(245, 248, 251); }
 		Color _solar() const { return Color::rgb(_accent_r, _accent_g, _accent_b); }
 
@@ -2209,8 +2209,20 @@ namespace Hermos {
 			if (_appcell.valid) {
 				int running = 0;
 				for (int i = 0; i < MAX_APPS; ++i) if (i != slot && _app_kind[i] != APP_NONE) ++running;
-				_geom[slot] = { _appcell.x + running * _appcell.cascade, _appcell.y + running * _appcell.cascade,
-				                _appcell.w, _appcell.h };
+				/* the 2nd Cell opens at the right edge, so the 1st one's title and left part stay
+				 * visible (V10 bare-metal test: Files opened exactly over Terminal); later Cells
+				 * cascade from there. Always kept on screen. */
+				int x = _appcell.x + running * _appcell.cascade;
+				int y = _appcell.y + running * _appcell.cascade;
+				if (running >= 1) {
+					x = int(_w) - _appcell.w - _appcell.x - (running - 1) * _appcell.cascade;
+					y = _appcell.y + (running - 1) * _appcell.cascade + _appcell.cascade / 2;
+				}
+				if (x + _appcell.w > int(_w)) x = int(_w) - _appcell.w;
+				if (y + _appcell.h > int(_h)) y = int(_h) - _appcell.h;
+				if (x < 0) x = 0;
+				if (y < 0) y = 0;
+				_geom[slot] = { x, y, _appcell.w, _appcell.h };
 				_bring_to_front(slot);
 			}
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
@@ -2929,7 +2941,7 @@ namespace Hermos {
 	void draw_dynamic_octagon(int x, int y, int w, int h)
 	{
 		_glow_oct(x, y, w, h, _active_r, _active_g, _active_b);
-		_fill_oct_glass(x, y, w, h, 13, 18, 30, 220);
+		_fill_oct_glass(x, y, w, h, 13, 18, 30, 246);   /* nearly opaque: legible over any wallpaper (V10 bare-metal: washed out) */
 		_stroke_oct(x, y, w, h, _accent_r, _accent_g, _accent_b);
 	}
 
@@ -2941,12 +2953,12 @@ namespace Hermos {
 		switch (_installer_step) {
 		case 0: {
 			_text(s, _icx(26.0f, "Install HermOS"), 170, 26.0f, _white(), "Install HermOS");
-			_text(s, _icx(13.0f, "Choose a disk. Everything on it will be replaced."), 212, 13.0f, _muted(),
+			_text(s, _icx(13.0f, "Choose a disk. Everything on it will be replaced."), 212, 14.5f, _muted(),
 			      "Choose a disk. Everything on it will be replaced.");
 
 			/* target disk */
 			int const dx = _w / 2 - 280;
-			_text(s, dx, 250, 12.0f, _muted(), "Target disk");
+			_text(s, dx, 250, 13.5f, _muted(), "Target disk");
 			_fill_rrect(dx, 272, 560, 64, 12, 24, 34, 48);
 			_stroke_rrect(dx, 272, 560, 64, 12, _accent_r, _accent_g, _accent_b);
 			if (_disk_count > 0) {
@@ -2959,7 +2971,7 @@ namespace Hermos {
 				/* what is on the disk now: an install erases all of it */
 				if (d.block_size != 512) {
 					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "   (unsupported sector size)");
-					_text(s, dx + 70, 308, 11.0f, _solar(), sub.string());
+					_text(s, dx + 70, 308, 12.5f, _solar(), sub.string());
 				} else if (d.existing_known && d.existing.count > 0) {
 					Genode::String<160> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "  -  holds ",
 					                              d.existing.count, d.existing.count == 1 ? " partition" : " partitions",
@@ -2969,17 +2981,17 @@ namespace Hermos {
 				} else {
 					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count,
 					                             d.existing_known ? "  -  empty" : "");
-					_text(s, dx + 70, 308, 11.0f, _muted(), sub.string());
+					_text(s, dx + 70, 308, 12.5f, _muted(), sub.string());
 				}
 			} else {
-				_text(s, dx + 24, 293, 14.0f, _solar(), "No disk found. Attach a SATA or NVMe disk.");
+				_text(s, dx + 24, 293, 15.0f, _solar(), "No disk found. Attach a SATA or NVMe disk.");
 			}
 			if (!_payload_ok())
-				_text(s, dx, 600, 12.0f, _solar(),
+				_text(s, dx, 600, 13.5f, _solar(),
 				      "This image carries no installer payload; it can only run live.");
 
 			/* HermOS partition size (limit comes from the selected disk) */
-			_text(s, dx, 352, 12.0f, _muted(), "HermOS partition size");
+			_text(s, dx, 352, 13.5f, _muted(), "HermOS partition size");
 			_fill_rrect(dx, 372, 560, 60, 12, 24, 34, 48);
 			_stroke_rrect(dx, 372, 560, 60, 12, _accent_r, _accent_g, _accent_b);
 			_stepper_btn(s, _w / 2 - 240, 384, 44, 36, false);
@@ -2988,10 +3000,12 @@ namespace Hermos {
 			_stepper_btn(s, _w / 2 + 196, 384, 44, 36, true);
 
 			/* MyKee key */
-			_text(s, dx, 452, 12.0f, _muted(), "MyKee Key (AI router)");
+			/* AI: the truth about this image. The key comes from the build (HERMOS_MYKEE_KEY_FILE);
+			 * there is no key entry here yet, so no invented key is shown (D-022: MyKee is optional) */
+			_text(s, dx, 452, 13.5f, _muted(), "AI");
 			_fill_rrect(dx, 472, 560, 48, 12, 24, 34, 48);
-			_stroke_rrect(dx, 472, 560, 48, 12, _accent_r, _accent_g, _accent_b);
-			_text(s, dx + 20, 486, 14.0f, _solar(), _mykee_key.string());
+			_stroke_rrect(dx, 472, 560, 48, 12, 96, 98, 104);
+			_text(s, dx + 20, 486, 15.0f, _white(), "Local AI (Shiro). A cloud AI key is optional.");
 
 			/* this computer, from the hardware cell's report (only when the build runs it) */
 			_sync_hardware();
@@ -3004,7 +3018,7 @@ namespace Hermos {
 			_fill_rrect(dx, 560, 18, 18, 4, 40, 48, 60);
 			_stroke_rrect(dx, 560, 18, 18, 4, _accent_r, _accent_g, _accent_b);
 			if (_installer_confirm) _glyph_check(dx + 9, 569);
-			_text(s, dx + 26, 562, 12.0f, _white(),
+			_text(s, dx + 26, 562, 13.5f, _white(),
 			      "I understand this will erase the selected disk");
 
 			_installer_nav(s, true, "Install HermOS", _installer_confirm && _install_ready());
@@ -3014,7 +3028,7 @@ namespace Hermos {
 			_text(s, _icx(26.0f, "Installing HermOS"), 180, 26.0f, _white(), "Installing HermOS");
 			Genode::String<128> const where("Writing to ", _disk_count > 0 ? _disks[_disk_sel].model.string() : "disk",
 			                                ". Do not remove the disk or power off.");
-			_text(s, _icx(13.0f, where.string()), 226, 13.0f, _muted(), where.string());
+			_text(s, _icx(13.0f, where.string()), 226, 14.5f, _muted(), where.string());
 			char const *steps[4] = { "Preparing the disk...", "Copying the system...",
 			                         "Creating the data partition...", "Writing the partition table and verifying..." };
 			int done = 0;
@@ -3038,13 +3052,13 @@ namespace Hermos {
 			}
 			_progress(_w / 2 - 150, 560, 300, 10, (int)_install_pct);
 			Genode::String<8> pct { (int)_install_pct, "%" };
-			_text(s, _w / 2 - 150, 582, 12.0f, _muted(), pct.string());
+			_text(s, _w / 2 - 150, 582, 13.5f, _muted(), pct.string());
 			break;
 		}
 		case 2: {
 			_draw_icon("logo", _w / 2, 320);
 			_text(s, _icx(26.0f, "HermOS installation complete"), 400, 26.0f, _white(), "HermOS installation complete");
-			_text(s, _icx(14.0f, "Installed and verified. Remove the installer media, then reboot."), 444, 14.0f, _muted(),
+			_text(s, _icx(14.0f, "Installed and verified. Remove the installer media, then reboot."), 444, 15.0f, _muted(),
 			      "Installed and verified. Remove the installer media, then reboot.");
 			_button(s, _w / 2 - 360, _iby(), 150, 36, "Explore HermOS", false);
 			_button(s, _w / 2 + 240, _iby(), 150, 36, "Reboot Now", true);
@@ -3052,8 +3066,8 @@ namespace Hermos {
 		}
 		case 3: {
 			_text(s, _icx(26.0f, "Installation failed"), 220, 26.0f, _white(), "Installation failed");
-			_text(s, _icx(14.0f, _inst_error.string()), 290, 14.0f, _solar(), _inst_error.string());
-			_text(s, _icx(13.0f, "The disk was not left in a usable state. Nothing else was changed."), 340, 13.0f, _muted(),
+			_text(s, _icx(14.0f, _inst_error.string()), 290, 15.0f, _solar(), _inst_error.string());
+			_text(s, _icx(13.0f, "The disk was not left in a usable state. Nothing else was changed."), 340, 14.5f, _muted(),
 			      "The disk was not left in a usable state. Nothing else was changed.");
 			_button(s, _w / 2 - 75, _iby(), 150, 36, "Close", true);
 			break;
@@ -3077,17 +3091,17 @@ namespace Hermos {
 		/* version chip (top-right) */
 		_fill_rrect(_w - 190, 20, 170, 34, 9, 22, 32, 46);
 		_stroke_rrect(_w - 190, 20, 170, 34, 9, _accent_r, _accent_g, _accent_b);
-		_text(s, _w - 176, 28, 13.0f, _white(), "HermOS V0.24");
+		_text(s, _w - 176, 28, 14.5f, _white(), "HermOS V0.24");
 
 		/* system status panel */
 		int const px = 60, py = 110, pw = _w - 120;
 		_fill_rrect_glass(px, py, pw, 150, 12, 13, 18, 30, 205);
 		_stroke_rrect(px, py, pw, 150, 12, _inactive_r, _inactive_g, _inactive_b);
 		_text(s, px + 24, py + 22, 15.0f, _white(), "SYSTEM STATUS");
-		_text(s, px + 24, py + 54, 14.0f, _white(), "Status:    RUNNING");
-		_text(s, px + 24, py + 78, 14.0f, _white(), "Edition:   Server");
-		_text(s, px + 24, py + 102, 14.0f, _white(), "Kernel:    NOVA / Genode 26.08");
-		_text(s, px + 24, py + 126, 14.0f, _white(), "Director:  Hermes agent (active)");
+		_text(s, px + 24, py + 54, 15.0f, _white(), "Status:    RUNNING");
+		_text(s, px + 24, py + 78, 15.0f, _white(), "Edition:   Server");
+		_text(s, px + 24, py + 102, 15.0f, _white(), "Kernel:    NOVA / Genode 26.08");
+		_text(s, px + 24, py + 126, 15.0f, _white(), "Director:  Hermes agent (active)");
 
 		/* services panel */
 		int const sy = py + 150 + 20;
@@ -3105,14 +3119,14 @@ namespace Hermos {
 		for (int i = 0; i < 4; ++i) {
 			int const ry = sy + 60 + i * 46;
 			_disc(px + 28, ry + 10, 7, svcs[i].up ? 80 : 70, svcs[i].up ? 200 : 80, svcs[i].up ? 100 : 85);
-			_text(s, px + 48, ry, 14.0f, _white(), svcs[i].name);
-			_text(s, px + pw - 110, ry, 14.0f, _muted(), svcs[i].port);
+			_text(s, px + 48, ry, 15.0f, _white(), svcs[i].name);
+			_text(s, px + pw - 110, ry, 15.0f, _muted(), svcs[i].port);
 			_text(s, px + pw - 300, ry, 13.0f, svcs[i].up ? _white() : _muted(), svcs[i].state);
 		}
 
 		/* footer */
 		_glass(12, _h - 40, _w - 24, 28, 19, 29, 42, 230);
-		_text(s, 24, _h - 32, 12.0f, _muted(), "HermOS Server — minimal GUI");
+		_text(s, 24, _h - 32, 13.5f, _muted(), "HermOS Server — minimal GUI");
 	}
 
 	void _render()
@@ -3762,7 +3776,16 @@ namespace Hermos {
 				if (_disk_count > 1) d = Genode::String<72>(d, " +", _disk_count - 1, " more");
 				if (_data_part) d = Genode::String<72>(d, ", data ", (unsigned)(_data_bytes >> 30), " GB");
 				_cpy(si.storage, sizeof si.storage, d.string());
-			} else _cpy(si.storage, sizeof si.storage, "no disk found");
+			} else {
+				/* say what is missing (V10 bare metal showed "no disk found" on an NVMe
+				 * system that QEMU could not reproduce) */
+				bool const nvme_rep = _nvme_ctrl.constructed() && _nvme_ctrl->node().has_type("controller");
+				bool const ahci_rep = _ahci_ports.constructed() && _ahci_ports->node().has_type("ports");
+				_cpy(si.storage, sizeof si.storage,
+				     nvme_rep ? "NVMe controller found, no disk reported"
+				     : ahci_rep ? "SATA controller found, no disk reported"
+				     : "no storage driver report yet");
+			}
 
 			_sync_hardware();
 		}
@@ -3811,8 +3834,15 @@ namespace Hermos {
 				add(_app_kind[i] == APP_TERMINAL ? "Terminal" : "Files", up ? "Running" : "Starting...",
 				    _app_kind[i] == APP_TERMINAL ? 1 : 0, true, i);
 			}
-			add("Files", "Browse files", 0, false, -1);
-			add("Terminal", "Open a shell", 1, false, -1);
+			/* a launcher row only for what is not running yet: a running app is listed once,
+			 * under Active (V10 bare-metal test: Terminal and Files appeared in both lists) */
+			bool files_up = false, term_up = false;
+			for (int i = 0; i < MAX_APPS; ++i) {
+				if (_app_kind[i] == APP_FILES)    files_up = true;
+				if (_app_kind[i] == APP_TERMINAL) term_up  = true;
+			}
+			if (!files_up) add("Files", "Browse files", 0, false, -1);
+			if (!term_up)  add("Terminal", "Open a shell", 1, false, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
 		}
 

@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.08"
-      ISO_BRANCH: "iso/V10.3-beta"
+      ISO_BRANCH: "iso/V10.4-beta"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
@@ -268,7 +268,7 @@ jobs:
           mkdir dist
           iso=$(cd "$rel" && ls HermOS-V10-beta*.iso | head -1)
           size=$(stat -c %s "$rel/$iso")
-          if [ "$size" -gt 95000000 ]; then
+          if [ "$size" -gt 99000000 ]; then   # GitHub refuses files over 100 MB
             split -b 90M -d "$rel/$iso" "dist/$iso.part"
             echo "Join with: cat $iso.part* > $iso   (then: sha256sum -c SHA256SUMS)" > dist/JOIN.txt
           else

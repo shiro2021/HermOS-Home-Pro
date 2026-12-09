@@ -15,6 +15,7 @@
 
 /* Genode / libc component entry */
 #include <libc/component.h>
+#include <base/log.h>
 
 /* libc I/O */
 #include <stdio.h>
@@ -207,12 +208,20 @@ void Libc::Component::construct(Libc::Env &env)
 {
 	(void)env;
 
+	Genode::log("hermes: construct");
 	Libc::with_libc([&]() {
 
+		/* stdout goes to /dev/log, which libc does not see as a tty: without this, printf
+		 * output stays in a 4 KiB buffer and the agent looks silent */
+		setvbuf(stdout, nullptr, _IOLBF, 0);
+		setvbuf(stderr, nullptr, _IONBF, 0);
 		printf("HermOS hermes_agent_cpp: waiting for ui_intent...\n");
 
-		httpd_init();
+		Genode::log("hermes: index");
 		build_index();
+		Genode::log("hermes: httpd");
+		httpd_init();
+		Genode::log("hermes: loop");
 
 		std::string last_intent;
 		unsigned    last_seq = 0;            /* counts up for the life of the agent: a number is never reused */
@@ -229,6 +238,7 @@ void Libc::Component::construct(Libc::Env &env)
 			if (!xml.empty() && xml != last_intent) {
 				last_intent = xml;
 
+				Genode::log("hermes: new intent (", (unsigned)xml.size(), " bytes)");
 				std::string const prompt = extract_prompt(xml);
 				printf("HermOS: prompt received (%u bytes): [%s]\n", (unsigned)prompt.size(), log_safe(prompt).c_str());
 

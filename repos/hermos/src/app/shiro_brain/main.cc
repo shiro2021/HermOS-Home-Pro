@@ -258,6 +258,7 @@ void Libc::Component::construct(Libc::Env &env)
 
 	Libc::with_libc([&]() {
 
+		setvbuf(stdout, nullptr, _IOLBF, 0);
 		printf("Shiro Brain starting\n");
 
 		Brain brain;

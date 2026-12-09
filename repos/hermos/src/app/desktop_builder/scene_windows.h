@@ -21,10 +21,10 @@ static constexpr WinRef WIN_REF[6] = {
 	{ 511, 207, 21,  8 },   /* Updates  */
 };
 
-/* the sunrise landscape part of the wallpaper (the lower band is the water reflection) */
+/* the landscape for thumbnails: the whole wallpaper (a clean dawn lake scene) */
 static inline Image scenery(Image const &w)
 {
-	return Image { w.rgba, w.w * 1078 / 1536, w.h * 548 / 1024, w.w };
+	return Image { w.rgba, w.w, w.h, w.w };
 }
 
 static inline void field(Loc &l, float x0, float y0, float x1, float y1, char const *txt, bool dropdown)
@@ -169,13 +169,26 @@ static inline void win_system_hardware(Loc &l, State const &st)
 	}
 	fit_text(l, f.reg, 333, 112, 14, 560, Rgba { 196, 200, 206, 1.0f }, st.hw_summary);
 	static float const row0 = 150, step = 26;
+	/* up to 12 devices: one column with the category; more (the ACEMAGIC N97 reports 14):
+	 * two columns of name + short state, so every device fits without scrolling */
+	bool const two = st.hw_count > 12;
 	for (int i = 0; i < st.hw_count; ++i) {
 		HwEntry const &e = st.hw[i];
-		float const y = row0 + float(i) * step;
+		int const row = two ? i % 12 : i;
+		float const x0 = two && i >= 12 ? 619.0f : 333.0f;
+		float const y = row0 + float(row) * step;
 		bool const working = e.state[0] == 'w', found = e.state[0] == 'f';
 		Rgba const st_col = working ? Rgba { 155, 227, 172, 1.0f }
 		                  : found   ? Rgba { 232, 234, 238, 0.97f }
 		                            : Rgba { 255, 194, 122, 1.0f };
+		if (two) {
+			char const *st_txt = working ? "working" : found ? "not started" : "no driver";
+			fit_text(l, f.reg, x0, y - 10, 12.5f, 186, Rgba { 232, 234, 238, 0.97f }, e.name);
+			fit_text(l, f.med, x0 + 192, y - 10, 12.5f, 82, st_col, st_txt);
+			bool const last_in_col = (i + 1 == st.hw_count) || (i % 12 == 11);
+			if (!last_in_col) l.ln(x0, y + 12.5f, x0 + 276, y + 12.5f, 1.0f, Rgba { 92, 88, 84, 0.35f });
+			continue;
+		}
 		char const *st_txt = working ? "working" : found ? "found, not started" : "no driver yet";
 		fit_text(l, f.reg, 333, y - 10, 13.5f, 330, Rgba { 232, 234, 238, 0.97f }, e.name);
 		fit_text(l, f.reg, 672, y - 10, 13.5f, 90, Rgba { 170, 174, 182, 1.0f }, e.category);
@@ -184,7 +197,7 @@ static inline void win_system_hardware(Loc &l, State const &st)
 	}
 	if (st.hw_total > st.hw_count) {
 		char const *more = "More devices are in the hardware report.";
-		fit_text(l, f.reg, 333, row0 + float(st.hw_count) * step - 10, 13, 560, Rgba { 170, 174, 182, 1.0f }, more);
+		fit_text(l, f.reg, 333, row0 + 12.0f * step - 10, 13, 560, Rgba { 170, 174, 182, 1.0f }, more);
 	}
 }
 
