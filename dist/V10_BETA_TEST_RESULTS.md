@@ -54,3 +54,21 @@ Bare-metal report from the owner: the mouse looked bad and the desktop responded
 
 Measured on the host with the real scene code at 1920x1080: base layer 88 ms -> 34 ms per change; output
 pixel-identical. Speed on the N97 itself: NOT TESTED (needs the owner's laptop).
+
+## V10.4 / V10.5 (2026-12-09), QEMU only (TCG, 2 CPUs, no network card)
+
+ISO: `iso/V10.5-beta`, sha256 `f536f63b85fdadb761d28a43bbbe28397b58b1f421ec65fe3c59d1ae6540ffce` (CI run 48365153239).
+
+| Check | Status | Evidence |
+|---|---|---|
+| hermes_agent and mykee_router start | PASS | V10.4 trace: `construct` never reached with lwIP/DHCP and no network. V10.5 (no network stack in the local AI path): "hermes: construct", "MyKee router ready (1 routes)" |
+| Shiro answers a prompt end to end | PASS (path) | "hello" -> hermes -> mykee -> shiro_brain -> answer after 100 s under TCG -> "Hermes AI" panel on screen. Answer quality: poor (tiny model) |
+| Desktop survives a missing picture | NOT TESTED | code path only; V10.3 on the N97 fell back to the legacy renderer (photos) |
+| Agents panel lists a running app once | PASS | Terminal / Files only under Active while running (screenshots v104-disk1-21, v105-cells-82) |
+| 2nd app Cell does not cover the 1st | PASS | Files opens at the right edge, Terminal title and prompt visible (v105-cells-82) |
+| Wallpaper | PASS | clean dawn-lake image, no mirrored half (preview + QEMU) |
+| Installer readability | PASS | opaque glass, larger text, no invented MyKee key (v104-live-10) |
+| Install, Reboot Now, installed boot, Terminal, data partition | PASS | full_test v104 |
+| Install to NVMe and boot from it | PASS | QEMU nvme: storage line "QEMU NVMe Ctrl, 16 GB, data 15 GB" (V10.3) |
+| Hardware page, more than 12 devices | PASS (preview) | two columns, host preview with the N97's 14 devices |
+| Bare metal (N97) | NOT TESTED | |
