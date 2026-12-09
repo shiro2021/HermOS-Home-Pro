@@ -220,18 +220,15 @@ config
     + service Report | + child report_rom
     + service ROM | label_suffix: .lib.so | + parent
     + service Timer | + child timer
-    + service Nic | + child nic_router
     + service Rtc | + child pc_rtc
     + any-service | + parent
   + config
-    + libc | stdout: /dev/log | stderr: /dev/log | socket: /socket | pipe: /pipe | rtc: /dev/rtc
+    + libc | stdout: /dev/log | stderr: /dev/log | pipe: /pipe | rtc: /dev/rtc
     + vfs
       + dir dev
         + log
         + null
         + rtc
-      + dir socket
-        + lwip | dhcp: yes
       + dir pipe
         + pipe
       + dir ui
@@ -259,15 +256,13 @@ config
     + service Rtc | + child pc_rtc
     + any-service | + parent
   + config
-    + libc | stdout: /dev/log | stderr: /dev/log | socket: /socket | rng: /dev/random | pipe: /pipe | rtc: /dev/rtc
+    + libc | stdout: /dev/log | stderr: /dev/log |@MYKEE_LIBC_NET@ rng: /dev/random | pipe: /pipe | rtc: /dev/rtc
     + vfs
       + dir dev
         + log
         + null
         + rtc
-        + jitterentropy | name: random
-      + dir socket
-        + lwip | dhcp: yes
+        + jitterentropy | name: random@MYKEE_VFS_NET@
       + dir pipe
         + pipe
       + dir etc
@@ -446,6 +441,16 @@ if {$ai_url eq ""} {
 	puts "AI cloud route: $ai_name -> $ai_url (model $ai_model)"
 }
 set mykee_routes [string trimright "$brain_local_route$ai_cloud_route" ","]
+# The network stack only when a cloud route exists. lwIP with DHCP kept hermes_agent and
+# mykee_router from ever starting on a machine without a network (QEMU -nic none, the N97
+# without a Wi-Fi driver): their construct() was never reached, so Shiro never answered.
+# The local route (shiro_brain) needs no network; the agent has none at all since V10.5.
+if {$ai_cloud_route eq ""} {
+	set mykee_libc_net ""; set mykee_vfs_net ""
+} else {
+	set mykee_libc_net " socket: /socket |"
+	set mykee_vfs_net "\n      + dir socket\n        + lwip | dhcp: yes"
+}
 
 set hw_desktop_route ""; set hw_report_policy ""
 if {$hardware_cell} {
@@ -460,6 +465,7 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
+                                 @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
                                  @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]
 
 #
