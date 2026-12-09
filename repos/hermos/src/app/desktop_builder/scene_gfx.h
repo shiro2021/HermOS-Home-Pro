@@ -375,6 +375,7 @@ template <class SD>
 static inline void draw_image(Canvas &c, Image const &im, float x, float y, float w, float h,
                               SD sd, float alpha = 1.0f)
 {
+	if (!im.rgba || im.w <= 0 || im.h <= 0) return;   /* a missing picture is left out, not fatal */
 	Ink const *const saved_ink = c.ink;          /* pictures keep their own colours */
 	c.ink = nullptr;
 	float const sx = float(im.w) / w, sy = float(im.h) / h;

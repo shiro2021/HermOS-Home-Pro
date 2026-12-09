@@ -206,6 +206,7 @@ struct State
 	float right_rail { 92.0f };            /* width of the navigation rail beside the pane (design px) */            /* width of the slim bar that stays when the pane is hidden (design px) */
 
 	char const *clock   { "Tue 10 Dec 2024 07:42" };
+	char        diag[96] { "" };   /* asset files that failed to load, shown on screen */
 	char const *prompt  { nullptr };       /* user-typed text, null = placeholder */
 	int   active_win    { 0 };
 	bool  win_open[6]   { true, true, true, true, true, true };
@@ -1054,6 +1055,8 @@ static inline void render_base(Canvas &c, Fonts &f, Assets &a, State &st, Hits &
 	Ctx g = make_ctx(c, f, a);
 	draw_wallpaper(g);
 	draw_header(g);
+	if (st.diag[0])   /* say what is missing instead of silently showing something else */
+		g.text(g.f.reg, 146, 92, 11.0f, Rgba { 255, 180, 110, 1.0f }, st.diag);
 	draw_greeting_search(g, st);
 
 	/* the Cells below the first hosted one, in z-order (static content only) */

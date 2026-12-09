@@ -3688,11 +3688,31 @@ namespace Hermos {
 		bool _scene_load_image(char const *path, Scene::Image &out)
 		{
 			void *data = nullptr; size_t size = 0;
-			if (!_read_file(_vfs, path, _asset_heap, data, size)) return false;
+			if (!_read_file(_vfs, path, _asset_heap, data, size)) {
+				log("HermOS scene: cannot read ", path, " (", _env.pd().avail_ram().value / 1024, " KiB RAM left)");
+				_scene_missing(path); return false;
+			}
 			Png_rgba const img = load_png_rgba(data, size);
-			if (!img.px || img.w <= 0 || img.h <= 0) return false;
+			if (!img.px || img.w <= 0 || img.h <= 0) {
+				log("HermOS scene: cannot decode ", path, " (", size, " bytes, ",
+				    _env.pd().avail_ram().value / 1024, " KiB RAM left)");
+				_scene_missing(path); return false;
+			}
 			out = Scene::Image { img.px, img.w, img.h };
 			return true;
+		}
+
+		/* remember a failed asset for the on-screen note ("Missing: wallpaper.png") */
+		void _scene_missing(char const *path)
+		{
+			char const *name = path;
+			for (char const *p = path; *p; ++p) if (*p == '/') name = p + 1;
+			char *d = _sstate.diag;
+			size_t n = Genode::strlen(d);
+			if (n == 0) { _cpy(d, sizeof _sstate.diag, "Missing: "); n = Genode::strlen(d); }
+			else if (n + 2 < sizeof _sstate.diag) { d[n++] = ','; d[n++] = ' '; d[n] = 0; }
+			for (char const *c = name; *c && n + 1 < sizeof _sstate.diag; ++c) d[n++] = *c;
+			d[n] = 0;
 		}
 
 		bool _scene_load_font(char const *path, Scene::Font &out)
@@ -3704,16 +3724,28 @@ namespace Hermos {
 
 		void _init_scene()
 		{
+			/* only the fonts are essential: a picture that fails to load is left blank and
+			 * named on screen. V10.3 on the N97 fell back to the old renderer (mock-up panels,
+			 * built-in screenshot wallpaper, full redraw on every mouse move) */
 			bool ok = true;
-			ok &= _scene_load_font("/assets/Inter-Regular.ttf",  _sfonts.reg);
-			ok &= _scene_load_font("/assets/Inter-Medium.ttf",   _sfonts.med);
-			ok &= _scene_load_font("/assets/Inter-SemiBold.ttf", _sfonts.semi);
-			ok &= _scene_load_image("/assets/wallpaper.png",     _sassets.wall);
-			ok &= _scene_load_image("/assets/compass.png",       _sassets.compass);
-			ok &= _scene_load_image("/assets/hydro_thumb.png",   _sassets.hydro_thumb);
-			ok &= _scene_load_image("/assets/hydro_big.png",     _sassets.hydro_big);
-			_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
-			_back_px  = (Pixel *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
+			auto font = [&] (char const *p, Scene::Font &f) {
+				if (_scene_load_font(p, f)) return true;
+				log("HermOS scene: cannot load font ", p); _scene_missing(p); return false; };
+			ok &= font("/assets/Inter-Regular.ttf",  _sfonts.reg);
+			ok &= font("/assets/Inter-Medium.ttf",   _sfonts.med);
+			ok &= font("/assets/Inter-SemiBold.ttf", _sfonts.semi);
+			(void)_scene_load_image("/assets/wallpaper.png",   _sassets.wall);
+			(void)_scene_load_image("/assets/compass.png",     _sassets.compass);
+			(void)_scene_load_image("/assets/hydro_thumb.png", _sassets.hydro_thumb);
+			(void)_scene_load_image("/assets/hydro_big.png",   _sassets.hydro_big);
+			try {
+				_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
+				_back_px  = (Pixel *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
+			} catch (...) {
+				log("HermOS scene: no RAM for the ", _w, "x", _h, " frame buffers (",
+				    _env.pd().avail_ram().value / 1024, " KiB left)");
+				_scene_px = nullptr;
+			}
 			/* V10.1: the scaled wallpaper is computed once and copied afterwards (about half the
 			 * cost of a full scene frame at 1080p) */
 			try {
