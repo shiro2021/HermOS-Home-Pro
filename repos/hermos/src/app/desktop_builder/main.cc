@@ -3689,13 +3689,12 @@ namespace Hermos {
 		{
 			void *data = nullptr; size_t size = 0;
 			if (!_read_file(_vfs, path, _asset_heap, data, size)) {
-				log("HermOS scene: cannot read ", path, " (", _env.pd().avail_ram().value / 1024, " KiB RAM left)");
+				log("HermOS scene: cannot read ", path);
 				_scene_missing(path); return false;
 			}
 			Png_rgba const img = load_png_rgba(data, size);
 			if (!img.px || img.w <= 0 || img.h <= 0) {
-				log("HermOS scene: cannot decode ", path, " (", size, " bytes, ",
-				    _env.pd().avail_ram().value / 1024, " KiB RAM left)");
+				log("HermOS scene: cannot decode ", path, " (", size, " bytes)");
 				_scene_missing(path); return false;
 			}
 			out = Scene::Image { img.px, img.w, img.h };
@@ -3742,8 +3741,7 @@ namespace Hermos {
 				_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
 				_back_px  = (Pixel *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
 			} catch (...) {
-				log("HermOS scene: no RAM for the ", _w, "x", _h, " frame buffers (",
-				    _env.pd().avail_ram().value / 1024, " KiB left)");
+				log("HermOS scene: no RAM for the ", _w, "x", _h, " frame buffers");
 				_scene_px = nullptr;
 			}
 			/* V10.1: the scaled wallpaper is computed once and copied afterwards (about half the
