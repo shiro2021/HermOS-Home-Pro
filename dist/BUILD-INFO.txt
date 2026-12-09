@@ -1,0 +1,9 @@
+commit:      3adfcbe74e77f932783bcd1c265ea500bf56d1d4
+dirty:       0 changed files
+genode tree: /home/runner/work/_temp/genode (d18ee9e917200b059549e21f2dd9a55bfe61a0eb)
+variant:     live (live system + installer)
+ai route:    none (local AI only)
+brain model: /home/runner/work/_temp/shiro-mini.gguf 01c1d94b99c17acdda7d561b6bd0c91e33b1d3721ce089454269127f0f7957a2
+built:       2026-12-09T17:13:44Z on ip-10-0-143-64
+genode: d18ee9e917200b059549e21f2dd9a55bfe61a0eb (tag 26.08)
+built by GitHub Actions run 48353800196; hardware cell: on
