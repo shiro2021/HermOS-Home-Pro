@@ -65,5 +65,7 @@ report."
 | Agents panel | PASS | Hermes Agent active; Files, Terminal, Install HermOS once each under Inactive |
 | System Overview | PASS | 4 CPUs, 1920x1080 32 bpp boot framebuffer, desktop process 43 MiB |
 | Files | PASS | second photo (19:52): Files opens, Home on the NVMe data partition lists `lost+found` (ext2, works now) |
-| Mouse responsiveness, Terminal, install | NOT TESTED | not in these photos |
+| Terminal | PASS | third photo (18:54): `bash-5.3#` prompt, `ls` lists bin dev home lib pipe share tmp (live USB) |
+| Second Cell placement | PASS | Terminal opened beside Files, not exactly on top |
+| Mouse responsiveness, install, installed boot | NOT TESTED | all photos are from the live USB session |
 | Minor | BUG | the "Hermes AI" answer panel stays open over the Files Cell |
