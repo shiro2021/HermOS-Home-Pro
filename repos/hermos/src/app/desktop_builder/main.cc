@@ -458,6 +458,8 @@ namespace Hermos {
 			unsigned            block_size  { 0 };
 			bool                existing_known { false };   /* partition table read */
 			Installer::Existing existing { };               /* what an install would erase */
+			bool                layout_known { false };     /* partitions + free gaps (the planner's view) */
+			Installer::Disk_layout layout { };
 
 			uint64_t bytes() const { return block_count * block_size; }
 		};
@@ -510,8 +512,8 @@ namespace Hermos {
 			_disk_sel = 0;
 			for (int i = 0; i < _disk_count; ++i)
 				if (_disks[i].label == prev) _disk_sel = i;
-			_select_disk(_disk_sel);
 			_scan_data_partition();
+			_select_disk(_disk_sel);      /* after the scan: the choices come from each disk's GPT */
 			log("HermOS installer: ", _disk_count, " installable disk(s) found");
 			for (int i = 0; i < _disk_count; ++i)
 				log("  ", _disks[i].label.string(), ": ", _disks[i].model.string(), ", ",
@@ -520,17 +522,75 @@ namespace Hermos {
 			_dirty = true;
 		}
 
-		/* capacity limit of the selected disk; the partition table needs
-		 * 1 MiB in front, the 200 MiB EFI partition and 1 MiB for the backup GPT */
-		void _select_disk(int i)
+		/* ---- where on the selected disk HermOS goes (the installation planner's choice) ----
+		 * Free space and replacing one partition keep every other partition of the disk;
+		 * "whole disk" erases it. The options come from the disk's GPT as read when the disks
+		 * were scanned; the executor reads the GPT again right before writing and refuses if
+		 * it changed (Installer::Job::_read_existing_gpt). */
+		struct Where
 		{
-			if (_disk_count == 0) { _disk_sel = 0; _max_gb = 0; return; }
-			_disk_sel = i < 0 ? _disk_count - 1 : (i >= _disk_count ? 0 : i);
+			enum Kind { FREE, REPLACE, ERASE } kind { ERASE };
+			uint64_t first { 0 }, last { 0 };     /* LBAs of the region (FREE, REPLACE) */
+			uint32_t entry { 0 };                 /* REPLACE: 1-based GPT entry */
+			char     name[37] { };                /* REPLACE: the partition's name */
+			uint64_t bytes() const { return (last - first + 1) * 512; }
+		};
+		enum { MAX_WHERE = 10 };
+		Where    _where[MAX_WHERE] { };
+		int      _where_count { 0 }, _where_sel { 0 };
+		static constexpr uint64_t MIN_REGION = 2ull << 30;   /* 2 GiB: boot (40 MB) + a useful data partition */
+
+		void _build_where()
+		{
+			_where_count = 0; _where_sel = 0;
+			if (_disk_count == 0) return;
 			Disk const &d = _disks[_disk_sel];
-			uint64_t const reserve = 202ull * 1024 * 1024;
-			uint64_t const usable  = d.bytes() > reserve ? d.bytes() - reserve : 0;
+			if (d.block_size != 512) return;
+			Installer::Disk_layout const &l = d.layout;
+			if (d.layout_known && l.gpt && l.usable_for_alongside) {
+				for (unsigned i = 0; i < l.gap_count && _where_count < MAX_WHERE - 1; ++i) {
+					if (l.gaps[i].bytes() < MIN_REGION) continue;
+					Where &w = _where[_where_count++];
+					w.kind = Where::FREE; w.first = l.gaps[i].first; w.last = l.gaps[i].last;
+				}
+				for (unsigned i = 0; i < l.part_count && _where_count < MAX_WHERE - 1; ++i) {
+					auto const &p = l.parts[i];
+					if (p.esp || p.msr || p.bytes() < MIN_REGION) continue;   /* never offer the boot or reserved ones */
+					Where &w = _where[_where_count++];
+					w.kind = Where::REPLACE; w.first = p.first; w.last = p.last; w.entry = p.entry;
+					Genode::copy_cstring(w.name, p.name, sizeof w.name);
+				}
+			}
+			Where &e = _where[_where_count++];
+			e.kind = Where::ERASE;
+		}
+
+		/* capacity limit of the chosen place: whole disk = disk minus 1 MiB in front, the boot
+		 * partitions and the backup GPT; a region = its size minus the boot and system copy */
+		void _select_where(int i)
+		{
+			if (_where_count == 0) { _where_sel = 0; _max_gb = 0; return; }
+			_where_sel = i < 0 ? _where_count - 1 : (i >= _where_count ? 0 : i);
+			Where const &w = _where[_where_sel];
+			uint64_t usable = 0;
+			if (w.kind == Where::ERASE) {
+				uint64_t const reserve = 202ull * 1024 * 1024;
+				uint64_t const bytes = _disks[_disk_sel].bytes();
+				usable = bytes > reserve ? bytes - reserve : 0;
+			} else {
+				uint64_t const reserve = _system_img.size() + 4ull * 1024 * 1024;
+				usable = w.bytes() > reserve ? w.bytes() - reserve : 0;
+			}
 			_max_gb   = usable / (1024ull * 1024 * 1024);
 			_alloc_gb = _max_gb;
+		}
+
+		void _select_disk(int i)
+		{
+			if (_disk_count == 0) { _disk_sel = 0; _max_gb = 0; _where_count = 0; return; }
+			_disk_sel = i < 0 ? _disk_count - 1 : (i >= _disk_count ? 0 : i);
+			_build_where();
+			_select_where(0);
 		}
 
 		/* The ROM "hermos-system.img" is the system image the installer copies to
@@ -597,6 +657,7 @@ namespace Hermos {
 					_block->sigh(_block_sigh);       /* without this the I/O acknowledgement never arrives */
 					_blk_info = _block->info();
 					d.existing_known = Installer::existing_partitions(_inst_io, d.existing);
+					d.layout_known   = Installer::scan_disk(_inst_io, _blk_info.block_count, d.layout);
 					Installer::PartInfo pi;
 					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
 					_block.destruct();
@@ -2764,12 +2825,18 @@ namespace Hermos {
 	{ return x >= _w/2 - 360 && x < _w/2 - 240 && y >= _iby() && y < _iby() + 36; }
 	bool _ihit_next(int x, int y) const
 	{ return x >= _w/2 + 240 && x < _w/2 + 420 && y >= _iby() && y < _iby() + 36; }
+	/* setup page rows (y, canvas px): disk 272-336, install-to 368-424, size 456-508,
+	 * AI 540-584, this computer 596, plan 618/636, confirmation 664 */
 	bool _ihit_confirm(int x, int y) const
-	{ return x >= _w/2 - 280 && x < _w/2 - 262 && y >= 560 && y < 578; }
+	{ return x >= _w/2 - 280 && x < _w/2 + 280 && y >= 660 && y < 684; }
 	bool _ihit_minus(int x, int y) const
-	{ return x >= _w/2 - 240 && x < _w/2 - 196 && y >= 384 && y < 420; }
+	{ return x >= _w/2 - 240 && x < _w/2 - 196 && y >= 464 && y < 500; }
 	bool _ihit_plus(int x, int y) const
-	{ return x >= _w/2 + 196 && x < _w/2 + 240 && y >= 384 && y < 420; }
+	{ return x >= _w/2 + 196 && x < _w/2 + 240 && y >= 464 && y < 500; }
+	bool _ihit_where_prev(int x, int y) const
+	{ return x >= _w/2 - 268 && x < _w/2 - 224 && y >= 378 && y < 414; }
+	bool _ihit_where_next(int x, int y) const
+	{ return x >= _w/2 + 224 && x < _w/2 + 268 && y >= 378 && y < 414; }
 	bool _ihit_mykee(int x, int y) const
 	{ return x >= _w/2 - 280 && x < _w/2 + 280 && y >= 472 && y < 520; }
 	bool _ihit_disk_prev(int x, int y) const
@@ -2790,6 +2857,8 @@ namespace Hermos {
 		if (_installer_step == 0) {
 			if (_ihit_disk_prev(x, y)) { _select_disk(_disk_sel - 1); _installer_confirm = false; _dirty = true; return; }
 			if (_ihit_disk_next(x, y)) { _select_disk(_disk_sel + 1); _installer_confirm = false; _dirty = true; return; }
+			if (_ihit_where_prev(x, y)) { _select_where(_where_sel - 1); _installer_confirm = false; _dirty = true; return; }
+			if (_ihit_where_next(x, y)) { _select_where(_where_sel + 1); _installer_confirm = false; _dirty = true; return; }
 			if (_ihit_minus(x, y)) { if (_alloc_gb > 1)      { --_alloc_gb; _dirty = true; } return; }
 			if (_ihit_plus(x, y))  { if (_alloc_gb < _max_gb) { ++_alloc_gb; _dirty = true; } return; }
 			if (_ihit_mykee(x, y)) { _regenerate_mykee(); _dirty = true; return; }
@@ -2910,6 +2979,17 @@ namespace Hermos {
 		uint64_t const seed = ((uint64_t)_timer.elapsed_ms() << 32) ^ now ^ ((uint64_t)(uintptr_t)this >> 4);
 		Installer::Params p { _system_img.local_addr<uint8_t>(), _system_img.size(),
 		                      (uint64_t)_blk_info.block_count, _alloc_gb * 1024ull * 1024 * 1024, seed, now };
+		if (_where_count > 0 && _where[_where_sel].kind != Where::ERASE) {
+			Where const &w = _where[_where_sel];
+			p.mode = Installer::Params::Mode::ALONGSIDE;
+			p.region_first = w.first; p.region_last = w.last;
+			p.replace_entry = w.kind == Where::REPLACE ? w.entry : 0;
+			p.expect_entries_crc = _disks[_disk_sel].layout.entries_crc;
+			log("HermOS installer: plan: ", w.kind == Where::FREE ? "free space" : "replace partition ",
+			    w.kind == Where::REPLACE ? w.entry : 0u, " LBA ", w.first, "..", w.last,
+			    ", other partitions untouched");
+		} else
+			log("HermOS installer: plan: whole disk");
 		_job.construct(_inst_io, p);
 		if (!_job->start()) {
 			_inst_error = _job->error();
@@ -2969,8 +3049,12 @@ namespace Hermos {
 		switch (_installer_step) {
 		case 0: {
 			_text(s, _icx(26.0f, "Install HermOS"), 170, 26.0f, _white(), "Install HermOS");
-			_text(s, _icx(13.0f, "Choose a disk. Everything on it will be replaced."), 212, 14.5f, _muted(),
-			      "Choose a disk. Everything on it will be replaced.");
+			_text(s, _icx(13.0f, "Choose a disk and where on it HermOS goes."), 212, 14.5f, _muted(),
+			      "Choose a disk and where on it HermOS goes.");
+
+			auto gb = [] (uint64_t bytes) { return (unsigned)((bytes + (512ull << 20)) >> 30); };
+			Where const *w = _where_count > 0 ? &_where[_where_sel] : nullptr;
+			bool const erase = !w || w->kind == Where::ERASE;
 
 			/* target disk */
 			int const dx = _w / 2 - 280;
@@ -2981,19 +3065,16 @@ namespace Hermos {
 				Disk const &d = _disks[_disk_sel];
 				_button(s, dx + 12, 286, 44, 36, "<", false);
 				_button(s, dx + 504, 286, 44, 36, ">", false);
-				Genode::String<128> const line(d.nvme ? "NVMe  " : "SATA  ", d.model, "  -  ",
-				                               (unsigned)(d.bytes() / (1024ull * 1024 * 1024)), " GB");
+				Genode::String<128> const line(d.nvme ? "NVMe  " : "SATA  ", d.model, "  -  ", gb(d.bytes()), " GB");
 				_clip_text(s, dx + 70, 282, 14.0f, 420, _white(), line.string());
-				/* what is on the disk now: an install erases all of it */
 				if (d.block_size != 512) {
 					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "   (unsupported sector size)");
 					_text(s, dx + 70, 308, 12.5f, _solar(), sub.string());
 				} else if (d.existing_known && d.existing.count > 0) {
 					Genode::String<160> const sub("Disk ", _disk_sel + 1, " of ", _disk_count, "  -  holds ",
 					                              d.existing.count, d.existing.count == 1 ? " partition" : " partitions",
-					                              d.existing.names[0] ? ": " : "", (char const *)d.existing.names,
-					                              "  -  ALL WILL BE ERASED");
-					_clip_text(s, dx + 70, 308, 11.0f, 420, _solar(), sub.string());
+					                              d.existing.names[0] ? ": " : "", (char const *)d.existing.names);
+					_clip_text(s, dx + 70, 308, 12.5f, 420, erase ? _solar() : _muted(), sub.string());
 				} else {
 					Genode::String<64> const sub("Disk ", _disk_sel + 1, " of ", _disk_count,
 					                             d.existing_known ? "  -  empty" : "");
@@ -3002,40 +3083,82 @@ namespace Hermos {
 			} else {
 				_text(s, dx + 24, 293, 15.0f, _solar(), "No disk found. Attach a SATA or NVMe disk.");
 			}
+
+			/* where on the disk */
+			_text(s, dx, 348, 13.5f, _muted(), "Install to");
+			_fill_rrect(dx, 368, 560, 56, 12, 24, 34, 48);
+			_stroke_rrect(dx, 368, 560, 56, 12, _accent_r, _accent_g, _accent_b);
+			if (w) {
+				if (_where_count > 1) {
+					_button(s, dx + 12, 378, 44, 36, "<", false);
+					_button(s, dx + 504, 378, 44, 36, ">", false);
+				}
+				Genode::String<128> line;
+				Genode::String<96>  sub;
+				if (w->kind == Where::FREE) {
+					line = Genode::String<128>("Free space  -  ", gb(w->bytes()), " GB");
+					sub  = Genode::String<96>("No partition on this disk is changed");
+				} else if (w->kind == Where::REPLACE) {
+					line = Genode::String<128>("Replace partition ", w->entry, "  ", (char const *)w->name, "  -  ", gb(w->bytes()), " GB");
+					sub  = Genode::String<96>("Only this partition is erased");
+				} else {
+					line = Genode::String<128>("Whole disk");
+					sub  = Genode::String<96>("Everything on this disk is erased");
+				}
+				_clip_text(s, dx + 70, 376, 14.0f, 420, _white(), line.string());
+				_clip_text(s, dx + 70, 400, 12.5f, 420, erase || w->kind == Where::REPLACE ? _solar() : _muted(), sub.string());
+			}
 			if (!_payload_ok())
-				_text(s, dx, 600, 13.5f, _solar(),
+				_text(s, dx, 700, 13.5f, _solar(),
 				      "This image carries no installer payload; it can only run live.");
 
-			/* HermOS partition size (limit comes from the selected disk) */
-			_text(s, dx, 352, 13.5f, _muted(), "HermOS partition size");
-			_fill_rrect(dx, 372, 560, 60, 12, 24, 34, 48);
-			_stroke_rrect(dx, 372, 560, 60, 12, _accent_r, _accent_g, _accent_b);
-			_stepper_btn(s, _w / 2 - 240, 384, 44, 36, false);
+			/* HermOS data partition size (limit comes from the chosen place) */
+			_text(s, dx, 436, 13.5f, _muted(), "HermOS data partition");
+			_fill_rrect(dx, 456, 560, 52, 12, 24, 34, 48);
+			_stroke_rrect(dx, 456, 560, 52, 12, _accent_r, _accent_g, _accent_b);
+			_stepper_btn(s, _w / 2 - 240, 464, 44, 36, false);
 			Genode::String<32> alloc { (unsigned)_alloc_gb, " GB  (max ", (unsigned)_max_gb, ")" };
-			_text(s, _icx(15.0f, alloc.string()), 394, 15.0f, _white(), alloc.string());
-			_stepper_btn(s, _w / 2 + 196, 384, 44, 36, true);
+			_text(s, _icx(15.0f, alloc.string()), 474, 15.0f, _white(), alloc.string());
+			_stepper_btn(s, _w / 2 + 196, 464, 44, 36, true);
 
-			/* MyKee key */
-			/* AI: the truth about this image. The key comes from the build (HERMOS_MYKEE_KEY_FILE);
-			 * there is no key entry here yet, so no invented key is shown (D-022: MyKee is optional) */
-			_text(s, dx, 452, 13.5f, _muted(), "AI");
-			_fill_rrect(dx, 472, 560, 48, 12, 24, 34, 48);
-			_stroke_rrect(dx, 472, 560, 48, 12, 96, 98, 104);
-			_text(s, dx + 20, 486, 15.0f, _white(), "Local AI (Shiro). A cloud AI key is optional.");
+			/* AI: the truth about this image (D-022: MyKee is optional, no invented key) */
+			_text(s, dx, 520, 13.5f, _muted(), "AI");
+			_fill_rrect(dx, 540, 560, 44, 12, 24, 34, 48);
+			_stroke_rrect(dx, 540, 560, 44, 12, 96, 98, 104);
+			_text(s, dx + 20, 552, 15.0f, _white(), "Local AI (Shiro). A cloud AI key is optional.");
 
 			/* this computer, from the hardware cell's report (only when the build runs it) */
 			_sync_hardware();
 			if (_sstate.hw_known) {
 				Genode::String<120> const hwl("This computer: ", (char const *)_sstate.hw_summary, "  (System > Hardware)");
-				_clip_text(s, dx, 532, 11.0f, 560, _muted(), hwl.string());
+				_clip_text(s, dx, 596, 12.5f, 560, _muted(), hwl.string());
 			}
 
-			/* confirmation checkbox */
-			_fill_rrect(dx, 560, 18, 18, 4, 40, 48, 60);
-			_stroke_rrect(dx, 560, 18, 18, 4, _accent_r, _accent_g, _accent_b);
-			if (_installer_confirm) _glyph_check(dx + 9, 569);
-			_text(s, dx + 26, 562, 13.5f, _white(),
-			      "I understand this will erase the selected disk");
+			/* the plan, in one or two plain lines */
+			if (w && _disk_count > 0) {
+				Disk const &d = _disks[_disk_sel];
+				bool win = false;
+				for (unsigned i = 0; i < d.layout.part_count; ++i)
+					if (d.layout.parts[i].esp || d.layout.parts[i].msr || d.layout.parts[i].windows_basic) win = true;
+				Genode::String<160> const plan(erase
+					? "Plan: new partition table; HermOS boot, system and a "
+					: "Plan: HermOS boot, system and a ",
+					(unsigned)_alloc_gb, " GB data partition", erase ? "." : ", added to the partition table.");
+				_clip_text(s, dx, 618, 12.5f, 560, _white(), plan.string());
+				if (!erase && win)
+					_clip_text(s, dx, 636, 12.5f, 560, _muted(),
+					           "Windows stays the computer's default. Start HermOS from its boot partition in the boot menu.");
+			}
+
+			/* confirmation checkbox: names exactly what will be written */
+			_fill_rrect(dx, 662, 18, 18, 4, 40, 48, 60);
+			_stroke_rrect(dx, 662, 18, 18, 4, _accent_r, _accent_g, _accent_b);
+			if (_installer_confirm) _glyph_check(dx + 9, 671);
+			Genode::String<120> const confirm(
+				!w || w->kind == Where::ERASE ? "I understand this will erase the whole selected disk"
+				: w->kind == Where::FREE      ? "I understand HermOS will be written into the free space"
+				: "I understand this will erase the selected partition");
+			_text(s, dx + 26, 664, 13.5f, _white(), confirm.string());
 
 			_installer_nav(s, true, "Install HermOS", _installer_confirm && _install_ready());
 			break;
@@ -3076,6 +3199,13 @@ namespace Hermos {
 			_text(s, _icx(26.0f, "HermOS installation complete"), 400, 26.0f, _white(), "HermOS installation complete");
 			_text(s, _icx(14.0f, "Installed and verified. Remove the installer media, then reboot."), 444, 15.0f, _muted(),
 			      "Installed and verified. Remove the installer media, then reboot.");
+			if (_where_count > 0 && _where[_where_sel].kind != Where::ERASE) {
+				/* HermOS cannot add itself to the firmware's boot list (no EFI variable access) */
+				char const *l1 = "The other systems on this disk were kept. If the computer starts another system,";
+				char const *l2 = "open its boot menu (often F7, F11 or F12) and choose HermOS's boot partition.";
+				_text(s, _icx(13.0f, l1), 480, 14.0f, _muted(), l1);
+				_text(s, _icx(13.0f, l2), 502, 14.0f, _muted(), l2);
+			}
 			_button(s, _w / 2 - 360, _iby(), 150, 36, "Explore HermOS", false);
 			_button(s, _w / 2 + 240, _iby(), 150, 36, "Reboot Now", true);
 			break;
@@ -3083,8 +3213,13 @@ namespace Hermos {
 		case 3: {
 			_text(s, _icx(26.0f, "Installation failed"), 220, 26.0f, _white(), "Installation failed");
 			_text(s, _icx(14.0f, _inst_error.string()), 290, 15.0f, _solar(), _inst_error.string());
-			_text(s, _icx(13.0f, "The disk was not left in a usable state. Nothing else was changed."), 340, 14.5f, _muted(),
-			      "The disk was not left in a usable state. Nothing else was changed.");
+			{
+				bool const along = _where_count > 0 && _where[_where_sel].kind != Where::ERASE;
+				char const *t = along
+					? "The partition table was not changed unless the final step ran. No other partition was written."
+					: "The disk was not left in a usable state. Nothing else was changed.";
+				_text(s, _icx(13.0f, t), 340, 14.5f, _muted(), t);
+			}
 			_button(s, _w / 2 - 75, _iby(), 150, 36, "Close", true);
 			break;
 		}
