@@ -53,3 +53,15 @@ report."
 5. New Cells open on top of each other (Files exactly over Terminal).
 6. Layout: scale cells and text to the screen; fix the mirrored wallpaper; installer contrast.
 7. Hardware page: scrolling, all devices.
+
+## V10.5 on the ACEMAGIC N97 (live USB, photo 2026-12-10 18:50)
+
+| Check | Status | Evidence (photo) |
+|---|---|---|
+| Real desktop (scene renderer), not the legacy fallback | PASS | Scene desktop at 1920x1080, no "Missing:" line |
+| Wallpaper | PASS | clean dawn-lake image, one sun |
+| Shiro answers | PASS (path) | "Hermes AI" panel shows an answer; quality poor (tiny model, same text as in QEMU) |
+| System Overview storage | PASS | "G537N 512G, 476 GB, data 470 GB" (was "no disk found" in V10) |
+| Agents panel | PASS | Hermes Agent active; Files, Terminal, Install HermOS once each under Inactive |
+| System Overview | PASS | 4 CPUs, 1920x1080 32 bpp boot framebuffer, desktop process 43 MiB |
+| Mouse responsiveness, Terminal, Files, install | NOT TESTED | not in this photo |
