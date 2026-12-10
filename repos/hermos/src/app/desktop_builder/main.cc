@@ -4194,6 +4194,14 @@ namespace Hermos {
 			for (char const *c = st.sys.uptime; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.memory; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.storage; *c; ++c) mix(unsigned(*c));
+			/* the System Cell's page and what it shows: without these a menu click changed the
+			 * page but the cached layer was only redrawn when something else changed (V10.5 on
+			 * the N97: "menus are not working"; the Hardware page appeared only after maximising) */
+			mix(unsigned(st.sys_page + 1)); mix(st.hw_known); mix(unsigned(st.hw_count));
+			for (char const *c = st.hw_summary; *c; ++c) mix(unsigned(*c));
+			for (int i = 0; i < st.hw_count; ++i) for (char const *c = st.hw[i].state; *c; ++c) mix(unsigned(*c));
+			mix(unsigned(st.page.row_count));
+			for (int i = 0; i < st.page.row_count; ++i) for (char const *c = st.page.rows[i].v; *c; ++c) mix(unsigned(*c));
 			for (int i = 0; i < st.app_count; ++i) { mix(st.apps[i].active); mix(unsigned(st.apps[i].kind)); mix(unsigned(st.apps[i].slot + 1)); for (char const *c = st.apps[i].sub; *c; ++c) mix(unsigned(*c)); }
 			for (char const *c = st.clock; c && *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.prompt; c && *c; ++c) mix(unsigned(*c));
