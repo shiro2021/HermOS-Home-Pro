@@ -66,3 +66,40 @@ install onto a physical disk.
 The runtime image includes the Genode PC USB HID, AHCI, and NVMe drivers. The
 image writer does not imply that every laptop peripheral is supported; see
 [`HARDWARE_SUPPORT.md`](HARDWARE_SUPPORT.md) for observed devices and gaps.
+
+## Where HermOS goes (V10.6)
+
+The installer's setup page has an **Install to** choice for the selected disk:
+
+| Choice | What is written | What is kept |
+|---|---|---|
+| Free space (default when a gap of 2 GiB or more exists) | HermOS's boot partition (ESP "GRUB2"), system partition ("GENODE"), data partition ("HERMOS-DATA"), all inside the gap; then the GPT (primary and backup) with three added entries | every existing partition, the protective MBR, every existing GPT entry |
+| Replace partition N (any partition of 2 GiB or more except EFI and MSR) | the same, inside partition N's range; entry N is removed from the GPT | every other partition, the MBR, every other entry |
+| Whole disk | a new GPT, the MBR, the payload's partitions including the BIOS boot partition, the data partition | nothing |
+
+Planner and executor stay separate:
+
+- The planner (`Installer::scan_disk`, read only) lists partitions and free gaps when the disks are scanned; the setup page shows the choice, a one-line plan and a confirmation that names exactly what is written.
+- The executor (`Installer::Job`, mode `ALONGSIDE`) reads the GPT again immediately before writing and refuses unless: both header and entry CRCs are valid; 128 entries of 128 bytes start at LBA 2; the backup header is at the last sector; the region lies inside the usable area and overlaps no partition but the one to replace; and the entry array is the one the plan was made from (`expect_entries_crc`).
+- There is no wipe step when installing alongside. HermOS's entries appear only in the last write step, so an interrupted install leaves the old partition table and every old partition as they were.
+
+### Booting next to another system
+
+HermOS cannot add itself to the firmware's boot list: Genode has no access to EFI variables, which Linux installers write with `efibootmgr`. So on a disk that also holds Windows, the firmware keeps starting Windows Boot Manager. To start HermOS, open the computer's boot menu (often F7, F11 or F12) and choose HermOS's boot partition, or add it as a boot option in the firmware setup.
+
+HermOS's own GRUB (`tools/disk/hermos-grub.sh`, GRUB 2.12 EFI with `search` and `chain`) finds HermOS's system partition by its boot loader file on the same disk first, at any partition number. When a Windows Boot Manager is on any disk, GRUB shows a menu for 5 seconds: **HermOS** (the default) and **Windows Boot Manager**.
+
+The legacy-BIOS path is Genode's original: BIOS GRUB, with GENODE as partition 3. A whole-disk install keeps it; an alongside install is UEFI only, because the BIOS boot partition is not copied.
+
+### Tests (2026-12-10)
+
+- **Host** (`tools/installer_test`): a 48 GiB disk laid out like Windows (ESP, MSR, basic data, recovery, free space).
+  - Alongside and replace-3 both pass: sha256 of every kept partition, the MBR and the kept entries is unchanged.
+  - Both GPT copies are valid and equal, and `e2fsck -fn` is clean.
+- **QEMU** (OVMF), V10.6 live ISO with the same disk:
+  - The setup page offers "Free space - 23 GB" by default, and the installer completes with read-back verification.
+  - Partitions 1-4, the MBR and entries 1-4 are byte-identical afterwards.
+  - The firmware still starts the stand-in Windows by default.
+  - Booting HermOS's partition shows the GRUB menu (HermOS, Windows Boot Manager). HermOS boots, finds its data partition (entry 7), and Terminal works.
+  - Choosing Windows in the menu chainloads the stand-in (an earlier test with the same GRUB).
+- **Bare metal:** NOT TESTED.

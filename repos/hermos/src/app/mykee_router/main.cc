@@ -4,9 +4,10 @@
  * A Genode *libc* component. It is the single backend the AI agent talks to:
  *
  *   * one MyKee key lives at /ai/mykee.key (written by the installer);
- *   * an ordered route list lives at /config/mykee.conf (JSON), each route an
- *     OpenAI-compatible /chat/completions endpoint (master-proxy gateway first,
- *     then fallbacks);
+ *   * an ordered route list lives at /config/mykee.conf (JSON): the local Shiro
+ *     route first (local://shiro), then one OpenAI-compatible /chat/completions
+ *     route, either the MyKee service or a provider used directly (D-022: MyKee
+ *     is optional, set by the build);
  *   * the prompt arrives as the /mykee/mykee_request report (written by
  *     hermes_agent_cpp) and the answer leaves as /mykee/mykee_response;
  *   * a prompt is routed down the list — the first route that returns a usable
@@ -15,6 +16,7 @@
 
 /* Genode / libc component entry */
 #include <libc/component.h>
+#include <base/log.h>
 
 /* libc I/O */
 #include <stdio.h>
@@ -263,6 +265,9 @@ namespace {
 	std::string mykee_route(std::vector<Route> const &routes, std::string const &prompt,
 	                        std::string const &key, bool rng_ok)
 	{
+		if (routes.empty())
+			return "error: no AI is set up in this image: no local model and no AI route";
+
 		for (auto const &r : routes) {
 			bool const local = r.url.compare(0, 8, "local://") == 0;
 			if (!local && (key.empty() || !rng_ok)) {
@@ -285,10 +290,11 @@ void Libc::Component::construct(Libc::Env &env)
 {
 	(void)env;
 
+	Genode::log("mykee: construct");
 	Libc::with_libc([&]() {
 
-		curl_global_init(CURL_GLOBAL_DEFAULT);
-
+		setvbuf(stdout, nullptr, _IOLBF, 0);   /* see hermes_agent_cpp: /dev/log is not a tty */
+		setvbuf(stderr, nullptr, _IONBF, 0);
 		printf("MyKee router starting\n");
 
 		std::string key = read_file("/ai/mykee.key");
@@ -298,14 +304,23 @@ void Libc::Component::construct(Libc::Env &env)
 		printf(key_ok ? "MyKee: key loaded from /ai/mykee.key\n"
 		              : "MyKee: WARNING: no usable key at /ai/mykee.key (empty or not a key)\n");
 
-		bool const rng_ok = entropy_ok();
-		printf(rng_ok ? "MyKee: entropy source OK\n"
-		              : "MyKee: ERROR: /dev/random is not random; refusing to open TLS connections\n");
-
 		std::vector<Route> routes;
 		if (!load_routes(routes)) {
 			printf("MyKee: no usable routes, idle\n");
 			return;
+		}
+
+		/* TLS (curl, OpenSSL, the entropy check) only when there is a cloud route: the local
+		 * route needs none of it, and must not wait for it */
+		bool cloud = false;
+		for (auto const &r : routes) if (r.url.compare(0, 8, "local://") != 0) cloud = true;
+		bool rng_ok = false;
+		if (cloud) {
+			Genode::log("mykee: curl init");
+			curl_global_init(CURL_GLOBAL_DEFAULT);
+			rng_ok = entropy_ok();
+			printf(rng_ok ? "MyKee: entropy source OK\n"
+			              : "MyKee: ERROR: /dev/random is not random; refusing to open TLS connections\n");
 		}
 
 		for (size_t i = 0; i < routes.size(); ++i)
@@ -329,6 +344,7 @@ void Libc::Component::construct(Libc::Env &env)
 				size_t const nl = req.find('\n');
 				std::string const seq    = nl == std::string::npos ? std::string("0") : req.substr(0, nl);
 				std::string const prompt = nl == std::string::npos ? req : req.substr(nl + 1);
+				Genode::log("mykee: new request");
 				printf("MyKee: request %s (%u bytes): [%s]\n", log_safe(seq, 12).c_str(), (unsigned)prompt.size(),
 				       log_safe(prompt).c_str());
 

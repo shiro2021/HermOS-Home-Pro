@@ -25,7 +25,9 @@ the image has no NIC driver, and the log fills with
 `nic: environment ROM session denied (label="nic")`.
 
 Ports: `prepare_port curl jitterentropy libc libpng libssh linux lwip openssl
-stdcxx zlib bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe`.
+stdcxx zlib bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe acpica`
+(acpica since V9.02: it performs the reset for "Reboot Now"). The release build also
+needs `debugfs` (e2fsprogs) to set the installed system's GRUB video modes.
 
 Image and ISO:
 

@@ -28,7 +28,14 @@ mcopy -i "$tmp/efi.img" "$tmp/efi/EFI/BOOT/BOOTX64.EFI" ::/EFI/BOOT/BOOTX64.EFI
 cp "$tmp/efi.img" "$tmp/tree/boot/efi.img"
 
 rm -f "$out"
-xorriso -as mkisofs -r -J -V HERMOS_V5BETA -o "$out" \
-  -b boot/grub/i386-pc/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table \
-  -eltorito-alt-boot -e boot/efi.img -no-emul-boot -isohybrid-gpt-basdat "$tmp/tree" >/dev/null 2>&1
+# Hybrid layout (as Ubuntu's ISOs): GPT + protective MBR with the ISO as partition 1 and the EFI
+# image appended as an EFI System partition, so the same file boots as a CD and when written raw to a
+# USB stick (balenaEtcher, dd). Without --grub2-mbr/-append_partition the image had no partition table.
+mbr=/usr/lib/grub/i386-pc/boot_hybrid.img
+[[ -f $mbr ]] || { echo "error: $mbr missing (install grub-pc-bin)" >&2; exit 1; }
+xorriso -as mkisofs -r -J -V HERMOS -o "$out" \
+  --grub2-mbr "$mbr" --protective-msdos-label -partition_cyl_align off -partition_offset 16 --mbr-force-bootable \
+  -append_partition 2 28732ac11ff8d211ba4b00a0c93ec93b "$tmp/efi.img" -appended_part_as_gpt \
+  -c boot.catalog -b boot/grub/i386-pc/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info \
+  -eltorito-alt-boot -e '--interval:appended_partition_2:::' -no-emul-boot "$tmp/tree" >/dev/null 2>&1
 xorriso -indev "$out" -report_el_torito plain 2>&1 | grep -E "El Torito (boot|img path)"

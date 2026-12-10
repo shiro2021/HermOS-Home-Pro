@@ -95,7 +95,15 @@ static inline Rect client_area(Rect screen, Panel const &left, Panel const &bott
 /* --------------------------------------------------------- assets + fonts */
 
 struct Fonts  { Font reg, med, semi; };
-struct Assets { Image wall, compass, hydro_thumb, hydro_big; };
+struct Assets
+{
+	Image wall, compass, hydro_thumb, hydro_big;
+
+	/* the wallpaper scaled to the canvas, computed once (V10.1); optional, owned by the caller */
+	uint32_t     *wall_cache { nullptr };
+	unsigned long wall_cap   { 0 };      /* capacity in pixels */
+	int           wall_cw    { 0 }, wall_ch { 0 };
+};
 
 struct WinRect { float x, y, w, h; };
 
@@ -131,7 +139,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V8" };
+	char version[56]  { "HermOS V10 Beta" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -140,6 +148,28 @@ struct SysInfo
 	char storage[72]  { "" };
 	char network[56]  { "" };
 };
+
+/* a System Cell page other than Overview and Hardware: a title, one intro line, up to 11
+ * key/value rows and two note lines, filled by desktop_builder::_fill_sys_page from what the
+ * system actually knows ("not implemented yet" is said, not hidden) */
+struct SysPage
+{
+	char title[32]  { "" };
+	char intro[112] { "" };
+	struct Row { char k[28]; char v[88]; bool warn; } rows[11] { };
+	int  row_count  { 0 };
+	char note1[120] { "" };
+	char note2[120] { "" };
+};
+
+/* one device from the hardware cell's "hardware" report (doc/HARDWARE.md) */
+struct HwEntry
+{
+	char name[40]     { "" };
+	char category[12] { "" };
+	char state[12]    { "" };   /* working | found | no_driver */
+};
+enum { MAX_HW_ENTRIES = 24 };   /* one column up to 12, two columns up to 24 */
 
 /* an app/service the sidebar lists: running ones on top, launchable ones below */
 struct AppEntry
@@ -189,6 +219,7 @@ struct State
 	float right_rail { 92.0f };            /* width of the navigation rail beside the pane (design px) */            /* width of the slim bar that stays when the pane is hidden (design px) */
 
 	char const *clock   { "Tue 10 Dec 2024 07:42" };
+	char        diag[96] { "" };   /* asset files that failed to load, shown on screen */
 	char const *prompt  { nullptr };       /* user-typed text, null = placeholder */
 	int   active_win    { 0 };
 	bool  win_open[6]   { true, true, true, true, true, true };
@@ -196,8 +227,22 @@ struct State
 	bool  win_hosted[6] { };               /* an app owns the content area       */
 	bool  search_focus  { false };
 	int   rail_active   { 0 };             /* Agents */
+	/* rail tiles with a real target: Agents (pane), System (System Cell), Files (hermos_files).
+	 * Network, Devices and Settings have no component yet: drawn dimmed and not clickable. */
+	bool  rail_live[6]  { true, true, true, false, false, false };
 	int   hover_win     { -1 };
 	int   order[6]      { 0, 1, 2, 3, 4, 5 };   /* z-order, bottom -> top */
+
+	/* System Cell page: 0 Overview, 1 Hardware (the other menu entries have no page yet) */
+	int     sys_page    { 0 };
+	SysPage page        { };
+	/* the hardware cell's inventory; hw_known is false when this build has no hardware cell */
+	bool    hw_enabled  { false };  /* this build runs the hardware cell */
+	bool    hw_known    { false };  /* its report has arrived */
+	HwEntry hw[MAX_HW_ENTRIES] { };
+	int     hw_count    { 0 };
+	int     hw_total    { 0 };      /* devices in the report, may exceed MAX_HW_ENTRIES */
+	char    hw_summary[72] { "" };
 };
 
 /* design <-> canvas mapping (one uniform scale, letterboxed) */
@@ -559,6 +604,18 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 	float const ttl_h = line_height(g.f.med, l.greet_font * g.k) / g.k;
 	float const sub_top = l.y - 2.0f * l.spacing - sub_h;
 	float const ttl_top = sub_top - l.spacing - ttl_h;
+	/* a soft dark halo under the greeting keeps it legible over bright parts of the
+	 * wallpaper (snow, sky); drawn into the cached base layer, so it costs nothing per frame */
+	auto halo = [&] (Font &fnt, float y, float size, char const *txt) {
+		static float const d[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { .7f, .7f }, { -.7f, .7f }, { .7f, -.7f }, { -.7f, -.7f } };
+		for (int k = 0; k < 2; ++k) {
+			float const r = k ? 1.6f : 3.2f;
+			for (auto const &o : d)
+				g.textc(fnt, cx + o[0] * r, y + o[1] * r + 1.0f, size, Rgba { 6, 10, 18, k ? 0.28f : 0.16f }, txt);
+		}
+	};
+	halo(g.f.med, ttl_top, l.greet_font, "Good Morning");
+	halo(g.f.reg, sub_top, l.sub_font, "How can I help you today?");
 	g.textc(g.f.med, cx, ttl_top, l.greet_font, Pal::white, "Good Morning");
 	g.textc(g.f.reg, cx, sub_top, l.sub_font, Rgba { 245, 247, 250, 0.95f }, "How can I help you today?");
 
@@ -621,7 +678,9 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 		bool const act = i == st.rail_active;
 		hits.rail[i] = { 1128 - 26, cy - 26, 52, 64 };     /* tile + label */
 		if (act) hex_tile_v(g, 1128, cy, 46, 52, true); else hex_tile_v(g, 1128, cy, 44, 50, false);
-		Rgba const ic = act ? Rgba { 255, 164, 64, 1.0f } : Rgba { 236, 238, 240, 0.96f };
+		bool const live = st.rail_live[i];
+		Rgba const ic = act ? Rgba { 255, 164, 64, 1.0f }
+		              : live ? Rgba { 236, 238, 240, 0.96f } : Rgba { 236, 238, 240, 0.34f };
 		switch (i) {
 		case 0: Icon::agents(g, 1128, cy, 1.0f, ic); break;
 		case 1: Icon::gear(g, 1128, cy, 0.95f, ic); break;
@@ -630,7 +689,7 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 		case 4: Icon::devices(g, 1128, cy, 1.0f, ic); break;
 		case 5: Icon::gear(g, 1128, cy, 0.95f, ic); break;
 		}
-		g.textc(g.f.med, 1128, cy + 25.5f, 11.4f, Rgba { 245, 246, 248, 0.97f }, names[i]);
+		g.textc(g.f.med, 1128, cy + 25.5f, 11.4f, Rgba { 245, 246, 248, live ? 0.97f : 0.38f }, names[i]);
 	}
 	/* badge on Agents: the number of apps that are really running */
 	int running = 0;
@@ -764,11 +823,16 @@ static inline void draw_taskbar(Ctx &g, State const &st)
 	if (sh <= 0.002f) return;
 	float const full = TASKBAR_H;
 	float const y = TASKBAR_RECT.y + (1.0f - sh) * (full + 8);
-	Rect const r { 0, y, DW, full };
-	float const dx = DW - 1090.0f;               /* the status cluster is anchored to the right edge */
+	/* the bar spans the whole screen width, also beyond the 3:2 design area on wider
+	 * screens (design coordinates of the canvas edges); the HermOS button stays where
+	 * its hit box is (design x < 110) */
+	float const left  = -g.ox / g.k;
+	float const right = (float(g.c.w) - g.ox) / g.k;
+	Rect const r { left, y, right - left, full };
+	float const dx = right - 1090.0f;            /* the status cluster is anchored to the right edge */
 	Poly p; chamfer_poly(p, g.X(r.x), g.Y(r.y), g.L(r.w), g.L(r.h), 0, g.L(14), 0, 0);
 	fill_poly(g.c, p, VGrad { g.Y(r.y), g.Y(r.y + r.h), Rgba { 14, 15, 18, 0.93f }, Rgba { 8, 9, 11, 0.95f } });
-	g.ln(0, r.y + 0.5f, DW, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
+	g.ln(left, r.y + 0.5f, right, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
 
 	/* small emblem + wordmark */
 	draw_image(g.c, g.a.compass, g.X(10), g.Y(y + 4), g.L(20), g.L(20),
@@ -850,7 +914,9 @@ static inline void window_frame(Ctx &g, WinGeom const &wg, bool active, bool hos
 	} else
 		glow_poly(g.c, p, fs.shadow_reach * k, fs.shadow_sigma * k, fs.shadow);
 	/* a Cell that hosts an app is fully opaque, so a Cell behind it can never bleed through */
-	float const a0 = hosted ? 1.0f : 0.95f, a1 = hosted ? 1.0f : 0.97f;
+	/* every Cell is opaque: at 95 % the desktop's bright text showed through a maximised
+	 * System Cell on the N97 (V10.5) */
+	float const a0 = 1.0f, a1 = 1.0f; (void)hosted;
 	fill_poly(g.c, p, VGrad { wg.y, wg.y + wg.h, Rgba { 17, 18, 21, a0 }, Rgba { 8, 9, 11, a1 } });
 	/* dark carbon bezel band inside the rim, closed by a fine inner line */
 	float const bz = fs.bezel * k;
@@ -951,14 +1017,31 @@ static inline void draw_wallpaper(Ctx &g)
 	Canvas &c = g.c;
 	Image const &w = g.a.wall;
 	if (!w.rgba) { for (int i = 0; i < c.w * c.h; ++i) c.px[i] = 0x10161c; return; }
-	/* cover-fit with the design-space centre preserved */
+	/* cover-fit over the whole canvas, centred. The UI uses the letterboxed design
+	 * mapping (g.k = min scale); sampling the wallpaper through that mapping left the
+	 * pillarbox margins on screens wider than 3:2 (16:9, 16:10) to the edge clamp of
+	 * the sampler, which drew smeared stripes. At exactly 3:2 both mappings agree. */
+	unsigned long const n = (unsigned long)c.w * (unsigned long)c.h;
+	if (g.a.wall_cache && g.a.wall_cw == c.w && g.a.wall_ch == c.h) {
+		uint32_t const *src = g.a.wall_cache;
+		for (unsigned long i = 0; i < n; ++i) c.px[i] = src[i];
+		return;
+	}
+	/* cover-fit by the image's own proportions (the wallpaper is 16:9 since V10.4; the
+	 * earlier 3:2 file was a screenshot cut-out whose right third was a mirrored copy) */
+	float const kc  = maxf(float(c.w) / float(w.w), float(c.h) / float(w.h));
+	float const oxc = (float(c.w) - float(w.w) * kc) * 0.5f, oyc = (float(c.h) - float(w.h) * kc) * 0.5f;
 	for (int y = 0; y < c.h; ++y) {
-		float const v = (float(y) - g.oy) / g.k * float(w.h) / DH;
+		float const v = (float(y) - oyc) / kc;
 		for (int x = 0; x < c.w; ++x) {
-			float const u = (float(x) - g.ox) / g.k * float(w.w) / DW;
+			float const u = (float(x) - oxc) / kc;
 			Rgba const s = sample(w, u, v);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}
+	}
+	if (g.a.wall_cache && g.a.wall_cap >= n) {
+		for (unsigned long i = 0; i < n; ++i) g.a.wall_cache[i] = c.px[i];
+		g.a.wall_cw = c.w; g.a.wall_ch = c.h;
 	}
 }
 
@@ -988,6 +1071,8 @@ static inline void render_base(Canvas &c, Fonts &f, Assets &a, State &st, Hits &
 	Ctx g = make_ctx(c, f, a);
 	draw_wallpaper(g);
 	draw_header(g);
+	if (st.diag[0])   /* say what is missing instead of silently showing something else */
+		g.text(g.f.reg, 146, 92, 11.0f, Rgba { 255, 180, 110, 1.0f }, st.diag);
 	draw_greeting_search(g, st);
 
 	/* the Cells below the first hosted one, in z-order (static content only) */
@@ -1021,7 +1106,8 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 	c.ink = &st.ink; c.inactive = false;
 	Ctx g = make_ctx(c, f, a);
 	/* the right group: the navigation rail and the Agents & Workers pane slide out to the edge
-	 * together; the rail stays at the edge so the pane can be brought back with its Agents tile */
+	 * together and both leave the screen; only the slim bar stays, and it (or Meta+A) brings
+	 * both back */
 	{
 		float const sh = st.right.shown();
 		float const pane_w = st.right.thickness;
@@ -1046,7 +1132,9 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 		for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i] = none; hits.app_play[i] = none; }
 		hits.app_play_n = 0;
 
-		float const rdx = (1.0f - sh) * (pane_w - slim);        /* rail: ends docked beside the slim bar */
+		/* rail: slides past the screen edge (its left edge is at x 1082, so pane + rail + margin
+		 * clears it); drawing is clipped to the canvas, and its hit boxes leave the screen too */
+		float const rdx = (1.0f - sh) * (pane_w + st.right_rail + 12.0f);
 		Ctx gr = g; gr.ox += g.L(rdx);
 		draw_rail(gr, st, hits);
 		for (int i = 0; i < 6; ++i) hits.rail[i].x += rdx;

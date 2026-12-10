@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HermOS hardware cell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.oct{clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% calc(100% - 28px),calc(100% - 28px) 100%,28px 100%,0 calc(100% - 28px),0 28px)}
+.octi{clip-path:polygon(27px 0,calc(100% - 27px) 0,100% 27px,100% calc(100% - 27px),calc(100% - 27px) 100%,27px 100%,0 calc(100% - 27px),0 27px)}
+.wall{background:url(/_blob/d729e076767b1ec16db0fa2befef6e80) center/cover}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #FFB061;outline-offset:2px}
+a{color:#FFB061}a:hover{color:#FFD2A0}
+</style>
+</helmet>
+<div class="wall" style="width:1536px;height:1024px;position:relative;overflow:hidden;color:#F2F3F5">
+<div style="position:absolute;inset:0;background:rgba(6,7,10,0.6)"></div>
+
+<div style="position:absolute;left:168px;top:48px;width:1200px;filter:drop-shadow(0 0 18px rgba(255,138,31,0.45))">
+<div class="oct" style="background:{{rim}};padding:2px">
+<div class="octi" style="background:#121418;display:flex;flex-direction:column">
+
+<div style="height:52px;display:flex;align-items:center;gap:12px;padding:0 34px;background:repeating-linear-gradient(45deg,#1c1f24 0 2px,#15171b 2px 4px);border-bottom:1px solid #2a2d33">
+<img src="/_blob/a0da962c848c08f53004b23653d7fef3" alt="" style="width:26px;height:26px">
+<span style="font-size:15px;font-weight:600">Hardware &amp; Network</span>
+<span style="font-size:13px;color:#A9AEB6">· first system cell</span>
+<div style="flex-grow:1"></div>
+<span style="display:flex;gap:5px;margin-right:14px" aria-label="Cell level: Medium"><i style="width:8px;height:8px;border-radius:50%;background:#FF8A1F"></i><i style="width:8px;height:8px;border-radius:50%;background:#FF8A1F"></i><i style="width:8px;height:8px;border-radius:50%;background:#3a3e45"></i></span>
+<button aria-label="Minimize" style="width:28px;height:28px;border:none;background:none;color:#C3C7CE;font-size:16px">–</button>
+<button aria-label="Close" style="width:28px;height:28px;border:none;background:none;color:#C3C7CE;font-size:16px">✕</button>
+</div>
+
+<div style="padding:22px 40px 26px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:flex-end;gap:24px">
+<div style="display:flex;flex-direction:column;gap:4px;flex-grow:1">
+<h1 style="margin:0;font-size:26px;font-weight:700">This computer</h1>
+<div style="font-size:14px;color:#C3C7CE">Recognised at start-up from the system's device reports. This cell has no hardware or network access itself.</div>
+</div>
+<div style="display:flex;gap:8px;font-size:13px;font-weight:600">
+<span style="padding:6px 10px;border-radius:8px;background:#1c2a20;color:#9BE3AC">{{nWorking}} working</span>
+<span style="padding:6px 10px;border-radius:8px;background:#2e2214;color:#FFC27A">{{nNoDriver}} needs a driver</span>
+<span style="padding:6px 10px;border-radius:8px;background:#301a18;color:#FF9A8F">{{nFailed}} failed</span>
+<span style="padding:6px 10px;border-radius:8px;background:#22252b;color:#C3C7CE">{{nOff}} off</span>
+</div>
+</div>
+
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;border:1px solid #2a2d33;border-radius:10px;overflow:hidden">
+<sc-for list="{{devices}}" as="d" hint-placeholder-count="13">
+<button onClick="{{d.pick}}" aria-pressed="{{d.sel}}" style="{{d.rowStyle}}">
+<span style="width:96px;flex-shrink:0;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#A9AEB6;text-align:left">{{d.cat}}</span>
+<span style="flex-grow:1;font-size:15px;text-align:left;color:#F2F3F5">{{d.name}}</span>
+<span style="{{d.pillStyle}}">{{d.stateLabel}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="width:400px;flex-shrink:0;display:flex;flex-direction:column;gap:14px;padding:20px 22px;border:1px solid #2a2d33;border-radius:10px;background:#16181c">
+<div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#A9AEB6">{{sel.cat}}</div>
+<div style="font-size:20px;font-weight:700">{{sel.name}}</div>
+<span style="{{sel.pillStyle}};align-self:flex-start">{{sel.stateLabel}}</span>
+<div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+<div style="display:flex;gap:10px"><span style="width:96px;color:#A9AEB6">Identified as</span><span style="flex:1">{{sel.ids}}</span></div>
+<div style="display:flex;gap:10px"><span style="width:96px;color:#A9AEB6">Driver cell</span><span style="flex:1">{{sel.driver}}</span></div>
+<div style="display:flex;gap:10px"><span style="width:96px;color:#A9AEB6">Its rights</span><span style="flex:1">{{sel.rights}}</span></div>
+</div>
+<div style="font-size:14px;line-height:1.45;color:#C3C7CE;padding-top:10px;border-top:1px solid #2a2d33">{{sel.note}}</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<sc-for list="{{sel.actions}}" as="a" hint-placeholder-count="2">
+<button style="{{a.style}}">{{a.label}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display:flex;gap:16px;align-items:center;font-size:13px;color:#A9AEB6">
+<span>Installer, Settings and Hermes may read this list. Other cells need your permission: hardware IDs can identify a computer.</span>
+<div style="flex-grow:1"></div>
+<button style="height:44px;padding:0 18px;border-radius:10px;border:1px solid #3a3e45;background:#1a1c20;color:#F2F3F5;font-size:14px;font-weight:600">Export hardware report</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="position:absolute;left:24px;bottom:44px;padding:8px 14px;border:1px dashed rgba(255,176,97,0.7);border-radius:6px;background:rgba(10,11,14,0.8);font-size:13px;font-weight:600;letter-spacing:0.08em;color:#FFB061">DESIGN MOCKUP — EXAMPLE DATA, NOT A SCREENSHOT · HARDWARE.md</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:28px;background:rgba(10,11,14,0.92);display:flex;align-items:center;padding:0 14px;gap:8px;font-size:12px;color:#C3C7CE">
+<img src="/_blob/a0da962c848c08f53004b23653d7fef3" alt="" style="width:16px;height:16px">HermOS
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rim":{"editor":"color","default":"#FF8A1F","options":["#FF8A1F","#8A8F98"]},"$preview":{"width":1536,"height":1024}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pick: 'bt' }; }
+  renderVals() {
+    const ONLY = 'Only this device; no network, no files';
+    const D = [
+      ['cpu', 'PROCESSOR', 'Intel N97, 4 cores', 'ok', 'CPU, family 6', 'none needed', 'none', 'Used by every cell. Shown in the System cell.'],
+      ['mem', 'MEMORY', '16 GB', 'ok', 'from the boot information', 'none needed', 'none', 'Shared out to cells as fixed RAM budgets.'],
+      ['disp', 'DISPLAY', 'Built-in screen, 1920 × 1080', 'ok', 'PCI 8086:[ID] (Intel graphics)', 'intel_fb', ONLY, 'Runs the desktop at its native resolution.'],
+      ['nvme', 'STORAGE', 'NVMe SSD, 512 GB', 'ok', 'PCI [ID] (NVMe)', 'nvme', ONLY + '; read-only until you install', 'The disk Windows or HermOS lives on. The installer asks before any write.'],
+      ['usb', 'STORAGE', 'USB stick, 32 GB', 'ok', 'USB [ID] (mass storage)', 'usb_block', ONLY, 'Removable. Shown in Files when plugged in.'],
+      ['eth', 'NETWORK', 'Wired Ethernet', 'ok', 'PCI [ID] (Ethernet)', 'nic', 'Only this device; its traffic goes to the network router', 'Connected. Hermes and MyKee reach the internet through the network router.'],
+      ['wifi', 'NETWORK', 'Wi-Fi', 'ok', 'PCI 8086:[ID] (Intel Wi-Fi)', 'wifi', 'Only this device; its traffic goes to the network router', 'Ready. Pick a network in Settings > Network.'],
+      ['bt', 'BLUETOOTH', 'Bluetooth controller', 'nodriver', 'USB 8087:[ID] (Intel, class E0/01/01)', 'none in HermOS yet', 'none', 'Found, but HermOS has no Bluetooth driver yet. Bluetooth keyboards, headphones and phone-as-key will work once it exists (BLUETOOTH.md).'],
+      ['kbd', 'INPUT', 'Keyboard and touchpad', 'ok', 'PS/2 + I2C HID', 'ps2, i2c_hid', ONLY, 'Merged into one input stream with USB devices.'],
+      ['audio', 'AUDIO', 'Speakers and microphone', 'failed', 'PCI 8086:[ID] (Intel audio)', 'audio', ONLY, 'The audio driver stopped at start-up. Nothing else was affected. Restart it, or export the report so it can be fixed.'],
+      ['cam', 'CAMERA', 'Webcam', 'off', 'USB [ID] (video class)', 'usb_webcam (stopped)', ONLY, 'Switched off by you. No cell can use the camera while it is off.'],
+      ['bat', 'POWER', 'Battery, 82 %', 'ok', 'ACPI battery', 'acpica', 'Only power information', 'Charge and power state are shown in the status bar.']
+    ];
+    const ST = {
+      ok:       ['Working',            '#1c2a20', '#9BE3AC'],
+      nodriver: ['Found, no driver yet','#2e2214', '#FFC27A'],
+      failed:   ['Driver failed',      '#301a18', '#FF9A8F'],
+      off:      ['Off',                '#22252b', '#C3C7CE']
+    };
+    const btn = (label, primary) => ({ label, style: 'height:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;' + (primary ? 'border:none;background:#FF8A1F;color:#16110A' : 'border:1px solid #3a3e45;background:#1a1c20;color:#F2F3F5') });
+    const ACT = {
+      ok:       [btn('Restart driver'), btn('Turn off')],
+      nodriver: [btn('Export hardware report', true)],
+      failed:   [btn('Restart driver', true), btn('Export report')],
+      off:      [btn('Turn on', true)]
+    };
+    const devices = D.map(([id, cat, name, st, ids, driver, rights, note]) => {
+      const s = ST[st], sel = this.state.pick === id;
+      const pillStyle = 'padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:' + s[1] + ';color:' + s[2];
+      return {
+        id, cat, name, st, ids, driver, rights, note, sel, stateLabel: s[0], pillStyle,
+        actions: ACT[st],
+        rowStyle: 'display:flex;align-items:center;gap:12px;padding:0 16px;height:44px;border:none;border-bottom:1px solid #22252b;' + (sel ? 'background:rgba(255,138,31,0.14);box-shadow:inset 3px 0 0 #FF8A1F' : 'background:#16181c'),
+        pick: () => this.setState({ pick: id })
+      };
+    });
+    const count = (k) => devices.filter((d) => d.st === k).length;
+    return {
+      devices, sel: devices.find((d) => d.sel) || devices[0],
+      nWorking: count('ok'), nNoDriver: count('nodriver'), nFailed: count('failed'), nOff: count('off'),
+      rim: this.props.rim ?? '#FF8A1F'
+    };
+  }
+}
+</script>
+</body>
+</html>

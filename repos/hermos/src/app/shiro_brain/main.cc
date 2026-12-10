@@ -66,7 +66,8 @@ namespace {
 		return out;
 	}
 
-	enum { N_CTX = 2048, N_PREDICT = 640, N_THREADS = 2 };
+	enum { N_CTX = 2048, N_PREDICT = 640 };
+	static int n_threads = 2;   /* set from the CPUs Shiro may use (construct) */
 
 	/*
 	 * A proposed component names itself in every file. The small model cannot reliably copy an unfamiliar name
@@ -168,8 +169,8 @@ namespace {
 			cp.n_ctx           = N_CTX;
 			cp.n_batch         = 1024;      /* a prompt with two facts is about 900 tokens */
 			cp.n_ubatch        = 1024;
-			cp.n_threads       = N_THREADS;
-			cp.n_threads_batch = N_THREADS;
+			cp.n_threads       = n_threads;
+			cp.n_threads_batch = n_threads;
 			cp.no_perf         = true;
 			ctx = llama_init_from_model(model, cp);
 			if (!ctx) return false;
@@ -194,12 +195,16 @@ namespace {
 				if (!prompt_fmt.empty()) return user;       /* a facts-and-question model: already shaped by the caller */
 				return system_text.empty() ? user : system_text + user;
 			}
-			llama_chat_message const msg { "user", user.c_str() };
-			std::vector<char> buf(user.size() * 2 + 1024);
-			int n = llama_chat_apply_template(tmpl.c_str(), &msg, 1, true, buf.data(), (int32_t)buf.size());
+			/* the system text (/model/system.txt) as the template's system message, so an
+			 * instruct model knows it is Shiro on HermOS; then the user's message */
+			llama_chat_message const msgs[2] { { "system", system_text.c_str() }, { "user", user.c_str() } };
+			llama_chat_message const *first = system_text.empty() ? msgs + 1 : msgs;
+			size_t const count = system_text.empty() ? 1 : 2;
+			std::vector<char> buf(user.size() * 2 + system_text.size() * 2 + 1024);
+			int n = llama_chat_apply_template(tmpl.c_str(), first, count, true, buf.data(), (int32_t)buf.size());
 			if (n > (int)buf.size()) {
 				buf.resize((size_t)n);
-				n = llama_chat_apply_template(tmpl.c_str(), &msg, 1, true, buf.data(), (int32_t)buf.size());
+				n = llama_chat_apply_template(tmpl.c_str(), first, count, true, buf.data(), (int32_t)buf.size());
 			}
 			return n < 0 ? user : std::string(buf.data(), (size_t)n);
 		}
@@ -254,10 +259,15 @@ namespace {
 
 void Libc::Component::construct(Libc::Env &env)
 {
-	(void)env;
+	/* one thread per CPU this component may use (the N97 has 4), at most 8 */
+	{
+		unsigned const cpus = env.cpu().affinity_space().total();
+		n_threads = cpus < 1 ? 1 : (cpus > 8 ? 8 : int(cpus));
+	}
 
 	Libc::with_libc([&]() {
 
+		setvbuf(stdout, nullptr, _IOLBF, 0);
 		printf("Shiro Brain starting\n");
 
 		Brain brain;
@@ -265,7 +275,7 @@ void Libc::Component::construct(Libc::Env &env)
 			printf("Shiro Brain: ERROR: cannot load /model/shiro.gguf; idle\n");
 			return;
 		}
-		printf("Shiro Brain: model ready (context %d, %d threads)\n", (int)N_CTX, (int)N_THREADS);
+		printf("Shiro Brain: model ready (context %d, %d threads)\n", (int)N_CTX, n_threads);
 
 		std::string last;
 

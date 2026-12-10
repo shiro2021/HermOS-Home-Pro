@@ -19,6 +19,8 @@
 #include <string.h>
 #include <stb_image.h>
 #include "scene.h"
+#include <time.h>
+#include <hermos_hw/inventory.h>   /* -I repos/hermos/include, for HERMOS_PREVIEW_HARDWARE */
 
 static unsigned char *slurp(char const *path, size_t *n)
 {
@@ -68,12 +70,85 @@ int main(int argc, char **argv)
 		{ "Files", "Ready", 0, false, -1 }, { "Terminal", "Ready", 1, false, -1 }, { "Install HermOS", "Live session", 2, false, -1 } };
 	for (auto &d : demo) { auto &a = st.apps[st.app_count++]; setstr(a.name, sizeof a.name, d.n); setstr(a.sub, sizeof a.sub, d.sub); a.kind = d.kind; a.active = d.act; a.slot = d.slot; }
 	for (int i = 3; i < 6; ++i) st.win_open[i] = false;
+	/* HERMOS_PREVIEW_HARDWARE=1: the System Cell's Hardware page, filled by the real classification
+	 * core (hermos_hw/inventory.h) from the device set of a QEMU q35 machine with a USB tablet and an
+	 * Intel Bluetooth dongle. "held" = what the platform/USB reports would say with HermOS's drivers. */
+	/* HERMOS_PREVIEW_PAGE=storage: a generic System page (layout check, sample values) */
+	if (getenv("HERMOS_PREVIEW_PAGE")) {
+		st.sys_page = 2; st.active_win = 1;
+		for (int oi = 0, j = 0; oi < 6; ++oi) if (oi != 1) st.order[j++] = oi; st.order[5] = 1;
+		auto &pg = st.page;
+		setstr(pg.title, sizeof pg.title, "Storage");
+		setstr(pg.intro, sizeof pg.intro, "Disks the storage drivers report, and where HermOS keeps your files.");
+		auto row = [&] (char const *k, char const *v, bool w) { auto &r = pg.rows[pg.row_count++]; setstr(r.k, sizeof r.k, k); setstr(r.v, sizeof r.v, v); r.warn = w; };
+		row("G537N 512G", "NVMe, 477 GB, 4 partition(s): BIOSBOOT, GRUB2, GENODE, HERMOS-DATA", false);
+		row("Your files (/home)", "nvme0 partition 4, 470 GB (ext2)", false);
+		row("Example warning", "in memory only: no HermOS data partition found (lost at power-off)", true);
+		setstr(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
+	}
+	if (getenv("HERMOS_PREVIEW_HARDWARE")) {
+		using namespace Hermos::Hw;
+		st.sys_page = 1; st.hw_enabled = st.hw_known = true; st.active_win = 1;
+		for (int oi = 0, j = 0; oi < 6; ++oi) if (oi != 1) st.order[j++] = oi; st.order[5] = 1;
+		unsigned working = 0, found = 0, none = 0;
+		auto add = [&] (Kind const &k, unsigned vendor, char const *product, bool held) {
+			if (k.category == Category::IGNORED) return;
+			State const s_ = state_of(k, held);
+			working += s_ == State::WORKING; found += s_ == State::NOT_STARTED; none += s_ == State::NO_DRIVER;
+			st.hw_total++;
+			if (st.hw_count >= Scene::MAX_HW_ENTRIES) return;
+			Scene::HwEntry &e = st.hw[st.hw_count++];
+			display_name(e.name, sizeof e.name, vendor, k, product);
+			setstr(e.category, sizeof e.category, category_label(k.category));
+			setstr(e.state, sizeof e.state, state_label(s_));
+		};
+		struct { unsigned v; unsigned long cls; bool held; } pci[] = {
+			{ 0x8086, 0x060000, false }, { 0x1234, 0x030000, true }, { 0x8086, 0x010601, true },
+			{ 0x8086, 0x020000, true },  { 0x1b36, 0x0c0330, true }, { 0x8086, 0x040300, false } };
+		Usb_iface const tablet[] = { { 0x03, 0x00, 0x00 } }, bt[] = { { 0xe0, 0x01, 0x01 } };
+		if (strcmp(getenv("HERMOS_PREVIEW_HARDWARE"), "laptop") == 0) {
+			/* about what the ACEMAGIC N97 reports (14 devices): checks the two-column layout */
+			struct { unsigned v; unsigned long cls; bool held; } lp[] = {
+				{ 0x8086, 0x030000, true }, { 0x8086, 0x010601, true }, { 0x8086, 0x010802, true },
+				{ 0x10ec, 0x028000, false }, { 0x8086, 0x040300, false }, { 0x8086, 0x0c8000, false },
+				{ 0x8086, 0x0c8000, false }, { 0x8086, 0x0c8000, false }, { 0x8086, 0x0c0330, true },
+				{ 0x8086, 0x078000, false } };
+			for (auto &d : lp) add(pci_kind(d.cls), d.v, nullptr, d.held);
+			Usb_iface const cam[] = { { 0x0e, 0x01, 0x00 } }, mouse[] = { { 0x03, 0x01, 0x02 } }, crw[] = { { 0x08, 0x06, 0x50 } };
+			add(usb_kind(0xef, cam, 1), 0x0c45, "HD WebCam", false);
+			add(usb_kind(0xe0, bt, 1), 0x0bda, "Bluetooth Radio", false);
+			add(usb_kind(0x00, crw, 1), 0x0bda, "USB2.0-CRW", false);
+			add(usb_kind(0x00, mouse, 1), 0x046d, "USB Optical Mouse", true);
+		} else {
+			for (auto &d : pci) add(pci_kind(d.cls), d.v, nullptr, d.held);
+			add(usb_kind(0x00, tablet, 1), 0x0627, "QEMU USB Tablet", true);
+			add(usb_kind(0xe0, bt, 1), 0x8087, nullptr, false);
+		}
+		snprintf(st.hw_summary, sizeof st.hw_summary, "%u working, %u found but not started, %u without a HermOS driver",
+		         working, found, none);
+	}
 	if (argc > 6) { st.left.pinned = atoi(argv[6]) != 0; st.left.t = st.left.pinned ? 1.0f : 0.0f; }
 	if (argc > 7) { st.bottom.pinned = false; st.bottom.mode = atoi(argv[7]) ? Scene::Visibility::AlwaysVisible : Scene::Visibility::Hidden; st.bottom.t = atoi(argv[7]) ? 1.0f : 0.0f; }
 	else st.bottom.t = 1.0f;
 
 	static uint32_t *buf; buf = (uint32_t *)calloc((size_t)W * H, 4);
 	Scene::Canvas c { buf, W, H };
+	if (getenv("HERMOS_PREVIEW_BENCH")) {
+		auto now = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6; };
+		static uint32_t cachebuf[1920 * 1200]; assets.wall_cache = cachebuf; assets.wall_cap = 1920 * 1200;
+		double t0 = now(); for (int i = 0; i < 10; ++i) Scene::render_base(c, fonts, assets, st, hits);
+		double t1 = now(); for (int i = 0; i < 10; ++i) Scene::render_top(c, fonts, assets, st, [] (void *, int) { }, nullptr);
+		double t2 = now(); for (int i = 0; i < 10; ++i) Scene::render_panels(c, fonts, assets, st, hits);
+		double t3 = now();
+		{ double w0 = now(); Scene::Ctx g = Scene::make_ctx(c, fonts, assets); for (int i = 0; i < 10; ++i) Scene::draw_wallpaper(g);
+		  double w1 = now(); for (int i = 0; i < 10; ++i) Scene::draw_header(g);
+		  double w2 = now(); for (int i = 0; i < 10; ++i) Scene::draw_greeting_search(g, st);
+		  double w3 = now();
+		  for (int i = 0; i < 6; ++i) if (st.win_open[i]) { double a0 = now(); for (int k = 0; k < 10; ++k) Scene::draw_window(g, i, st.win[i], i == st.active_win, st.win_hosted[i], st); fprintf(stderr, "window %d: %.1f ms (%.0fx%.0f)\n", i, (now()-a0)/10, st.win[i].w * g.k, st.win[i].h * g.k); }
+		  { double a0 = now(); for (int k = 0; k < 10; ++k) { Scene::WinGeom wg { st.win[0].x, st.win[0].y, st.win[0].w, st.win[0].h, 1 }; Scene::window_frame(g, wg, true, false, st.frame); } fprintf(stderr, "frame only (win 0): %.1f ms\n", (now()-a0)/10); }
+		  fprintf(stderr, "wallpaper %.1f ms, header %.1f ms, greeting %.1f ms\n", (w1-w0)/10, (w2-w1)/10, (w3-w2)/10); }
+		fprintf(stderr, "per frame: base %.1f ms, top %.1f ms, panels %.1f ms\n", (t1-t0)/10, (t2-t1)/10, (t3-t2)/10);
+	}
 	Scene::render(c, fonts, assets, st, hits);
 
 	FILE *o = fopen(argv[3], "wb"); fprintf(o, "P6\n%d %d\n255\n", W, H);
