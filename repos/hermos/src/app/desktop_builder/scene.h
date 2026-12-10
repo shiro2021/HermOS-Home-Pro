@@ -149,6 +149,19 @@ struct SysInfo
 	char network[56]  { "" };
 };
 
+/* a System Cell page other than Overview and Hardware: a title, one intro line, up to 11
+ * key/value rows and two note lines, filled by desktop_builder::_fill_sys_page from what the
+ * system actually knows ("not implemented yet" is said, not hidden) */
+struct SysPage
+{
+	char title[32]  { "" };
+	char intro[112] { "" };
+	struct Row { char k[28]; char v[88]; bool warn; } rows[11] { };
+	int  row_count  { 0 };
+	char note1[120] { "" };
+	char note2[120] { "" };
+};
+
 /* one device from the hardware cell's "hardware" report (doc/HARDWARE.md) */
 struct HwEntry
 {
@@ -222,6 +235,7 @@ struct State
 
 	/* System Cell page: 0 Overview, 1 Hardware (the other menu entries have no page yet) */
 	int     sys_page    { 0 };
+	SysPage page        { };
 	/* the hardware cell's inventory; hw_known is false when this build has no hardware cell */
 	bool    hw_enabled  { false };  /* this build runs the hardware cell */
 	bool    hw_known    { false };  /* its report has arrived */
@@ -900,7 +914,9 @@ static inline void window_frame(Ctx &g, WinGeom const &wg, bool active, bool hos
 	} else
 		glow_poly(g.c, p, fs.shadow_reach * k, fs.shadow_sigma * k, fs.shadow);
 	/* a Cell that hosts an app is fully opaque, so a Cell behind it can never bleed through */
-	float const a0 = hosted ? 1.0f : 0.95f, a1 = hosted ? 1.0f : 0.97f;
+	/* every Cell is opaque: at 95 % the desktop's bright text showed through a maximised
+	 * System Cell on the N97 (V10.5) */
+	float const a0 = 1.0f, a1 = 1.0f; (void)hosted;
 	fill_poly(g.c, p, VGrad { wg.y, wg.y + wg.h, Rgba { 17, 18, 21, a0 }, Rgba { 8, 9, 11, a1 } });
 	/* dark carbon bezel band inside the rim, closed by a fine inner line */
 	float const bz = fs.bezel * k;

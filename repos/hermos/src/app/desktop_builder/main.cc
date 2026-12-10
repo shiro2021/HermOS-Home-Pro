@@ -3911,6 +3911,115 @@ namespace Hermos {
 		/* Every value shown in the System window comes from here: the kernel's
 		 * platform_info, the framebuffer, the disk reports, the clock and this
 		 * component's own memory. Nothing is made up; what is unknown is omitted. */
+		/* the System Cell pages after Overview and Hardware: what the system knows, and an
+		 * honest "not implemented yet" where it knows nothing (V10.5 on the N97: "menus are
+		 * not working" - these entries had no pages) */
+		void _fill_sys_page()
+		{
+			Scene::SysPage &pg = _sstate.page;
+			pg = Scene::SysPage();
+			auto row = [&] (char const *k, char const *v, bool warn = false) {
+				if (pg.row_count >= 11) return;
+				auto &r = pg.rows[pg.row_count++];
+				_cpy(r.k, sizeof r.k, k); _cpy(r.v, sizeof r.v, v); r.warn = warn;
+			};
+			auto devices = [&] (char const *cat1, char const *cat2, char const *none) {
+				_sync_hardware();
+				int n = 0;
+				for (int i = 0; i < _sstate.hw_count; ++i) {
+					Scene::HwEntry const &e = _sstate.hw[i];
+					if (Genode::strcmp(e.category, cat1) && (!cat2 || Genode::strcmp(e.category, cat2))) continue;
+					bool const w = e.state[0] == 'w';
+					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
+					++n;
+				}
+				if (!n) row("Devices", _sstate.hw_known ? none : "the hardware cell has not reported yet");
+				return n;
+			};
+			Scene::SysInfo const &si = _sstate.sys;
+			auto gb = [] (uint64_t b) { return (unsigned)((b + (512ull << 20)) >> 30); };
+
+			switch (_sstate.sys_page) {
+			case 2: {   /* Storage */
+				_cpy(pg.title, sizeof pg.title, "Storage");
+				_cpy(pg.intro, sizeof pg.intro, "Disks the storage drivers report, and where HermOS keeps your files.");
+				for (int i = 0; i < _disk_count && pg.row_count < 8; ++i) {
+					Disk const &d = _disks[i];
+					Genode::String<88> const v(d.nvme ? "NVMe, " : "SATA, ", gb(d.bytes()), " GB, ",
+					                           d.existing_known ? d.existing.count : 0u, " partition(s)",
+					                           d.existing.names[0] ? ": " : "", (char const *)d.existing.names);
+					row(d.model.string(), v.string());
+				}
+				if (_disk_count == 0) row("Disks", "none reported", true);
+				if (_data_part) {
+					Genode::String<88> const v(_data_label, " partition ", _data_part, ", ", gb(_data_bytes), " GB (ext2)");
+					row("Your files (/home)", v.string());
+				} else row("Your files (/home)", "in memory only: no HermOS data partition found (lost at power-off)", true);
+				_cpy(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
+				break;
+			}
+			case 3:     /* Network */
+				_cpy(pg.title, sizeof pg.title, "Network");
+				_cpy(pg.intro, sizeof pg.intro, "Network devices and their state.");
+				devices("network", "wifi", "no network device found");
+				row("Connection", "none: no network device has a HermOS driver yet", true);
+				_cpy(pg.note1, sizeof pg.note1, "Wi-Fi: Genode's driver supports Intel chips; Realtek is not supported (doc/HARDWARE.md).");
+				_cpy(pg.note2, sizeof pg.note2, "Local AI (Shiro) works without a network.");
+				break;
+			case 4:     /* Displays */
+				_cpy(pg.title, sizeof pg.title, "Displays");
+				_cpy(pg.intro, sizeof pg.intro, "The screen HermOS draws on.");
+				row("Screen", si.graphics);
+				devices("display", nullptr, "no graphics device reported");
+				_cpy(pg.note1, sizeof pg.note1, "HermOS uses the firmware's boot framebuffer; resolution and brightness cannot be changed yet.");
+				break;
+			case 5:     /* Audio */
+				_cpy(pg.title, sizeof pg.title, "Audio");
+				_cpy(pg.intro, sizeof pg.intro, "Sound devices.");
+				devices("audio", nullptr, "no sound device reported");
+				_cpy(pg.note1, sizeof pg.note1, "No sound output yet: HermOS has no audio driver for this hardware.");
+				break;
+			case 6:     /* Users */
+				_cpy(pg.title, sizeof pg.title, "Users");
+				_cpy(pg.intro, sizeof pg.intro, "Who uses this computer.");
+				row("Accounts", "one: the person at the computer");
+				row("Sign-in", "none (no passwords or PINs, decision D-021)");
+				row("Per-Cell security levels", "designed (Low / Medium / High), not implemented yet", true);
+				_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
+				break;
+			case 7:     /* Updates */
+				_cpy(pg.title, sizeof pg.title, "Updates");
+				_cpy(pg.intro, sizeof pg.intro, "Keeping HermOS up to date.");
+				row("Installed", si.version);
+				row("Automatic updates", "not implemented yet", true);
+				row("Rollback", "not implemented yet", true);
+				_cpy(pg.note1, sizeof pg.note1, "To update now: start a newer HermOS USB stick and install again (your data partition is replaced).");
+				break;
+			case 8:     /* Security */
+				_cpy(pg.title, sizeof pg.title, "Security");
+				_cpy(pg.intro, sizeof pg.intro, "What protects this system today, and what is still design.");
+				row("Isolation", "every Cell is a separate Genode component with its own memory and rights");
+				row("Kernel", si.kernel);
+				row("Disk access", "only the installer writes disks, after your confirmation");
+				row("AI", "local Shiro; no cloud AI in this build");
+				row("Security levels per Cell", "designed, not implemented yet", true);
+				row("Permission check on new Cells", "designed, not implemented yet", true);
+				_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
+				break;
+			case 9:     /* About */
+				_cpy(pg.title, sizeof pg.title, "About");
+				_cpy(pg.intro, sizeof pg.intro, "HermOS - A More Human Computer");
+				row("Version", si.version);
+				row("Kernel", si.kernel);
+				row("Framework", "Genode 26.08 (genode.org)");
+				row("CPU", si.cpu);
+				row("Memory", si.memory);
+				row("Source", "github.com/shiro2021/HermOS-Home-Pro");
+				break;
+			default: break;
+			}
+		}
+
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
@@ -3969,6 +4078,7 @@ namespace Hermos {
 			}
 
 			_sync_hardware();
+			if (_sstate.sys_page >= 2) _fill_sys_page();   /* keep the open page current */
 		}
 
 		/* The System Cell's Hardware page shows the hardware cell's report as it is:
@@ -4152,16 +4262,16 @@ namespace Hermos {
 				if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) { _open_installer(); return true; }
 			}
 
-			/* the System Cell's menu: Overview and Hardware have pages; only when it is the topmost Cell here */
+			/* the System Cell's menu (all ten pages); only when it is the topmost Cell here */
 			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) {
 				int const idx = _draw_order[oi];
 				if (!_win_open[idx] || !_in_cell(idx, x, y)) continue;
 				if (idx != 1 || _app_kind[1] != APP_NONE) break;
 				Scene::WinRect const wr { float(_win_x(1)), float(_win_y(1)), float(_cell_w(1)), float(_cell_h(1)) };
-				for (int k = 0; k < 2; ++k) {
+				for (int k = 0; k < 10; ++k) {
 					Scene::Rect const r = Scene::system_nav_rect(wr, k);
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
-						_sstate.sys_page = k; _dirty = true; return true; }
+						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
 				}
 				break;
 			}

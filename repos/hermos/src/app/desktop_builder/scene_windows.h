@@ -223,6 +223,23 @@ static inline void win_system(Loc &l, State const &st)
 	l.ln(295, 88, 295, 468, 1.0f, Rgba { 92, 78, 62, 0.7f });
 
 	if (st.sys_page == 1) { win_system_hardware(l, st); win_controls(l, 758, 0, 810, 853, 43, false); return; }
+	if (st.sys_page >= 2) {
+		SysPage const &pg = st.page;
+		l.text(f.med, 333, 80, 20, Pal::white, pg.title);
+		fit_text(l, f.reg, 333, 108, 14, 560, Rgba { 196, 200, 206, 1.0f }, pg.intro);
+		static float const row0 = 150, step = 26;
+		for (int i = 0; i < pg.row_count && i < 11; ++i) {
+			float const y = row0 + float(i) * step;
+			fit_text(l, f.reg, 333, y - 10, 13.5f, 150, Rgba { 170, 174, 182, 1.0f }, pg.rows[i].k);
+			fit_text(l, f.reg, 490, y - 10, 13.5f, 405,
+			         pg.rows[i].warn ? Rgba { 255, 194, 122, 1.0f } : Rgba { 232, 234, 238, 0.97f }, pg.rows[i].v);
+			if (i + 1 < pg.row_count) l.ln(333, y + 12.5f, 895, y + 12.5f, 1.0f, Rgba { 92, 88, 84, 0.35f });
+		}
+		fit_text(l, f.reg, 333, 432, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note1);
+		fit_text(l, f.reg, 333, 450, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note2);
+		win_controls(l, 758, 0, 810, 853, 43, false);
+		return;
+	}
 
 	l.text(f.med, 333, 80, 20, Pal::white, "System Overview");
 	/* preview thumbnail (the live wallpaper) */

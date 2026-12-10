@@ -73,6 +73,19 @@ int main(int argc, char **argv)
 	/* HERMOS_PREVIEW_HARDWARE=1: the System Cell's Hardware page, filled by the real classification
 	 * core (hermos_hw/inventory.h) from the device set of a QEMU q35 machine with a USB tablet and an
 	 * Intel Bluetooth dongle. "held" = what the platform/USB reports would say with HermOS's drivers. */
+	/* HERMOS_PREVIEW_PAGE=storage: a generic System page (layout check, sample values) */
+	if (getenv("HERMOS_PREVIEW_PAGE")) {
+		st.sys_page = 2; st.active_win = 1;
+		for (int oi = 0, j = 0; oi < 6; ++oi) if (oi != 1) st.order[j++] = oi; st.order[5] = 1;
+		auto &pg = st.page;
+		setstr(pg.title, sizeof pg.title, "Storage");
+		setstr(pg.intro, sizeof pg.intro, "Disks the storage drivers report, and where HermOS keeps your files.");
+		auto row = [&] (char const *k, char const *v, bool w) { auto &r = pg.rows[pg.row_count++]; setstr(r.k, sizeof r.k, k); setstr(r.v, sizeof r.v, v); r.warn = w; };
+		row("G537N 512G", "NVMe, 477 GB, 4 partition(s): BIOSBOOT, GRUB2, GENODE, HERMOS-DATA", false);
+		row("Your files (/home)", "nvme0 partition 4, 470 GB (ext2)", false);
+		row("Example warning", "in memory only: no HermOS data partition found (lost at power-off)", true);
+		setstr(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
+	}
 	if (getenv("HERMOS_PREVIEW_HARDWARE")) {
 		using namespace Hermos::Hw;
 		st.sys_page = 1; st.hw_enabled = st.hw_known = true; st.active_win = 1;
