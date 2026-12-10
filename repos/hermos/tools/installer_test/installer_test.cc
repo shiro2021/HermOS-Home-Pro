@@ -9,6 +9,7 @@
  *   ./installer_test x disk.img 0 scan                  what the planner sees
  *   ./installer_test system.img disk.img 20 alongside   install into the largest free gap
  *   ./installer_test system.img disk.img 20 replace N   install over GPT entry N
+ *   ./installer_test system.img disk.img 0 update       rewrite an installed HermOS's boot + system
  */
 #include <fcntl.h>
 #include <stdio.h>
@@ -62,6 +63,10 @@ int main(int argc, char **argv)
 		if (!lay.gpt || !lay.gap_count) { fprintf(stderr, "no GPT or no free gap\n"); return 1; }
 		p.mode = Installer::Params::Mode::ALONGSIDE;
 		p.region_first = lay.gaps[0].first; p.region_last = lay.gaps[0].last;
+		p.expect_entries_crc = lay.entries_crc;
+	}
+	if (argc > 4 && !strcmp(argv[4], "update")) {
+		p.mode = Installer::Params::Mode::UPDATE;
 		p.expect_entries_crc = lay.entries_crc;
 	}
 	if (argc > 5 && !strcmp(argv[4], "replace")) {
