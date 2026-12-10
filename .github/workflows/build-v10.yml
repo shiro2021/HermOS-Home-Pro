@@ -173,7 +173,19 @@ jobs:
           failed=""
           for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
                    bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama; do
-            if tool/ports/prepare_port "$p" > "$RUNNER_TEMP/log/port-$p.log" 2>&1; then
+            # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;
+            # for GNU ports the last attempt uses ftp.gnu.org itself
+            ok=0
+            for attempt in 1 2 3; do
+              if [ $attempt -eq 3 ]; then
+                for pf in $(ls repos/*/ports/$p.port 2>/dev/null); do sed -i 's|https://ftpmirror.gnu.org/|https://ftp.gnu.org/gnu/|g' "$pf"; done
+                tool/ports/update_hash "$p" >> "$RUNNER_TEMP/log/port-$p.log" 2>&1 || true
+              fi
+              [ $attempt -gt 1 ] && rm -rf contrib/$p-[0-9a-f]*[0-9a-f]
+              if tool/ports/prepare_port "$p" >> "$RUNNER_TEMP/log/port-$p.log" 2>&1; then ok=1; break; fi
+              echo "port $p attempt $attempt failed" >> "$RUNNER_TEMP/log/port-$p.log"; sleep 15
+            done
+            if [ $ok -eq 1 ]; then
               echo "port $p ok" >> "$RUNNER_TEMP/log/ports.log"; rm -f "$RUNNER_TEMP/log/port-$p.log"
             else
               echo "port $p FAILED (log: port-$p.log)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
