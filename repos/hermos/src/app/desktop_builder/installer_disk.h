@@ -50,6 +50,10 @@ static inline uint32_t crc32(uint8_t const *p, size_t n)
 
 static inline uint64_t align_up(uint64_t v, uint64_t a) { return (v + a - 1) / a * a; }
 
+/* GPT type of the BIOS boot partition ("Hah!IdontNeedEFI"): GRUB's legacy-BIOS core image.
+ * Not copied when installing alongside other systems (UEFI only there). */
+static uint8_t const BIOS_BOOT_TYPE[16] = { 'H','a','h','!','I','d','o','n','t','N','e','e','d','E','F','I' };
+
 /* The disk, as seen by the installer. Offsets and lengths are in bytes and
  * multiples of SECTOR. */
 struct Io
@@ -71,6 +75,16 @@ struct Params
 	uint64_t       data_bytes;    /* wanted size of the data partition */
 	uint64_t       seed;          /* entropy for GUIDs (time etc.) */
 	uint32_t       now;           /* unix time for the filesystem stamps (0 = unknown) */
+
+	/* ALONGSIDE: install into one region of a disk that keeps its other partitions.
+	 * The region is a free gap or the range of the one partition to replace; nothing
+	 * outside it is written except the GPT (primary and backup), whose existing entries
+	 * are kept (the replaced one is removed). The protective MBR is left alone. */
+	enum class Mode { ERASE, ALONGSIDE };
+	Mode           mode { Mode::ERASE };
+	uint64_t       region_first { 0 }, region_last { 0 };   /* LBAs, inclusive */
+	uint32_t       replace_entry { 0 };                     /* 1-based GPT entry to remove, 0 = none */
+	uint32_t       expect_entries_crc { 0 };                /* the planner's view of the GPT; 0 = no check */
 };
 
 class Job
@@ -94,6 +108,17 @@ class Job
 		/* payload layout */
 		uint64_t _boot_sectors { 0 };                    /* sectors to copy: up to the end of its last partition */
 		uint64_t _data_first   { 0 }, _data_last { 0 };  /* new data partition, LBA */
+
+		/* the copy of the payload's partitions: sectors [src_lo, src_hi) to dst_lo.
+		 * ERASE: 34.._boot_sectors in place. ALONGSIDE: from the first partition that is not
+		 * the BIOS boot partition to the end of the last one, into the region. */
+		uint64_t _src_lo { 34 }, _src_hi { 0 }, _dst_lo { 34 };
+
+		/* ALONGSIDE: the disk's GPT as read immediately before writing */
+		uint8_t  _old_hdr[SECTOR];
+		uint8_t  _old_entries[128 * 128];
+		bool     _read_existing_gpt();
+		bool     _alongside() const { return _p.mode == Params::Mode::ALONGSIDE; }
 
 		/* progress cursor */
 		uint64_t _cursor { 0 };
@@ -201,7 +226,7 @@ inline bool Job::_parse_payload()
 	if ((entries_lba + (uint64_t)n * esz / SECTOR) * SECTOR > _p.payload_size) return _fail("payload GPT truncated");
 	if (crc32(_p.payload + entries_lba * SECTOR, (size_t)n * esz) != get32(hdr + 88)) return _fail("payload GPT entries CRC mismatch");
 
-	uint64_t last = 0; bool efi = false;
+	uint64_t last = 0, first_nonbios = ~0ull; bool efi = false;
 	for (uint32_t i = 0; i < n; ++i) {
 		uint8_t const *e = _p.payload + entries_lba * SECTOR + i * esz;
 		bool used = false; for (int k = 0; k < 16; ++k) if (e[k]) used = true;
@@ -209,12 +234,62 @@ inline bool Job::_parse_payload()
 		uint64_t const lo = get64(e + 32), hi = get64(e + 40);
 		if (hi < lo) return _fail("bad partition in payload");
 		if (hi > last) last = hi;
+		if (!same(e, BIOS_BOOT_TYPE, 16) && lo < first_nonbios) first_nonbios = lo;
 		static uint8_t const esp[16] = { 0x28,0x73,0x2a,0xc1, 0x1f,0xf8, 0xd2,0x11, 0xba,0x4b, 0x00,0xa0, 0xc9,0x3e, 0xc9,0x3b };
 		if (same(e, esp, 16)) efi = true;
 	}
 	if (!efi) return _fail("payload has no EFI system partition");
 	if ((last + 1) * SECTOR > _p.payload_size) return _fail("payload is shorter than its partitions");
 	_boot_sectors = last + 1;
+	_src_hi = _boot_sectors;
+	_src_lo = _alongside() ? first_nonbios : 34;
+	return true;
+}
+
+/* ALONGSIDE: read and check the target's GPT immediately before anything is written.
+ * Refuse anything unusual rather than guess: a valid primary GPT with 128 entries of 128
+ * bytes right after the header, its backup at the last sector, the region inside the
+ * usable area and overlapping no partition except the one to replace, and (when the
+ * planner gave one) the same entry array the plan was made from. */
+inline bool Job::_read_existing_gpt()
+{
+	uint8_t *h = _old_hdr;
+	if (!_r(SECTOR, h, SECTOR)) return false;
+	static char const sig[8] = { 'E','F','I',' ','P','A','R','T' };
+	if (!same(h, sig, 8)) return _fail("the disk has no GPT partition table");
+	if (get32(h + 12) != 92) return _fail("unusual GPT header");
+	uint8_t tmp[92]; copy(tmp, h, 92); put32(tmp + 16, 0);
+	if (crc32(tmp, 92) != get32(h + 16)) return _fail("the disk's GPT header is damaged");
+	if (get64(h + 72) != 2 || get32(h + 80) != 128 || get32(h + 84) != 128)
+		return _fail("unusual GPT layout (entries)");
+	if (get64(h + 32) != _p.disk_sectors - 1) return _fail("unusual GPT layout (backup not at the end)");
+	if (!_r(2 * SECTOR, _old_entries, sizeof _old_entries)) return false;
+	uint32_t const crc = crc32(_old_entries, sizeof _old_entries);
+	if (crc != get32(h + 88)) return _fail("the disk's GPT entries are damaged");
+	if (_p.expect_entries_crc && crc != _p.expect_entries_crc)
+		return _fail("the disk's partitions changed since the plan was made");
+
+	uint64_t const first_usable = get64(h + 40), last_usable = get64(h + 48);
+	if (_p.region_first < first_usable || _p.region_last > last_usable || _p.region_last < _p.region_first)
+		return _fail("the install region is outside the disk's usable area");
+	for (uint32_t i = 0; i < 128; ++i) {
+		uint8_t const *e = _old_entries + i * 128;
+		bool used = false; for (int k = 0; k < 16; ++k) if (e[k]) used = true;
+		if (!used) continue;
+		uint64_t const lo = get64(e + 32), hi = get64(e + 40);
+		if (i + 1 == _p.replace_entry) {
+			if (lo != _p.region_first || hi != _p.region_last)
+				return _fail("the partition to replace is not where the plan says");
+			continue;
+		}
+		if (!(hi < _p.region_first || lo > _p.region_last))
+			return _fail("the install region overlaps another partition");
+	}
+	if (_p.replace_entry) {
+		uint8_t const *e = _old_entries + (_p.replace_entry - 1) * 128;
+		bool used = false; for (int k = 0; k < 16; ++k) if (e[k]) used = true;
+		if (!used || _p.replace_entry > 128) return _fail("the partition to replace does not exist");
+	}
 	return true;
 }
 
@@ -223,8 +298,15 @@ inline bool Job::start()
 	if (!_parse_payload()) return false;
 
 	/* data partition: 1 MiB aligned after the boot partitions, backup GPT at the end */
-	_data_first = align_up(_boot_sectors, ALIGN);
-	uint64_t const last_usable = _p.disk_sectors - 34;
+	uint64_t last_usable = _p.disk_sectors - 34;
+	if (_alongside()) {
+		if (!_read_existing_gpt()) return false;
+		_dst_lo = align_up(_p.region_first, ALIGN);
+		last_usable = _p.region_last;
+		if (_dst_lo + (_src_hi - _src_lo) > last_usable) return _fail("the install region is too small");
+	} else
+		_dst_lo = _src_lo;
+	_data_first = align_up(_dst_lo + (_src_hi - _src_lo), ALIGN);
 	uint64_t want = _p.data_bytes / SECTOR;
 	if (_data_first + want - 1 > last_usable)
 		want = (last_usable + 1 > _data_first) ? (last_usable + 1 - _data_first) : 0;
@@ -243,10 +325,10 @@ inline unsigned Job::percent() const
 {
 	switch (_phase) {
 	case Phase::WIPE:   return 1;
-	case Phase::BOOT:   return 2 + (unsigned)(_cursor * 38 / (_boot_sectors ? _boot_sectors : 1));
+	case Phase::BOOT:   return 2 + (unsigned)(_cursor * 38 / ((_src_hi - _src_lo) ? (_src_hi - _src_lo) : 1));
 	case Phase::DATA:   return 40 + (unsigned)(_cursor * 40 / (_fs.groups ? _fs.groups : 1));
 	case Phase::GPT:    return 82;
-	case Phase::VERIFY: return 84 + (unsigned)(_cursor * 15 / (_boot_sectors + _fs.groups + 1));
+	case Phase::VERIFY: return 84 + (unsigned)(_cursor * 15 / ((_src_hi - _src_lo) * SECTOR / CHUNK + 2));
 	case Phase::DONE:   return 100;
 	default:            return 0;
 	}
@@ -264,12 +346,33 @@ inline bool Job::_write_gpt()
 	uint8_t *entries = _gpt + SECTOR;
 	zero(_gpt, sizeof _gpt);
 	int free_slot = -1;
-	for (uint32_t i = 0; i < 128; ++i) {
-		uint8_t *e = entries + i * 128;
-		if (i < n) copy(e, _p.payload + src_entries * SECTOR + i * 128, 128);
-		bool used = false; for (int k = 0; k < 16; ++k) if (e[k]) used = true;
-		if (used) _guid(e + 16);
-		else if (free_slot < 0) free_slot = (int)i;
+	auto is_used = [] (uint8_t const *e) { for (int k = 0; k < 16; ++k) if (e[k]) return true; return false; };
+	if (_alongside()) {
+		/* the disk's own entries stay exactly as they are (the replaced one is removed);
+		 * HermOS's partitions go into free slots, moved into the region */
+		copy(entries, _old_entries, 128 * 128);
+		if (_p.replace_entry) zero(entries + (_p.replace_entry - 1) * 128, 128);
+		int64_t const delta = (int64_t)_dst_lo - (int64_t)_src_lo;
+		for (uint32_t i = 0; i < n; ++i) {
+			uint8_t const *src = _p.payload + src_entries * SECTOR + i * 128;
+			if (!is_used(src) || same(src, BIOS_BOOT_TYPE, 16)) continue;
+			int slot = -1;
+			for (uint32_t k = 0; k < 128; ++k) if (!is_used(entries + k * 128)) { slot = (int)k; break; }
+			if (slot < 0) return _fail("no free GPT entry");
+			uint8_t *e = entries + slot * 128;
+			copy(e, src, 128);
+			_guid(e + 16);
+			put64(e + 32, (uint64_t)((int64_t)get64(src + 32) + delta));
+			put64(e + 40, (uint64_t)((int64_t)get64(src + 40) + delta));
+		}
+		for (uint32_t k = 0; k < 128; ++k) if (!is_used(entries + k * 128)) { free_slot = (int)k; break; }
+	} else {
+		for (uint32_t i = 0; i < 128; ++i) {
+			uint8_t *e = entries + i * 128;
+			if (i < n) copy(e, _p.payload + src_entries * SECTOR + i * 128, 128);
+			if (is_used(e)) _guid(e + 16);
+			else if (free_slot < 0) free_slot = (int)i;
+		}
 	}
 	if (free_slot < 0) return _fail("no free GPT entry");
 	uint8_t *d = entries + free_slot * 128;
@@ -289,8 +392,13 @@ inline bool Job::_write_gpt()
 		copy(h, sig, 8);
 		put32(h + 8, 0x00010000); put32(h + 12, 92);
 		put64(h + 24, cur); put64(h + 32, other);
-		put64(h + 40, 34); put64(h + 48, total - 34);
-		copy(h + 56, _disk_guid, 16);
+		if (_alongside()) {   /* keep the disk's usable range and GUID */
+			put64(h + 40, get64(_old_hdr + 40)); put64(h + 48, get64(_old_hdr + 48));
+			copy(h + 56, _old_hdr + 56, 16);
+		} else {
+			put64(h + 40, 34); put64(h + 48, total - 34);
+			copy(h + 56, _disk_guid, 16);
+		}
 		put64(h + 72, entries_lba); put32(h + 80, 128); put32(h + 84, 128);
 		put32(h + 88, ecrc);
 		put32(h + 16, crc32(h, 92));
@@ -309,7 +417,8 @@ inline bool Job::_write_gpt()
 
 	copy(_gpt, primary, SECTOR);        /* remember the primary header for verification */
 
-	return _w(0, mbr, SECTOR)
+	/* alongside: the existing protective MBR stays (it already covers the whole disk) */
+	return (_alongside() || _w(0, mbr, SECTOR))
 	    && _w(1 * SECTOR, primary, SECTOR)
 	    && _w(2 * SECTOR, entries, 128 * 128)
 	    && _w((total - 33) * SECTOR, entries, 128 * 128)
@@ -512,6 +621,10 @@ inline bool Job::step()
 	switch (_phase) {
 
 	case Phase::WIPE: {
+		/* alongside: the disk's partition table stays valid throughout; HermOS's entries
+		 * appear only at the end (GPT phase), so an interrupted install leaves the old
+		 * table and every old partition as they were */
+		if (_alongside()) { _phase = Phase::BOOT; _cursor = 0; return true; }
 		/* destroy the old partition tables before anything else is touched */
 		static uint8_t z[SECTOR * 34];
 		zero(z, sizeof z);
@@ -523,12 +636,12 @@ inline bool Job::step()
 
 	case Phase::BOOT: {
 		/* the payload's boot partitions, byte for byte (sectors 34.. : the GPT area is rewritten later) */
-		uint64_t const start = _cursor ? _cursor : 34;
-		uint64_t const todo  = _boot_sectors - start;
-		size_t   const n     = (size_t)((todo * SECTOR > CHUNK) ? CHUNK : todo * SECTOR);
-		if (!_w(start * SECTOR, _p.payload + start * SECTOR, n)) return false;
-		_cursor = start + n / SECTOR;
-		if (_cursor >= _boot_sectors) { _phase = Phase::DATA; _cursor = 0; }
+		/* _cursor counts sectors copied; payload sectors _src_lo.. go to _dst_lo.. */
+		uint64_t const todo = (_src_hi - _src_lo) - _cursor;
+		size_t   const n    = (size_t)((todo * SECTOR > CHUNK) ? CHUNK : todo * SECTOR);
+		if (!_w((_dst_lo + _cursor) * SECTOR, _p.payload + (_src_lo + _cursor) * SECTOR, n)) return false;
+		_cursor += n / SECTOR;
+		if (_cursor >= _src_hi - _src_lo) { _phase = Phase::DATA; _cursor = 0; }
 		return true;
 	}
 
@@ -545,15 +658,13 @@ inline bool Job::step()
 	case Phase::VERIFY: {
 		/* 1. the boot area equals the payload; 2. the GPT reads back with valid CRCs;
 		 * 3. the ext2 superblock and group 0 metadata are what was written. */
-		uint64_t const boot_chunks = (_boot_sectors * SECTOR + CHUNK - 1) / CHUNK;
+		uint64_t const copy_bytes  = (_src_hi - _src_lo) * SECTOR;
+		uint64_t const boot_chunks = (copy_bytes + CHUNK - 1) / CHUNK;
 		if (_cursor < boot_chunks) {
 			uint64_t const off = _cursor * CHUNK;
-			uint64_t const lo  = off < 34 * SECTOR ? 34 * SECTOR : off;      /* GPT area differs by design */
-			uint64_t const hi  = (off + CHUNK < _boot_sectors * SECTOR) ? off + CHUNK : _boot_sectors * SECTOR;
-			if (hi > lo) {
-				if (!_r(lo, _buf, (size_t)(hi - lo))) return false;
-				if (!same(_buf, _p.payload + lo, (size_t)(hi - lo))) return _fail("verify: boot area differs");
-			}
+			size_t   const len = (size_t)((off + CHUNK < copy_bytes) ? CHUNK : copy_bytes - off);
+			if (!_r(_dst_lo * SECTOR + off, _buf, len)) return false;
+			if (!same(_buf, _p.payload + _src_lo * SECTOR + off, len)) return _fail("verify: boot area differs");
 			++_cursor; return true;
 		}
 		if (_cursor == boot_chunks) {
@@ -689,6 +800,97 @@ static inline bool existing_partitions(Io &io, Existing &out)
 		}
 		if (out.count) out.table = Existing::MBR;
 	}
+	return true;
+}
+
+
+/* ------------------------------------------------------- the planner's view */
+
+/* What is on a disk, for the installation planner (reads only, never writes). */
+struct Disk_layout
+{
+	enum { MAX_PARTS = 16, MAX_GAPS = 8 };
+
+	struct Part
+	{
+		uint32_t entry;                 /* 1-based GPT entry number */
+		uint64_t first, last;           /* LBAs */
+		char     name[37];              /* ASCII part of the GPT name */
+		bool     esp, msr, windows_basic, hermos;
+		uint64_t bytes() const { return (last - first + 1) * SECTOR; }
+	};
+	struct Gap { uint64_t first, last; uint64_t bytes() const { return (last - first + 1) * SECTOR; } };
+
+	bool     gpt { false };             /* a valid GPT was found */
+	bool     usable_for_alongside { false };   /* the layout Job::_read_existing_gpt accepts */
+	bool     anything { false };        /* any partition table or partition at all */
+	uint32_t entries_crc { 0 };
+	unsigned part_count { 0 }, gap_count { 0 };
+	Part     parts[MAX_PARTS];
+	Gap      gaps[MAX_GAPS];            /* free space of at least 1 GiB, largest first */
+};
+
+static inline bool scan_disk(Io &io, uint64_t disk_sectors, Disk_layout &out)
+{
+	static uint8_t hdr[SECTOR], mbr[SECTOR];
+	static uint8_t entries[128 * 128];
+	out = Disk_layout();
+	if (!io.read(io.ctx, 0, mbr, SECTOR) || !io.read(io.ctx, SECTOR, hdr, SECTOR)) return false;
+	if (mbr[510] == 0x55 && mbr[511] == 0xaa) out.anything = true;
+
+	static char const sig[8] = { 'E','F','I',' ','P','A','R','T' };
+	if (!same(hdr, sig, 8) || get32(hdr + 12) != 92) return true;
+	uint8_t tmp[92]; copy(tmp, hdr, 92); put32(tmp + 16, 0);
+	if (crc32(tmp, 92) != get32(hdr + 16)) return true;
+	uint64_t const elba = get64(hdr + 72);
+	uint32_t const n = get32(hdr + 80), esz = get32(hdr + 84);
+	if (elba != 2 || n != 128 || esz != 128) { out.anything = true; return true; }
+	if (!io.read(io.ctx, 2 * SECTOR, entries, sizeof entries)) return false;
+	if (crc32(entries, sizeof entries) != get32(hdr + 88)) return true;
+	out.gpt = true; out.anything = true;
+	out.entries_crc = get32(hdr + 88);
+	out.usable_for_alongside = get64(hdr + 32) == disk_sectors - 1;
+
+	static uint8_t const esp[16]  = { 0x28,0x73,0x2a,0xc1, 0x1f,0xf8, 0xd2,0x11, 0xba,0x4b, 0x00,0xa0, 0xc9,0x3e, 0xc9,0x3b };
+	static uint8_t const msr[16]  = { 0x16,0xe3,0xc9,0xe3, 0x5c,0x0b, 0xb8,0x4d, 0x81,0x7d, 0xf9,0x2d, 0xf0,0x02, 0x15,0xae };
+	static uint8_t const basic[16]= { 0xa2,0xa0,0xd0,0xeb, 0xe5,0xb9, 0x33,0x44, 0x87,0xc0, 0x68,0xb6, 0xb7,0x26, 0x99,0xc7 };
+
+	for (uint32_t i = 0; i < 128 && out.part_count < Disk_layout::MAX_PARTS; ++i) {
+		uint8_t const *e = entries + i * 128;
+		bool used = false; for (int k = 0; k < 16; ++k) if (e[k]) used = true;
+		if (!used) continue;
+		Disk_layout::Part &p = out.parts[out.part_count++];
+		p.entry = i + 1; p.first = get64(e + 32); p.last = get64(e + 40);
+		int k = 0;
+		for (; k < 36; ++k) { uint8_t const c = e[56 + 2 * k]; if (!c && !e[57 + 2 * k]) break; p.name[k] = (c >= 0x20 && c < 0x7f && !e[57 + 2 * k]) ? char(c) : '?'; }
+		p.name[k] = 0;
+		p.esp = same(e, esp, 16); p.msr = same(e, msr, 16); p.windows_basic = same(e, basic, 16);
+		static char const hn[] = "GENODE";
+		bool h = true; for (int j = 0; hn[j]; ++j) if (p.name[j] != hn[j]) h = false;
+		p.hermos = h && p.name[6] == 0;
+	}
+
+	/* free gaps between the used ranges (sorted by start), within the usable area */
+	uint64_t const first_usable = get64(hdr + 40), last_usable = get64(hdr + 48);
+	uint64_t cur = first_usable;
+	for (;;) {
+		uint64_t next = ~0ull, next_last = 0;
+		for (unsigned i = 0; i < out.part_count; ++i)
+			if (out.parts[i].first >= cur && out.parts[i].first < next) { next = out.parts[i].first; next_last = out.parts[i].last; }
+		/* a partition that starts before cur but reaches past it pushes cur on */
+		for (unsigned i = 0; i < out.part_count; ++i)
+			if (out.parts[i].first < cur && out.parts[i].last >= cur) { next = cur; next_last = out.parts[i].last; }
+		uint64_t const gap_last = (next == ~0ull ? last_usable + 1 : next) - 1;
+		if (gap_last >= cur && gap_last + 1 - cur >= (1ull << 30) / SECTOR && out.gap_count < Disk_layout::MAX_GAPS)
+			out.gaps[out.gap_count++] = Disk_layout::Gap { cur, gap_last };
+		if (next == ~0ull) break;
+		cur = next_last + 1;
+		if (cur > last_usable) break;
+	}
+	/* largest first */
+	for (unsigned i = 0; i < out.gap_count; ++i)
+		for (unsigned j = i + 1; j < out.gap_count; ++j)
+			if (out.gaps[j].bytes() > out.gaps[i].bytes()) { Disk_layout::Gap t = out.gaps[i]; out.gaps[i] = out.gaps[j]; out.gaps[j] = t; }
 	return true;
 }
 

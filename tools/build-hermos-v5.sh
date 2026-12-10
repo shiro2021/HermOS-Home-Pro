@@ -35,6 +35,9 @@ cp "$build/var/run/hermos_monolith.img" "$out/HermOS-system.img"
 # Genode's image/disk writes "set gfxpayload=auto"; give the installed system the
 # same video-mode list as the live ISO (repos/hermos/tools/iso/grub.cfg).
 python3 "$here/../repos/hermos/tools/disk/set-grub-gfxpayload.py" "$out/HermOS-system.img"
+# HermOS's own EFI GRUB (search + chain) and boot-partition config: HermOS at any partition
+# number next to other systems, and a Windows Boot Manager entry when one is present (V10.6)
+bash "$here/../repos/hermos/tools/disk/hermos-grub.sh" "$out/HermOS-system.img"
 sgdisk -p "$out/HermOS-system.img" | tail -4
 
 echo "== 2/3 installer ISO (payload = system image)"
