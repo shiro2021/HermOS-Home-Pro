@@ -64,4 +64,6 @@ report."
 | System Overview storage | PASS | "G537N 512G, 476 GB, data 470 GB" (was "no disk found" in V10) |
 | Agents panel | PASS | Hermes Agent active; Files, Terminal, Install HermOS once each under Inactive |
 | System Overview | PASS | 4 CPUs, 1920x1080 32 bpp boot framebuffer, desktop process 43 MiB |
-| Mouse responsiveness, Terminal, Files, install | NOT TESTED | not in this photo |
+| Files | PASS | second photo (19:52): Files opens, Home on the NVMe data partition lists `lost+found` (ext2, works now) |
+| Mouse responsiveness, Terminal, install | NOT TESTED | not in these photos |
+| Minor | BUG | the "Hermes AI" answer panel stays open over the Files Cell |
