@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.08"
-      ISO_BRANCH: "iso/V10.6-beta"
+      ISO_BRANCH: "iso/V10.7-beta"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
@@ -211,10 +211,20 @@ jobs:
 
       - name: Shiro Brain model
         run: |
-          git fetch -q origin model/shiro-mini
-          git show origin/model/shiro-mini:model/shiro-mini.gguf > "$RUNNER_TEMP/shiro-mini.gguf"
-          echo "01c1d94b99c17acdda7d561b6bd0c91e33b1d3721ce089454269127f0f7957a2  $RUNNER_TEMP/shiro-mini.gguf" | sha256sum -c -
-          echo "HERMOS_BRAIN_MODEL=$RUNNER_TEMP/shiro-mini.gguf" >> "$GITHUB_ENV"
+          # Qwen2.5-0.5B-Instruct (Apache-2.0), Q4_K_M, about 400 MB: a real instruct model that
+          # answers sensibly on a CPU (the 16 MB shiro-mini could not). Integrity: the download
+          # must match the SHA-256 that Hugging Face publishes for the file (X-Linked-ETag);
+          # the hash is logged in BUILD-INFO.
+          set -e
+          url="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+          m="$RUNNER_TEMP/shiro-qwen.gguf"
+          want=$(curl -sIL "$url" | tr -d '\r' | awk 'tolower($1)=="x-linked-etag:" {gsub(/"/,"",$2); print $2}' | tail -1)
+          [ ${#want} -eq 64 ] || { echo "no SHA-256 published for the model"; exit 1; }
+          for i in 1 2 3; do curl -fsSL --retry 3 -o "$m" "$url" && break; sleep 20; done
+          echo "$want  $m" | sha256sum -c -
+          cp "$GITHUB_WORKSPACE/tools/shiro-brain/shiro-qwen.system" "$RUNNER_TEMP/shiro-qwen.system"
+          echo "HERMOS_BRAIN_MODEL=$m" >> "$GITHUB_ENV"
+          echo "shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 $want" | tee -a "$RUNNER_TEMP/log/STATUS.txt" "$RUNNER_TEMP/model-info.txt"
 
       - name: Build the ISO (missing ports are prepared and the build retried)
         run: |
@@ -251,6 +261,8 @@ jobs:
 
       - name: Push the ISO to iso/V10-beta
         if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           git config user.name  "HermOS CI"
@@ -268,15 +280,24 @@ jobs:
           mkdir dist
           iso=$(cd "$rel" && ls HermOS-V10-beta*.iso | head -1)
           size=$(stat -c %s "$rel/$iso")
-          if [ "$size" -gt 99000000 ]; then   # GitHub refuses files over 100 MB
-            split -b 90M -d "$rel/$iso" "dist/$iso.part"
-            echo "Join with: cat $iso.part* > $iso   (then: sha256sum -c SHA256SUMS)" > dist/JOIN.txt
-          else
-            cp "$rel/$iso" dist/
-          fi
           cp "$rel/SHA256SUMS" "$rel/BUILD-INFO.txt" dist/
           echo "genode: $(git -C "$GENODE" rev-parse HEAD) (tag $GENODE_TAG)" >> dist/BUILD-INFO.txt
           echo "built by GitHub Actions run $GITHUB_RUN_ID; hardware cell: on" >> dist/BUILD-INFO.txt
+          [ -f "$RUNNER_TEMP/model-info.txt" ] && cat "$RUNNER_TEMP/model-info.txt" >> dist/BUILD-INFO.txt
+          if [ "$size" -gt 99000000 ]; then
+            # GitHub refuses files over 100 MB in git: publish the ISO as a release download
+            # (one file, up to 2 GB); the branch carries the checksum and the link
+            tag="${target#iso/}"
+            gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && tag="$tag-run$GITHUB_RUN_ID"
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "HermOS $tag" --notes "CI build of $GITHUB_SHA. NOT boot-tested by a person yet. sha256: $(cut -d' ' -f1 "$rel/SHA256SUMS")" \
+              "$rel/$iso" dist/SHA256SUMS dist/BUILD-INFO.txt
+            link="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$iso"
+            echo "$link" > dist/DOWNLOAD.txt
+            echo "release: $link" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          else
+            cp "$rel/$iso" dist/
+          fi
           printf 'HermOS ISO (%s), built by CI from %s.\nNOT boot-tested by a person yet.\n' "$ISO_BRANCH" "$GITHUB_SHA" > README.md
           git add -A
           git commit -q -m "HermOS V10 Beta ISO (CI build of $GITHUB_SHA)"
