@@ -2089,12 +2089,28 @@ namespace Hermos {
 			/* the app lays itself out to the Cell (1:1); while a drag is running it is only stretched */
 			if (_drag_mode == DRAG_NONE) hosted->set_content_size(unsigned(k.r - k.l), unsigned(k.b - k.t));
 
-			for (int py = k.t; py < k.b; ++py) {
-				int const sy = (py - k.t) * sh / (k.b - k.t);
-				int xl, xr; _content_span(k, py, xl, xr);
+			/* The app lays out into the inscribed rectangle k.l..k.r x k.t..k.b, so the octagon's
+			 * diagonals never cut its text. The band between that rectangle and the octagon is
+			 * filled with the app's own edge pixels (clamped sampling), so the app's background
+			 * reaches the Cell's frame on every side: one shape, no rectangle inside the octagon
+			 * (V10.5 on the N97: "a rectangular window inside, looks bad"). */
+			Content full = k;
+			full.l = k.x; full.r = k.x + k.w;             /* the span function clips to the octagon */
+			int const top = k.t, bottom = k.y + k.h - 14;
+			int const kw = k.r - k.l, kh = k.b - k.t;
+			for (int py = top; py < bottom; ++py) {
+				/* clamp 2 px inside the app's edge, so a 1 px app border line is not smeared */
+				int const in_y = sh > 8 ? 2 : 0, in_x = sw > 8 ? 2 : 0;
+				int sy = (py - k.t) * sh / kh;
+				if (py < k.t || py >= k.b) sy = sy < in_y ? in_y : (sy > sh - 1 - in_y ? sh - 1 - in_y : sy);
+				sy = sy < 0 ? 0 : (sy >= sh ? sh - 1 : sy);
+				int xl, xr; _content_span(full, py, xl, xr);
+				Pixel const *row = src + sy * sw;
 				for (int px = xl; px < xr; ++px) {
-					int const sx = (px - k.l) * sw / (k.r - k.l);
-					Pixel const &p = src[sy * sw + sx];
+					int sx = (px - k.l) * sw / kw;
+					if (px < k.l || px >= k.r) sx = sx < in_x ? in_x : (sx > sw - 1 - in_x ? sw - 1 - in_x : sx);
+					sx = sx < 0 ? 0 : (sx >= sw ? sw - 1 : sx);
+					Pixel const &p = row[sx];
 					_set(px, py, uint8_t(p.r()), uint8_t(p.g()), uint8_t(p.b()));
 				}
 			}

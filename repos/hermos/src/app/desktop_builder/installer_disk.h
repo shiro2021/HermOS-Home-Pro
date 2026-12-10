@@ -328,7 +328,8 @@ inline bool Job::_build_ext2()
 	f.blocks = (uint32_t)blocks;
 	f.bpg    = BS * 8;                                   /* one bitmap block per group */
 	f.groups = (f.blocks + f.bpg - 1) / f.bpg;
-	f.ipg    = f.bpg / 16;                               /* one inode per 64 KiB */
+	f.ipg    = f.bpg / 64;                               /* one inode per 256 KiB (2M files on 500 GB);
+	                                                      * a quarter of the inode tables to write */
 	f.itable_blocks = f.ipg * INODE_SIZE / BS;
 	f.gdt_blocks = (f.groups * 32 + BS - 1) / BS;
 
@@ -441,42 +442,42 @@ inline bool Job::_write_group(uint32_t g)
 		}
 	}
 
+	/* block bitmap, inode bitmap and inode table are contiguous: built in _buf and written
+	 * in a few large requests instead of one 4 KiB request per block (V10.5 on the N97: about
+	 * 250,000 small writes for a 470 GB partition made the install take 15 minutes) */
+	uint32_t const run_blocks = 2 + f.itable_blocks;
+	if (run_blocks * BS > CHUNK) return _fail("inode table larger than the write buffer");
+	uint8_t *const bm  = _buf;
+	uint8_t *const ibm = _buf + BS;
+	uint8_t *const itb = _buf + 2 * BS;
+	zero(_buf, run_blocks * BS);
+
 	/* block bitmap */
-	static uint8_t bm[BS];
-	zero(bm, BS);
 	uint32_t used = meta + (g == 0 ? 1 + f.lpf_blocks : 0);
 	for (uint32_t i = 0; i < used; ++i) bm[i / 8] |= uint8_t(1u << (i % 8));
 	for (uint32_t i = _group_blocks(g); i < f.bpg; ++i) bm[i / 8] |= uint8_t(1u << (i % 8));  /* padding */
-	if (!_w(gbase + (uint64_t)mb * BS, bm, BS)) return false;
 
 	/* inode bitmap: inodes 1..11 used in group 0; the tail up to the block end is padding */
-	zero(bm, BS);
-	if (g == 0) for (uint32_t i = 0; i < 11; ++i) bm[i / 8] |= uint8_t(1u << (i % 8));
-	for (uint32_t i = f.ipg; i < BS * 8; ++i) bm[i / 8] |= uint8_t(1u << (i % 8));
-	if (!_w(gbase + (uint64_t)(mb + 1) * BS, bm, BS)) return false;
+	if (g == 0) for (uint32_t i = 0; i < 11; ++i) ibm[i / 8] |= uint8_t(1u << (i % 8));
+	for (uint32_t i = f.ipg; i < BS * 8; ++i) ibm[i / 8] |= uint8_t(1u << (i % 8));
 
-	/* inode table */
-	static uint8_t it[BS];
-	for (uint32_t b = 0; b < f.itable_blocks; ++b) {
-		zero(it, BS);
-		if (g == 0 && b == 0) {
-			/* inode 2 (root) and inode 11 (lost+found) live in the first itable block:
-			 * 128-byte inodes -> inode n is at byte (n-1)*128 */
-			uint32_t const data0 = meta;                       /* first data block of group 0 */
-			auto dir_inode = [&] (uint8_t *ino, uint32_t first_blk, uint32_t nblk, uint32_t links)
-			{
-				put16(ino + 0, 0x41ed);                         /* drwxr-xr-x */
-				put32(ino + 4, nblk * BS);
-				put32(ino + 8, _p.now); put32(ino + 12, _p.now); put32(ino + 16, _p.now);
-				put16(ino + 26, (uint16_t)links);
-				put32(ino + 28, nblk * (BS / 512));
-				for (uint32_t k = 0; k < nblk; ++k) put32(ino + 40 + 4 * k, first_blk + k);
-			};
-			dir_inode(it + 1 * 128, data0, 1, 3);               /* root: ".", "..", lost+found's ".." */
-			dir_inode(it + 10 * 128, data0 + 1, f.lpf_blocks, 2);
-		}
-		if (!_w(gbase + (uint64_t)(mb + 2 + b) * BS, it, BS)) return false;
+	/* inode table: all zero except, in group 0, inode 2 (root) and inode 11 (lost+found),
+	 * which live in the first itable block (128-byte inodes: inode n at byte (n-1)*128) */
+	if (g == 0) {
+		uint32_t const data0 = meta;                       /* first data block of group 0 */
+		auto dir_inode = [&] (uint8_t *ino, uint32_t first_blk, uint32_t nblk, uint32_t links)
+		{
+			put16(ino + 0, 0x41ed);                         /* drwxr-xr-x */
+			put32(ino + 4, nblk * BS);
+			put32(ino + 8, _p.now); put32(ino + 12, _p.now); put32(ino + 16, _p.now);
+			put16(ino + 26, (uint16_t)links);
+			put32(ino + 28, nblk * (BS / 512));
+			for (uint32_t k = 0; k < nblk; ++k) put32(ino + 40 + 4 * k, first_blk + k);
+		};
+		dir_inode(itb + 1 * 128, data0, 1, 3);              /* root: ".", "..", lost+found's ".." */
+		dir_inode(itb + 10 * 128, data0 + 1, f.lpf_blocks, 2);
 	}
+	if (!_w(gbase + (uint64_t)mb * BS, _buf, run_blocks * BS)) return false;
 
 	/* root directory block and lost+found (group 0 only) */
 	if (g == 0) {
