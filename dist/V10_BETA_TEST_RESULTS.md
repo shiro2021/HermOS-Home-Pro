@@ -72,3 +72,20 @@ ISO: `iso/V10.5-beta`, sha256 `f536f63b85fdadb761d28a43bbbe28397b58b1f421ec65fe3
 | Install to NVMe and boot from it | PASS | QEMU nvme: storage line "QEMU NVMe Ctrl, 16 GB, data 15 GB" (V10.3) |
 | Hardware page, more than 12 devices | PASS (preview) | two columns, host preview with the N97's 14 devices |
 | Bare metal (N97) | NOT TESTED | |
+
+## V10.6 (2026-12-10), QEMU only (TCG, OVMF)
+
+ISO: `iso/V10.6-beta-ci` (CI run 48649092354, commit a8927dd), sha256 `3391458bc627f877e5a40d0f571c3d2c889e6deae79fdf85e79c85a81fdb8918`. (`iso/V10.6-beta` holds an earlier build of the same day, without the menu redraw fix and the margin fix; the session could not delete that branch.)
+
+| Check | Status | Evidence |
+|---|---|---|
+| System Cell: all ten menu entries open their page | PASS | Storage, Network, Displays, Security and About clicked in a normal-size Cell (shots v106-menus-p0..p4); cause of the V10.5 failure: sys_page was missing from the scene-state hash |
+| Cells opaque | PASS | no desktop text through the System Cell |
+| App Cells: background reaches the octagon, no text smear | PASS | Terminal (v106b-disk2-22) |
+| Install alongside (free space) on a Windows-like disk | PASS | first V10.6 build (same installer code); partitions 1-4, the MBR and entries 1-4 byte-identical (sha256); read-back verified |
+| Firmware default afterwards | PASS (expected) | still starts the stand-in Windows |
+| HermOS from its own boot partition: GRUB menu (HermOS, Windows Boot Manager), HermOS boots, data partition entry 7, Terminal | PASS | v106-al-boot, v106-fw2-04 |
+| Whole-disk install, Reboot Now, installed boot, data partition, file survives power-off | PASS | full_test v106b |
+| Legacy BIOS boot of a HermOS disk with the new boot config | PASS | SeaBIOS reaches NOVA (grubtest) |
+| Install speed on the N97 | NOT TESTED | host: 248,186 -> 4,826 write requests for a 470 GB data partition |
+| Bare metal | NOT TESTED | |
