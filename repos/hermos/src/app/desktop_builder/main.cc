@@ -2152,29 +2152,51 @@ namespace Hermos {
 
 			/* The app lays out into the inscribed rectangle k.l..k.r x k.t..k.b, so the octagon's
 			 * diagonals never cut its text. The band between that rectangle and the octagon is
-			 * filled with the app's own edge pixels (clamped sampling), so the app's background
-			 * reaches the Cell's frame on every side: one shape, no rectangle inside the octagon
-			 * (V10.5 on the N97: "a rectangular window inside, looks bad"). */
+			 * filled per side with the most common colour along that edge of the app (its
+			 * background), so the app reaches the Cell's frame on every side: one shape, no
+			 * rectangle inside the octagon (V10.5 on the N97). One colour per side, not the edge
+			 * pixel per row: a per-row copy smeared Terminal text into the margin (V10.6 test). */
+			struct Mode {
+				uint32_t col[12] { }; unsigned cnt[12] { }; unsigned n { 0 };
+				void add(uint32_t c) {
+					for (unsigned i = 0; i < n; ++i) if (col[i] == c) { ++cnt[i]; return; }
+					if (n < 12) { col[n] = c; cnt[n++] = 1; }
+				}
+				uint32_t best() const {
+					unsigned b = 0; for (unsigned i = 1; i < n; ++i) if (cnt[i] > cnt[b]) b = i;
+					return n ? col[b] : 0;
+				}
+			};
+			auto rgb = [&] (int x, int y) {
+				Pixel const &p = src[y * sw + x];
+				return (uint32_t(p.r()) << 16) | (uint32_t(p.g()) << 8) | uint32_t(p.b());
+			};
+			int const ix = sw > 8 ? 2 : 0, iy = sh > 8 ? 2 : 0;
+			Mode ml, mr, mt, mb;
+			for (int y = 0; y < sh; y += 3) { ml.add(rgb(ix, y)); mr.add(rgb(sw - 1 - ix, y)); }
+			for (int x = 0; x < sw; x += 3) { mt.add(rgb(x, iy)); mb.add(rgb(x, sh - 1 - iy)); }
+			uint32_t const cl = ml.best(), cr = mr.best(), ct = mt.best(), cb = mb.best();
+
 			Content full = k;
 			full.l = k.x; full.r = k.x + k.w;             /* the span function clips to the octagon */
 			int const top = k.t, bottom = k.y + k.h - 14;
 			int const kw = k.r - k.l, kh = k.b - k.t;
+			auto put = [&] (int px, int py, uint32_t c) {
+				_set(px, py, uint8_t(c >> 16), uint8_t(c >> 8), uint8_t(c)); };
 			for (int py = top; py < bottom; ++py) {
-				/* clamp 2 px inside the app's edge, so a 1 px app border line is not smeared */
-				int const in_y = sh > 8 ? 2 : 0, in_x = sw > 8 ? 2 : 0;
-				int sy = (py - k.t) * sh / kh;
-				if (py < k.t || py >= k.b) sy = sy < in_y ? in_y : (sy > sh - 1 - in_y ? sh - 1 - in_y : sy);
-				sy = sy < 0 ? 0 : (sy >= sh ? sh - 1 : sy);
 				int xl, xr; _content_span(full, py, xl, xr);
+				if (py >= k.b) { for (int px = xl; px < xr; ++px) put(px, py, cb); continue; }
+				int const sy = (py - k.t) * sh / kh;
 				Pixel const *row = src + sy * sw;
-				for (int px = xl; px < xr; ++px) {
-					int sx = (px - k.l) * sw / kw;
-					if (px < k.l || px >= k.r) sx = sx < in_x ? in_x : (sx > sw - 1 - in_x ? sw - 1 - in_x : sx);
-					sx = sx < 0 ? 0 : (sx >= sw ? sw - 1 : sx);
-					Pixel const &p = row[sx];
+				int px = xl;
+				for (; px < xr && px < k.l; ++px) put(px, py, cl);
+				for (; px < xr && px < k.r; ++px) {
+					Pixel const &p = row[(px - k.l) * sw / kw];
 					_set(px, py, uint8_t(p.r()), uint8_t(p.g()), uint8_t(p.b()));
 				}
+				for (; px < xr; ++px) put(px, py, cr);
 			}
+			(void)ct;   /* the top edge meets the title strip directly (content starts at k.t) */
 		}
 
 		/* composite every hosted app into its Cell */
@@ -2985,9 +3007,11 @@ namespace Hermos {
 			p.region_first = w.first; p.region_last = w.last;
 			p.replace_entry = w.kind == Where::REPLACE ? w.entry : 0;
 			p.expect_entries_crc = _disks[_disk_sel].layout.entries_crc;
-			log("HermOS installer: plan: ", w.kind == Where::FREE ? "free space" : "replace partition ",
-			    w.kind == Where::REPLACE ? w.entry : 0u, " LBA ", w.first, "..", w.last,
-			    ", other partitions untouched");
+			if (w.kind == Where::FREE)
+				log("HermOS installer: plan: free space LBA ", w.first, "..", w.last, ", other partitions untouched");
+			else
+				log("HermOS installer: plan: replace partition ", w.entry, " LBA ", w.first, "..", w.last,
+				    ", other partitions untouched");
 		} else
 			log("HermOS installer: plan: whole disk");
 		_job.construct(_inst_io, p);
