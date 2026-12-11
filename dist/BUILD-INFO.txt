@@ -1,0 +1,10 @@
+commit:      d7b18bc7d1b0e3fcf9c2bbd9b5ef4b4c30548b4d
+dirty:       0 changed files
+genode tree: /home/runner/work/_temp/genode (d18ee9e917200b059549e21f2dd9a55bfe61a0eb)
+variant:     live (live system + installer)
+ai route:    none (local AI only)
+brain model: /home/runner/work/_temp/shiro-qwen.gguf 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+built:       2026-12-11T02:33:48Z on runnervmdxvd2
+genode: d18ee9e917200b059549e21f2dd9a55bfe61a0eb (tag 26.08)
+built by GitHub Actions run 48695955144; hardware cell: on
+shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
