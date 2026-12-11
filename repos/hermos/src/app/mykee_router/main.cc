@@ -306,8 +306,24 @@ void Libc::Component::construct(Libc::Env &env)
 
 		std::vector<Route> routes;
 		if (!load_routes(routes)) {
-			printf("MyKee: no usable routes, idle\n");
-			return;
+			/* no AI in this image (the live ISO carries no model since V10.7): answer at once
+			 * instead of leaving "Waiting for an answer" on the screen */
+			printf("MyKee: no usable routes; every request gets the no-AI answer\n");
+			std::string last;
+			for (;;) {
+				std::string req = read_file("/mykee/mykee_request");
+				trim(req);
+				if (!req.empty() && req != last) {
+					last = req;
+					size_t const nl = req.find('\n');
+					std::string const seq = nl == std::string::npos ? std::string("0") : req.substr(0, nl);
+					write_file("/mykee/mykee_response", seq + "\n" +
+					           "Shiro runs on the installed HermOS: this live session has no AI model. "
+					           "Install HermOS (Agents > Install HermOS) to talk to Shiro.");
+				}
+				struct timespec const ts = { 0, 200 * 1000 * 1000 };
+				nanosleep(&ts, nullptr);
+			}
 		}
 
 		/* TLS (curl, OpenSSL, the entropy check) only when there is a cloud route: the local

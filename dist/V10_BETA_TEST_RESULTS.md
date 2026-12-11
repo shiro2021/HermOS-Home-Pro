@@ -89,3 +89,11 @@ ISO: `iso/V10.6-beta-ci` (CI run 48649092354, commit a8927dd), sha256 `3391458bc
 | Legacy BIOS boot of a HermOS disk with the new boot config | PASS | SeaBIOS reaches NOVA (grubtest) |
 | Install speed on the N97 | NOT TESTED | host: 248,186 -> 4,826 write requests for a 470 GB data partition |
 | Bare metal | NOT TESTED | |
+
+## V10.7 (2026-12-11): DOES NOT BOOT, do not use
+
+Release `V10.7-beta` (sha256 271c8ab7...): in QEMU (OVMF, 4 GiB) GRUB loads the 1 GB boot image, then
+Bender stops with "no memory for relocation found" and the machine resets. Cause: the Shiro model
+(Qwen2.5-0.5B, ~400 MB) was in the boot image twice (live session + the system image inside it).
+Fixed for V10.8: the model is only in the system image (installed HermOS); the live session answers
+"Shiro runs on the installed HermOS".

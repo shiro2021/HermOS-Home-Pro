@@ -20,7 +20,11 @@ export CROSS_DEV_PREFIX=${CROSS_DEV_PREFIX:-/usr/local/genode/tool/current/bin/g
 export PATH=$(dirname "$CROSS_DEV_PREFIX"):$PATH
 build=$genode/build/x86_64
 brain_opt=""
-[[ -n ${HERMOS_BRAIN_MODEL:-} ]] && brain_opt="--hermos-brain-model $HERMOS_BRAIN_MODEL"
+model_opt=""
+# The Shiro model goes into the system image only (the installed HermOS). With it also in the
+# live ISO's boot modules the model is in the image twice (~1 GB) and Bender stops with "no
+# memory for relocation found" (V10.7 test); the live session runs without Shiro.
+[[ -n ${HERMOS_BRAIN_MODEL:-} ]] && model_opt="--hermos-brain-model $HERMOS_BRAIN_MODEL"
 # look-only build: all disks read-only, installer refuses (default: live + installer)
 [[ ${HERMOS_NO_INSTALL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-allow-install no"
 [[ ${HERMOS_HARDWARE_CELL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-hardware-cell yes"
@@ -29,7 +33,7 @@ brain_opt=""
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")
 
 echo "== 1/3 system disk image"
-"${run[@]}" RUN_OPT="--include image/disk --include boot_dir/nova --hermos-build-only yes $brain_opt" \
+"${run[@]}" RUN_OPT="--include image/disk --include boot_dir/nova --hermos-build-only yes $brain_opt $model_opt" \
   > "$out/build-system-image.log" 2>&1
 cp "$build/var/run/hermos_monolith.img" "$out/HermOS-system.img"
 # Genode's image/disk writes "set gfxpayload=auto"; give the installed system the
