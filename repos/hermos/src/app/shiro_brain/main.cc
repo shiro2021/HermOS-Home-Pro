@@ -66,7 +66,7 @@ namespace {
 		return out;
 	}
 
-	enum { N_CTX = 2048, N_PREDICT = 640 };
+	enum { N_CTX = 2048, N_PREDICT = 256 };   /* short answers: 256 tokens are ~1 min on the N97 */
 	static int n_threads = 2;   /* set from the CPUs Shiro may use (construct) */
 
 	/*
