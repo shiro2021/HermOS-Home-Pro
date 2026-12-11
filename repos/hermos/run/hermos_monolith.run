@@ -378,7 +378,11 @@ if {$brain_model ne ""} {
 	foreach {ext name} {prompt prompt.txt system system.txt} {
 		if {[file exists $brain_base.$ext]} { append brain_extra_vfs "        + rom | name: $name | label: shiro.$ext | binary: no\n" }
 	}
-	set brain_ram [expr {[file size $brain_model] / 1048576 + 640}]
+	# llama.cpp reads the file into RAM and builds the tensors from it (both are held while
+	# loading), plus KV cache and compute buffers: twice the model plus 1 GiB. Model + 640 MiB
+	# was enough for the 16 MB shiro-mini; with Qwen2.5-0.5B (400 MB) shiro_brain asked init for
+	# another 615 MB and waited forever (V10.8 test).
+	set brain_ram [expr {2 * [file size $brain_model] / 1048576 + 1024}]
 	set brain_policy "    + policy | label: shiro_brain -> brain_request | report: mykee_router -> brain_request\n    + policy | label: mykee_router -> brain_response | report: shiro_brain -> brain_response"
 	set brain_route "    + service ROM | label: brain_response | + child report_rom"
 	set brain_vfs "      + dir brain\n        + report | name: brain_request | label: brain_request | buffer: 8192\n        + rom | name: brain_response | label: brain_response | binary: no"

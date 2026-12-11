@@ -266,7 +266,11 @@ namespace {
 	                        std::string const &key, bool rng_ok)
 	{
 		if (routes.empty())
-			return "error: no AI is set up in this image: no local model and no AI route";
+			return "Shiro runs on the installed HermOS: this live session has no AI model. "
+			       "Install HermOS (Agents > Install HermOS) to talk to Shiro.";
+
+		bool has_local = false;
+		for (auto const &r : routes) if (r.url.compare(0, 8, "local://") == 0) has_local = true;
 
 		for (auto const &r : routes) {
 			bool const local = r.url.compare(0, 8, "local://") == 0;
@@ -279,7 +283,10 @@ namespace {
 			if (!out.empty()) return out;
 			printf("MyKee: route '%s' failed, advancing\n", r.name.c_str());
 		}
-		return key.empty() ? "error: no AI route answered: no local model and no API key in this image (see HERMOS_MYKEE_KEY_FILE)"
+		if (has_local)
+			return "Shiro did not answer in time. It may still be starting (loading its model takes a "
+			       "moment after boot); please ask again in a minute.";
+		return key.empty() ? "error: no AI route answered: no API key in this image (see HERMOS_MYKEE_KEY_FILE)"
 		                   : "error: all MyKee routes failed";
 	}
 
