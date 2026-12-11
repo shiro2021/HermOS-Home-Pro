@@ -1,0 +1,222 @@
+make: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+including /home/runner/work/_temp/genode/tool/run/image/iso
+including /home/runner/work/_temp/genode/tool/run/boot_dir/nova
+including /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/run/hermos_monolith.run
+update depot: /home/runner/work/_temp/genode/tool/depot/create genodelabs/bin/x86_64/bash genodelabs/bin/x86_64/coreutils genodelabs/bin/x86_64/fs_rom genodelabs/bin/x86_64/init genodelabs/bin/x86_64/posix genodelabs/bin/x86_64/vfs genodelabs/bin/x86_64/vfs_pipe genodelabs/bin/x86_64/vfs_report genodelabs/pkg/x86_64/drivers_interactive-pc genodelabs/pkg/x86_64/terminal CROSS_DEV_PREFIX=/usr/local/genode/tool/current/bin/genode-x86- DEPOT_DIR=/home/runner/work/_temp/genode/depot UPDATE_VERSIONS=1 FORCE=1 REBUILD= -j4 
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+[00;33mcreated[0m genodelabs/api/capture_session/2025-08-26
+[00;33mcreated[0m genodelabs/api/block_session/2025-12-11
+[00;33mcreated[0m genodelabs/api/base/2026-08-24
+[00;33mcreated[0m genodelabs/api/blit/2025-04-28
+[00;33mcreated[0m genodelabs/api/event_session/2026-04-16
+[00;33mcreated[0m genodelabs/api/file_system_session/2026-08-24
+[00;33mcreated[0m genodelabs/api/format/2024-08-28
+[00;33mcreated[0m genodelabs/api/framebuffer_session/2025-08-26
+[00;33mcreated[0m genodelabs/api/gems/2026-04-16
+[00;33mcreated[0m genodelabs/api/genode_c_api/2026-08-24
+[00;33mcreated[0m genodelabs/api/gui_session/2025-11-20
+[00;33mcreated[0m genodelabs/api/input_session/2026-04-16
+[00;33mcreated[0m genodelabs/api/nitpicker_gfx/2024-08-28
+[00;33mcreated[0m genodelabs/api/net/2026-04-16
+[00;33mcreated[0m genodelabs/api/jitterentropy/2025-12-11
+[00;33mcreated[0m genodelabs/api/libc/2026-08-24
+[00;33mcreated[0m genodelabs/api/noux/2025-10-16
+[00;33mcreated[0m genodelabs/api/os/2026-08-24
+[00;33mcreated[0m genodelabs/api/platform_session/2026-08-24
+[00;33mcreated[0m genodelabs/api/posix/2020-05-17
+[00;33mcreated[0m genodelabs/api/report_session/2024-08-28
+[00;33mcreated[0m genodelabs/api/rtc_session/2023-05-26
+[00;33mcreated[0m genodelabs/api/sandbox/2025-12-11
+[00;33mcreated[0m genodelabs/api/terminal_session/2025-10-12
+[00;33mcreated[0m genodelabs/api/so/2020-05-17
+[00;33mcreated[0m genodelabs/api/timer_session/2026-08-24
+[00;33mcreated[0m genodelabs/api/usb_session/2026-08-24
+[00;33mcreated[0m genodelabs/api/vfs/2026-08-24
+[00;33mcreated[0m genodelabs/raw/terminal/2026-04-16
+[00;33mcreated[0m genodelabs/raw/drivers_interactive-pc/2026-05-11
+[00;33mcreated[0m genodelabs/raw/ttf-bitstream-vera-minimal/2019-02-25
+[00;33mcreated[0m genodelabs/api/virt_linux/2026-08-24
+[00;33mcreated[0m genodelabs/api/pc_linux/2026-08-24
+[00;33mcreated[0m genodelabs/src/acpi/2026-08-24
+[00;33mcreated[0m genodelabs/src/event_filter/2026-08-24
+[00;33mcreated[0m genodelabs/src/fs_rom/2026-08-24
+[00;33mcreated[0m genodelabs/src/init/2026-08-24
+[00;33mcreated[0m genodelabs/src/bash/2026-12-11
+[00;33mcreated[0m genodelabs/src/pc_usb_host/2026-08-24
+[00;33mcreated[0m genodelabs/src/pci_decode/2026-08-24
+[00;33mcreated[0m genodelabs/src/coreutils/2026-12-11
+[00;33mcreated[0m genodelabs/src/platform/2026-08-24
+[00;33mcreated[0m genodelabs/src/ps2/2026-08-24
+[00;33mcreated[0m genodelabs/src/posix/2026-08-24
+[00;33mcreated[0m genodelabs/src/report_rom/2026-08-24
+[00;33mcreated[0m genodelabs/src/rom_filter/2026-08-24
+[00;33mcreated[0m genodelabs/src/usb_hid/2026-08-24
+[00;33mcreated[0m genodelabs/src/terminal/2026-08-24
+[00;33mcreated[0m genodelabs/src/vfs_pipe/2026-08-24
+[00;33mcreated[0m genodelabs/src/vesa_fb/2026-08-24
+[00;33mcreated[0m genodelabs/src/vfs/2026-08-24
+[00;33mcreated[0m genodelabs/src/libc/2026-08-24
+[00;33mcreated[0m genodelabs/src/vfs_report/2026-11-08-d
+[00;33mcreated[0m genodelabs/src/vfs_ttf/2026-08-24
+[00;33mcreated[0m genodelabs/pkg/drivers_interactive-pc/2026-08-24
+[00;33mcreated[0m genodelabs/pkg/terminal/2026-08-24
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+building targets: core init lib/ld app/desktop_builder driver/framebuffer/hermos_fb app/hermes_agent_cpp app/mykee_router app/menu_view app/theme_engine app/bottom_dock app/agents_sidebar app/hermos_files lib/stdcxx lib/libc lib/vfs lib/libm lib/libpng lib/blit lib/file server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl lib/libssh lib/libssl lib/libcrypto lib/zlib server/event_to_input server/report_rom timer driver/rtc app/acpica driver/ahci driver/nvme server/part_block lib/vfs_rump server/tar_rom test/nitpicker app/hermos_hardware
+spawn make core init lib/ld app/desktop_builder driver/framebuffer/hermos_fb app/hermes_agent_cpp app/mykee_router app/menu_view app/theme_engine app/bottom_dock app/agents_sidebar app/hermos_files lib/stdcxx lib/libc lib/vfs lib/libm lib/libpng lib/blit lib/file server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl lib/libssh lib/libssl lib/libcrypto lib/zlib server/event_to_input server/report_rom timer driver/rtc app/acpica driver/ahci driver/nvme server/part_block lib/vfs_rump server/tar_rom test/nitpicker app/hermos_hardware
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+Skip target driver/nic/lan9118 because it requires 'arm_v7'
+Skip target driver/nic/pc/spec/x86_32 because it requires 'x86_32'
+Skip target driver/nic/spec/linux because it requires 'linux'
+Skip target driver/nic/spec/linux_slirp because it requires 'linux'
+Skip target driver/nic/virtio/spec/arm because it requires 'arm'
+Skip target driver/nic/virtio/spec/arm_64 because it requires 'arm_64'
+Skip target driver/nic/virtio/spec/riscv because it requires 'riscv'
+Skip target driver/nvme/spec/arm_64 because it requires 'arm_64'
+Skip target driver/rtc/spec/linux because it requires 'linux'
+  [00;33mLibrary[0m ld.abi.so
+  [00;33mLibrary[0m ldso_so_support.lib.a
+  [00;33mLibrary[0m startup-nova.lib.a
+  [00;33mLibrary[0m base-nova-common.lib.a
+  [00;33mLibrary[0m cxx.lib.a
+  [00;33mLibrary[0m timeout.lib.a
+  [00;33mLibrary[0m base-nova.lib.a
+  [00;33mLibrary[0m ld-nova.lib.so
+  [00;33mLibrary[0m ld.lib.so
+  [00;33mLibrary[0m stdcxx.abi.so
+  [00;33mLibrary[0m stdcxx-c++98.lib.a
+  [00;33mLibrary[0m stdcxx-c++11.lib.a
+  [00;33mLibrary[0m stdcxx-c++17.lib.a
+  [00;33mLibrary[0m stdcxx-c++20.lib.a
+  [00;33mLibrary[0m libc.abi.so
+  [00;33mLibrary[0m libm.abi.so
+  [00;33mLibrary[0m stdcxx.lib.so
+  [00;33mLibrary[0m libc-string.lib.a
+  [00;33mLibrary[0m libc-locale.lib.a
+  [00;33mLibrary[0m libc-stdlib.lib.a
+  [00;33mLibrary[0m libc-stdio.lib.a
+  [00;33mLibrary[0m libc-gen.lib.a
+  [00;33mLibrary[0m libc-gdtoa.lib.a
+  [00;33mLibrary[0m libc-inet.lib.a
+  [00;33mLibrary[0m libc-stdtime.lib.a
+  [00;33mLibrary[0m libc-regex.lib.a
+  [00;33mLibrary[0m libc-compat.lib.a
+  [00;33mLibrary[0m libc-setjmp.lib.a
+  [00;33mLibrary[0m libc-mem.lib.a
+  [00;33mLibrary[0m libc-resolv.lib.a
+  [00;33mLibrary[0m libc-isc.lib.a
+  [00;33mLibrary[0m libc-nameser.lib.a
+  [00;33mLibrary[0m libc-net.lib.a
+  [00;33mLibrary[0m libc-rpc.lib.a
+  [00;33mLibrary[0m libc-tzcode.lib.a
+  [00;33mLibrary[0m libc-libkern.lib.a
+  [00;33mLibrary[0m base.lib.a
+  [00;33mLibrary[0m vfs.abi.so
+  [00;33mLibrary[0m libc.lib.so
+  [00;33mLibrary[0m vfs.lib.so
+  [00;33mLibrary[0m libm.lib.so
+  [00;33mLibrary[0m libpng.abi.so
+  [00;33mLibrary[0m zlib.abi.so
+  [00;33mLibrary[0m libpng.lib.so
+  [00;33mLibrary[0m blit.lib.a
+  [00;33mLibrary[0m file.lib.a
+  [00;33mLibrary[0m format.lib.a
+  [00;33mLibrary[0m lwip.lib.a
+  [00;33mLibrary[0m vfs_lwip.lib.so
+  [00;33mLibrary[0m jitterentropy.lib.a
+  [00;33mLibrary[0m vfs_jitterentropy.lib.so
+  [00;33mLibrary[0m curl.abi.so
+  [00;33mLibrary[0m libssl.abi.so
+  [00;33mLibrary[0m libssh.abi.so
+  [00;33mLibrary[0m curl.lib.so
+  [00;33mLibrary[0m libcrypto.abi.so
+  [00;33mLibrary[0m libssh.lib.so
+  [00;33mLibrary[0m libssl.lib.so
+  [00;33mLibrary[0m libcrypto.lib.so
+  [00;33mLibrary[0m zlib.lib.so
+  [00;33mLibrary[0m rump_include.lib.a
+  [00;33mLibrary[0m rump.lib.so
+    COMPILE  __main.o
+    COMPILE  bootstrap.o
+    COMPILE  dummies.o
+    COMPILE  env.o
+    COMPILE  hypercall.o
+    COMPILE  io.o
+    MERGE    rump.lib.so
+  [00;33mLibrary[0m rump_tools.lib.a
+  [00;33mLibrary[0m rump_fs.lib.so
+    MERGE    rump_fs.lib.so
+  [00;33mLibrary[0m vfs_rump.lib.so
+    MERGE    vfs_rump.lib.so
+  [00;33mLibrary[0m acpica.lib.a
+  [01;33mProgram[0m app/acpica/acpica
+  [01;33mProgram[0m app/agents_sidebar/agents_sidebar
+  [01;33mProgram[0m app/bottom_dock/bottom_dock
+  [01;33mProgram[0m app/desktop_builder/desktop_builder
+  [01;33mProgram[0m app/hermes_agent_cpp/hermes_agent_cpp
+  [01;33mProgram[0m app/hermos_files/hermos_files
+  [01;33mProgram[0m app/hermos_hardware/hermos_hardware
+  [01;33mProgram[0m app/menu_view/menu_view
+    CONVERT  menu_view_style.tar
+  [01;33mProgram[0m app/mykee_router/mykee_router
+  [01;33mProgram[0m app/theme_engine/theme_engine
+  [00;33mLibrary[0m core-nova.lib.a
+    COMPILE  version.o
+    MERGE    core-nova.lib.a
+  [01;33mProgram[0m core/nova/core
+  [01;33mProgram[0m driver/ahci/ahci
+  [01;33mProgram[0m driver/framebuffer/hermos_fb/hermos_fb
+  [00;33mLibrary[0m pc_lx_emul.lib.a
+  [00;33mLibrary[0m pc_linux_generated.lib.a
+  [01;33mProgram[0m driver/nic/pc/spec/x86_64/pc_nic
+  [00;33mLibrary[0m dde_ipxe_nic.lib.a
+  [00;33mLibrary[0m nic_driver.lib.a
+  [01;33mProgram[0m driver/nic/ipxe_nic
+  [01;33mProgram[0m driver/nic/virtio/spec/x86/virtio_pci_nic
+  [01;33mProgram[0m driver/nvme/spec/x86/nvme
+  [01;33mProgram[0m driver/rtc/dummy/dummy_rtc
+  [01;33mProgram[0m driver/rtc/spec/x86/pc_rtc
+  [01;33mProgram[0m init/init
+  [01;33mProgram[0m server/event_to_input/event_to_input
+  [00;33mLibrary[0m net.lib.a
+  [01;33mProgram[0m server/nic_router/nic_router
+  [01;33mProgram[0m server/part_block/part_block
+  [01;33mProgram[0m server/report_rom/report_rom
+  [01;33mProgram[0m server/tar_rom/tar_rom
+  [01;33mProgram[0m test/nitpicker/testnit
+  [01;33mProgram[0m timer/hpet/hpet_timer
+  [01;33mProgram[0m timer/nova/nova_timer
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+genode build completed
+AI cloud route: none (neither HERMOS_MYKEE_URL nor HERMOS_AI_URL is set): local AI only
+NOTE: HERMOS_MYKEE_KEY_FILE not set: the image has no AI key (the agent will report that)
+building targets: kernel core/nova lib/ld-nova
+spawn make kernel core/nova lib/ld-nova
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: jobserver unavailable: using -j1.  Add '+' to parent make rule.
+  [00;33mLibrary[0m startup-nova.lib.a
+  [00;33mLibrary[0m base-nova-common.lib.a
+  [00;33mLibrary[0m cxx.lib.a
+  [00;33mLibrary[0m timeout.lib.a
+  [00;33mLibrary[0m base-nova.lib.a
+  [00;33mLibrary[0m ldso_so_support.lib.a
+  [00;33mLibrary[0m ld-nova.lib.so
+  [00;33mLibrary[0m core-nova.lib.a
+    COMPILE  version.o
+    MERGE    core-nova.lib.a
+  [01;33mProgram[0m core/nova/core
+  [01;33mProgram[0m kernel/nova/hypervisor
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+genode build completed
+using 'core-nova.a' as 'core.a'
+using 'ld-nova.lib.so' as 'ld.lib.so'
+using 'nova_timer' as 'timer'
+install bootloader
+creating ISO image...
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+HermOS monolith image built; QEMU skipped by --hermos-build-only
+
+Run script execution successful.
+make: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'

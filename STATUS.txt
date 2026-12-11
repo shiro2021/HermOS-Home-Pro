@@ -1,0 +1,28 @@
+run 48709324188 attempt 1, commit 13955fe5a6fec35455fbd39dc8174f31c4bbadb2, started 2026-12-11T03:56:35Z
+host packages
+genode source from the cache
+genode d18ee9e917200b059549e21f2dd9a55bfe61a0eb Tue Aug 25 13:49:59 2026 +0200
+tool chain 25.05
+tool chain 25.05 from the cache
+genode-x86-gcc (GCC) 14.2.0
+port zlib FAILED (log: port-zlib.log)
+port zlib ok (from the GitHub release)
+shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+build rc 0
+total 1028664
+-rw-r--r-- 1 runner runner       417 Dec 11 04:12 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 512258048 Dec 11 04:11 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 540657664 Dec 11 04:12 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 11 04:12 SHA256SUMS
+-rw-r--r-- 1 runner runner     12019 Dec 11 04:12 build-installer-iso.log
+-rw-r--r-- 1 runner runner    405500 Dec 11 04:12 build-system-image.log
+release: https://github.com/shiro2021/HermOS-Home-Pro/releases/download/V10.10-beta/HermOS-V10-beta.iso
+remote: Create a pull request for 'iso/V10.10-beta' on GitHub by visiting:        
+remote:      https://github.com/shiro2021/HermOS-Home-Pro/pull/new/iso/V10.10-beta        
+remote: 
+To https://github.com/shiro2021/HermOS-Home-Pro.git
+ * [new branch]      iso/V10.10-beta -> iso/V10.10-beta
+pushed iso/V10.10-beta
+finished 2026-12-11T04:17:04Z, job status: success
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   50G   95G  35% /

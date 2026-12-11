@@ -1,0 +1,22 @@
+port curl ok
+port jitterentropy ok
+port libc ok
+port libpng ok
+port libssh ok
+port linux ok
+port lwip ok
+port openssl ok
+port stdcxx ok
+port zlib FAILED (log: port-zlib.log)
+port bash ok
+port coreutils ok
+port stb ok
+port ttf-bitstream-vera ok
+port x86emu ok
+port nova ok
+port grub2 ok
+port dde_ipxe ok
+port dde_rump ok
+port acpica ok
+port llama ok
+port zlib ok (from the GitHub release)

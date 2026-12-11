@@ -1,0 +1,337 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00005 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x2,0xFFFF,0x0)
+WARNING: no console will be available to OS
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+NOVA Microhypervisor v10-b517751 (x86_64): [gcc 14.2.0] [MBI2]
+
+[ 0] TSC:2710696 kHz BUS:1004157 kHz (measured)
+[ 0] CORE:00:00:0 6:6:3:0 [0] QEMU TCG CPU version 2.5+ MWAIT+E+I XS
+[ 1] CORE:00:01:0 6:6:3:0 [0] QEMU TCG CPU version 2.5+ MWAIT+E+I XS
+
+Hypervisor NOVA (API v10)
+Hypervisor features SVM
+Hypervisor reports 2x1 CPUs
+[34mWarning: CPU has no invariant TSC.[0m
+mapping: affinity space -> kernel cpu id - package:core:thread
+ remap (0x0) -> 0 - 0:0:0 boot cpu
+ remap (1x0) -> 1 - 0:1:0
+ROM modules:
+ ROM: [000000007dcc5000,000000007dd4454c) Inter-Medium.ttf
+ ROM: [000000007c0da000,000000007c158b4c) Inter-Regular.ttf
+ ROM: [000000007d98f000,000000007da0e814) Inter-SemiBold.ttf
+ ROM: [000000007bf2a000,000000007bf2b742) LICENSE.bitstream-vera
+ ROM: [000000007e829000,000000007e8a6c1c) Roboto-Regular.ttf
+ ROM: [000000007e5ff000,000000007e60f18c) Vera.ttf
+ ROM: [000000005d306000,000000005d312048) VeraMono.ttf
+ ROM: [000000007dd8e000,000000007ddbc778) acpi
+ ROM: [000000007d451000,000000007d4e8e88) acpica
+ ROM: [000000007e90c000,000000007e91ee98) agents_sidebar
+ ROM: [000000007e8ca000,000000007e90a9b0) ahci
+ ROM: [000000007e16d000,000000007e5e8800) bash.tar
+ ROM: [000000007e5ea000,000000007e5fefc8) bottom_dock
+ ROM: [000000007d4e9000,000000007d515208) ca-bundle.crt
+ ROM: [000000007ed10000,000000007ed3d775) compass.png
+ ROM: [000000005d2b0000,000000005d2b1f92) config
+ ROM: [000000000006c000,0000000000070000) core_log
+ ROM: [000000007c7a7000,000000007d352800) coreutils.tar
+ ROM: [000000007e937000,000000007e9eecb0) curl.lib.so
+ ROM: [000000007be1d000,000000007bf0c440) desktop_builder
+ ROM: [000000007be04000,000000007be052e6) drivers.config
+ ROM: [000000007c0b8000,000000007c0d0a10) dummy_rtc
+ ROM: [000000007bbbe000,000000007bbc0294) en_us.chargen
+ ROM: [000000005d2b2000,000000005d305820) event_filter
+ ROM: [000000007dd8d000,000000007dd8d295) event_filter.config
+ ROM: [000000007c211000,000000007c230920) event_to_input
+ ROM: [000000007e7c8000,000000007e7c8035) fb.config
+ ROM: [000000007e5e9000,000000007e5e91cd) files_menu
+ ROM: [000000007e9ef000,000000007ea130a0) fs_rom
+ ROM: [000000007e0fa000,000000007e112190) hermes_agent_cpp
+ ROM: [000000005d337000,000000007bbbe000) hermos-system.img
+ ROM: [000000007c187000,000000007c189197) hermos_drivers.config
+ ROM: [000000007e14e000,000000007e16a220) hermos_fb
+ ROM: [000000007e113000,000000007e14dd40) hermos_files
+ ROM: [000000007c49b000,000000007c4b2218) hermos_hardware
+ ROM: [000000007be06000,000000007be060a4) hermos_terminal.config
+ ROM: [000000007e8a7000,000000007e8c9290) hpet_timer
+ ROM: [000000007c206000,000000007c2105dc) hydro_big.png
+ ROM: [000000007d8fc000,000000007d8fde24) hydro_thumb.png
+ ROM: [000000007e7ca000,000000007e7ca0a2) icon_close.png
+ ROM: [000000007be07000,000000007be071c3) icon_folder.png
+ ROM: [000000007dcc4000,000000007dcc40d7) icon_leaf.png
+ ROM: [000000007c18a000,000000007c18a280) icon_mic.png
+ ROM: [000000005d313000,000000005d313064) icon_minimize.png
+ ROM: [000000007d516000,000000007d516067) icon_pause.png
+ ROM: [000000007e90b000,000000007e90b2f6) icon_search.png
+ ROM: [000000007dd8c000,000000007dd8c310) icon_terminal.png
+ ROM: [000000007e7c9000,000000007e7c92d8) icon_user.png
+ ROM: [000000007c18b000,000000007c205be8) init
+ ROM: [000000007dcac000,000000007dcad01d) init.hsd
+ ROM: [000000007e16b000,000000007e16cfb6) init.xsd
+ ROM: [000000007e7cb000,000000007e8277f8) ipxe_nic
+ ROM: [000000007e62b000,000000007e735c98) ld.lib.so
+ ROM: [000000007c5ae000,000000007c7a6cd8) libc.lib.so
+ ROM: [000000007d568000,000000007d8b5238) libcrypto.lib.so
+ ROM: [000000007d409000,000000007d4502b8) libm.lib.so
+ ROM: [000000007c05e000,000000007c09cfa8) libpng.lib.so
+ ROM: [000000007ea3b000,000000007ead5bf8) libssh.lib.so
+ ROM: [000000007d354000,000000007d4089e8) libssl.lib.so
+ ROM: [000000007eb0b000,000000007eb0b0cf) logo.png
+ ROM: [000000007bdb3000,000000007be03c08) menu_view
+ ROM: [000000007ead6000,000000007eaf4000) menu_view_style.tar
+ ROM: [000000007e828000,000000007e828001) mykee.key
+ ROM: [000000007c4b3000,000000007c4df618) mykee_router
+ ROM: [000000007bbc1000,000000007bc55b38) nic_router
+ ROM: [000000007bf0e000,000000007bf0f296) nic_router.hsd
+ ROM: [000000005d314000,000000005d315ebf) nic_router.xsd
+ ROM: [000000007d8b6000,000000007d8fbb00) nvme
+ ROM: [000000007dd5d000,000000007dd8bf50) part_block
+ ROM: [000000007ddbd000,000000007df79318) pc_nic
+ ROM: [000000005d316000,000000005d336a00) pc_rtc
+ ROM: [000000007df7a000,000000007e0f9218) pc_usb_host
+ ROM: [000000007c4e0000,000000007c509d48) pci_decode
+ ROM: [000000007e736000,000000007e7c7308) platform
+ ROM: [0000000000068000,000000000006b000) platform_info
+ ROM: [000000007c0d1000,000000007c0d9560) posix.lib.so
+ ROM: [000000007ea14000,000000007ea3a3d8) ps2
+ ROM: [000000007e91f000,000000007e91f09a) registry
+ ROM: [000000007c580000,000000007c5a4d00) report_rom
+ ROM: [000000007c231000,000000007c2572d0) rom_filter
+ ROM: [000000007ebc8000,000000007ed0fe20) rump.lib.so
+ ROM: [000000007bf4e000,000000007c05dc28) rump_fs.lib.so
+ ROM: [000000007c5a5000,000000007c5ad88a) shiro_corpus.txt
+ ROM: [000000007bf0d000,000000007bf0d4c2) special.chargen
+ ROM: [000000007da0f000,000000007dcaae60) stdcxx.lib.so
+ ROM: [000000007e610000,000000007e62ad90) tar_rom
+ ROM: [000000007d517000,000000007d567670) terminal
+ ROM: [000000007dcae000,000000007dcae09e) terminal.config
+ ROM: [000000007be08000,000000007be1c230) testnit
+ ROM: [000000007d353000,000000007d353cca) theme.hid
+ ROM: [000000007bf2c000,000000007bf4da60) theme_engine
+ ROM: [000000007bf10000,000000007bf29f60) timer
+ ROM: [000000007bc56000,000000007bd6a820) usb_hid
+ ROM: [000000007d93d000,000000007d98ea00) vesa_fb
+ ROM: [000000007d8fe000,000000007d93c128) vfs
+ ROM: [000000007eb0c000,000000007ebc7d90) vfs.lib.so
+ ROM: [000000007dcaf000,000000007dcc3888) vfs_jitterentropy.lib.so
+ ROM: [000000007c50a000,000000007c57f300) vfs_lwip.lib.so
+ ROM: [000000007e920000,000000007e936900) vfs_pipe.lib.so
+ ROM: [000000007eaf4000,000000007eb0a6d8) vfs_report.lib.so
+ ROM: [000000007dd45000,000000007dd5c748) vfs_rump.lib.so
+ ROM: [000000007bd6b000,000000007bdb2cc0) vfs_ttf.lib.so
+ ROM: [000000007c159000,000000007c1863e0) virtio_pci_nic
+ ROM: [000000007dcab000,000000007dcab416) virtio_pci_nic.xsd
+ ROM: [000000007c258000,000000007c49a1af) wallpaper.png
+ ROM: [000000007c09d000,000000007c0b7760) zlib.lib.so
+
+49180K kernel memory
+
+Genode 26.08 <local changes>
+3500 MiB RAM and 63256 caps assigned to init
+[init -> hermos_fb] hermos_fb: direct scanout 1536x1024 pitch=6144 (no capture, no nitpicker)
+[init -> event_to_input] HermOS keyboard and pointer event bridge READY
+[init -> event_to_input] HermOS input client connected: 'bottom_dock -> bottom_dock'
+[init -> bottom_dock] HermOS bottom_dock: READY (height=100, trigger=2%)
+[init -> nic_router] [uplink] dynamic IP config: none
+[init -> nic_router] [uplink] NIC sessions: 0
+[init -> nic_router] [downlink] static IP config: interface 10.0.3.1/24, gateway 0.0.0.0, P2P 0
+[init -> nic_router] [downlink] NIC sessions: 0
+[init -> nic_router] [ai] static IP config: interface 10.0.4.1/24, gateway 0.0.0.0, P2P 0
+[init -> nic_router] [ai] NIC sessions: 0
+[init -> report_rom] report 'bottom_dock -> dock_state'
+[init -> report_rom]   <dock_state visible="false" height="0"/>
+[init -> bottom_dock] HermOS bottom_dock: dock_state visible=0 height=0
+[init -> event_to_input] HermOS input client connected: 'desktop_builder -> desktop_builder'
+[init -> report_rom] report 'desktop_builder -> screen_state'
+[init -> report_rom]   <screen_state width="1536" height="1024"/>
+[init -> desktop_builder] HermOS screen_state published: 1536x1024
+[init -> desktop_builder] HermOS block: deferred (connect on installer launch)
+[init -> desktop_builder] HermOS server mode: NO
+[init -> drivers -> nic] --- iPXE NIC driver started ---
+[init -> drivers -> ahci] --- Starting AHCI driver ---
+[init -> hermes_agent] hermes: construct
+[init -> desktop_builder] HermOS font: Roboto-Regular loaded from /assets
+[init -> desktop_builder] HermOS icon loaded: search
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 0 | found: 0 | no_driver: 0
+[init -> report_rom]   -
+[init -> drivers -> hermos_hardware] hardware: 0 working, 0 found, 0 without a HermOS driver
+[init -> hermes_agent] HermOS hermes_agent_cpp: waiting for ui_intent...
+[init -> hermes_agent] hermes: index
+[init -> desktop_builder] HermOS icon loaded: mic
+[init -> desktop_builder] HermOS icon loaded: folder
+[init -> desktop_builder] HermOS icon loaded: user
+[init -> desktop_builder] HermOS icon loaded: logo
+[init -> desktop_builder] HermOS icon loaded: leaf
+[init -> desktop_builder] HermOS: registry app 'Files' icon /assets/icon_folder.png
+[init -> desktop_builder] HermOS: registry app 'Terminal' icon /assets/icon_terminal.png
+[init -> desktop_builder] HermOS: registry app 'Agents' icon /assets/icon_user.png
+[init -> desktop_builder] HermOS: registry app 'System' icon /assets/icon_search.png
+[init -> desktop_builder] HermOS: loaded 4 apps from /apps/registry
+[init -> drivers -> acpi] Found MADT
+[init -> drivers -> acpi] MADT IRQ 0 -> GSI 2 flags: 0
+[init -> drivers -> acpi] MADT IRQ 5 -> GSI 5 flags: 13
+[init -> drivers -> acpi] MADT IRQ 9 -> GSI 9 flags: 13
+[init -> drivers -> acpi] MADT IRQ 10 -> GSI 10 flags: 13
+[init -> drivers -> acpi] MADT IRQ 11 -> GSI 11 flags: 13
+[init -> drivers -> acpi] Found HPET hw_id=0x1  vendor_id=0x8086 space_id=0x0 addr=0xfed00000 hpet_id=0x0
+[init -> drivers -> acpi] Found MCFG
+[init -> drivers -> acpi] MCFG BASE 0xe0000000 seg 0x0 bus 0x0-0xff
+[init -> drivers -> acpi] XSDT OEM 'BOCHS ', table id 'BXPC    ', revision 1, creator '    ' (16777235)
+[init -> hermes_agent] Shiro: indexed corpus (213 chunks)
+[init -> hermes_agent] hermes: httpd
+[init -> hermes_agent] HermOS httpd: socket() failed
+[init -> hermes_agent] hermes: loop
+[init -> drivers -> acpi] SMBIOSv2 table (entry point: 0x7000 structures: 0x7f987000)
+[init -> mykee_router] mykee: construct
+[init -> mykee_router] MyKee router starting
+[init -> mykee_router] MyKee: WARNING: no usable key at /ai/mykee.key (empty or not a key)
+[init -> mykee_router] MyKee router ready (0 routes, fallback chain)
+[init -> desktop_builder] HermOS wallpaper: loaded /assets/wallpaper.png (1672x941 -> 1536x1024)
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 0 | found: 3 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x10d3 | category: network | name: Intel Ethernet | state: found | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> drivers -> hermos_hardware] hardware: 0 working, 3 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 1 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x10d3 | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> drivers -> hermos_hardware] hardware: 1 working, 2 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 1 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x10d3 | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> drivers -> hermos_hardware] hardware: 1 working, 2 found, 0 without a HermOS driver
+[init -> drivers -> nic] [36mFound:  8086:10d3 (rev 00)[0m
+[init -> drivers -> nic] 
+[init -> drivers -> nic] [36musing driver 82574l[0m
+[init -> drivers -> nic] 
+[init -> drivers -> nic] [36mPCI device 00:01.0 latency timer is unreasonably low at 0. Setting to 32.
+[init -> drivers -> nic] [0m
+[init -> drivers -> nic] 
+[init -> drivers -> nic] [36mbus_addr = 180000 len = 20000[0m
+[init -> drivers -> nic] 
+[init -> drivers -> ps2] Using keyboard with scan code set 1 (xlate)
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 2 | found: 1 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x10d3 | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> drivers -> hermos_hardware] hardware: 2 working, 1 found, 0 without a HermOS driver
+[init -> drivers -> ahci] version: major=0x1 minor=0x0
+[init -> drivers -> ahci] command slots: 32
+[init -> drivers -> ahci] native command queuing: yes
+[init -> drivers -> ahci] 64-bit support: yes
+[init -> drivers -> ps2] detected ExPS/2 mouse - activating scroll-wheel and 5-button support
+[init -> drivers -> nic] [35msnprintf not implemented[0m
+[init -> drivers -> nic] 
+[init -> drivers -> nic] throttle RX interrupt 0µs(off) -> 166µs - succeeded
+[init -> drivers -> nic] 
+[init -> drivers -> nic] MAC address 52:54:00:12:34:56
+[init -> nic_router] [uplink] NIC sessions: 1
+[init -> drivers -> ahci] port scan:
+[init -> drivers -> ahci] 		#0:  off (unknown device signature)
+[init -> drivers -> ahci] 		#1:  off (unknown device signature)
+[init -> drivers -> ahci] 		#2: off (ATAPI)
+[init -> drivers -> ahci] 		#3:  off (unknown device signature)
+[init -> drivers -> ahci] 		#4:  off (unknown device signature)
+[init -> drivers -> ahci] 		#5:  off (unknown device signature)
+[init -> report_rom] report 'drivers -> ahci -> ports'
+[init -> report_rom]   ports
+[init -> report_rom]   -
+[init -> drivers -> mac_report_rom] report 'nic -> devices'
+[init -> drivers -> mac_report_rom]   devices
+[init -> drivers -> mac_report_rom]   + nic | mac_address: 52:54:00:12:34:56
+[init -> drivers -> mac_report_rom]   -
+[init -> desktop_builder] HermOS scene: ready (immediate-mode desktop)
+[init -> desktop_builder] HermOS data partition: none found, /home stays in RAM
+[init -> desktop_builder] HermOS installer: 0 installable disk(s) found
+[init -> desktop_builder] HermOS RTC time: 2026-12-11 4:13:43
+[init -> desktop_builder] HermOS desktop_builder owns framebuffer 1536x1024 (no nitpicker in this composition)
+[init -> desktop_builder] HermOS desktop_builder announces 'Gui' service for hosted Cells
+[init -> report_rom] report 'desktop_builder -> apps'
+[init -> report_rom]   <config>
+[init -> report_rom]   	<parent-provides>
+[init -> report_rom]   		<service name="ROM"/>
+[init -> report_rom]   		<service name="CPU"/>
+[init -> report_rom]   		<service name="PD"/>
+[init -> report_rom]   		<service name="RM"/>
+[init -> report_rom]   		<service name="LOG"/>
+[init -> report_rom]   		<service name="Gui"/>
+[init -> report_rom]   		<service name="Timer"/>
+[init -> report_rom]   		<service name="Rtc"/>
+[init -> report_rom]   		<service name="Block"/>
+[init -> report_rom]   	</parent-provides>
+[init -> report_rom]   	<default-route>
+[init -> report_rom]   		<any-service>
+[init -> report_rom]   			<parent/>
+[init -> report_rom]   		</any-service>
+[init -> report_rom]   	</default-route>
+[init -> report_rom]   	<default caps="100" ram="2M"/>
+[init -> report_rom]   	<report child_ram="yes"/>
+[init -> report_rom]   </config>
+[init -> desktop_builder] HermOS desktop_builder launching app sandbox (2 cells)
+[init -> desktop_builder] HermOS desktop_builder: ai_command ROM connected
+[init -> desktop_builder] HermOS desktop_builder: theme_state ROM connected
+[init -> report_rom] report 'apps -> state'
+[init -> report_rom]   state
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> acpica -> sleep_states'
+[init -> report_rom]   sleep_states | version: 0 | complete: s0
+[init -> report_rom]   + s1 | supported: false
+[init -> report_rom]   + s2 | supported: false
+[init -> report_rom]   + s3 | supported: true | slp_typa: 1 | slp_typb: 1
+[init -> report_rom]   + s4 | supported: true | slp_typa: 2 | slp_typb: 2
+[init -> report_rom]   + s5 | supported: true | slp_typa: 0 | slp_typb: 0
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS desktop_builder: dock_state ROM connected
+[init -> desktop_builder] HermOS dock_state: visible=0 offset=0
+[init -> desktop_builder] HermOS desktop_builder: ui_intent reporter ready (prompts sent on demand)
+[init -> desktop_builder] HermOS desktop_builder: theme_engine child spawned (1536x1024)
+[init -> desktop_builder] HermOS desktop_builder: agents_sidebar child spawned
+[init -> desktop_builder] HermOS desktop_builder ready: input connected, Cells interactive
+[init -> desktop_builder] HermOS: agents_sidebar session connected
+[init -> desktop_builder] HermOS cell: buffer 240x600
+[init -> desktop_builder] HermOS cell: view 1 240x600+0+0
+[init -> desktop_builder -> theme_engine] Theme Engine initialized.
+[init -> desktop_builder -> agents_sidebar] HermOS agents_sidebar: panel 240x600 ready
+[init -> report_rom] report 'desktop_builder -> theme_state'
+[init -> report_rom]   <theme_state>
+[init -> report_rom]   	<theme>
+[init -> report_rom]   		<colors glass="13,15,17,220" active="240,183,115,255" inactive="240,183,115,255" paused="150,150,150,255"/>
+[init -> report_rom]   		<icons close="/assets/icon_close.png" minimize="/assets/icon_minimize.png" mic="/assets/icon_mic.png" pause="/assets/icon_pause.png"/>
+[init -> report_rom]   		<layout>
+[init -> report_rom]   			<slot id="0" x="21" y="555" w="505" h="245" chamfer="13"/>
+[init -> report_rom]   			<slot id="1" x="554" y="560" w="450" h="241" chamfer="13"/>
+[init -> report_rom]   			<slot id="2" x="1065" y="561" w="450" h="241" chamfer="13"/>
+[init -> report_rom]   			<slot id="3" x="11" y="815" w="564" h="206" chamfer="13"/>
+[init -> report_rom]   			<slot id="4" x="603" y="815" w="372" h="203" chamfer="13"/>
+[init -> report_rom]   			<slot id="5" x="1001" y="813" w="511" h="206" chamfer="13"/>
+[init -> report_rom]   		</layout>
+[init -> report_rom]   		<sidebar x="1179" y="0" w="356" h="548"/>
+[init -> report_rom]   		<appcell x="76" y="399" w="967" h="532" cascade="30"/>
+[init -> report_rom]   		<commandbar x="286" y="296" w="523" font="13" pad_x="23" pad_y="20" spacing="10" tip="24" greet_font="32" sub_font="15"/>
+[init -> report_rom]   		<ink accent="255,156,48" carbon="138,143,150" carbon_text="168,172,178" carbon_dim="40"/>
+[init -> report_rom]   		<frame border="22" glow_reach="163" glow_sigma="56" glow_alpha="58" shadow_reach="81" shadow_sigma="30" shadow_alpha="38" bloom_reach="61" bloom_sigma="18" bloom_alpha="85" bezel="112" bezel_alpha="
+[init -> report_rom]   80" core="255,214,150" glow="255,112,22" active_a="255,200,126" active_b="226,92,20" carbon_a="92,96,102" carbon_b="48,51,56"/>
+[init -> report_rom]   		<panels>
+[init -> report_rom]   			<left mode="autohide" size="78"/>
+[init -> report_rom]   			<bottom mode="visible" size="28"/>
+[init -> report_rom]   			<right mode="visible" size="356" slim="26" rail="92"/>
+[init -> report_rom]   		</panels>
+[init -> report_rom]   		<snaps/>
+[init -> report_rom]   	</theme>
+[init -> report_rom]   </theme_state>
+[init -> desktop_builder -> theme_engine] Theme state published (1536x1024): cell0=21,555 chamfer_pct=13 sidebar=1179,0
+[init -> desktop_builder] HermOS theme applied: sidebar=(1179,0 356x548)
+[init -> desktop_builder] HermOS theme applied: cell0=(21,555 505x245) chamfer=13 glass=13,15,17 active=240,183,115

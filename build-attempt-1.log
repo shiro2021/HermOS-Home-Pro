@@ -1,0 +1,26 @@
+== 1/3 system disk image
+/tmp/hermos-V10-beta.GLvM9O/HermOS-system.img: grub.cfg now sets gfxpayload=1536x1024x32,1920x1080x32,1600x900x32,1366x768x32,1280x800x32,1280x720x32,1024x768x32
+hermos-grub: GRUB 2.12-1ubuntu7.3 (search, chain) on the ESP of /tmp/hermos-V10-beta.GLvM9O/HermOS-system.img, 942080 bytes
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1              40             140   50.5 KiB    EF02  BIOSBOOT
+   2             141            4655   2.2 MiB     EF00  GRUB2
+   3            4952         1000463   486.1 MiB   8300  GENODE
+== 2/3 installer ISO (payload = system image)
+== 3/3 hybrid BIOS/UEFI ISO
+El Torito boot img :   1  BIOS  y   none  0x0000  0x00      4          65
+El Torito boot img :   2  UEFI  y   none  0x0000  0x00  16384      259731
+El Torito img path :   1  /boot/grub/i386-pc/eltorito.img
+fe3a63604a4376255dff385dd7b76eedd4c9e3c9399ec501fabce0bb6d6c3017  HermOS-installer.iso
+4d5914b7cdb1dbe12a1e591f6939fb18e8dad9447c144a692bc4c93679e6c52d  HermOS-system.img
+
+fe3a63604a4376255dff385dd7b76eedd4c9e3c9399ec501fabce0bb6d6c3017  HermOS-V10-beta.iso
+4d5914b7cdb1dbe12a1e591f6939fb18e8dad9447c144a692bc4c93679e6c52d  HermOS-V10-beta-system.img
+commit:      13955fe5a6fec35455fbd39dc8174f31c4bbadb2
+dirty:       0 changed files
+genode tree: /home/runner/work/_temp/genode (d18ee9e917200b059549e21f2dd9a55bfe61a0eb)
+variant:     live (live system + installer)
+ai route:    none (local AI only)
+brain model: /home/runner/work/_temp/shiro-qwen.gguf 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+built:       2026-12-11T04:12:36Z on ip-10-0-137-4
+
+Built (live). NOT boot-tested yet: boot the ISO (dist/README.md has the QEMU command) before publishing.
