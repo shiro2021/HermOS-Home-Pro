@@ -97,3 +97,22 @@ Bender stops with "no memory for relocation found" and the machine resets. Cause
 (Qwen2.5-0.5B, ~400 MB) was in the boot image twice (live session + the system image inside it).
 Fixed for V10.8: the model is only in the system image (installed HermOS); the live session answers
 "Shiro runs on the installed HermOS".
+
+## V10.8 - V10.10 (2026-12-11), QEMU (TCG, OVMF, 4 GiB) and host
+
+ISO: release `V10.10-beta`, https://github.com/shiro2021/HermOS-Home-Pro/releases/download/V10.10-beta/HermOS-V10-beta.iso,
+sha256 `fe3a63604a4376255dff385dd7b76eedd4c9e3c9399ec501fabce0bb6d6c3017` (541 MB).
+
+| Check | Status | Evidence |
+|---|---|---|
+| Live ISO boots (model no longer in the live image) | PASS | V10.8/V10.9: 185-190 s incl. GRUB under TCG |
+| Live Shiro answers at once that it runs on the installed system | PASS | V10.9 |
+| Whole-disk install with read-back verification | PASS | V10.9 (about 60 min under TCG for the 520 MB system image) |
+| System partition reserve | PASS | GENODE 3072 MiB |
+| Installed system boots; Shiro Brain loads Qwen2.5-0.5B ("model ready") | PASS | V10.9 (V10.8: shiro_brain asked init for 615 MB more and hung; RAM now 2x model + 1 GiB) |
+| Shiro answers within the 15-min router timeout | NOT TESTED in QEMU | TCG runs the model too slowly (the request reached shiro_brain); expected ~1 min on the N97 |
+| Answer quality (exact model from the system image, sha256 74a4da8c..., native llama.cpp, greedy, V10.10 prompt) | PARTIAL | updating: correct (USB stick, "Update HermOS"); no Linux commands any more; still invents some features (0.5B model) |
+| Update from a newer stick (V10.9 installed -> V10.10), read-back verified | PASS | 2116 s under TCG; setup offers "Update HermOS - keep your files" by default |
+| Updated system boots; file written before the update is still there | PASS | `cat /home/note.txt` -> kept-across-update (v1010-after-31-note) |
+| Host: update keeps the data partition and GPT byte-identical; refuses a pre-V10.7 install whose system partition is too small (disk unchanged) | PASS | installer_test |
+| Bare metal | NOT TESTED | |
