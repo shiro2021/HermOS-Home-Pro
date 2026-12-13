@@ -58,6 +58,16 @@ if {$brain_model ne ""} { lappend hermos_build app/shiro_brain lib/llama }
 # ROMs (the platform and USB device reports), one Report ("hardware") and the log.
 set hardware_cell [expr {[cmd_arg --hermos-hardware-cell no] eq "yes"}]
 if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
+
+# Network like Sculpt OS (--hermos-wifi yes): Genode's wifi driver (Linux mac80211 + wpa_supplicant;
+# drivers for Intel iwlwifi, Atheros ath9k and Realtek rtlwifi PCIe chips) next to the wired
+# ipxe_nic, both as interfaces of the nic_router's uplink domain (DHCP on whichever has a
+# link). desktop_builder writes 'wifi_config' and reads 'accesspoints' / 'state' (System >
+# Network). The firmware comes from the linux-firmware port (bin/pc_wifi_firmware.tar).
+set wifi [expr {[cmd_arg --hermos-wifi no] eq "yes"}]
+# USB network adapters (AX88179 and CDC ECM/NCM ones, e.g. most USB-C docks) and LTE modems with
+# MBIM, also as uplink-domain interfaces. Phones' USB tethering (RNDIS) has no Genode driver.
+if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi driver/usb_net }
 build $hermos_build
 
 set hermos_config {
@@ -108,7 +118,7 @@ config
     + service Report | + child report_rom
     + service Timer | + child timer
     + service Event | + child event_to_input
-    + service Uplink | + child nic_router
+    + service Uplink | + child nic_router@WIFI_DRIVERS_ROUTE@
     + any-service   | + parent
 
 + start nic_router | caps: 200 | ram: 10M
@@ -116,6 +126,7 @@ config
     + service Nic
     + service Uplink
   + config | verbose_domain_state: yes
+    + report | interval_sec: 10 | bytes: yes | stats: no | dropped_fragm_ipv4: no | quota: no | config: yes | config_triggers: yes | link_state: yes | link_state_triggers: yes
     + policy | label_prefix: hermes_agent | domain: downlink
     + policy | label_prefix: mykee_router | domain: ai
 @BROWSER_NIC@
@@ -134,7 +145,8 @@ config
       + udp | dst: 0.0.0.0/0 | + permit-any | domain: uplink
       + icmp | dst: 0.0.0.0/0 | domain: uplink
   + route
-    + service Timer | + child timer
+    + service Timer  | + child timer
+    + service Report | + child report_rom
     + any-service | + parent
 
 + start report_rom | ram: 2M
@@ -151,6 +163,7 @@ config
 @BRAIN_POLICY@
     + policy | label: hermes_agent -> mykee_response  | report: mykee_router -> mykee_response
     + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state@HW_REPORT_POLICY@
+    + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
     + policy | label: desktop_builder -> nvme_controller | report: drivers -> nvme -> controller
     + policy | label: drivers -> platform -> system | report: desktop_builder -> system
@@ -179,6 +192,7 @@ config
     + service ROM | label: dock_state | + child report_rom
     + service ROM | label: ahci_ports | + child report_rom
     + service ROM | label: nvme_controller | + child report_rom@HW_DESKTOP_ROUTE@
+    + service ROM | label: network_state | + child report_rom@WIFI_DESKTOP_ROUTE@
     + service Rtc         | + child pc_rtc
     + service Timer       | + child timer
     + service Block       | + child drivers
@@ -456,9 +470,17 @@ if {$ai_cloud_route eq ""} {
 	set mykee_vfs_net "\n      + dir socket\n        + lwip | dhcp: yes"
 }
 
+set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""
+if {$wifi} {
+	set hermos_config [string map {"+ start drivers | caps: 3200 | ram: 164M" "+ start drivers | caps: 3800 | ram: 230M"} $hermos_config]
+	append desktop_preview " | wifi: yes"
+	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child report_rom\n    + service Rtc | + child pc_rtc"
+	set wifi_report_policy "\n    + policy | label: drivers -> wifi -> wifi_config | report: desktop_builder -> wifi_config\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices"
+	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom"
+}
 set hw_desktop_route ""; set hw_report_policy ""
 if {$hardware_cell} {
-	set hermos_config [string map {"caps: 3200 | ram: 164M" "caps: 3300 | ram: 166M"} $hermos_config]
+	set hermos_config [string map {"caps: 3200 | ram: 164M" "caps: 3300 | ram: 166M" "caps: 3800 | ram: 230M" "caps: 3900 | ram: 232M"} $hermos_config]
 	# the System Cell's Hardware page reads the cell's report
 	append desktop_preview " | hardware: yes"
 	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
@@ -467,6 +489,8 @@ if {$hardware_cell} {
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
+                                 @WIFI_DRIVERS_ROUTE@ $wifi_drivers_route @WIFI_REPORT_POLICY@ $wifi_report_policy \
+                                 @WIFI_DESKTOP_ROUTE@ $wifi_desktop_route \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
@@ -502,7 +526,45 @@ if {$hardware_cell} {
     + service LOG | + parent
 }
 }
-puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_POLICY@ $hw_policy @HW_CHILD@ $hw_child] {
+set wifi_platform_policy ""; set wifi_child ""; set usb_net_policy ""
+if {$wifi} {
+	set wifi_platform_policy "\n    + policy | label_prefix: wifi | msix: false | info: yes | + pci | class: WIFI"
+	set usb_net_policy "\n  | + policy | label_prefix: usb_net\n  |   + device | class: 0x2\n  |   + device | vendor_id: 0x0b95 | product_id: 0x1790\n  |   + device | vendor_id: 0x0b95 | product_id: 0x178a\n  |   + device | vendor_id: 0x0bda | product_id: 0x8156"
+	set wifi_child {
++ start usb_net | caps: 200 | ram: 20M
+  + config
+  + route
+    + service Usb    | + child usb
+    + service Uplink | + parent
+    + any-service    | + parent
+
++ start wifi | caps: 300 | ram: 40M
+  + config
+    + report | mac_address: true
+    + libc | stdout: /dev/log | stderr: /dev/log | rtc: /dev/rtc | rng: /dev/urandom
+    + vfs
+      + dir dev
+        + jitterentropy | name: random
+        + jitterentropy | name: urandom
+        + log
+        + null
+        + rtc
+      + dir firmware | + tar | name: wifi_firmware.tar
+  + route
+    + service ROM      | label: wifi_config       | + parent
+    + service ROM      | label: wifi.lib.so       | + parent | label: pc_wifi.lib.so
+    + service ROM      | label: wifi_firmware.tar | + parent | label: pc_wifi_firmware.tar
+    + service Report   | + parent
+    + service Platform | + child platform
+    + service Dma      | + child platform
+    + service Uplink   | + parent
+    + service Rtc      | + parent
+    + any-service      | + parent
+}
+}
+puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_POLICY@ $hw_policy @HW_CHILD@ $hw_child \
+                                          @WIFI_PLATFORM_POLICY@ $wifi_platform_policy @WIFI_CHILD@ $wifi_child \
+                                          @USB_NET_POLICY@ $usb_net_policy] {
 config
 + parent-provides
   + service IRQ
@@ -517,6 +579,7 @@ config
   + service Event
   + service Uplink
   + service Report
+  + service Rtc
 
 + default | caps: 300 | ram: 32M
 
@@ -552,7 +615,7 @@ config
     + service PD  | + parent
     + service CPU | + parent
     + service ROM | + parent
-@HW_CHILD@
+@HW_CHILD@@WIFI_CHILD@
 + start pci_decode | caps: 100 | ram: 2M
   + route
     + service Report              | + child report_rom
@@ -582,7 +645,7 @@ config
   + config
     + report | devices: yes
     + policy | label_prefix: usb | info: yes | + pci | class: USB
-    + policy | label_prefix: nic | info: yes | + pci | class: ETHERNET
+    + policy | label_prefix: nic | info: yes | + pci | class: ETHERNET@WIFI_PLATFORM_POLICY@
     + policy | label_prefix: ahci | + pci | class: AHCI
     + policy | label_prefix: nvme | + pci | class: NVME
     + policy | label_prefix: acpica | + device | name: acpi
@@ -613,7 +676,7 @@ config
   + provides | + service Usb
   + config | bios_handoff: no
   | + report | devices: yes
-  | + policy | label_prefix: usb_hid | + device | class: 0x3
+  | + policy | label_prefix: usb_hid | + device | class: 0x3@USB_NET_POLICY@
   + route
     + service Report | label: devices | + child report_rom
     + any-service
@@ -837,6 +900,29 @@ if {$brain_model ne ""} {
 		if {[file exists [file rootname $brain_model].$ext]} { exec cp -f [file rootname $brain_model].$ext bin/shiro.$ext; lappend boot_modules shiro.$ext }
 	}
 }
+# Wi-Fi firmware, as Genode's raw/pc_wifi_firmware recipe packs it: Intel *.ucode/*.pnvm, the
+# Realtek rtlwifi files and the regulatory database from the linux-firmware port
+if {$wifi} {
+	set fw_dirs [glob -nocomplain -type d [genode_dir]/contrib/linux-firmware-*/firmware]
+	if {[llength $fw_dirs] == 0} {
+		puts stderr "Error: the linux-firmware port is not prepared (tool/ports/prepare_port linux-firmware)"
+		exit 1
+	}
+	set fw [lindex $fw_dirs 0]
+	set fw_tar [file normalize bin/pc_wifi_firmware.tar]
+	exec sh -c "cd '$fw' && tar cf '$fw_tar' *.ucode *.pnvm regulatory.db regulatory.db.p7s rtlwifi"
+	puts "wifi firmware: [file size $fw_tar] bytes from $fw"
+	lappend boot_modules pc_wifi_firmware.tar
+	# the driver links against 'wifi.lib.so', an ABI stub; init routes that ROM to
+	# pc_wifi.lib.so (same as Genode's pc_wifi.run with a local build). The boot-module
+	# list still names it, so give it the same dummy file the reference scenario uses.
+	if {![file exists bin/wifi.lib.so]} { exec echo dummy > bin/wifi.lib.so }
+	foreach lib {pc_wifi.lib.so wifi} {
+		if {![file exists bin/$lib]} { puts stderr "Error: $lib was not built"; exit 1 }
+		if {[lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
+	}
+}
+
 # The data partition (Terminal's and Files' /home on an installed system) needs the
 # rump ext2 libraries. A build without repos/dde_rump only prints "Library-description
 # file 'vfs_rump.mk' is missing" and goes on, and the installed system's Terminal and

@@ -213,6 +213,18 @@ static inline Rect system_nav_rect(WinRect const &r, int i)
 	return { X(78), Y(ys[i] - 18), (283 - 78) / 1.9f * sc, 36 / 1.9f * sc };
 }
 
+/* canvas rect of row i of a System page (rows start at 150, 26 apart; same mapping as above) */
+static inline Rect system_row_rect(WinRect const &r, int i)
+{
+	WinRef const &ref = WIN_REF[1];
+	float const sc = minf(r.w / ref.w, r.h / ref.h);
+	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
+	auto Y = [&](float cy) { return r.y + (cy / 1.9f - ref.oy) * sc; };
+	if (i < 0 || i > 10) return { 0, 0, 0, 0 };
+	float const y = 150.0f + float(i) * 26.0f;
+	return { X(333), Y(y - 13), (895 - 333) / 1.9f * sc, 26 / 1.9f * sc };
+}
+
 static inline void win_system(Loc &l, State const &st)
 {
 	Fonts &f = l.g.f; Canvas &c = l.g.c;
@@ -232,7 +244,8 @@ static inline void win_system(Loc &l, State const &st)
 			float const y = row0 + float(i) * step;
 			fit_text(l, f.reg, 333, y - 10, 13.5f, 150, Rgba { 170, 174, 182, 1.0f }, pg.rows[i].k);
 			fit_text(l, f.reg, 490, y - 10, 13.5f, 405,
-			         pg.rows[i].warn ? Rgba { 255, 194, 122, 1.0f } : Rgba { 232, 234, 238, 0.97f }, pg.rows[i].v);
+			         pg.rows[i].link ? Rgba { 255, 150, 52, 1.0f }
+			         : pg.rows[i].warn ? Rgba { 255, 194, 122, 1.0f } : Rgba { 232, 234, 238, 0.97f }, pg.rows[i].v);
 			if (i + 1 < pg.row_count) l.ln(333, y + 12.5f, 895, y + 12.5f, 1.0f, Rgba { 92, 88, 84, 0.35f });
 		}
 		fit_text(l, f.reg, 333, 432, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note1);

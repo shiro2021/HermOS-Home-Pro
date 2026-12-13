@@ -156,7 +156,7 @@ struct SysPage
 {
 	char title[32]  { "" };
 	char intro[112] { "" };
-	struct Row { char k[28]; char v[88]; bool warn; } rows[11] { };
+	struct Row { char k[28]; char v[88]; bool warn; bool link; } rows[11] { };   /* link: clickable */
 	int  row_count  { 0 };
 	char note1[120] { "" };
 	char note2[120] { "" };
@@ -229,7 +229,7 @@ struct State
 	int   rail_active   { 0 };             /* Agents */
 	/* rail tiles with a real target: Agents (pane), System (System Cell), Files (hermos_files).
 	 * Network, Devices and Settings have no component yet: drawn dimmed and not clickable. */
-	bool  rail_live[6]  { true, true, true, false, false, false };
+	bool  rail_live[6]  { true, true, true, true, false, false };   /* Network opens System > Network */
 	int   hover_win     { -1 };
 	int   order[6]      { 0, 1, 2, 3, 4, 5 };   /* z-order, bottom -> top */
 

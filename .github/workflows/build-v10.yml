@@ -26,8 +26,9 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.08"
-      ISO_BRANCH: "iso/V10.10-beta"
+      ISO_BRANCH: "iso/V10.11-beta"
       HERMOS_HARDWARE_CELL: "1"
+      HERMOS_WIFI: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
       - name: Free disk space
@@ -172,7 +173,8 @@ jobs:
           # one port at a time, so one failure names itself and the others still get prepared
           failed=""
           for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
-                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama; do
+                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama \
+                   linux-firmware wpa_supplicant libnl; do
             # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;
             # for GNU ports the last attempt uses ftp.gnu.org itself
             ok=0

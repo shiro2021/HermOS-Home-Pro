@@ -28,6 +28,8 @@ model_opt=""
 # look-only build: all disks read-only, installer refuses (default: live + installer)
 [[ ${HERMOS_NO_INSTALL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-allow-install no"
 [[ ${HERMOS_HARDWARE_CELL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-hardware-cell yes"
+# Sculpt-style networking: wifi driver + firmware next to the wired NIC (nic_router uplink)
+[[ ${HERMOS_WIFI:-0} == 1 ]] && brain_opt="$brain_opt --hermos-wifi yes"
 # extra run-tool options, e.g. --depot-auto-update (CI builds missing depot archives itself)
 [[ -n ${HERMOS_RUN_OPT_EXTRA:-} ]] && brain_opt="$brain_opt $HERMOS_RUN_OPT_EXTRA"
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")

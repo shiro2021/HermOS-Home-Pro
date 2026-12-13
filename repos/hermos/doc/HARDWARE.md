@@ -96,6 +96,27 @@ the HID-over-I2C device (`_CID` PNP0C50/ACPI0C50) and reports its `_CRS` (I2cSer
 pin) and `_DSM` HID address, so the driver config can be generated per machine. Until then: a USB mouse.
 (Checked in a Genode 26.02 tree; the 26.08 tree is reachable only from CI.)
 
-**Wi-Fi (Realtek).** Genode's `wifi` driver (`dde_linux`) carries Intel `iwlwifi` only. No Genode driver
-covers Realtek Wi-Fi chips. Options: a wired USB-Ethernet adapter (if its chip has a driver), or porting
-the matching Realtek driver (rtw88/rtw89) into the `dde_linux` wifi driver (large work).
+**Wi-Fi (Realtek).** Correction (checked in the 26.02 tree, 2026-12-13): Genode's `wifi` driver uses
+the `pc_wifi` driver library, which carries Intel `iwlwifi`, Atheros `ath9k` and the older Realtek
+`rtlwifi` family (RTL8188CE/EE, RTL8192CE/DE/EE, RTL8723AE/BE, RTL8821AE). It does **not** carry `rtw88`,
+which the laptop's RTL8821CE (10ec:c821) needs, nor `rtw89`; the USB stick RTL8188EUS (2357:010c) needs
+`r8188eu`/`rtl8xxxu` over USB, also not carried. Next step for this laptop: port `rtw88_8821ce` into
+`pc_wifi` (Linux sources are in the `linux` port already).
+
+## Network, the Sculpt OS way (V10.11, `--hermos-wifi yes`)
+
+* The drivers subsystem runs the wired `ipxe_nic`, the `wifi` driver (`wifi` + `pc_wifi.lib.so` +
+  `pc_wifi_firmware.tar` from the `linux-firmware` port) and `usb_net` (AX88179, CDC ECM/NCM, MBIM).
+  Each is an Uplink client of `nic_router`; all are interfaces of its `uplink` domain, which gets its
+  address by DHCP on whichever interface has a link (nic_router README: a domain may have many interfaces).
+  The platform driver gives `wifi` only PCI class WIFI (02/80); usb_host gives `usb_net` only CDC
+  (class 2) and the listed AX88179/RTL8156 ids.
+* `desktop_builder` manages the wifi driver as the driver README's "externally managed" mode describes:
+  it reads `accesspoints`, `state` and `devices`, and reports `wifi_config` with at most one network.
+  The passphrase is typed on System > Network, encoded (`\xNN` for `& " | \` and non-printables), handed
+  to the driver and cleared from the desktop's memory; it is not stored on disk (rejoining after a reboot
+  needs it again).
+* System > Network shows the nic_router's state report (address, gateway, DNS, link per interface), the
+  Wi-Fi state (connected / connecting / wrong passphrase / no supported chip) and up to six networks.
+  The rail's Network tile opens that page.
+* Phones' USB tethering uses RNDIS, which Genode has no driver for.

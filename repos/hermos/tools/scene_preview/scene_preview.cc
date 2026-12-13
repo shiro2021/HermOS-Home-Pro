@@ -86,6 +86,23 @@ int main(int argc, char **argv)
 		row("Example warning", "in memory only: no HermOS data partition found (lost at power-off)", true);
 		setstr(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
 	}
+	/* HERMOS_PREVIEW_NETWORK=1: the Network page with sample networks (layout + row hit-rect check) */
+	if (getenv("HERMOS_PREVIEW_NETWORK")) {
+		st.sys_page = 3; st.active_win = 1;
+		for (int oi = 0, j = 0; oi < 6; ++oi) if (oi != 1) st.order[j++] = oi; st.order[5] = 1;
+		auto &pg = st.page; pg = Scene::SysPage();
+		setstr(pg.title, sizeof pg.title, "Network");
+		setstr(pg.intro, sizeof pg.intro, "Cable or Wi-Fi: whichever has a connection gives HermOS its internet address.");
+		auto row = [&] (char const *k, char const *v, bool w, bool link) { auto &r = pg.rows[pg.row_count++]; setstr(r.k, sizeof r.k, k); setstr(r.v, sizeof r.v, v); r.warn = w; r.link = link; };
+		row("Internet", "connected, address 192.168.1.23/24, gateway 192.168.1.1, DNS 192.168.1.1", false, false);
+		row("Cable", "no cable plugged in", true, false);
+		row("Wi-Fi", "connected to Home   (click to disconnect)", false, true);
+		row("Home", "strong signal, WPA2   connected", false, false);
+		row("Neighbour-5G", "good signal, WPA3   click, then type the passphrase", false, true);
+		row("Cafe Guest", "weak signal, open   click to connect", false, true);
+		setstr(pg.note1, sizeof pg.note1, "Passphrase for Neighbour-5G: ********_");
+		setstr(pg.note2, sizeof pg.note2, "Type it (8 to 63 characters), Enter connects, Esc cancels. Kept in memory only.");
+	}
 	if (getenv("HERMOS_PREVIEW_HARDWARE")) {
 		using namespace Hermos::Hw;
 		st.sys_page = 1; st.hw_enabled = st.hw_known = true; st.active_win = 1;
@@ -150,6 +167,13 @@ int main(int argc, char **argv)
 		fprintf(stderr, "per frame: base %.1f ms, top %.1f ms, panels %.1f ms\n", (t1-t0)/10, (t2-t1)/10, (t3-t2)/10);
 	}
 	Scene::render(c, fonts, assets, st, hits);
+	/* outline the Network page's clickable row rects: they must sit on the drawn rows */
+	if (getenv("HERMOS_PREVIEW_NETWORK"))
+		for (int i = 0; i < st.page.row_count; ++i) {
+			Scene::Rect const r = Scene::system_row_rect(st.win[1], i);
+			for (int x = int(r.x); x < int(r.x + r.w); ++x) for (int y : (int[2]){ int(r.y), int(r.y + r.h) - 1 })
+				if (x >= 0 && x < W && y >= 0 && y < H) buf[y * W + x] = 0x00ff40;
+		}
 
 	FILE *o = fopen(argv[3], "wb"); fprintf(o, "P6\n%d %d\n255\n", W, H);
 	for (int i = 0; i < W * H; ++i) { unsigned char rgb[3] = { (unsigned char)(buf[i] >> 16), (unsigned char)(buf[i] >> 8), (unsigned char)buf[i] }; fwrite(rgb, 1, 3, o); }

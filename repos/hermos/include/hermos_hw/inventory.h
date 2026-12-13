@@ -132,7 +132,7 @@ namespace Hermos { namespace Hw {
 			if (s == 0x08) return { Category::STORAGE, "NVMe SSD",        "nvme" };
 			return { Category::STORAGE, "storage controller", nullptr };
 		case 0x02:
-			if (s == 0x80) return { Category::WIFI,    "Wi-Fi",            nullptr };
+			if (s == 0x80) return { Category::WIFI,    "Wi-Fi",            "wifi" };   /* Intel, Atheros, rtlwifi */
 			return               { Category::NETWORK, "Ethernet",         "nic" };
 		case 0x03: return { Category::DISPLAY, "graphics", "framebuffer" };
 		case 0x04:

@@ -65,7 +65,7 @@ int main()
 	pci("NVMe not held",              "0x144d", "0x010802", false, "storage", "found",     "Samsung NVMe SSD");
 
 	/* laptop parts */
-	pci("Intel Wi-Fi (no driver in build)", "0x8086", "0x028000", false, "wifi",  "no_driver", "Intel Wi-Fi");
+	pci("Intel Wi-Fi, not yet held",        "0x8086", "0x028000", false, "wifi",  "found",     "Intel Wi-Fi");
 	pci("Intel HDA audio",            "0x8086", "0x040300", false, "audio",   "no_driver", "Intel audio");
 	pci("Realtek Ethernet not held",  "0x10ec", "0x020000", false, "network", "found",     "Realtek Ethernet");
 	pci("unknown vendor GPU",         "0xabcd", "0x030000", false, "display", "found",     "graphics (vendor 0xabcd)");

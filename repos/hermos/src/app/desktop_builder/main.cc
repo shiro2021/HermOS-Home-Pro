@@ -409,6 +409,42 @@ namespace Hermos {
 		/* the hardware cell's inventory (doc/HARDWARE.md); opened only with config hardware="yes" */
 		bool _hardware_enabled { false };
 		Constructible<Attached_rom_dataspace> _hardware_rom { };
+
+		/*
+		 * Network, the way Sculpt OS does it (doc/HARDWARE.md): the drivers subsystem runs the
+		 * wired NIC driver and, with config wifi="yes", Genode's wifi driver; both are interfaces
+		 * of the nic_router's uplink domain, which gets its address by DHCP. The desktop is the
+		 * wifi driver's manager: it reads 'wifi_accesspoints' and 'wifi_state', and reports
+		 * 'wifi_config' with at most one network (the README's "externally managed" mode).
+		 * 'network_state' is the nic_router's state report (address, gateway, DNS, link state).
+		 */
+		bool _wifi_enabled { false };
+		Constructible<Attached_rom_dataspace> _net_state_rom  { };
+		Constructible<Attached_rom_dataspace> _wifi_aps_rom   { };
+		Constructible<Attached_rom_dataspace> _wifi_state_rom { };
+		Constructible<Attached_rom_dataspace> _wifi_dev_rom   { };   /* <devices><nic mac_address/>: a device is driven */
+		bool     _wifi_dev         { false };
+		Constructible<Reporter>               _wifi_config    { };
+		struct Wifi_ap { char ssid[100]; char prot[8]; unsigned quality; };   /* ssid as reported (\xNN encoded) */
+		enum { MAX_APS = 6 };
+		Wifi_ap  _aps[MAX_APS] { };
+		int      _ap_count     { 0 };
+		bool     _aps_known    { false };
+		char     _wifi_state[16]   { "" };     /* connected | connecting | disconnected | "" */
+		char     _wifi_cur[100]    { "" };     /* ssid of the state report */
+		bool     _wifi_auth_fail   { false };
+		char     _wifi_join[100]   { "" };     /* the network the desktop asked to join */
+		char     _wifi_join_prot[8] { "" };
+		bool     _wifi_edit        { false };  /* passphrase entry is open for _wifi_edit_ap */
+		Wifi_ap  _wifi_edit_ap     { };
+		char     _wifi_pass[64]    { "" };
+		unsigned _wifi_pass_len    { 0 };
+		char     _net_addr[24]     { "" };     /* uplink IPv4/prefix, "" while none */
+		char     _net_gw[16]       { "" };
+		char     _net_dns[16]      { "" };
+		int      _net_wired_link   { -1 };     /* -1 no wired interface, 0 down, 1 up */
+		int      _net_wifi_link    { -1 };
+		int      _row_ap[11]       { };        /* Network page: row -> access point, -1 none */
 		bool _preview     { false };   /* show the mock-up preview windows (config: preview="yes") */
 		bool _ai_waiting  { false };   /* a prompt was sent and no answer has come back yet */
 
@@ -471,6 +507,137 @@ namespace Hermos {
 		Constructible<Attached_rom_dataspace> _ahci_ports { };
 		Constructible<Attached_rom_dataspace> _nvme_ctrl  { };
 		Signal_handler<Main> _disks_sigh { _env.ep(), *this, &Main::_handle_disks };
+		Signal_handler<Main> _net_sigh { _env.ep(), *this, &Main::_handle_net };
+
+		/* an SSID as the wifi driver reports it, readable: \xNN sequences become the character
+		 * (non-printable ones a '?') */
+		static void _wifi_decode(char *dst, size_t n, char const *src)
+		{
+			size_t o = 0;
+			auto hex = [] (char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10
+			                                : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; };
+			for (size_t i = 0; src[i] && o + 1 < n; ) {
+				if (src[i] == '\\' && src[i + 1] == 'x' && src[i + 2] && src[i + 3]
+				 && hex(src[i + 2]) >= 0 && hex(src[i + 3]) >= 0) {
+					int const v = hex(src[i + 2]) * 16 + hex(src[i + 3]);
+					dst[o++] = (v >= 32 && v < 127) ? char(v) : '?';
+					i += 4;
+				} else dst[o++] = src[i++];
+			}
+			dst[o] = 0;
+		}
+
+		/* the driver's encoded notion for a passphrase: non-printable, '&', '"', '|', '\\' as \xNN */
+		static void _wifi_encode(char *dst, size_t n, char const *src)
+		{
+			static char const hx[] = "0123456789abcdef";
+			size_t o = 0;
+			for (size_t i = 0; src[i]; ++i) {
+				unsigned char const c = (unsigned char)src[i];
+				bool const esc = c < 32 || c >= 127 || c == '&' || c == '"' || c == '|' || c == '\\';
+				if (esc) {
+					if (o + 5 > n) break;
+					dst[o++] = '\\'; dst[o++] = 'x'; dst[o++] = hx[c >> 4]; dst[o++] = hx[c & 15];
+				} else {
+					if (o + 2 > n) break;
+					dst[o++] = char(c);
+				}
+			}
+			dst[o] = 0;
+		}
+
+		/* ask the wifi driver to join one network (or, with an empty ssid, to leave it) */
+		void _wifi_report(char const *ssid, char const *prot, char const *pass)
+		{
+			if (!_wifi_config.constructed()) return;
+			_cpy(_wifi_join, sizeof _wifi_join, ssid);
+			_cpy(_wifi_join_prot, sizeof _wifi_join_prot, prot);
+			_wifi_auth_fail = false;
+			char enc[200] { };
+			_wifi_encode(enc, sizeof enc, pass);
+			(void)_wifi_config->generate_xml([&] (Xml_generator &g) {
+				g.attribute("scan_interval", 10);
+				g.attribute("update_quality_interval", 30);
+				g.attribute("rfkill", "no");
+				if (!ssid[0]) return;
+				g.node("network", [&] {
+					g.attribute("ssid", ssid);
+					g.attribute("protection", prot[0] ? prot : "NONE");
+					if (prot[0] && Genode::strcmp(prot, "NONE")) g.attribute("passphrase", (char const *)enc);
+				});
+			});
+			Genode::memset(enc, 0, sizeof enc);
+			log("HermOS Wi-Fi: ", ssid[0] ? "joining a network" : "leaving the network");
+		}
+
+		void _handle_net()
+		{
+			/* nic_router: the uplink domain's address and each interface's link state */
+			if (_net_state_rom.constructed()) {
+				_net_state_rom->update();
+				_net_addr[0] = _net_gw[0] = _net_dns[0] = 0;
+				_net_wired_link = _net_wifi_link = -1;
+				_net_state_rom->node().for_each_sub_node("domain", [&] (Node const &d) {
+					if (d.attribute_value("name", Genode::String<16>()) != "uplink") return;
+					_cpy(_net_addr, sizeof _net_addr, d.attribute_value("ipv4", Genode::String<24>()).string());
+					_cpy(_net_gw,   sizeof _net_gw,   d.attribute_value("gw",   Genode::String<16>()).string());
+					bool dns_done = false;
+					d.for_each_sub_node("dns", [&] (Node const &n) {
+						if (dns_done) return; dns_done = true;
+						_cpy(_net_dns, sizeof _net_dns, n.attribute_value("ip", Genode::String<16>()).string()); });
+					d.for_each_sub_node("interface", [&] (Node const &i) {
+						Genode::String<96> const label = i.attribute_value("label", Genode::String<96>());
+						int const up = i.attribute_value("link_state", false) ? 1 : 0;
+						char const *ls = label.string();
+						bool wifi = false;
+						for (size_t k = 0; ls[k]; ++k) if (!Genode::strcmp(ls + k, "wifi", 4)) wifi = true;
+						if (wifi) _net_wifi_link = up; else _net_wired_link = up;
+					});
+				});
+			}
+			if (_wifi_aps_rom.constructed()) {
+				_wifi_aps_rom->update();
+				Node const n = _wifi_aps_rom->node();
+				_aps_known = n.has_type("accesspoints");
+				_ap_count = 0;
+				/* strongest first, one row per SSID */
+				n.for_each_sub_node("accesspoint", [&] (Node const &a) {
+					Genode::String<100> const ssid = a.attribute_value("ssid", Genode::String<100>());
+					if (!ssid.length() || ssid.length() <= 1) return;   /* hidden */
+					unsigned const q = a.attribute_value("quality", 0U);
+					int same = -1;
+					for (int i = 0; i < _ap_count; ++i) if (!Genode::strcmp(_aps[i].ssid, ssid.string())) same = i;
+					Wifi_ap ap { };
+					_cpy(ap.ssid, sizeof ap.ssid, ssid.string());
+					_cpy(ap.prot, sizeof ap.prot, a.attribute_value("protection", Genode::String<8>("NONE")).string());
+					ap.quality = q;
+					if (same >= 0) { if (q > _aps[same].quality) _aps[same] = ap; return; }
+					int pos = _ap_count;
+					while (pos > 0 && _aps[pos - 1].quality < q) --pos;
+					if (pos >= MAX_APS) return;
+					for (int i = (_ap_count < MAX_APS ? _ap_count : MAX_APS - 1); i > pos; --i) _aps[i] = _aps[i - 1];
+					_aps[pos] = ap;
+					if (_ap_count < MAX_APS) ++_ap_count;
+				});
+			}
+			if (_wifi_dev_rom.constructed()) {
+				_wifi_dev_rom->update();
+				_wifi_dev = false;
+				_wifi_dev_rom->node().for_each_sub_node("nic", [&] (Node const &) { _wifi_dev = true; });
+			}
+			if (_wifi_state_rom.constructed()) {
+				_wifi_state_rom->update();
+				_wifi_state[0] = _wifi_cur[0] = 0;
+				_wifi_state_rom->node().with_optional_sub_node("accesspoint", [&] (Node const &a) {
+					_cpy(_wifi_state, sizeof _wifi_state, a.attribute_value("state", Genode::String<16>()).string());
+					_cpy(_wifi_cur, sizeof _wifi_cur, a.attribute_value("ssid", Genode::String<100>()).string());
+					if (a.attribute_value("auth_failure", false)) _wifi_auth_fail = true;
+				});
+			}
+			if (_sstate.sys_page == 3) _fill_sys_page();
+			_dirty = true;
+		}
+
 
 		void _add_disk(bool nvme, char const *label, char const *model, uint64_t count, unsigned bs)
 		{
@@ -3990,7 +4157,8 @@ namespace Hermos {
 				for (int i = 0; i < _sstate.hw_count; ++i) {
 					Scene::HwEntry const &e = _sstate.hw[i];
 					if (Genode::strcmp(e.category, cat1) && (!cat2 || Genode::strcmp(e.category, cat2))) continue;
-					bool const w = e.state[0] == 'w';
+					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _wifi_dev);
+					if (e.state[0] == 'w' && !w) { row(e.name, "the Wi-Fi driver does not support this chip yet", true); ++n; continue; }
 					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
 					++n;
 				}
@@ -4019,14 +4187,67 @@ namespace Hermos {
 				_cpy(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
 				break;
 			}
-			case 3:     /* Network */
+			case 3: {   /* Network */
 				_cpy(pg.title, sizeof pg.title, "Network");
-				_cpy(pg.intro, sizeof pg.intro, "Network devices and their state.");
-				devices("network", "wifi", "no network device found");
-				row("Connection", "none: no network device has a HermOS driver yet", true);
-				_cpy(pg.note1, sizeof pg.note1, "Wi-Fi: Genode's driver supports Intel chips; Realtek is not supported (doc/HARDWARE.md).");
-				_cpy(pg.note2, sizeof pg.note2, "Local AI (Shiro) works without a network.");
+				_cpy(pg.intro, sizeof pg.intro, "Cable or Wi-Fi: whichever has a connection gives HermOS its internet address.");
+				for (int &r : _row_ap) r = -1;
+				if (_net_addr[0]) {
+					Genode::String<88> const v("connected, address ", (char const *)_net_addr,
+					                           _net_gw[0] ? ", gateway " : "", (char const *)_net_gw,
+					                           _net_dns[0] ? ", DNS " : "", (char const *)_net_dns);
+					row("Internet", v.string());
+				} else
+					row("Internet", _net_wired_link == 1 || _net_wifi_link == 1
+					                ? "link is up, waiting for an address (DHCP)" : "not connected", true);
+				row("Cable", _net_wired_link == 1 ? "plugged in"
+				           : _net_wired_link == 0 ? "no cable plugged in"
+				           : "no wired network device this system has a driver for", _net_wired_link != 1);
+
+				char cur[40] { }; _wifi_decode(cur, sizeof cur, _wifi_cur);
+				char join[40] { }; _wifi_decode(join, sizeof join, _wifi_join);
+				if (!_wifi_enabled)
+					row("Wi-Fi", "this HermOS build has no Wi-Fi driver", true);
+				else if (_wifi_auth_fail && _wifi_join[0]) {
+					Genode::String<88> const v("wrong passphrase for ", (char const *)join, ": choose it again");
+					row("Wi-Fi", v.string(), true);
+				} else if (!Genode::strcmp(_wifi_state, "connected")) {
+					Genode::String<88> const v("connected to ", (char const *)cur, "   (click to disconnect)");
+					row("Wi-Fi", v.string()); pg.rows[pg.row_count - 1].link = true; _row_ap[pg.row_count - 1] = 100;
+				} else if (!Genode::strcmp(_wifi_state, "connecting") || (_wifi_join[0] && !_wifi_state[0])) {
+					Genode::String<88> const v("connecting to ", (char const *)(cur[0] ? cur : join), "...");
+					row("Wi-Fi", v.string());
+				} else if (!_wifi_dev)
+					row("Wi-Fi", "no Wi-Fi chip the driver supports (yet): see the device list below", true);
+				else
+					row("Wi-Fi", _ap_count ? "not connected: choose a network below" : "no networks found yet (scanning)");
+
+				for (int i = 0; i < _ap_count && pg.row_count < 11; ++i) {
+					Wifi_ap const &a = _aps[i];
+					char name[28] { }; _wifi_decode(name, sizeof name, a.ssid);
+					bool const open = !Genode::strcmp(a.prot, "NONE");
+					bool const here = !Genode::strcmp(a.ssid, _wifi_cur) && !Genode::strcmp(_wifi_state, "connected");
+					char const *sig = a.quality >= 70 ? "strong" : a.quality >= 40 ? "good" : "weak";
+					Genode::String<88> const v(sig, " signal, ", open ? "open" : (char const *)a.prot,
+					                           here ? "   connected" : open ? "   click to connect" : "   click, then type the passphrase");
+					row(name, v.string()); pg.rows[pg.row_count - 1].link = !here; _row_ap[pg.row_count - 1] = here ? -1 : i;
+				}
+				if (_wifi_edit) {
+					char name[40] { }; _wifi_decode(name, sizeof name, _wifi_edit_ap.ssid);
+					char dots[40] { }; unsigned k = 0;
+					for (; k < _wifi_pass_len && k < 32; ++k) dots[k] = '*';
+					dots[k] = '_';
+					Genode::String<120> const n1("Passphrase for ", (char const *)name, ": ", (char const *)dots);
+					_cpy(pg.note1, sizeof pg.note1, n1.string());
+					_cpy(pg.note2, sizeof pg.note2, "Type it (8 to 63 characters), Enter connects, Esc cancels. Kept in memory only.");
+				} else {
+					devices("network", "wifi", "");
+					_cpy(pg.note1, sizeof pg.note1, _wifi_enabled
+					     ? "Wi-Fi works with Intel, Atheros and older Realtek (rtlwifi) chips; RTL8821CE needs rtw88 (doc/HARDWARE.md)."
+					     : "Cable networks work with Intel, Realtek and other common chips.");
+					_cpy(pg.note2, sizeof pg.note2, "Local AI (Shiro) works without a network.");
+				}
 				break;
+			}
 			case 4:     /* Displays */
 				_cpy(pg.title, sizeof pg.title, "Displays");
 				_cpy(pg.intro, sizeof pg.intro, "The screen HermOS draws on.");
@@ -4303,8 +4524,10 @@ namespace Hermos {
 			if (m.hit(_shits.pane_reveal, x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
 			if (m.hit(_shits.pane_close, x, y) && _sstate.right.visible()) { _sstate.right.toggle(); _dirty = true; return true; }
 			if (m.hit(_shits.rail[0], x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
-			/* the other live rail tiles; Network, Devices and Settings have no component yet */
+			/* the other live rail tiles; Devices and Settings have no component yet */
 			if (m.hit(_shits.rail[1], x, y)) { _show_system_cell(); _dirty = true; return true; }
+			if (m.hit(_shits.rail[3], x, y)) {
+				_show_system_cell(); _sstate.sys_page = 3; _fill_sys_page(); _dirty = true; return true; }
 			if (m.hit(_shits.rail[2], x, y)) { _show_files();       _dirty = true; return true; }
 
 			/* sidebar: start an app, or stop a running one */
@@ -4340,7 +4563,27 @@ namespace Hermos {
 				for (int k = 0; k < 10; ++k) {
 					Scene::Rect const r = Scene::system_nav_rect(wr, k);
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_wifi_edit = false;
 						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
+				}
+				/* Network page: a network row joins it (asking for the passphrase first) */
+				if (_sstate.sys_page == 3 && _wifi_enabled) {
+					for (int i = 0; i < _sstate.page.row_count && i < 11; ++i) {
+						if (_row_ap[i] < 0) continue;
+						Scene::Rect const r = Scene::system_row_rect(wr, i);
+						if (!(float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h)) continue;
+						if (_row_ap[i] == 100) { _wifi_edit = false; _wifi_report("", "", ""); }
+						else {
+							Wifi_ap const &a = _aps[_row_ap[i]];
+							if (!Genode::strcmp(a.prot, "NONE")) { _wifi_edit = false; _wifi_report(a.ssid, "NONE", ""); }
+							else {
+								_wifi_edit_ap = a; _wifi_edit = true;
+								Genode::memset(_wifi_pass, 0, sizeof _wifi_pass); _wifi_pass_len = 0;
+								if (_bar_focused) _bar_focused = false;
+							}
+						}
+						_fill_sys_page(); _dirty = true; return true;
+					}
 				}
 				break;
 			}
@@ -4822,6 +5065,27 @@ namespace Hermos {
 					}
 					if (key == Input::BTN_LEFT) {
 						_click(_pointer_x, _pointer_y);
+					} else if (_wifi_edit && _sstate.sys_page == 3) {
+						shortcut_consumed = true;   /* the passphrase never reaches an app */
+						if (key == Input::KEY_ENTER && _wifi_pass_len < 8) {
+							/* WPA passphrases have 8 to 63 characters */
+						} else if (key == Input::KEY_ENTER) {
+							_wifi_edit = false;
+							_wifi_report(_wifi_edit_ap.ssid, _wifi_edit_ap.prot, _wifi_pass);
+							Genode::memset(_wifi_pass, 0, sizeof _wifi_pass); _wifi_pass_len = 0;
+						} else if (key == Input::KEY_ESC) {
+							_wifi_edit = false;
+							Genode::memset(_wifi_pass, 0, sizeof _wifi_pass); _wifi_pass_len = 0;
+						} else if (key == Input::KEY_BACKSPACE) {
+							if (_wifi_pass_len > 0) _wifi_pass[--_wifi_pass_len] = 0;
+						} else if (cp.valid()) {
+							unsigned const v = cp.value;
+							if (v >= 32 && v < 127 && _wifi_pass_len < 63) {
+								_wifi_pass[_wifi_pass_len++] = char(v);
+								_wifi_pass[_wifi_pass_len] = 0;
+							}
+						}
+						_fill_sys_page(); _dirty = true;
 					} else if (_bar_focused) {
 						if (key == Input::KEY_ENTER) {
 							_submit_prompt();
@@ -4942,6 +5206,19 @@ namespace Hermos {
 			 * show invented content and are off unless config preview="yes". */
 			_preview = _config.node().attribute_value("preview", false);
 			_hardware_enabled = _config.node().attribute_value("hardware", false);
+			_wifi_enabled     = _config.node().attribute_value("wifi", false);
+			try { _net_state_rom.construct(_env, "network_state"); _net_state_rom->sigh(_net_sigh); } catch (...) { }
+			if (_wifi_enabled) {
+				try { _wifi_aps_rom.construct(_env, "wifi_accesspoints"); _wifi_aps_rom->sigh(_net_sigh); } catch (...) { }
+				try { _wifi_state_rom.construct(_env, "wifi_state");      _wifi_state_rom->sigh(_net_sigh); } catch (...) { }
+				try { _wifi_dev_rom.construct(_env, "wifi_devices");      _wifi_dev_rom->sigh(_net_sigh); } catch (...) { }
+				try {
+					_wifi_config.construct(_env, "wifi_config", "wifi_config", 4096);
+					_wifi_config->enabled(true);
+					_wifi_report("", "", "");   /* scan, join nothing until the user chooses */
+				} catch (...) { }
+			}
+			_handle_net();
 			if (!_preview) for (int i = 2; i < NUM_CELLS; ++i) _win_open[i] = false;
 
 			/* installable disks, reported by the ahci/nvme drivers */
