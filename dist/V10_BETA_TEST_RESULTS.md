@@ -116,3 +116,19 @@ sha256 `fe3a63604a4376255dff385dd7b76eedd4c9e3c9399ec501fabce0bb6d6c3017` (541 M
 | Updated system boots; file written before the update is still there | PASS | `cat /home/note.txt` -> kept-across-update (v1010-after-31-note) |
 | Host: update keeps the data partition and GPT byte-identical; refuses a pre-V10.7 install whose system partition is too small (disk unchanged) | PASS | installer_test |
 | Bare metal | NOT TESTED | |
+
+## V10.11 - V10.13 (2026-12-13): network, Sculpt OS way
+
+QEMU (TCG, OVMF, 4 GiB) with an e1000 on a socket netdev and a small DHCP/ARP responder
+(/home/claude/test/fake_lan.py; this QEMU build has no slirp). Test: /home/claude/test/net_test.py.
+
+| Check | Status | Evidence |
+|---|---|---|
+| V10.11 build (wifi, pc_wifi, usb_net, firmware tar 31.8 MB) | PASS | CI run 49119022742 |
+| Wired DHCP through nic_router uplink | PASS | serial: `[uplink] dynamic IP config: interface 10.0.2.15/24, gateway 10.0.2.2 ... DNS 10.0.2.3`; fake LAN log: DISCOVER/OFFER/REQUEST/ACK |
+| System > Network shows address, cable, Wi-Fi state, Intel Ethernet working | PASS | shots/v1011-net-01-network.png |
+| wifi driver and usb_net start without devices, no errors | PASS | serial log: 0 error/denied lines |
+| Joining a Wi-Fi network | NOT TESTED | QEMU has no Wi-Fi device |
+| rtw88 compiled into pc_wifi (31 files, 5 stubbed symbols) | PASS | CI run 49122810903, STATUS.txt |
+| V10.12 rtw88 probing | FAIL (by inspection) | rtw88 initcalls missing from initcall_order.h -> would never run; fixed in V10.13 |
+| rtw88 on the RTL8821CE laptop | NOT TESTED | needs the laptop |

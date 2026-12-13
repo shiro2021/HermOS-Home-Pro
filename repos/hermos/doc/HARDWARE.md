@@ -120,3 +120,23 @@ which the laptop's RTL8821CE (10ec:c821) needs, nor `rtw89`; the USB stick RTL81
   Wi-Fi state (connected / connecting / wrong passphrase / no supported chip) and up to six networks.
   The rail's Network tile opens that page.
 * Phones' USB tethering uses RNDIS, which Genode has no driver for.
+
+## rtw88 in pc_wifi (V10.12+, `HERMOS_RTW88=1` in CI, tools/rtw88/apply.py)
+
+Genode's `pc_wifi` is built from a Linux tinyconfig plus `LX_ENABLE` (repos/pc/src/pc_linux/target.inc),
+a list of Linux files (src/lib/pc_wifi/spec/x86_64/source.list) and an initcall table
+(src/include/lx_emul/initcall_order.h; an initcall missing there is "unknown in initcall database" and
+never runs). The CI step:
+1. builds the unchanged `lib/pc_wifi` and records its undefined symbols;
+2. enables RTW88 + RTW88_8821CE/8822CE/8822BE/8723DE, adds the rtw88 files named by the kernel's rtw88
+   Makefile (31 files), adds the four `rtw_*_driver_init6` initcalls after the rtlwifi ones;
+3. builds again; every new undefined symbol gets a stub (`hermos_rtw88_dummies.c`). V10.12: 5 symbols
+   (`_bcd2bin`, `pci_set_power_state`, `pci_enable_wake`, `rtw_led_init`, `rtw_led_deinit`), all given
+   real/no-op bodies; any other future one traces and stops (it shows in the log by name);
+4. downloads `rtw88/rtw88xx_fw.bin` from upstream linux-firmware (sha256 in the CI STATUS log;
+   rtw8821c_fw.bin 2ef409bc…3f0) and the run script appends them to `pc_wifi_firmware.tar`.
+
+Status: builds and links (PASS). Running on the RTL8821CE: NOT TESTED (no emulated Wi-Fi in QEMU;
+needs the laptop). What to look for in a serial/log: `rtw_8821ce` probe lines, firmware load of
+`rtw88/rtw8821c_fw.bin`, then `accesspoints` reports; any `lx_emul_trace_and_stop` names the next
+missing kernel function.
