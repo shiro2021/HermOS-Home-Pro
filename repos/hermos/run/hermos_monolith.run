@@ -564,7 +564,9 @@ if {$hardware_cell} {
 set wifi_platform_policy ""; set wifi_child ""; set usb_net_policy ""
 if {$wifi} {
 	set wifi_platform_policy "\n    + policy | label_prefix: wifi | msix: false | info: yes | + pci | class: WIFI"
-	set usb_net_policy "\n  | + policy | label_prefix: usb_net\n  |   + device | class: 0x2\n  |   + device | vendor_id: 0x0b95 | product_id: 0x1790\n  |   + device | vendor_id: 0x0b95 | product_id: 0x178a\n  |   + device | vendor_id: 0x0bda | product_id: 0x8156"
+	# by interface class: 0x02 CDC (ECM/NCM/MBIM docks, modems), 0xe0 RNDIS (Android tethering),
+	# 0xff vendor-specific (ASIX, AX88179, SMSC adapters); usb_net binds only what it has a driver for
+	set usb_net_policy "\n  | + policy | label_prefix: usb_net\n  |   + device | class: 0x2\n  |   + device | class: 0xe0\n  |   + device | class: 0xff"
 	set wifi_child {
 + start usb_net | caps: 200 | ram: 20M
   + config
@@ -946,14 +948,20 @@ if {$wifi} {
 	}
 	set fw [lindex $fw_dirs 0]
 	set fw_tar [file normalize bin/pc_wifi_firmware.tar]
-	exec sh -c "cd '$fw' && tar cf '$fw_tar' *.ucode *.pnvm regulatory.db regulatory.db.p7s rtlwifi"
-	# rtw88 (RTL8821CE and relatives), fetched by CI from upstream linux-firmware (tools/rtw88)
-	set rtw88_dir [genode_dir]/contrib/hermos-rtw88
-	if {[file exists $rtw88_dir/rtw88/rtw8821c_fw.bin]} {
-		exec sh -c "cd '$rtw88_dir' && tar rf '$fw_tar' rtw88"
-		puts "wifi firmware: + rtw88"
+	# Genode's set (raw/pc_wifi_firmware recipe: Intel, rtlwifi, regulatory db) plus, when CI fetched
+	# them (tools/drivers), the upstream files of the added families (rtw88, rtw89, rtlwifi, MediaTek)
+	set fw_tmp [file normalize bin/wifi_fw_tree]
+	exec rm -rf $fw_tmp
+	exec mkdir -p $fw_tmp
+	exec sh -c "cd '$fw' && cp -a *.ucode *.pnvm regulatory.db regulatory.db.p7s rtlwifi '$fw_tmp'/"
+	set extra [genode_dir]/contrib/hermos-wifi-fw
+	if {[file isdirectory $extra]} {
+		exec sh -c "cp -a '$extra'/. '$fw_tmp'/"
+		puts "wifi firmware: + [exec sh -c "cd '$extra' && ls -d */ | tr '\n' ' '"]"
 	}
-	puts "wifi firmware: [file size $fw_tar] bytes from $fw"
+	exec sh -c "cd '$fw_tmp' && tar cf '$fw_tar' *"
+	exec rm -rf $fw_tmp
+	puts "wifi firmware: [file size $fw_tar] bytes"
 	lappend boot_modules pc_wifi_firmware.tar
 	# the driver links against 'wifi.lib.so', an ABI stub; init routes that ROM to
 	# pc_wifi.lib.so (same as Genode's pc_wifi.run with a local build). The boot-module
