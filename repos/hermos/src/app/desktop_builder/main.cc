@@ -747,7 +747,7 @@ namespace Hermos {
 		{
 			if (!_set_off || _block.constructed()) return false;
 			static uint8_t buf[SET_BYTES];
-			Genode::memset(buf, 0, sizeof buf);
+			_wipe((char *)buf, sizeof buf);
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
