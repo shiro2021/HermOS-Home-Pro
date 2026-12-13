@@ -133,3 +133,22 @@ QEMU (TCG, OVMF, 4 GiB) with an e1000 on a socket netdev and a small DHCP/ARP re
 | V10.12 rtw88 probing | FAIL (by inspection) | rtw88 initcalls missing from initcall_order.h -> would never run; fixed in V10.13 |
 | V10.13: rtw88 initcalls registered (4), 5 helper functions given bodies; wired DHCP + desktop regression | PASS | CI run 49127719578; net_test v1013-net |
 | rtw88 on the RTL8821CE laptop | NOT TESTED | needs the laptop |
+
+## V10.14 (2026-12-13): Claude key, MyKee online, Wi-Fi driver log
+
+Laptop feedback on V10.13 (photos): the Realtek Wi-Fi chip is held by the wifi driver but no network
+interface came up; "Internet: connected, address 0.0.0.0/32" (router's "none" shown as an address).
+QEMU (TCG, 4 GiB, e1000 on fake_lan.py, a V10.10-installed 24 GB disk attached): /home/claude/test/key_test.py
+
+| Check | Status | Evidence |
+|---|---|---|
+| MyKee starts with its network stack (static 10.0.4.4, no DHCP wait) | PASS | serial: "MyKee router ready (1 routes)" in the live session |
+| No key: Shiro says where to enter it | PASS | "Shiro needs your Claude key on this system: System > Security > Claude key ..." |
+| Key typed on System > Security, saved in the settings block | PASS | "HermOS settings: saved"; disk: GENODE tail starts "HERMOSSET1", CRC ok |
+| GENODE filesystem intact after the write | PASS | e2fsck -fn clean |
+| Key loaded after restart | PASS | "HermOS settings: loaded (Claude key)" |
+| MyKee routes to Claude with the key | PASS | "routing to 'claude'"; DNS query to 1.1.1.1:53 left through nic_router NAT |
+| Key never in the serial log | PASS | key and its last 12 characters absent |
+| Real answer from Claude | NOT TESTED | the sandbox has no internet for the VM ("Timeout was reached", reported to the user) |
+| Wi-Fi driver log on System > Network | NOT TESTED | needs the laptop's chip |
+| Wi-Fi rejoin after restart | NOT TESTED | needs Wi-Fi |

@@ -19,6 +19,10 @@ Details: `dist/V10_BETA_TEST_RESULTS.md`, `dist/V10_BARE_METAL_RESULTS.md`, `rep
   nic_router uplink; System > Network lists Wi-Fi networks and takes the passphrase. Wired DHCP PASS in QEMU.
   Wi-Fi joining NOT TESTED (no Wi-Fi in QEMU). The laptop's RTL8821CE needs rtw88: ported into pc_wifi by CI
   (tools/rtw88/apply.py), builds; NOT TESTED on the laptop. USB RTL8188EUS: no driver.
+- Claude key (V10.14): System > Security, sent to mykee_router via secret_rom (not logged), kept in the
+  settings block = last 4 KiB of the installed GENODE partition (plain text on that disk). Claude is route 1
+  (OpenAI-compatible endpoint, claude-sonnet-5-5), local Shiro route 2. MyKee lwip: static 10.0.4.4, DNS 1.1.1.1.
+- Wi-Fi debugging: log_tap shows the wifi driver's important lines on System > Network ('Driver log').
 - Update: from a newer USB stick ('Update HermOS - keep your files', since V10.7 installs). Over the network: not built yet (next).
 - Browser (`tools/hermos-browser`, Qt6 WebEngine): stops at the linker's first IPC (depot built for an older Genode).
 - Touchpad (I2C HID needs per-machine values), audio, camera, Bluetooth: no driver.
