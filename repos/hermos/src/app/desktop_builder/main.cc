@@ -509,6 +509,9 @@ namespace Hermos {
 		Signal_handler<Main> _disks_sigh { _env.ep(), *this, &Main::_handle_disks };
 		Signal_handler<Main> _net_sigh { _env.ep(), *this, &Main::_handle_net };
 
+		/* clears a buffer that held a passphrase (volatile: the compiler may not drop it) */
+		static void _wipe(char *p, size_t n) { volatile char *v = p; while (n--) *v++ = 0; }
+
 		/* an SSID as the wifi driver reports it, readable: \xNN sequences become the character
 		 * (non-printable ones a '?') */
 		static void _wifi_decode(char *dst, size_t n, char const *src)
@@ -566,7 +569,7 @@ namespace Hermos {
 					if (prot[0] && Genode::strcmp(prot, "NONE")) g.attribute("passphrase", (char const *)enc);
 				});
 			});
-			Genode::memset(enc, 0, sizeof enc);
+			_wipe(enc, sizeof enc);
 			log("HermOS Wi-Fi: ", ssid[0] ? "joining a network" : "leaving the network");
 		}
 
@@ -4578,7 +4581,7 @@ namespace Hermos {
 							if (!Genode::strcmp(a.prot, "NONE")) { _wifi_edit = false; _wifi_report(a.ssid, "NONE", ""); }
 							else {
 								_wifi_edit_ap = a; _wifi_edit = true;
-								Genode::memset(_wifi_pass, 0, sizeof _wifi_pass); _wifi_pass_len = 0;
+								_wipe(_wifi_pass, sizeof _wifi_pass); _wifi_pass_len = 0;
 								if (_bar_focused) _bar_focused = false;
 							}
 						}
@@ -5072,10 +5075,10 @@ namespace Hermos {
 						} else if (key == Input::KEY_ENTER) {
 							_wifi_edit = false;
 							_wifi_report(_wifi_edit_ap.ssid, _wifi_edit_ap.prot, _wifi_pass);
-							Genode::memset(_wifi_pass, 0, sizeof _wifi_pass); _wifi_pass_len = 0;
+							_wipe(_wifi_pass, sizeof _wifi_pass); _wifi_pass_len = 0;
 						} else if (key == Input::KEY_ESC) {
 							_wifi_edit = false;
-							Genode::memset(_wifi_pass, 0, sizeof _wifi_pass); _wifi_pass_len = 0;
+							_wipe(_wifi_pass, sizeof _wifi_pass); _wifi_pass_len = 0;
 						} else if (key == Input::KEY_BACKSPACE) {
 							if (_wifi_pass_len > 0) _wifi_pass[--_wifi_pass_len] = 0;
 						} else if (cp.valid()) {
