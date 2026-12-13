@@ -58,6 +58,25 @@ if mode == "config":
         lines = sorted(set(have + add))
         open(sl, "w").write("\n".join(lines) + "\n")
         print(f"source.list ({arch}): +{len(add)} rtw88 files: {' '.join(os.path.basename(a) for a in add)}")
+    # Genode runs only the Linux initcalls listed in initcall_order.h (lx_emul/init.cc: others are
+    # "unknown in initcall database" and never run): add rtw88's module_init/module_pci_driver ones
+    calls = []
+    for src in srcs:
+        c = open(f"{lx}/{src}", errors="ignore").read()
+        calls += [f"__initcall_{m}_init6" for m in re.findall(r"^module_pci_driver\((\w+)\)", c, re.M)]
+        calls += [f"__initcall_{m}6" for m in re.findall(r"^module_init\((\w+)\)", c, re.M)]
+    order = f"{PC}/src/include/lx_emul/initcall_order.h"
+    o = open(order).read()
+    new_calls = [x for x in calls if f'"{x}"' not in o]
+    if new_calls:
+        anchor = max((o.rfind(f'"{a}",') for a in ("__initcall_rtl88ee_driver_init6", "__initcall_rtl92ce_driver_init6",
+                                                    "__initcall_iwl_mvm_init6", "__initcall_ath9k_init6")))
+        if anchor < 0: sys.exit("initcall_order.h: no wifi driver anchor found")
+        eol = o.index("\n", anchor) + 1
+        o = o[:eol] + "".join(f'\t"{x}",\n' for x in new_calls) + o[eol:]
+        open(order, "w").write(o)
+    print(f"initcalls added: {' '.join(new_calls) or 'none'}")
+    if not any("8821ce" in x for x in calls): sys.exit("no RTL8821CE initcall found")
     inc = f"{PC}/lib/mk/pc_wifi.inc"; s = open(inc).read()
     if MARK not in s:
         s += (f"\n{MARK}\nCC_C_OPT += -I$(LX_SRC_DIR)/drivers/net/wireless/realtek/rtw88\n")
@@ -72,6 +91,17 @@ elif mode == "dummies":
         f.write("/* HermOS: kernel functions rtw88 references that Genode's emulation lacks (tools/rtw88) */\n"
                 "/* no kernel headers: the stubs must not clash with their real prototypes */\n"
                 "extern void lx_emul_trace_and_stop(char const *func) __attribute__((noreturn));\n\n")
+        # functions whose right behaviour here is known: real bodies, not stops
+        known = {
+            "_bcd2bin":            "unsigned _bcd2bin(unsigned char v) { return (v & 0x0f) + (v >> 4) * 10; }",
+            "pci_set_power_state": "int pci_set_power_state(void *dev, int state) { (void)dev; (void)state; return 0; }",
+            "pci_enable_wake":     "int pci_enable_wake(void *dev, int state, int enable) { (void)dev; (void)state; (void)enable; return 0; }",
+            "rtw_led_init":        "void rtw_led_init(void *rtwdev) { (void)rtwdev; }   /* no LED class here */",
+            "rtw_led_deinit":      "void rtw_led_deinit(void *rtwdev) { (void)rtwdev; }",
+        }
+        for sym in [m for m in missing if m in known]:
+            f.write(known[sym] + "\n\n")
+        missing = [m for m in missing if m not in known]
         for sym in missing:
             f.write(f"void {sym}(void);\nvoid {sym}(void) {{ lx_emul_trace_and_stop(\"{sym}\"); }}\n\n")
     inc = f"{PC}/lib/mk/pc_wifi.inc"; s = open(inc).read()
