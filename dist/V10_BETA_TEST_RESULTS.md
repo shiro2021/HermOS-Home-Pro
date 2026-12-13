@@ -131,4 +131,5 @@ QEMU (TCG, OVMF, 4 GiB) with an e1000 on a socket netdev and a small DHCP/ARP re
 | Joining a Wi-Fi network | NOT TESTED | QEMU has no Wi-Fi device |
 | rtw88 compiled into pc_wifi (31 files, 5 stubbed symbols) | PASS | CI run 49122810903, STATUS.txt |
 | V10.12 rtw88 probing | FAIL (by inspection) | rtw88 initcalls missing from initcall_order.h -> would never run; fixed in V10.13 |
+| V10.13: rtw88 initcalls registered (4), 5 helper functions given bodies; wired DHCP + desktop regression | PASS | CI run 49127719578; net_test v1013-net |
 | rtw88 on the RTL8821CE laptop | NOT TESTED | needs the laptop |
