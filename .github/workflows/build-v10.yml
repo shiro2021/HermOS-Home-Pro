@@ -26,9 +26,10 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.08"
-      ISO_BRANCH: "iso/V10.11-beta"
+      ISO_BRANCH: "iso/V10.12-beta"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_WIFI: "1"
+      HERMOS_RTW88: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
       - name: Free disk space
@@ -239,6 +240,40 @@ jobs:
           cp "$GITHUB_WORKSPACE/tools/shiro-brain/shiro-qwen.system" "$RUNNER_TEMP/shiro-qwen.system"
           echo "HERMOS_BRAIN_MODEL=$m" >> "$GITHUB_ENV"
           echo "shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 $want" | tee -a "$RUNNER_TEMP/log/STATUS.txt" "$RUNNER_TEMP/model-info.txt"
+
+      - name: Wi-Fi rtw88 (RTL8821CE) for the pc_wifi driver library
+        if: env.HERMOS_RTW88 == '1'
+        run: |
+          set -o pipefail
+          L="$RUNNER_TEMP/log/rtw88.log"; B="$GENODE/build/x86_64"
+          undef() { nm -D --undefined-only "$(find "$B/var/libcache/pc_wifi" -name pc_wifi.lib.so | head -1)" | awk '{print $NF}' | sort -u; }
+          # 1. the library as Genode ships it: its undefined symbols are the baseline
+          make -C "$B" lib/pc_wifi >> "$L" 2>&1 || { echo "rtw88: baseline pc_wifi build failed" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1; }
+          undef > "$RUNNER_TEMP/rtw88-base.txt"
+          # 2. kernel config + rtw88 sources
+          python3 tools/rtw88/apply.py "$GENODE" config 2>&1 | tee -a "$L"
+          if ! make -C "$B" lib/pc_wifi >> "$L" 2>&1; then
+            echo "rtw88: pc_wifi build with rtw88 FAILED (see rtw88.log)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            grep -n "error:" "$L" | head -40 | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1
+          fi
+          undef > "$RUNNER_TEMP/rtw88-new.txt"
+          # 3. kernel functions rtw88 uses that the emulation lacks: stubs, then build again
+          python3 tools/rtw88/apply.py "$GENODE" dummies "$RUNNER_TEMP/rtw88-base.txt" "$RUNNER_TEMP/rtw88-new.txt" 2>&1 | tee -a "$L" "$RUNNER_TEMP/log/STATUS.txt"
+          make -C "$B" lib/pc_wifi >> "$L" 2>&1 || { echo "rtw88: build with stubs FAILED" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1; }
+          undef > "$RUNNER_TEMP/rtw88-final.txt"
+          left=$(comm -13 "$RUNNER_TEMP/rtw88-base.txt" "$RUNNER_TEMP/rtw88-final.txt" | tr '\n' ' ')
+          echo "rtw88: pc_wifi built; unresolved beyond Genode's own: ${left:-none}" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          cp "$GENODE/repos/pc/src/lib/pc_wifi/hermos_rtw88_dummies.c" "$RUNNER_TEMP/log/" 2>/dev/null || true
+          # 4. firmware from upstream linux-firmware (the Genode firmware port has no rtw88 files)
+          fw="$GENODE/contrib/hermos-rtw88/rtw88"; mkdir -p "$fw"
+          for f in rtw8821c_fw.bin rtw8822c_fw.bin rtw8822c_wow_fw.bin rtw8822b_fw.bin rtw8723d_fw.bin; do
+            for u in "https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/rtw88/$f" \
+                     "https://raw.githubusercontent.com/endlessm/linux-firmware/master/rtw88/$f"; do
+              curl -fsSL --retry 3 -o "$fw/$f" "$u" && break
+            done
+          done
+          (cd "$fw" && sha256sum *.bin) | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          [ -s "$fw/rtw8821c_fw.bin" ] || { echo "rtw88: firmware download FAILED" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; exit 1; }
 
       - name: Build the ISO (missing ports are prepared and the build retried)
         run: |

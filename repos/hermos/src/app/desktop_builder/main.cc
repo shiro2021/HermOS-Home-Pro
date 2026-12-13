@@ -4245,7 +4245,7 @@ namespace Hermos {
 				} else {
 					devices("network", "wifi", "");
 					_cpy(pg.note1, sizeof pg.note1, _wifi_enabled
-					     ? "Wi-Fi works with Intel, Atheros and older Realtek (rtlwifi) chips; RTL8821CE needs rtw88 (doc/HARDWARE.md)."
+					     ? "Wi-Fi drivers: Intel, Atheros, Realtek rtlwifi and rtw88 (RTL8821CE/8822CE/8822BE/8723DE, new)."
 					     : "Cable networks work with Intel, Realtek and other common chips.");
 					_cpy(pg.note2, sizeof pg.note2, "Local AI (Shiro) works without a network.");
 				}

@@ -911,6 +911,12 @@ if {$wifi} {
 	set fw [lindex $fw_dirs 0]
 	set fw_tar [file normalize bin/pc_wifi_firmware.tar]
 	exec sh -c "cd '$fw' && tar cf '$fw_tar' *.ucode *.pnvm regulatory.db regulatory.db.p7s rtlwifi"
+	# rtw88 (RTL8821CE and relatives), fetched by CI from upstream linux-firmware (tools/rtw88)
+	set rtw88_dir [genode_dir]/contrib/hermos-rtw88
+	if {[file exists $rtw88_dir/rtw88/rtw8821c_fw.bin]} {
+		exec sh -c "cd '$rtw88_dir' && tar rf '$fw_tar' rtw88"
+		puts "wifi firmware: + rtw88"
+	}
 	puts "wifi firmware: [file size $fw_tar] bytes from $fw"
 	lappend boot_modules pc_wifi_firmware.tar
 	# the driver links against 'wifi.lib.so', an ABI stub; init routes that ROM to
