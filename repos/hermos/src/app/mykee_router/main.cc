@@ -122,6 +122,24 @@ namespace {
 		s = s.substr(b, e - b + 1);
 	}
 
+	/* why the last cloud call gave no answer, for the user (never contains the key) */
+	std::string g_last_error;
+
+	/* the key, read again for each request: the desktop reports it (System > Security > Claude key) */
+	std::string current_key()
+	{
+		std::string k = read_file("/ai/mykee.key");
+		trim(k);
+		/* the desktop's report: <mykee_key key="..."/> (a key has no quotes or XML characters) */
+		size_t const a = k.find("key=\"");
+		if (!k.empty() && k[0] == '<') {
+			if (a == std::string::npos) return std::string();
+			size_t const e = k.find('"', a + 5);
+			k = e == std::string::npos ? std::string() : k.substr(a + 5, e - a - 5);
+		}
+		return key_plausible(k) ? k : std::string();
+	}
+
 	bool load_routes(std::vector<Route> &routes)
 	{
 		std::string raw = read_file("/config/mykee.conf");
@@ -182,7 +200,13 @@ namespace {
 		json req;
 		req["model"] = r.model;
 		req["messages"] = json::array();
+		{
+			std::string sys = read_file("/ai/shiro.system");
+			trim(sys);
+			if (!sys.empty()) req["messages"].push_back({ { "role", "system" }, { "content", sys } });
+		}
 		req["messages"].push_back({ { "role", "user" }, { "content", prompt } });
+		req["max_tokens"] = 1024;
 		req["stream"] = false;
 		std::string const body = req.dump();
 
@@ -219,8 +243,13 @@ namespace {
 		curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 10L);
 
 		CURLcode const res = curl_easy_perform(c);
+		long http = 0;
+		curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &http);
 		curl_slist_free_all(headers);
 		curl_easy_cleanup(c);
+		if (res != CURLE_OK) g_last_error = std::string("no connection to ") + r.name + " (" + curl_easy_strerror(res) + ")";
+		else if (http == 401) g_last_error = "the Claude key was refused (401): check it in System > Security";
+		else if (http >= 400) g_last_error = r.name + " answered HTTP " + std::to_string(http);
 
 		if (res != CURLE_OK) return std::string();
 
@@ -286,8 +315,10 @@ namespace {
 		if (has_local)
 			return "Shiro did not answer in time. It may still be starting (loading its model takes a "
 			       "moment after boot); please ask again in a minute.";
-		return key.empty() ? "error: no AI route answered: no API key in this image (see HERMOS_MYKEE_KEY_FILE)"
-		                   : "error: all MyKee routes failed";
+		if (key.empty())
+			return "Shiro needs your Claude key on this system: System > Security > Claude key "
+			       "(and an internet connection: System > Network).";
+		return "Shiro could not reach Claude: " + (g_last_error.empty() ? std::string("unknown error") : g_last_error) + ".";
 	}
 
 } /* anonymous namespace */
@@ -304,10 +335,8 @@ void Libc::Component::construct(Libc::Env &env)
 		setvbuf(stderr, nullptr, _IONBF, 0);
 		printf("MyKee router starting\n");
 
-		std::string key = read_file("/ai/mykee.key");
-		trim(key);
-		bool const key_ok = key_plausible(key);
-		if (!key_ok) key.clear();
+		std::string key = current_key();
+		bool const key_ok = !key.empty();
 		printf(key_ok ? "MyKee: key loaded from /ai/mykee.key\n"
 		              : "MyKee: WARNING: no usable key at /ai/mykee.key (empty or not a key)\n");
 
@@ -371,6 +400,8 @@ void Libc::Component::construct(Libc::Env &env)
 				printf("MyKee: request %s (%u bytes): [%s]\n", log_safe(seq, 12).c_str(), (unsigned)prompt.size(),
 				       log_safe(prompt).c_str());
 
+				key = current_key();
+				g_last_error.clear();
 				std::string const out = mykee_route(routes, prompt, key, rng_ok);
 				printf("MyKee: response (%u bytes): [%s]\n", (unsigned)out.size(), log_safe(out).c_str());
 

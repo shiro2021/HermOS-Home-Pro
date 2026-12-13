@@ -424,6 +424,34 @@ namespace Hermos {
 		Constructible<Attached_rom_dataspace> _wifi_state_rom { };
 		Constructible<Attached_rom_dataspace> _wifi_dev_rom   { };   /* <devices><nic mac_address/>: a device is driven */
 		bool     _wifi_dev         { false };
+		Constructible<Attached_rom_dataspace> _drv_log_rom { };    /* log_tap: the Wi-Fi driver's messages */
+		enum { DRV_LOG = 8 };
+		char     _drv_log[DRV_LOG][100] { };
+		int      _drv_log_count    { 0 };
+		char     _wifi_join_pass[200] { "" };  /* encoded passphrase of the join, for the settings */
+		bool     _wifi_saved       { true };
+
+		/*
+		 * Claude key for MyKee (System > Security). Reported to mykee_router through secret_rom
+		 * (not logged). Kept, with the last joined Wi-Fi network, in the settings block.
+		 */
+		Reporter _mykee_key_report { _env, "mykee_key", "mykee_key", 512 };
+		char     _key[200]         { "" };
+		bool     _key_edit         { false };
+		char     _key_buf[200]     { "" };
+		unsigned _key_buf_len      { 0 };
+		int      _key_row          { -1 };
+
+		/*
+		 * Settings block: the last 4 KiB of the installed GENODE partition (V10.7+ installs make
+		 * it 3 GiB, the system's ext2 filesystem fills only its start; the filesystem's size is
+		 * checked in its superblock before anything is written). "HERMOSSET1\n" + key=value lines,
+		 * CRC-32 in the last 4 bytes. An update rewrites only the filesystem's range, so it stays.
+		 */
+		enum { SET_BYTES = 4096 };
+		Genode::String<16> _set_disk { };
+		uint64_t           _set_off  { 0 };
+		char _saved_ssid[100] { "" }, _saved_prot[8] { "" }, _saved_pass[200] { "" };
 		Constructible<Reporter>               _wifi_config    { };
 		struct Wifi_ap { char ssid[100]; char prot[8]; unsigned quality; };   /* ssid as reported (\xNN encoded) */
 		enum { MAX_APS = 6 };
@@ -552,12 +580,21 @@ namespace Hermos {
 		/* ask the wifi driver to join one network (or, with an empty ssid, to leave it) */
 		void _wifi_report(char const *ssid, char const *prot, char const *pass)
 		{
+			char enc[200] { };
+			_wifi_encode(enc, sizeof enc, pass);
+			_wifi_report_enc(ssid, prot, enc);
+			_wipe(enc, sizeof enc);
+		}
+
+		/* same with the passphrase already in the driver's encoding (as the settings keep it) */
+		void _wifi_report_enc(char const *ssid, char const *prot, char const *enc)
+		{
 			if (!_wifi_config.constructed()) return;
 			_cpy(_wifi_join, sizeof _wifi_join, ssid);
 			_cpy(_wifi_join_prot, sizeof _wifi_join_prot, prot);
+			_cpy(_wifi_join_pass, sizeof _wifi_join_pass, enc);
+			_wifi_saved = !ssid[0];
 			_wifi_auth_fail = false;
-			char enc[200] { };
-			_wifi_encode(enc, sizeof enc, pass);
 			(void)_wifi_config->generate_xml([&] (Xml_generator &g) {
 				g.attribute("scan_interval", 10);
 				g.attribute("update_quality_interval", 30);
@@ -566,10 +603,9 @@ namespace Hermos {
 				g.node("network", [&] {
 					g.attribute("ssid", ssid);
 					g.attribute("protection", prot[0] ? prot : "NONE");
-					if (prot[0] && Genode::strcmp(prot, "NONE")) g.attribute("passphrase", (char const *)enc);
+					if (prot[0] && Genode::strcmp(prot, "NONE")) g.attribute("passphrase", enc);
 				});
 			});
-			_wipe(enc, sizeof enc);
 			log("HermOS Wi-Fi: ", ssid[0] ? "joining a network" : "leaving the network");
 		}
 
@@ -583,6 +619,7 @@ namespace Hermos {
 				_net_state_rom->node().for_each_sub_node("domain", [&] (Node const &d) {
 					if (d.attribute_value("name", Genode::String<16>()) != "uplink") return;
 					_cpy(_net_addr, sizeof _net_addr, d.attribute_value("ipv4", Genode::String<24>()).string());
+					if (!Genode::strcmp(_net_addr, "0.0.0.0", 7)) _net_addr[0] = 0;   /* the router's "none" */
 					_cpy(_net_gw,   sizeof _net_gw,   d.attribute_value("gw",   Genode::String<16>()).string());
 					bool dns_done = false;
 					d.for_each_sub_node("dns", [&] (Node const &n) {
@@ -637,8 +674,109 @@ namespace Hermos {
 					if (a.attribute_value("auth_failure", false)) _wifi_auth_fail = true;
 				});
 			}
-			if (_sstate.sys_page == 3) _fill_sys_page();
+			if (_drv_log_rom.constructed()) {
+				_drv_log_rom->update();
+				int n = 0;
+				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &) { ++n; });
+				int const skip = n > DRV_LOG ? n - DRV_LOG : 0;
+				int i = 0; _drv_log_count = 0;
+				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &l) {
+					if (i++ < skip) return;
+					_cpy(_drv_log[_drv_log_count++], sizeof _drv_log[0],
+					     l.attribute_value("text", Genode::String<160>()).string());
+				});
+			}
+			/* a network joined with a passphrase: keep it for the next start */
+			if (!_wifi_saved && !Genode::strcmp(_wifi_state, "connected") && _wifi_join[0]
+			 && !Genode::strcmp(_wifi_cur, _wifi_join)) {
+				_wifi_saved = true;
+				_cpy(_saved_ssid, sizeof _saved_ssid, _wifi_join);
+				_cpy(_saved_prot, sizeof _saved_prot, _wifi_join_prot);
+				_cpy(_saved_pass, sizeof _saved_pass, _wifi_join_pass);
+				_settings_save();
+			}
+			if (_sstate.sys_page == 3 || _sstate.sys_page == 8) _fill_sys_page();
 			_dirty = true;
+		}
+
+		/* ---- settings block (see _set_off) ---- */
+		static uint32_t _le32(uint8_t const *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
+
+		void _settings_scan(Genode::String<16> const &label)
+		{
+			Installer::PartInfo g;
+			if (!Installer::find_partition(_inst_io, "GENODE", g) || !g.found) return;
+			if (g.bytes() < (2ull << 30)) { log("HermOS settings: system partition too small (installed before V10.7)"); return; }
+			static uint8_t sb[1024];
+			if (!_inst_io.read(_inst_io.ctx, g.first * 512 + 1024, sb, sizeof sb)) return;
+			if (sb[56] != 0x53 || sb[57] != 0xEF) { log("HermOS settings: system partition is not ext2"); return; }
+			uint32_t const lbs = _le32(sb + 24);
+			if (lbs > 6) return;
+			uint64_t const fs_bytes = (uint64_t)_le32(sb + 4) * (1024ull << lbs);
+			uint64_t const off = (g.last + 1) * 512 - SET_BYTES;
+			if (g.first * 512 + fs_bytes > off) { log("HermOS settings: no room after the filesystem"); return; }
+			_set_disk = label; _set_off = off;
+
+			static uint8_t buf[SET_BYTES];
+			if (!_inst_io.read(_inst_io.ctx, off, buf, SET_BYTES)) return;
+			if (Genode::strcmp((char const *)buf, "HERMOSSET1\n", 11)
+			 || Installer::crc32(buf, SET_BYTES - 4) != _le32(buf + SET_BYTES - 4)) {
+				log("HermOS settings: none stored yet"); return; }
+			buf[SET_BYTES - 5] = 0;
+			char const *line = (char const *)buf + 11;
+			while (*line) {
+				char const *eq = line; while (*eq && *eq != '=' && *eq != '\n') ++eq;
+				char const *nl = eq;   while (*nl && *nl != '\n') ++nl;
+				if (*eq == '=') {
+					char val[200] { }; size_t const n = Genode::min((size_t)(nl - eq - 1), sizeof val - 1);
+					Genode::memcpy(val, eq + 1, n); val[n] = 0;
+					auto is = [&] (char const *k) { return (size_t)(eq - line) == Genode::strlen(k) && !Genode::strcmp(line, k, eq - line); };
+					if (is("key"))  _cpy(_key, sizeof _key, val);
+					if (is("ssid")) _cpy(_saved_ssid, sizeof _saved_ssid, val);
+					if (is("prot")) _cpy(_saved_prot, sizeof _saved_prot, val);
+					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
+					_wipe(val, sizeof val);
+				}
+				line = *nl ? nl + 1 : nl;
+			}
+			_wipe((char *)buf, SET_BYTES);
+			log("HermOS settings: loaded (", _key[0] ? "Claude key" : "no key", _saved_ssid[0] ? ", a Wi-Fi network" : "", ")");
+		}
+
+		bool _settings_save()
+		{
+			if (!_set_off || _block.constructed()) return false;
+			static uint8_t buf[SET_BYTES];
+			Genode::memset(buf, 0, sizeof buf);
+			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
+			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass, "\n");
+			_cpy((char *)buf, SET_BYTES - 8, text.string());
+			uint32_t const crc = Installer::crc32(buf, SET_BYTES - 4);
+			buf[SET_BYTES - 4] = uint8_t(crc); buf[SET_BYTES - 3] = uint8_t(crc >> 8);
+			buf[SET_BYTES - 2] = uint8_t(crc >> 16); buf[SET_BYTES - 1] = uint8_t(crc >> 24);
+			bool ok = false;
+			try {
+				_block.construct(_env, &_block_alloc, 256 * 1024, Genode::Session_label(_set_disk.string()));
+				_block->sigh(_block_sigh);
+				_blk_info = _block->info();
+				ok = _inst_io.write(_inst_io.ctx, _set_off, buf, SET_BYTES);
+				_block.destruct();
+			} catch (...) { if (_block.constructed()) _block.destruct(); }
+			_wipe((char *)buf, SET_BYTES);
+			log("HermOS settings: ", ok ? "saved" : "could not be saved");
+			return ok;
+		}
+
+		/* hand the stored key to MyKee and rejoin the stored network */
+		void _apply_settings()
+		{
+			_mykee_key_report.enabled(true);
+			(void)_mykee_key_report.generate_xml([&] (Xml_generator &g) {
+				if (_key[0]) g.attribute("key", (char const *)_key); });
+			if (_saved_ssid[0] && _wifi_config.constructed() && !_wifi_join[0]) {
+				_wifi_report_enc(_saved_ssid, _saved_prot, _saved_pass);
+				_wifi_saved = true;
+			}
 		}
 
 
@@ -852,6 +990,7 @@ namespace Hermos {
 					d.layout_known   = Installer::scan_disk(_inst_io, _blk_info.block_count, d.layout);
 					Installer::PartInfo pi;
 					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					if (gpt && pi.found && !_set_off) _settings_scan(d.label);
 					_block.destruct();
 					if (d.existing_known)
 						log("HermOS disk ", d.label.string(), ": ", d.existing.count, " partition(s)",
@@ -868,6 +1007,7 @@ namespace Hermos {
 				}
 			}
 			if (!_data_part) log("HermOS data partition: none found, /home stays in RAM");
+			_apply_settings();
 		}
 
 		/* ask the platform driver to reset the machine (ACPI reset register) */
@@ -4161,7 +4301,7 @@ namespace Hermos {
 					Scene::HwEntry const &e = _sstate.hw[i];
 					if (Genode::strcmp(e.category, cat1) && (!cat2 || Genode::strcmp(e.category, cat2))) continue;
 					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _wifi_dev);
-					if (e.state[0] == 'w' && !w) { row(e.name, "the Wi-Fi driver does not support this chip yet", true); ++n; continue; }
+					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up (see driver log)", true); ++n; continue; }
 					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
 					++n;
 				}
@@ -4244,6 +4384,10 @@ namespace Hermos {
 					_cpy(pg.note2, sizeof pg.note2, "Type it (8 to 63 characters), Enter connects, Esc cancels. Kept in memory only.");
 				} else {
 					devices("network", "wifi", "");
+					/* what the Wi-Fi driver said: why a chip did not come up */
+					if (_wifi_enabled && !_wifi_dev)
+						for (int i = 0; i < _drv_log_count && pg.row_count < 11; ++i)
+							row(i == 0 ? "Driver log" : "", _drv_log[i], true);
 					_cpy(pg.note1, sizeof pg.note1, _wifi_enabled
 					     ? "Wi-Fi drivers: Intel, Atheros, Realtek rtlwifi and rtw88 (RTL8821CE/8822CE/8822BE/8723DE, new)."
 					     : "Cable networks work with Intel, Realtek and other common chips.");
@@ -4286,10 +4430,30 @@ namespace Hermos {
 				row("Isolation", "every Cell is a separate Genode component with its own memory and rights");
 				row("Kernel", si.kernel);
 				row("Disk access", "only the installer writes disks, after your confirmation");
-				row("AI", "local Shiro; no cloud AI in this build");
+				_key_row = -1;
+				if (_key_edit) {
+					Genode::String<88> const v("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels)");
+					row("Claude key", v.string());
+				} else if (_key[0]) {
+					size_t const n = Genode::strlen(_key);
+					Genode::String<88> const v("set (...", (char const *)(_key + (n > 4 ? n - 4 : 0)), "), click to change");
+					row("Claude key", v.string());
+				} else
+					row("Claude key", "not set: click here and type your key from the Claude Console", true);
+				_key_row = pg.row_count - 1; pg.rows[_key_row].link = true;
+				row("Key stored", _set_off ? "on this computer's HermOS partition (stays after a restart)"
+				                           : "until restart only (live USB or no installed HermOS found)", !_set_off);
+				row("AI", "Claude (through MyKee) when the key is set and online; else the local Shiro");
 				row("Security levels per Cell", "designed, not implemented yet", true);
 				row("Permission check on new Cells", "designed, not implemented yet", true);
-				_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
+				if (_key_edit) {
+					char stars[61] { }; unsigned k = 0;
+					for (; k < _key_buf_len && k < 60; ++k) stars[k] = '*';
+					Genode::String<120> const n1("Key: ", (char const *)stars, "_");
+					_cpy(pg.note1, sizeof pg.note1, n1.string());
+					_cpy(pg.note2, sizeof pg.note2, "Only MyKee receives it (not logged). Letters, digits, - _ . are accepted.");
+				} else
+					_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
 				break;
 			case 9:     /* About */
 				_cpy(pg.title, sizeof pg.title, "About");
@@ -4566,8 +4730,17 @@ namespace Hermos {
 				for (int k = 0; k < 10; ++k) {
 					Scene::Rect const r = Scene::system_nav_rect(wr, k);
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
-						_wifi_edit = false;
+						_wifi_edit = false; _key_edit = false;
 						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
+				}
+				/* Security page: the Claude key row opens the key entry */
+				if (_sstate.sys_page == 8 && _key_row >= 0) {
+					Scene::Rect const r = Scene::system_row_rect(wr, _key_row);
+					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_key_edit = true; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+						if (_bar_focused) _bar_focused = false;
+						_fill_sys_page(); _dirty = true; return true;
+					}
 				}
 				/* Network page: a network row joins it (asking for the passphrase first) */
 				if (_sstate.sys_page == 3 && _wifi_enabled) {
@@ -5068,6 +5241,28 @@ namespace Hermos {
 					}
 					if (key == Input::BTN_LEFT) {
 						_click(_pointer_x, _pointer_y);
+					} else if (_key_edit && _sstate.sys_page == 8) {
+						shortcut_consumed = true;   /* the key never reaches an app */
+						if (key == Input::KEY_ENTER) {
+							if (_key_buf_len >= 16) {
+								_key_edit = false;
+								_cpy(_key, sizeof _key, _key_buf);
+								_wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+								_apply_settings();
+								_settings_save();
+							}
+						} else if (key == Input::KEY_ESC) {
+							_key_edit = false; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+						} else if (key == Input::KEY_BACKSPACE) {
+							if (_key_buf_len > 0) _key_buf[--_key_buf_len] = 0;
+						} else if (cp.valid()) {
+							unsigned const v = cp.value;
+							bool const ok = (v >= 'a' && v <= 'z') || (v >= 'A' && v <= 'Z') || (v >= '0' && v <= '9')
+							             || v == '-' || v == '_' || v == '.';
+							if (ok && _key_buf_len + 1 < sizeof _key_buf) {
+								_key_buf[_key_buf_len++] = char(v); _key_buf[_key_buf_len] = 0; }
+						}
+						_fill_sys_page(); _dirty = true;
 					} else if (_wifi_edit && _sstate.sys_page == 3) {
 						shortcut_consumed = true;   /* the passphrase never reaches an app */
 						if (key == Input::KEY_ENTER && _wifi_pass_len < 8) {
@@ -5215,12 +5410,14 @@ namespace Hermos {
 				try { _wifi_aps_rom.construct(_env, "wifi_accesspoints"); _wifi_aps_rom->sigh(_net_sigh); } catch (...) { }
 				try { _wifi_state_rom.construct(_env, "wifi_state");      _wifi_state_rom->sigh(_net_sigh); } catch (...) { }
 				try { _wifi_dev_rom.construct(_env, "wifi_devices");      _wifi_dev_rom->sigh(_net_sigh); } catch (...) { }
+				try { _drv_log_rom.construct(_env, "driver_log");         _drv_log_rom->sigh(_net_sigh); } catch (...) { }
 				try {
 					_wifi_config.construct(_env, "wifi_config", "wifi_config", 4096);
 					_wifi_config->enabled(true);
 					_wifi_report("", "", "");   /* scan, join nothing until the user chooses */
 				} catch (...) { }
 			}
+			_apply_settings();
 			_handle_net();
 			if (!_preview) for (int i = 2; i < NUM_CELLS; ++i) _win_open[i] = false;
 

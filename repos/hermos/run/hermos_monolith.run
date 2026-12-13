@@ -67,7 +67,7 @@ if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
 set wifi [expr {[cmd_arg --hermos-wifi no] eq "yes"}]
 # USB network adapters (AX88179 and CDC ECM/NCM ones, e.g. most USB-C docks) and LTE modems with
 # MBIM, also as uplink-domain interfaces. Phones' USB tethering (RNDIS) has no Genode driver.
-if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi driver/usb_net }
+if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi driver/usb_net server/log_tap }
 build $hermos_build
 
 set hermos_config {
@@ -149,6 +149,19 @@ config
     + service Report | + child report_rom
     + any-service | + parent
 
+@LOG_TAP_START@
+# Secrets (the Claude key, the Wi-Fi passphrase) pass through their own report_rom: the main one is
+# verbose and copies every report to the log.
++ start secret_rom | ram: 1M
+  + binary report_rom
+  + provides
+    + service Report
+    + service ROM
+  + config | verbose: no
+    + policy | label: mykee_router -> mykee_key         | report: desktop_builder -> mykee_key
+    + policy | label: drivers -> wifi -> wifi_config    | report: desktop_builder -> wifi_config
+  + route | + any-service | + parent
+
 + start report_rom | ram: 2M
   + provides
     + service Report
@@ -186,6 +199,8 @@ config
   + route
     + service Framebuffer | + child hermos_fb
     + service Input       | + child event_to_input
+    + service Report | label: mykee_key   | + child secret_rom
+    + service Report | label: wifi_config | + child secret_rom
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
     + service ROM | label: theme_state | + child report_rom
@@ -262,6 +277,7 @@ config
   + binary mykee_router
   + route
     + service ROM | label: mykee_request | + child report_rom
+    + service ROM | label: mykee_key     | + child secret_rom
 @BRAIN_ROUTER_ROUTE@
     + service Report | + child report_rom
     + service ROM | label_suffix: .lib.so | + parent
@@ -285,7 +301,8 @@ config
       + dir config
         + inline mykee.conf | : {"routes":[@MYKEE_ROUTES@]}
       + dir ai
-        + rom | name: mykee.key | binary: no
+        + rom | name: mykee.key | label: mykee_key | binary: no
+        + rom | name: shiro.system | label: shiro_claude.system | binary: no
       + dir mykee
         + rom | name: mykee_request | label: mykee_request | binary: no
         + report | name: mykee_response | label: mykee_response | buffer: 8192
@@ -447,6 +464,13 @@ if {$ai_url ne ""} {
 	set ai_url   [hermos_env HERMOS_AI_URL ""]
 	set ai_model [hermos_env HERMOS_AI_MODEL default]
 }
+# Default: Claude through its OpenAI-compatible endpoint. The key is not built in: the user
+# enters it at System > Security (desktop_builder reports it to mykee_router through secret_rom).
+if {$ai_url eq ""} {
+	set ai_name  claude
+	set ai_url   https://api.anthropic.com/v1/chat/completions
+	set ai_model [hermos_env HERMOS_CLAUDE_MODEL claude-sonnet-5-5]
+}
 foreach v [list $ai_url $ai_model] {
 	if {[regexp {["\\\s|]} $v]} { puts stderr "error: AI route value '$v' contains a quote, backslash, space or '|'"; exit 1 }
 }
@@ -458,7 +482,8 @@ if {$ai_url eq ""} {
 	set ai_cloud_route "{\"name\":\"$ai_name\",\"url\":\"$ai_url\",\"model\":\"$ai_model\"}"
 	puts "AI cloud route: $ai_name -> $ai_url (model $ai_model)"
 }
-set mykee_routes [string trimright "$brain_local_route$ai_cloud_route" ","]
+set mykee_routes [string trimright "$ai_cloud_route,$brain_local_route" ","]
+set mykee_routes [string trimleft $mykee_routes ","]
 # The network stack only when a cloud route exists. lwIP with DHCP kept hermes_agent and
 # mykee_router from ever starting on a machine without a network (QEMU -nic none, the N97
 # without a Wi-Fi driver): their construct() was never reached, so Shiro never answered.
@@ -467,16 +492,26 @@ if {$ai_cloud_route eq ""} {
 	set mykee_libc_net ""; set mykee_vfs_net ""
 } else {
 	set mykee_libc_net " socket: /socket |"
-	set mykee_vfs_net "\n      + dir socket\n        + lwip | dhcp: yes"
+	set mykee_vfs_net "\n      + dir socket\n        + lwip | ip_addr: 10.0.4.4 | netmask: 255.255.255.0 | gateway: 10.0.4.1 | nameserver: 1.1.1.1"
 }
 
-set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""
+set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""; set log_tap_start ""
+if {$wifi} {
+	set log_tap_start "# the Wi-Fi driver's messages for System > Network (no serial console on a laptop)
++ start log_tap | caps: 100 | ram: 2M
+  + provides | + service LOG
+  + route
+    + service Report | + child report_rom
+    + service Timer  | + child timer
+    + any-service    | + parent
+"
+}
 if {$wifi} {
 	set hermos_config [string map {"+ start drivers | caps: 3200 | ram: 164M" "+ start drivers | caps: 3800 | ram: 230M"} $hermos_config]
 	append desktop_preview " | wifi: yes"
-	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child report_rom\n    + service Rtc | + child pc_rtc"
-	set wifi_report_policy "\n    + policy | label: drivers -> wifi -> wifi_config | report: desktop_builder -> wifi_config\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices"
-	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom"
+	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | label_prefix: wifi | + child log_tap"
+	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log"
+	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom\n    + service ROM | label: driver_log | + child report_rom"
 }
 set hw_desktop_route ""; set hw_report_policy ""
 if {$hardware_cell} {
@@ -490,7 +525,7 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
                                  @WIFI_DRIVERS_ROUTE@ $wifi_drivers_route @WIFI_REPORT_POLICY@ $wifi_report_policy \
-                                 @WIFI_DESKTOP_ROUTE@ $wifi_desktop_route \
+                                 @WIFI_DESKTOP_ROUTE@ $wifi_desktop_route @LOG_TAP_START@ $log_tap_start \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
@@ -852,6 +887,7 @@ exec cp $asset_dir/icon_leaf.png bin/icon_leaf.png
 exec cp $asset_dir/apps.registry bin/registry
 exec cp $asset_dir/files_menu.xml bin/files_menu
 exec cp [genode_dir]/repos/hermos/src/app/theme_engine/theme.hid bin/theme.hid
+exec cp [genode_dir]/repos/hermos/run/shiro_claude.system bin/shiro_claude.system
 
 #
 # Secrets and trust roots are build inputs, never committed:
@@ -883,7 +919,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 	file copy -force bin/kb_tmp/kb.txt bin/shiro_corpus.txt
 }
 
-set boot_modules [list {*}[build_artifacts] hermos_drivers.config hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_corpus.txt hermos-system.img]
+set boot_modules [list {*}[build_artifacts] hermos_drivers.config hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 
 # the browser's files (only when given)
 if {$browser_dir ne ""} {
