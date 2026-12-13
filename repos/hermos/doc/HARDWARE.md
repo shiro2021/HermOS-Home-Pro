@@ -121,7 +121,13 @@ which the laptop's RTL8821CE (10ec:c821) needs, nor `rtw89`; the USB stick RTL81
   The rail's Network tile opens that page.
 * Phones' USB tethering uses RNDIS, which Genode has no driver for.
 
-## rtw88 in pc_wifi (V10.12+, `HERMOS_RTW88=1` in CI, tools/rtw88/apply.py)
+## Driver families (V10.15+, `HERMOS_DRIVERS=1` in CI, tools/drivers/apply.py; was rtw88 only in V10.12-V10.14)
+
+Wi-Fi (pc_wifi): Intel iwlwifi, Atheros ath9k, Realtek rtlwifi (all PCIe models), rtw88, rtw89, MediaTek
+mt7921/mt7922/mt7925. USB network (usb_net): AX88179/ASIX/SMSC adapters, CDC ECM/NCM docks, MBIM/QMI modems,
+RNDIS (Android USB tethering). Not covered: USB Wi-Fi sticks, Broadcom Wi-Fi, iPhone tethering.
+
+### How rtw88 was added first
 
 Genode's `pc_wifi` is built from a Linux tinyconfig plus `LX_ENABLE` (repos/pc/src/pc_linux/target.inc),
 a list of Linux files (src/lib/pc_wifi/spec/x86_64/source.list) and an initcall table

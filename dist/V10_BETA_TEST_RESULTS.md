@@ -152,3 +152,20 @@ QEMU (TCG, 4 GiB, e1000 on fake_lan.py, a V10.10-installed 24 GB disk attached):
 | Real answer from Claude | NOT TESTED | the sandbox has no internet for the VM ("Timeout was reached", reported to the user) |
 | Wi-Fi driver log on System > Network | NOT TESTED | needs the laptop's chip |
 | Wi-Fi rejoin after restart | NOT TESTED | needs Wi-Fi |
+
+## V10.15 (2026-12-13): drivers by family
+
+Build (CI run, STATUS.txt): tools/drivers/apply.py evaluates the kernel's own Makefiles against Genode's generated
+.config. pc_wifi +168 Linux files (rtw88, rtw89, rtlwifi 8192de/8192ee/8192se/8723ae/8723be/8821ae + btcoexist);
+MediaTek mt7921/mt7922 were already in Genode 26.08's pc_wifi (compiled in the unmodified baseline), mt7925 added;
+19 initcalls registered; 3 stubs (_bcd2bin, pci_enable_wake, pci_set_power_state, all with real bodies);
+nothing unresolved. usb_net + rndis_host.c. Firmware: 50 MB, 81 files (rtw88, rtw89, rtlwifi, mediatek).
+
+QEMU (TCG, fake_lan.py DHCP):
+
+| Check | Status | Evidence |
+|---|---|---|
+| Wired e1000 (ipxe_nic) gets an address | PASS | 10.0.2.15/24 via nic_router uplink; 0 error/denied lines |
+| USB network device (CDC Ethernet, docks/adapters) | PASS | `cdc_ether ... eth0: register`, DHCP 10.0.2.15 (QEMU usb-net) |
+| Android-style USB tethering (RNDIS only) | PASS | QEMU usb-net built with only its RNDIS configuration: `rndis_host ... usb0: register 'rndis_host' ... RNDIS device`, DHCP ACK 10.0.2.15, Network page "connected" |
+| Wi-Fi families on real chips | NOT TESTED | no Wi-Fi emulation in QEMU; the Network page shows each driver's log |
