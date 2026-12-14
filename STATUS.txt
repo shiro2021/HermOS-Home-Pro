@@ -1,0 +1,36 @@
+run 49188477147 attempt 1, commit a466291061c0103583233b21c66461137e545265, started 2026-12-14T01:00:08Z
+host packages
+genode source from the cache
+genode d18ee9e917200b059549e21f2dd9a55bfe61a0eb Tue Aug 25 13:49:59 2026 +0200
+tool chain 25.05
+tool chain 25.05 from the cache
+genode-x86-gcc (GCC) 14.2.0
+port zlib FAILED (log: port-zlib.log)
+port zlib ok (from the GitHub release)
+shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+Wi-Fi config symbols not set by olddefconfig: none
+pc_wifi: +168 files; initcalls: __initcall_rtw_8822be_driver_init6 __initcall_rtw_8822ce_driver_init6 __initcall_rtw_8723de_driver_init6 __initcall_rtw_8821ce_driver_init6 __initcall_rtw_8814ae_driver_init6 __initcall_rtw89_8851be_driver_init6 __initcall_rtw89_8852ae_driver_init6 __initcall_rtw89_8852be_driver_init6 __initcall_rtw89_8852bte_driver_init6 __initcall_rtw89_8852ce_driver_init6 __initcall_rtw89_8922ae_driver_init6 __initcall_rtl92se_driver_init6 __initcall_rtl92de_module_init6 __initcall_rtl8723e_driver_init6 __initcall_rtl8723be_driver_init6 __initcall_rtl_btcoexist_module_init6 __initcall_rtl8821ae_driver_init6 __initcall_rtl92ee_driver_init6 __initcall_mt7925_pci_driver_init6
+module names: btcoexist mt7925_common mt7925e rtl8192d_common rtl8192de rtl8192ee rtl8192se rtl8723_common rtl8723ae rtl8723be rtl8821ae rtw88_8723d rtw88_8723de rtw88_8723x rtw88_8814a rtw88_8814ae rtw88_8821c rtw88_8821ce rtw88_8822b rtw88_8822be rtw88_8822c rtw88_8822ce rtw88_core rtw88_pci rtw89_8851b rtw89_8851be rtw89_8852a rtw89_8852ae rtw89_8852b rtw89_8852b_common rtw89_8852be rtw89_8852bt rtw89_8852bte rtw89_8852c rtw89_8852ce rtw89_8922a rtw89_8922ae rtw89_core rtw89_pci
+usb_net: +drivers/net/usb/rndis_host.c; initcalls: __initcall_rndis_driver_init6
+lib: 3 stub(s): _bcd2bin pci_enable_wake pci_set_power_state
+drivers: pc_wifi built; unresolved beyond Genode's own: none
+drivers: usb_net built
+drivers: firmware 50M in 81 files (mediatek/ rtlwifi/ rtw88/ rtw89/ )
+build rc 0
+total 1153236
+-rw-r--r-- 1 runner runner       419 Dec 14 01:26 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 556294144 Dec 14 01:25 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 624185344 Dec 14 01:26 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 14 01:26 SHA256SUMS
+-rw-r--r-- 1 runner runner     12906 Dec 14 01:26 build-installer-iso.log
+-rw-r--r-- 1 runner runner    398596 Dec 14 01:26 build-system-image.log
+release: https://github.com/shiro2021/HermOS-Home-Pro/releases/download/V10.16-beta/HermOS-V10-beta.iso
+remote: Create a pull request for 'iso/V10.16-beta' on GitHub by visiting:        
+remote:      https://github.com/shiro2021/HermOS-Home-Pro/pull/new/iso/V10.16-beta        
+remote: 
+To https://github.com/shiro2021/HermOS-Home-Pro.git
+ * [new branch]      iso/V10.16-beta -> iso/V10.16-beta
+pushed iso/V10.16-beta
+finished 2026-12-14T01:30:58Z, job status: success
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   51G   94G  36% /
