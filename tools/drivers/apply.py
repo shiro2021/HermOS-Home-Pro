@@ -68,6 +68,10 @@ def read_config(path):
     return cfg
 
 
+MODNAME = {}   # source -> Linux module name (KBUILD_MODNAME: Genode's default, the file name, collides,
+               # e.g. every rtlwifi chip has sw.c -> "Driver 'sw' is already registered")
+
+
 def kbuild_sources(lx, rel, cfg, out):
     """Evaluate one kernel Makefile (and the directories it descends into) against cfg."""
     mk = os.path.join(lx, rel, "Makefile")
@@ -96,6 +100,7 @@ def kbuild_sources(lx, rel, cfg, out):
             c = os.path.join(rel, p[:-2] + ".c")
             if p.endswith(".o") and os.path.exists(os.path.join(lx, c)) and c not in out:
                 out.append(c)
+                MODNAME[c] = base.replace("-", "_")
 
 
 def add_initcalls(srcs, lx, order_rel, anchors):
@@ -148,7 +153,10 @@ elif MODE == "sources":
     inc = P(WIFI["inc_mk"]); s = open(inc).read()
     if MARK not in s:
         s += f"\n{MARK}\n" + "".join(f"CC_C_OPT += -I$(LX_SRC_DIR)/{d}\n" for d in WIFI["dirs"])
+        s += "".join(f"KBUILD_MODNAME_{x[:-2]} := {MODNAME[x]}\n" for x in add
+                     if x in MODNAME and f"KBUILD_MODNAME_{x[:-2]} " not in s)
         open(inc, "w").write(s)
+    print("module names:", " ".join(sorted(set(MODNAME[x] for x in add if x in MODNAME))))
     add = add_sources(USBNET["source_list"], USBNET["files"])
     calls = add_initcalls(USBNET["files"], lx, USBNET["initcalls"], USBNET["anchors"])
     print(f"usb_net: +{' '.join(add)}; initcalls: {' '.join(calls)}")

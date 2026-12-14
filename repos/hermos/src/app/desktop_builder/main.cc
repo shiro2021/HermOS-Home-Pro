@@ -425,6 +425,9 @@ namespace Hermos {
 		Constructible<Attached_rom_dataspace> _wifi_dev_rom   { };   /* <devices><nic mac_address/>: a device is driven */
 		bool     _wifi_dev         { false };
 		Constructible<Attached_rom_dataspace> _drv_log_rom { };    /* log_tap: the Wi-Fi driver's messages */
+		Constructible<Attached_rom_dataspace> _drv_state_rom { };  /* drivers' init: RAM, caps, exit of each */
+		char     _wifi_proc[96]    { "" };     /* the wifi driver process, as init reports it */
+		bool     _wifi_proc_bad    { false };
 		enum { DRV_LOG = 8 };
 		char     _drv_log[DRV_LOG][100] { };
 		int      _drv_log_count    { 0 };
@@ -672,6 +675,34 @@ namespace Hermos {
 					_cpy(_wifi_state, sizeof _wifi_state, a.attribute_value("state", Genode::String<16>()).string());
 					_cpy(_wifi_cur, sizeof _wifi_cur, a.attribute_value("ssid", Genode::String<100>()).string());
 					if (a.attribute_value("auth_failure", false)) _wifi_auth_fail = true;
+				});
+			}
+			if (_drv_state_rom.constructed()) {
+				_drv_state_rom->update();
+				_wifi_proc[0] = 0; _wifi_proc_bad = false;
+				_drv_state_rom->node().for_each_sub_node("child", [&] (Node const &c) {
+					if (c.attribute_value("name", Genode::String<16>()) != "wifi") return;
+					Genode::String<16> ru, rq, rr, cu, cq, cr;
+					c.with_optional_sub_node("ram", [&] (Node const &r) {
+						ru = r.attribute_value("used",  Genode::String<16>());
+						rq = r.attribute_value("quota", Genode::String<16>());
+						rr = r.attribute_value("requested", Genode::String<16>()); });
+					c.with_optional_sub_node("caps", [&] (Node const &r) {
+						cu = r.attribute_value("used",  Genode::String<16>());
+						cq = r.attribute_value("quota", Genode::String<16>());
+						cr = r.attribute_value("requested", Genode::String<16>()); });
+					Genode::String<96> v;
+					if (c.has_attribute("exited")) {
+						v = Genode::String<96>("stopped (exit code ", c.attribute_value("exited", 0L),
+						                       "), RAM ", ru, " of ", rq, ", caps ", cu, " of ", cq);
+						_wifi_proc_bad = true;
+					} else if (rr.length() > 1 || cr.length() > 1) {
+						v = Genode::String<96>("out of resources: wants RAM ", rr, " caps ", cr,
+						                       " (has ", rq, " / ", cq, ")");
+						_wifi_proc_bad = true;
+					} else
+						v = Genode::String<96>("running, RAM ", ru, " of ", rq, ", caps ", cu, " of ", cq);
+					_cpy(_wifi_proc, sizeof _wifi_proc, v.string());
 				});
 			}
 			if (_drv_log_rom.constructed()) {
@@ -4364,6 +4395,9 @@ namespace Hermos {
 				else
 					row("Wi-Fi", _ap_count ? "not connected: choose a network below" : "no networks found yet (scanning)");
 
+				if (_wifi_enabled)
+					row("Wi-Fi driver", _wifi_proc[0] ? _wifi_proc : "not started", _wifi_proc_bad || !_wifi_proc[0]);
+
 				for (int i = 0; i < _ap_count && pg.row_count < 11; ++i) {
 					Wifi_ap const &a = _aps[i];
 					char name[28] { }; _wifi_decode(name, sizeof name, a.ssid);
@@ -5411,6 +5445,7 @@ namespace Hermos {
 				try { _wifi_state_rom.construct(_env, "wifi_state");      _wifi_state_rom->sigh(_net_sigh); } catch (...) { }
 				try { _wifi_dev_rom.construct(_env, "wifi_devices");      _wifi_dev_rom->sigh(_net_sigh); } catch (...) { }
 				try { _drv_log_rom.construct(_env, "driver_log");         _drv_log_rom->sigh(_net_sigh); } catch (...) { }
+				try { _drv_state_rom.construct(_env, "drivers_state");    _drv_state_rom->sigh(_net_sigh); } catch (...) { }
 				try {
 					_wifi_config.construct(_env, "wifi_config", "wifi_config", 4096);
 					_wifi_config->enabled(true);

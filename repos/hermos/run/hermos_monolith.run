@@ -507,15 +507,15 @@ if {$wifi} {
 "
 }
 if {$wifi} {
-	set hermos_config [string map {"+ start drivers | caps: 3200 | ram: 164M" "+ start drivers | caps: 3800 | ram: 230M"} $hermos_config]
+	set hermos_config [string map {"+ start drivers | caps: 3200 | ram: 164M" "+ start drivers | caps: 4400 | ram: 340M"} $hermos_config]
 	append desktop_preview " | wifi: yes"
 	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | label_prefix: wifi | + child log_tap"
-	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log"
-	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom\n    + service ROM | label: driver_log | + child report_rom"
+	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log\n    + policy | label: desktop_builder -> drivers_state | report: drivers -> state"
+	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom\n    + service ROM | label: driver_log | + child report_rom\n    + service ROM | label: drivers_state | + child report_rom"
 }
 set hw_desktop_route ""; set hw_report_policy ""
 if {$hardware_cell} {
-	set hermos_config [string map {"caps: 3200 | ram: 164M" "caps: 3300 | ram: 166M" "caps: 3800 | ram: 230M" "caps: 3900 | ram: 232M"} $hermos_config]
+	set hermos_config [string map {"caps: 3200 | ram: 164M" "caps: 3300 | ram: 166M" "caps: 4400 | ram: 340M" "caps: 4500 | ram: 342M"} $hermos_config]
 	# the System Cell's Hardware page reads the cell's report
 	append desktop_preview " | hardware: yes"
 	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
@@ -575,7 +575,7 @@ if {$wifi} {
     + service Uplink | + parent
     + any-service    | + parent
 
-+ start wifi | caps: 300 | ram: 40M
++ start wifi | caps: 800 | ram: 128M
   + config
     + report | mac_address: true
     + libc | stdout: /dev/log | stderr: /dev/log | rtc: /dev/rtc | rng: /dev/urandom
@@ -603,6 +603,7 @@ puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_P
                                           @WIFI_PLATFORM_POLICY@ $wifi_platform_policy @WIFI_CHILD@ $wifi_child \
                                           @USB_NET_POLICY@ $usb_net_policy] {
 config
++ report | child_ram: yes | child_caps: yes | delay_ms: 5000
 + parent-provides
   + service IRQ
   + service IO_MEM
