@@ -169,3 +169,23 @@ QEMU (TCG, fake_lan.py DHCP):
 | USB network device (CDC Ethernet, docks/adapters) | PASS | `cdc_ether ... eth0: register`, DHCP 10.0.2.15 (QEMU usb-net) |
 | Android-style USB tethering (RNDIS only) | PASS | QEMU usb-net built with only its RNDIS configuration: `rndis_host ... usb0: register 'rndis_host' ... RNDIS device`, DHCP ACK 10.0.2.15, Network page "connected" |
 | Wi-Fi families on real chips | NOT TESTED | no Wi-Fi emulation in QEMU; the Network page shows each driver's log |
+
+## V10.16 (2026-12-14): Wi-Fi families verified on emulated chips
+
+New test device: QEMU 9.2.4 + hw/misc/fake-wifi.c (a PCI device with a chosen vendor/device id, class 0x0280 and a
+RAM-backed register BAR; /home/claude/test/qemu-wifi). The Wi-Fi driver goes through the real probe of each family.
+Test: wifi_probe_test.py with fake RTL8821CE (10ec:c821), RTL8852BE (10ec:b852), RTL8723BE (10ec:b723), MT7921 (14c3:7961).
+
+| Check | Status | Evidence |
+|---|---|---|
+| V10.15 bug: rtlwifi chips and mt7925 dropped ("Driver 'sw'/'pci' is already registered") | FIXED | V10.16 log has no "already registered"; KBUILD_MODNAME per Linux module |
+| rtw88 (RTL8821CE) probes, loads firmware 24.11.0 | PASS | stops at "mac power on" (a fake chip cannot power on) |
+| rtw89 (RTL8852BE) probes, loads rtw89/rtw8852b_fw-1.bin | PASS | stops at "xtal si not ready" (fake chip) |
+| rtlwifi (RTL8723BE) probes to a Wi-Fi interface | PASS | "Using firmware rtlwifi/rtl8723befw_36.bin", "create uplink for net device wlan0", nic_router: interface drivers -> wifi -> wlan0 link up |
+| mt76 (MT7921) probes | PASS | stops at "firmware own failed" (fake chip) |
+| Wi-Fi driver stays running, resources | PASS | init state: RAM used 7052K of 128M, caps 89 of 800 |
+| Real chips | NOT TESTED | needs hardware |
+
+Note on the laptop photo of 2026-12-14 01:45: "Realtek Wi-Fi: no driver" can only come from an inventory older than
+V10.13 (since V10.13 a Wi-Fi chip no driver holds reads "not started"); the boot USB stick (Intenso) is missing from
+the device list, so that boot was most likely the older HermOS installed on the NVMe, not V10.15.
