@@ -1,0 +1,22 @@
+6rtl8188ee: Can't alloc buffer for fw.
+6rtl8188ee: Failed to request firmware!
+6rtl8188ee: Using firmware %s
+6rtl8188ee: rtl8188ee: FW Power Save off (module option)
+6rtl8188ee: rtl8188ee: Power Save off (module option)
+6rtl8188ee: watchdog disabled
+Find adapter, Hardware type is 8188EE
+Img:RTL8188EEMAC_1T_ARRAY LEN %d
+RTL8188ee card disable
+Radio_A:RTL8188EE_RADIOA_1TARRAY %d
+Read Rtl8188EMACPHY_Array
+rtl8188ee
+rtl8188ee.aspm
+rtl8188ee.debug_level
+rtl8188ee.debug_mask
+rtl8188ee.disable_watchdog
+rtl8188ee.fwlps
+rtl8188ee.ips
+rtl8188ee.msi
+rtl8188ee.swenc
+rtl8188ee.swlps
+rtlwifi/rtl8188efw.bin

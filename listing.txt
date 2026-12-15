@@ -1,0 +1,28 @@
+genodelabs: href="ipxe_nic_drv/" href="linux_nic/" href="linux_nic_drv/" href="linux_slirp_nic/" href="nic_router/" href="pc_nic/" href="pc_nic_drv/" href="pc_wifi/" href="pc_wifi_drv/" href="usb_net/" href="usb_net_drv/" href="wifi_drv/" 
+cnuke: href="ipxe_nic_drv/" href="linux_nic/" href="nic_router/" href="pc_nic/" href="pc_nic_drv/" href="pc_wifi/" href="pc_wifi_drv/" href="usb_net/" href="wifi_drv/" 
+jschlatow: href="ipxe_nic_drv/" href="linux_nic_drv/" href="nic_router/" href="pc_nic_drv/" href="pc_wifi_drv/" href="usb_net/" href="usb_net_drv/" href="wifi_drv/" 
+alex-ab: href="nic_router/" 
+chelmuth: 
+nfeske: href="ipxe_nic_drv/" href="linux_nic_drv/" href="nic_router/" href="pc_nic/" href="pc_wifi/" href="pc_wifi_drv/" 
+sculpt: no listing
+href="23.04.xz.sig"
+href="23.10.xz"
+href="23.10.xz.sig"
+href="24.04.xz"
+href="24.04.xz.sig"
+href="24.10.xz"
+href="24.10.xz.sig"
+href="25.04.xz"
+href="25.04.xz.sig"
+href="25.10.xz"
+href="25.10.xz.sig"
+href="26.04.xz"
+href="26.04.xz.sig"
+href="26.10.xz"
+href="26.10.xz.sig"
+pc_wifi newest: 2026-12-10.tar.xz
+x-pc_wifi/2026-12-10/wpa_driver_nl80211.lib.so
+x-pc_wifi/2026-12-10/libnl.lib.so
+x-pc_wifi/2026-12-10/wifi
+x-pc_wifi/2026-12-10/wpa_supplicant.lib.so
+x-pc_wifi/2026-12-10/pc_wifi.lib.so
