@@ -67,7 +67,7 @@ set packages     [expr {[cmd_arg --hermos-packages no] eq "yes"}]
 set pkg_selftest [expr {[cmd_arg --hermos-package-selftest no] eq "yes"}]
 if {$packages} {
 	lappend hermos_build app/depot_download_manager app/depot_query app/fetchurl app/extract \
-	                     app/verify server/chroot server/vfs lib/vfs_lxip
+	                     app/verify app/fs_tool server/chroot server/vfs lib/vfs_lxip
 }
 if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
 
