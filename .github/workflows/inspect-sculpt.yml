@@ -8,24 +8,25 @@ jobs:
   inspect:
     runs-on: ubuntu-24.04
     steps:
-      - name: Browser packages of other depot users
+      - name: Size of the Falkon browser binaries
         run: |
           set -x
           mkdir -p out; D=https://depot.genode.org
           sudo apt-get install -y xz-utils >/dev/null
-          for u in cproc alex-ab mstein ssumpf jschlatow cnuke nfeske chelmuth sbo; do
-            curl -fsSL "$D/$u/pkg/" -o "out/$u-pkg.html" || continue
-            echo "$u: $(grep -o 'href="[^"]*"' out/$u-pkg.html | sed 's/href="//;s/"//' | grep -iE 'falkon|morph|chrom|browser|web|qt6|qt5' | tr '\n' ' ')" >> out/browsers.txt
-            curl -fsSL "$D/$u/index/26.10.xz" -o i.xz 2>/dev/null && xz -dc i.xz | grep -iE 'falkon|morph|chrom|browser|web' | sed "s/^/$u index: /" >> out/browsers.txt
-          done
-          for pv in cproc/falkon cproc/morph_browser cproc/morph-browser cproc/falkon-jit; do
-            u=${pv%/*}; p=${pv#*/}
-            v=$(curl -fsSL "$D/$u/pkg/$p/" | grep -o 'href="[^"]*\.tar\.xz"' | sed 's/href="//;s/"//' | sort -V | tail -1)
-            [ -n "$v" ] || continue
-            curl -fsSL "$D/$u/pkg/$p/$v" -o p.tar.xz && mkdir -p "x/$p" && tar xJf p.tar.xz -C "x/$p"
-            { echo "== $u/$p $v"; find "x/$p" -name archives -exec cat {} \; ; find "x/$p" -name runtime -exec cat {} \; ; echo; } >> out/browser-detail.txt
-          done
-          ls -la out
+          curl -fsSL "$D/cproc/pkg/falkon/2026-10-27.tar.xz" | tar xJ
+          cat 2026-10-27/archives > out/falkon-archives.txt
+          tot=0
+          while read a; do
+            u=${a%%/*}; rest=${a#*/}; kind=${rest%%/*}; nv=${rest#*/}
+            if [ "$kind" = src ]; then url="$D/$u/bin/x86_64/$nv.tar.xz"; else url="$D/$u/$kind/$nv.tar.xz"; fi
+            if curl -fsSL "$url" -o a.tar.xz; then
+              mkdir -p "f/$nv" && tar xJf a.tar.xz -C "f/$nv"
+              sz=$(du -sk "f/$nv" | cut -f1); tot=$((tot+sz)); echo "$sz KiB  $a" >> out/falkon-sizes.txt
+            else echo "MISSING $url" >> out/falkon-sizes.txt; fi
+          done < 2026-10-27/archives
+          echo "TOTAL $tot KiB unpacked" >> out/falkon-sizes.txt
+          find f -name 'falkon.config' -exec cat {} \; > out/falkon.config 2>/dev/null
+          find f -type f -size +5M -exec ls -la {} \; | awk '{print $5, $9}' | sort -n > out/falkon-big-files.txt
       - name: Publish the findings
         run: |
           git config --global user.name "hermos-ci"; git config --global user.email "ci@hermos.invalid"
