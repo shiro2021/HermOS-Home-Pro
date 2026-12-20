@@ -8,23 +8,22 @@ jobs:
   inspect:
     runs-on: ubuntu-24.04
     steps:
-      - name: Which browsers does Sculpt offer, and what do they need?
+      - name: Browser packages of other depot users
         run: |
           set -x
           mkdir -p out; D=https://depot.genode.org
           sudo apt-get install -y xz-utils >/dev/null
-          # Sculpt 26.10 package index (what the "+" menu offers)
-          curl -fsSL "$D/genodelabs/index/26.10.xz" -o idx.xz && xz -dc idx.xz > out/index-26.10.txt
-          grep -ioE '[a-z_]+/pkg/[a-z0-9_.-]+/[0-9-]+[a-z]?' out/index-26.10.txt | sort -u > out/index-pkgs.txt || true
-          grep -iE 'falkon|morph|chrom|browser|qt.*web|webengine|audio|mixer|webcam|camera|usb_webcam|capture|blue' out/index-26.10.txt | head -80 > out/index-media.txt
-          # pkg listings and the newest archives file of the candidates
-          curl -fsSL "$D/genodelabs/pkg/" -o out/pkg-list.html
-          grep -o 'href="[^"]*"' out/pkg-list.html | sed 's/href="//;s/"//' | grep -iE 'falkon|morph|chrom|browser|webengine|audio|mixer|webcam|camera|record|player|blue' > out/pkg-candidates.txt
-          for p in $(cat out/pkg-candidates.txt | tr -d '/'); do
-            v=$(curl -fsSL "$D/genodelabs/pkg/$p/" | grep -o 'href="[^"]*\.tar\.xz"' | sed 's/href="//;s/"//' | sort -V | tail -1)
+          for u in cproc alex-ab mstein ssumpf jschlatow cnuke nfeske chelmuth sbo; do
+            curl -fsSL "$D/$u/pkg/" -o "out/$u-pkg.html" || continue
+            echo "$u: $(grep -o 'href="[^"]*"' out/$u-pkg.html | sed 's/href="//;s/"//' | grep -iE 'falkon|morph|chrom|browser|web|qt6|qt5' | tr '\n' ' ')" >> out/browsers.txt
+            curl -fsSL "$D/$u/index/26.10.xz" -o i.xz 2>/dev/null && xz -dc i.xz | grep -iE 'falkon|morph|chrom|browser|web' | sed "s/^/$u index: /" >> out/browsers.txt
+          done
+          for pv in cproc/falkon cproc/morph_browser cproc/morph-browser cproc/falkon-jit; do
+            u=${pv%/*}; p=${pv#*/}
+            v=$(curl -fsSL "$D/$u/pkg/$p/" | grep -o 'href="[^"]*\.tar\.xz"' | sed 's/href="//;s/"//' | sort -V | tail -1)
             [ -n "$v" ] || continue
-            curl -fsSL "$D/genodelabs/pkg/$p/$v" -o p.tar.xz && mkdir -p "x/$p" && tar xJf p.tar.xz -C "x/$p"
-            { echo "== $p $v"; find "x/$p" -name archives -exec cat {} \; ; find "x/$p" -name runtime -exec head -c 3000 {} \; ; echo; } >> out/pkgs-detail.txt
+            curl -fsSL "$D/$u/pkg/$p/$v" -o p.tar.xz && mkdir -p "x/$p" && tar xJf p.tar.xz -C "x/$p"
+            { echo "== $u/$p $v"; find "x/$p" -name archives -exec cat {} \; ; find "x/$p" -name runtime -exec cat {} \; ; echo; } >> out/browser-detail.txt
           done
           ls -la out
       - name: Publish the findings
