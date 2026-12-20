@@ -57,6 +57,18 @@ if {$brain_model ne ""} { lappend hermos_build app/shiro_brain lib/llama }
 # booted once: --hermos-hardware-cell yes. It runs inside the drivers subsystem with only two
 # ROMs (the platform and USB device reports), one Report ("hardware") and the log.
 set hardware_cell [expr {[cmd_arg --hermos-hardware-cell no] eq "yes"}]
+
+# Packages, the Sculpt way (--hermos-packages yes, doc/COMPONENTS_PLAN.md): Genode's depot-download
+# subsystem (gems/recipes/raw/depot_download: depot_download_manager, depot_query, fetchurl, verify,
+# extract, chroot, vfs/lxip) fetches signed archives from depot.genode.org into depot_fs. The archives
+# to fetch come from the ROM 'depot_install' (desktop_builder later; --hermos-package-selftest yes
+# uses a built-in list of one small genodelabs package, checked by CI's boot test).
+set packages     [expr {[cmd_arg --hermos-packages no] eq "yes"}]
+set pkg_selftest [expr {[cmd_arg --hermos-package-selftest no] eq "yes"}]
+if {$packages} {
+	lappend hermos_build app/depot_download_manager app/depot_query app/fetchurl app/extract \
+	                     app/verify server/chroot server/vfs lib/vfs_lxip
+}
 if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
 
 # Network like Sculpt OS (--hermos-wifi yes): Genode's wifi driver (Linux mac80211 + wpa_supplicant;
@@ -128,6 +140,7 @@ config
   + config | verbose_domain_state: yes
     + report | interval_sec: 10 | bytes: yes | stats: no | dropped_fragm_ipv4: no | quota: no | config: yes | config_triggers: yes | link_state: yes | link_state_triggers: yes
     + policy | label_prefix: hermes_agent | domain: downlink
+    + policy | label_prefix: depot_download | domain: downlink
     + policy | label_prefix: mykee_router | domain: ai
 @BROWSER_NIC@
     + policy | label_prefix: drivers | domain: uplink
@@ -162,6 +175,7 @@ config
     + policy | label: drivers -> wifi -> wifi_config    | report: desktop_builder -> wifi_config
   + route | + any-service | + parent
 
+@PACKAGES_START@
 + start report_rom | ram: 2M
   + provides
     + service Report
@@ -176,7 +190,7 @@ config
 @BRAIN_POLICY@
     + policy | label: hermes_agent -> mykee_response  | report: mykee_router -> mykee_response
     + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state@HW_REPORT_POLICY@
-    + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@
+    + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@@PKG_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
     + policy | label: desktop_builder -> nvme_controller | report: drivers -> nvme -> controller
     + policy | label: drivers -> platform -> system | report: desktop_builder -> system
@@ -495,6 +509,46 @@ if {$ai_cloud_route eq ""} {
 	set mykee_vfs_net "\n      + dir socket\n        + lwip | ip_addr: 10.0.4.4 | netmask: 255.255.255.0 | gateway: 10.0.4.1 | nameserver: 1.1.1.1"
 }
 
+set packages_start ""; set pkg_report_policy ""
+if {$packages} {
+	set pkg_report_policy "\n    + policy | label: depot_download -> install | report: desktop_builder -> depot_install\n    + policy | label: desktop_builder -> depot_state | report: depot_download -> state"
+	set dl_users {genodelabs cproc}
+	set depot_dirs ""
+	foreach u $dl_users {
+		set dl [string trim [exec cat [genode_dir]/repos/gems/sculpt/depot/$u/download]]
+		append depot_dirs "    | | + dir $u\n    | |   + inline download | : $dl\n    | |   + rom pubkey | label: depot_$u.pub | binary: no\n"
+	}
+	set install_route [expr {$pkg_selftest ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
+	set packages_start "# packages: signed downloads from depot.genode.org (doc/COMPONENTS_PLAN.md)
++ start depot_fs | ram: 96M
+  + binary vfs
+  + provides | + service File_system
+  + config
+    + vfs
+    | + dir depot
+    | | + ram
+$depot_dirs    | + dir public
+    |   + ram
+    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes
+    + policy | label_prefix: depot_download -> public -> | root: /public | writeable: yes
+  + route
+    + service ROM | label_prefix: depot_ | + parent
+    + any-service | + parent
+
++ start depot_download | caps: 2000 | ram: 96M
+  + binary init
+  + route
+    + service ROM | label: config  | + parent | label: depot_download.config
+    + service ROM | label: install | $install_route
+    + service Report               | + child report_rom
+    + service Nic                  | + child nic_router
+    + service File_system          | + child depot_fs
+    + service Timer                | + child timer
+    + any-service
+      + parent
+      + any-child
+"
+}
 set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""; set log_tap_start ""
 if {$wifi} {
 	set log_tap_start "# the Wi-Fi driver's messages for System > Network (no serial console on a laptop)
@@ -526,6 +580,7 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
                                  @WIFI_DRIVERS_ROUTE@ $wifi_drivers_route @WIFI_REPORT_POLICY@ $wifi_report_policy \
                                  @WIFI_DESKTOP_ROUTE@ $wifi_desktop_route @LOG_TAP_START@ $log_tap_start \
+                                 @PACKAGES_START@ $packages_start @PKG_REPORT_POLICY@ $pkg_report_policy \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
@@ -891,6 +946,13 @@ exec cp $asset_dir/apps.registry bin/registry
 exec cp $asset_dir/files_menu.xml bin/files_menu
 exec cp [genode_dir]/repos/hermos/src/app/theme_engine/theme.hid bin/theme.hid
 exec cp [genode_dir]/repos/hermos/run/shiro_claude.system bin/shiro_claude.system
+if {$packages} {
+	foreach u {genodelabs cproc} { exec cp [genode_dir]/repos/gems/sculpt/depot/$u/pubkey bin/depot_$u.pub }
+	exec cp [genode_dir]/repos/gems/recipes/raw/depot_download/depot_download.config bin/depot_download.config
+	set fd [open bin/depot_selftest.install w]
+	puts $fd "install | arch: x86_64\n+ archive | path: genodelabs/pkg/sticks_blue_backdrop/2026-12-10\n+ index   | path: genodelabs/index/26.10\n-"
+	close $fd
+}
 
 #
 # Secrets and trust roots are build inputs, never committed:
@@ -923,6 +985,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 }
 
 set boot_modules [list {*}[build_artifacts] hermos_drivers.config hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
+if {$packages} { lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub }
 
 # the browser's files (only when given)
 if {$browser_dir ne ""} {
