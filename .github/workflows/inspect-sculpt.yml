@@ -8,25 +8,19 @@ jobs:
   inspect:
     runs-on: ubuntu-24.04
     steps:
-      - name: Size of the Falkon browser binaries
+      - name: Where is the 'stage' component of Genode 26.08?
         run: |
           set -x
           mkdir -p out; D=https://depot.genode.org
           sudo apt-get install -y xz-utils >/dev/null
-          curl -fsSL "$D/cproc/pkg/falkon/2026-10-27.tar.xz" | tar xJ
-          cat 2026-10-27/archives > out/falkon-archives.txt
-          tot=0
-          while read a; do
-            u=${a%%/*}; rest=${a#*/}; kind=${rest%%/*}; nv=${rest#*/}
-            if [ "$kind" = src ]; then url="$D/$u/bin/x86_64/$nv.tar.xz"; else url="$D/$u/$kind/$nv.tar.xz"; fi
-            if curl -fsSL "$url" -o a.tar.xz; then
-              mkdir -p "f/$nv" && tar xJf a.tar.xz -C "f/$nv"
-              sz=$(du -sk "f/$nv" | cut -f1); tot=$((tot+sz)); echo "$sz KiB  $a" >> out/falkon-sizes.txt
-            else echo "MISSING $url" >> out/falkon-sizes.txt; fi
-          done < 2026-10-27/archives
-          echo "TOTAL $tot KiB unpacked" >> out/falkon-sizes.txt
-          find f -name 'falkon.config' -exec cat {} \; > out/falkon.config 2>/dev/null
-          find f -type f -size +5M -exec ls -la {} \; | awk '{print $5, $9}' | sort -n > out/falkon-big-files.txt
+          curl -fsSL "$D/genodelabs/src/" | grep -o 'href="[^"]*"' | sed 's/href="//;s/"//' | grep -iE "stage|extract|depot_download" > out/src-names.txt || true
+          for p in stage depot_download_manager; do
+            v=$(curl -fsSL "$D/genodelabs/src/$p/" | grep -o 'href="[^"]*\.tar\.xz"' | sed 's/href="//;s/"//' | sort -V | tail -1)
+            [ -n "$v" ] || continue
+            curl -fsSL "$D/genodelabs/src/$p/$v" -o s.tar.xz && mkdir -p "s/$p" && tar xJf s.tar.xz -C "s/$p"
+            { echo "== $p $v"; (cd "s/$p" && find . -type f | head -60); find "s/$p" -name used_apis -exec cat {} \; ; find "s/$p" -name target.mk -exec sh -c 'echo {}; cat {}' \; ; } >> out/stage.txt
+          done
+          grep -rn "stage" s/depot_download_manager --include=*.cc | head -20 >> out/stage.txt || true
       - name: Publish the findings
         run: |
           git config --global user.name "hermos-ci"; git config --global user.email "ci@hermos.invalid"
