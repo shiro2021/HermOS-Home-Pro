@@ -21,6 +21,8 @@ jobs:
             { echo "== $p $v"; (cd "s/$p" && find . -type f | head -60); find "s/$p" -name used_apis -exec cat {} \; ; find "s/$p" -name target.mk -exec sh -c 'echo {}; cat {}' \; ; } >> out/stage.txt
           done
           grep -rn "stage" s/depot_download_manager --include=*.cc | head -20 >> out/stage.txt || true
+          cat s/depot_download_manager/*/src/app/depot_download_manager/gen_extract.cc > out/gen_extract.cc || true
+          grep -n "gen_common_start_content" -A12 s/depot_download_manager/*/src/app/depot_download_manager/*.h s/depot_download_manager/*/src/app/depot_download_manager/*.cc | head -40 > out/common.txt || true
       - name: Publish the findings
         run: |
           git config --global user.name "hermos-ci"; git config --global user.email "ci@hermos.invalid"
