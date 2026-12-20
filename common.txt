@@ -1,0 +1,40 @@
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h:71:	static inline void gen_common_start_content(Generator       &g,
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-72-	                                            Rom_name  const &name,
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-73-	                                            Cap_quota const  caps,
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-74-	                                            Ram_quota const  ram)
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-75-	{
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-76-		g.attribute("name", name);
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-77-		g.attribute("caps", caps.value);
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-78-		g.node("resource", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-79-			g.attribute("name", "RAM");
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-80-			g.attribute("quantum", String<64>(Number_of_bytes(ram.value)));
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-81-		});
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-82-	}
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/node.h-83-
+--
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc:19:	gen_common_start_content(g, Path("/depot/", user),
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-20-	                         Cap_quota{100}, Ram_quota{2*1024*1024});
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-21-
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-22-	g.node("binary", [&] { g.attribute("name", "chroot"); });
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-23-
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-24-	g.node("config", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-25-		g.node("default-policy", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-26-			g.attribute("path", Path("/", user));
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-27-			g.attribute("writeable", "yes"); }); });
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-28-
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-29-	g.node("provides", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-30-		g.node("service", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_chroot.cc-31-			g.attribute("name", File_system::Session::service_name()); }); });
+--
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc:22:	gen_common_start_content(g, "depot_query",
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-23-	                         Cap_quota{100}, Ram_quota{2*1024*1024});
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-24-
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-25-	g.node("config", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-26-		g.attribute("version", version.value);
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-27-		using Arch = String<32>;
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-28-		g.attribute("arch", installation.attribute_value("arch", Arch()));
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-29-		g.node("vfs", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-30-			g.node("dir", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-31-				g.attribute("name", "depot");
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-32-				g.node("fs", [&] {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_depot_query.cc-33-					g.attribute("label", "depot -> /"); });

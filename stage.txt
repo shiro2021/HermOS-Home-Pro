@@ -1,0 +1,39 @@
+== depot_download_manager 2026-12-10.tar.xz
+./2026-12-10/LICENSE
+./2026-12-10/src/app/depot_download_manager/job.h
+./2026-12-10/src/app/depot_download_manager/types.h
+./2026-12-10/src/app/depot_download_manager/gen_depot_query.cc
+./2026-12-10/src/app/depot_download_manager/target.mk
+./2026-12-10/src/app/depot_download_manager/main.cc
+./2026-12-10/src/app/depot_download_manager/import.h
+./2026-12-10/src/app/depot_download_manager/node.h
+./2026-12-10/src/app/depot_download_manager/gen_extract.cc
+./2026-12-10/src/app/depot_download_manager/gen_fetchurl.cc
+./2026-12-10/src/app/depot_download_manager/gen_verify.cc
+./2026-12-10/src/app/depot_download_manager/gen_chroot.cc
+./2026-12-10/used_apis
+./2026-12-10/include/depot/archive.h
+base/2026-12-10
+os/2026-12-08
+report_session/2024-08-28
+file_system_session/2026-10-16
+nic_session/2026-04-16
+timer_session/2026-08-24
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/target.mk
+TARGET := depot_download_manager
+SRC_CC := main.cc gen_depot_query.cc gen_fetchurl.cc gen_verify.cc \
+          gen_chroot.cc gen_extract.cc
+LIBS   += base
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:395:			gen_stage_start_content(g, *_import, _current_user_path(),
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:399:	if (_import.constructed() && _import->staged_archives_available()) {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:642:		Child_exit_state const fs_tool_state(_init_state.node(), "stage");
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:648:			import.all_verified_or_blessed_archives_staged();
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:653:	if (import.staged_archives_available()) {
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:659:			import.all_staged_archives_malformed();
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/main.cc:663:			import.all_staged_archives_extracted();
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_extract.cc:2: * \brief  Configuration to stage, extract, and commit archive content
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_extract.cc:43:					warning("missing version to stage extraction of ", path); });
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_extract.cc:51:					warning("missing image name to stage extraction of ", path); });
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_extract.cc:59:void Depot_download_manager::gen_stage_start_content(Generator           &g,
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_extract.cc:64:	gen_common_start_content(g, "stage", Cap_quota{200}, Ram_quota{2*1024*1024});
+s/depot_download_manager/2026-12-10/src/app/depot_download_manager/gen_extract.cc:118:		import.for_each_staged_archive([&] (Archive::Path const &path) {
