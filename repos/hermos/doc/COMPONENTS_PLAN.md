@@ -20,10 +20,17 @@ builds are used to compile and QEMU-test, without publishing an ISO.
 
 1. **Packages from the depot, verified.** CI downloads the bin archives with Genode's
    `tool/depot/download` (signature check against the depot user's pubkey), not hand-built.
-2. **Loaded from disk, not boot modules.** The boot image must stay well under ~1 GB (V10.7 did not
+2. **Downloaded at runtime, the Sculpt way (decided 2026-12-20).** The installed system image is the live
+   ISO's installer payload (a boot module), so anything put into it grows the live boot image too; +330 MB
+   would pass the ~1 GB limit. Instead HermOS gets a package subsystem copied from Genode's
+   `gems/run/depot_download.run`: `depot_download_manager` + `depot_query` + `fetchurl` (vfs_lxip/lwip) +
+   `verify` (the depot user's pubkey from `sculpt/depot/<user>/pubkey`) + `extract`, writing into
+   `/depot` on the data partition (RAM in the live session); `fs_rom` serves the archives' files as ROMs;
+   `depot_deploy` turns a package's runtime into a start node. The same subsystem later fetches HermOS
+   system updates. (Superseded idea: The boot image must stay well under ~1 GB (V10.7 did not
    boot at ~1 GB: Bender relocation). The browser's files go into the system partition's filesystem
    (`/depot/...`), served at runtime by `fs_rom` on top of the system filesystem; the live ISO gets
-   them from the ISO filesystem the same way. This is Sculpt's own mechanism.
+   them from the ISO filesystem the same way.)
 3. **Browser Cell.** Launched from the Agents panel like Files and Terminal, in the apps subsystem;
    uplink: its own nic_router domain (NAT to uplink); gpu: a software-only Gpu path; clipboard and
    shape reports via report_rom; config and downloads on the data partition (/home/.browser,
@@ -35,8 +42,17 @@ builds are used to compile and QEMU-test, without publishing an ISO.
 5. **Camera.** `usb_webcam` (libuvc) with a capture session; a Camera Cell showing the picture; the
    browser's capture device. QEMU test: needs a USB video device (QEMU has none built in: verified
    on real hardware or with a virtual UVC source).
-6. **Bluetooth.** No Genode Bluetooth stack exists (not in genodelabs, cproc, cnuke, jschlatow, nfeske,
-   alex-ab depots). Deferred.
+6. **Bluetooth: BlueKitchen BTstack** (user's choice, 2026-12-20). Its libusb port runs on Genode's libusb
+   (the same library `usb_webcam` uses); Realtek USB Bluetooth (firmware + config upload) and Intel are
+   supported chipsets. One component on a USB session, a System > Bluetooth page; first goals pairing and
+   HID devices, audio after the audio work. Licence: free for non-commercial use, commercial use needs a
+   BlueKitchen licence. HermOS change needed: usb_net must no longer get USB class 0xe0 wholesale
+   (Bluetooth radios use 0xe0 too); RNDIS phones go by subclass/protocol or vendor ids.
 
 ## Order
-browser (fs_rom + depot + Cell) -> audio -> camera; then one build, tested, handed out.
+1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
+2. browser Cell (falkon) on it
+3. audio (bsd_audio_drv, mixer, System > Audio)
+4. camera (usb_webcam, Camera Cell)
+5. Bluetooth (BTstack)
+then one build, tested, handed out.
