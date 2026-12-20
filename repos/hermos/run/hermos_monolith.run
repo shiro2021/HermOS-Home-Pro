@@ -511,7 +511,7 @@ if {$ai_cloud_route eq ""} {
 
 set packages_start ""; set pkg_report_policy ""
 if {$packages} {
-	set pkg_report_policy "\n    + policy | label: depot_download -> install | report: desktop_builder -> depot_install\n    + policy | label: desktop_builder -> depot_state | report: depot_download -> state"
+	set pkg_report_policy "\n    + policy | label: depot_download -> manager -> install | report: desktop_builder -> depot_install\n    + policy | label: desktop_builder -> depot_state | report: depot_download -> state"
 	set dl_users {genodelabs cproc}
 	set depot_dirs ""
 	foreach u $dl_users {
@@ -539,7 +539,7 @@ $depot_dirs    | + dir public
   + binary init
   + route
     + service ROM | label: config  | + parent | label: depot_download.config
-    + service ROM | label: install | $install_route
+    + service ROM | label: manager -> install | $install_route
     + service Report               | + child report_rom
     + service Nic                  | + child nic_router
     + service File_system          | + child depot_fs
