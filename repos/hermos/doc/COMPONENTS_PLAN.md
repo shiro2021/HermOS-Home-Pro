@@ -49,10 +49,28 @@ builds are used to compile and QEMU-test, without publishing an ISO.
    BlueKitchen licence. HermOS change needed: usb_net must no longer get USB class 0xe0 wholesale
    (Bluetooth radios use 0xe0 too); RNDIS phones go by subclass/protocol or vendor ids.
 
+## NetSurf (non-Chromium browser, built into HermOS; decided 2026-12-20)
+
+* Why: small (~5-7 MB), own layout engine, GPL-2.0; works on the live USB without a download.
+  Limits: partial JavaScript (duktape) -> big web apps (Gmail, YouTube, banking) need Falkon.
+* No existing Genode port (genode-world 2026-05-20 has no NetSurf/Dillo/Links/FLTK; SDL2 only in
+  its legacy section).
+* Sources: github.com/netsurf-browser, tags netsurf release/3.11, libnsfb 0.2.2, libcss 0.9.2,
+  libdom 0.4.2, libhubbub 0.3.8, libparserutils 0.2.5, libwapcaplet 0.4.3, libnsbmp 0.1.7,
+  libnsgif 1.0.0, libnsutils 0.1.1, libutf8proc 1.3.1, libnslog 0.1.3, libnspsl 0.1.7,
+  nsgenbind 0.9, buildsystem 1.10, libsvgtiny 0.1.8.
+* Genode already has: curl, openssl, libpng, jpeg, freetype, expat, libiconv, zlib (libports).
+* Approach: the framebuffer frontend (`frontends/framebuffer`) with a new libnsfb surface "genode"
+  drawing into a Gui session (no SDL); built with NetSurf's own make system against the Genode SDK
+  (Goa), host tools (nsgenbind, libcss property generator) built natively in CI; network through
+  curl on lwip; fonts via freetype; certificates from ca-bundle.crt (already in HermOS).
+* A "NetSurf" Cell in the Agents panel, like Files and Terminal.
+
 ## Order
 1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
-2. browser Cell (falkon) on it
-3. audio (bsd_audio_drv, mixer, System > Audio)
-4. camera (usb_webcam, Camera Cell)
-5. Bluetooth (BTstack)
+2. NetSurf ported and as a Cell (built in, no download)
+3. browser Cell (falkon) on the package subsystem
+4. audio (bsd_audio_drv, mixer, System > Audio)
+5. camera (usb_webcam, Camera Cell)
+6. Bluetooth (BTstack)
 then one build, tested, handed out.
