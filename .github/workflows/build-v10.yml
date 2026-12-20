@@ -176,11 +176,13 @@ jobs:
         timeout-minutes: 120
         run: |
           cd "$GENODE"
+          # where 26.08 keeps the signature tool's port (verify needs gnupg)
+          { echo "== gnupg/verify layout"; ls repos/*/ports/ | grep -n -i "gnupg\|gcrypt\|gpg" ; find repos -path '*verify*' -name target.mk -exec sh -c 'echo {}; cat {}' \; ; grep -rln "gnupg" repos/*/lib/mk repos/*/lib/import 2>/dev/null | head; } > "$RUNNER_TEMP/log/gnupg-layout.txt" 2>&1 || true
           # one port at a time, so one failure names itself and the others still get prepared
           failed=""
           for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
                    bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama \
-                   linux-firmware wpa_supplicant libnl libarchive libgcrypt xz; do
+                   linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg; do
             # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;
             # for GNU ports the last attempt uses ftp.gnu.org itself
             ok=0
