@@ -173,6 +173,7 @@ jobs:
           cat "$conf" > "$RUNNER_TEMP/log/build.conf"
 
       - name: Ports
+        timeout-minutes: 120
         run: |
           cd "$GENODE"
           # one port at a time, so one failure names itself and the others still get prepared
@@ -186,10 +187,10 @@ jobs:
             for attempt in 1 2 3; do
               if [ $attempt -eq 3 ]; then
                 for pf in $(ls repos/*/ports/$p.port 2>/dev/null); do sed -i 's|https://ftpmirror.gnu.org/|https://ftp.gnu.org/gnu/|g' "$pf"; done
-                tool/ports/update_hash "$p" >> "$RUNNER_TEMP/log/port-$p.log" 2>&1 || true
+                timeout 600 tool/ports/update_hash "$p" >> "$RUNNER_TEMP/log/port-$p.log" 2>&1 || true
               fi
               [ $attempt -gt 1 ] && rm -rf contrib/$p-[0-9a-f]*[0-9a-f]
-              if tool/ports/prepare_port "$p" >> "$RUNNER_TEMP/log/port-$p.log" 2>&1; then ok=1; break; fi
+              if timeout 1500 tool/ports/prepare_port "$p" >> "$RUNNER_TEMP/log/port-$p.log" 2>&1; then ok=1; break; fi
               echo "port $p attempt $attempt failed" >> "$RUNNER_TEMP/log/port-$p.log"; sleep 15
             done
             if [ $ok -eq 1 ]; then
@@ -208,7 +209,7 @@ jobs:
             for u in "https://github.com/madler/zlib/releases/download/v$ver/zlib-$ver.tar.xz" \
                      "https://zlib.net/fossils/zlib-$ver.tar.xz"; do
               echo "fetch $u" >> "$RUNNER_TEMP/log/port-zlib.log"
-              curl -fsSL -o "contrib/cache/${sha}_zlib-$ver.tar.xz" "$u" >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1 \
+              curl -fsSL --connect-timeout 30 --max-time 300 -o "contrib/cache/${sha}_zlib-$ver.tar.xz" "$u" >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1 \
                 && echo "$sha  contrib/cache/${sha}_zlib-$ver.tar.xz" | sha256sum -c - >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1 && break
               rm -f "contrib/cache/${sha}_zlib-$ver.tar.xz"
             done
@@ -218,9 +219,9 @@ jobs:
             rm -rf contrib/zlib-*
             sed -i "s|^URL(zlib) *:=.*|URL(zlib) := https://github.com/madler/zlib/releases/download/v\$(VERSION)/zlib-\$(VERSION).tar.xz|" "$pf"
             sed -i "s|^SIG(zlib) *:=.*||" "$pf"
-            tool/ports/update_hash zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1
+            timeout 600 tool/ports/update_hash zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1
             grep -n "URL(zlib)\|SHA(zlib)" "$pf" >> "$RUNNER_TEMP/log/port-zlib.log"
-            if tool/ports/prepare_port zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1; then
+            if timeout 900 tool/ports/prepare_port zlib >> "$RUNNER_TEMP/log/port-zlib.log" 2>&1; then
               echo "port zlib ok (from the GitHub release)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
               failed=$(echo " $failed " | sed 's/ zlib / /')
             fi
@@ -305,7 +306,7 @@ jobs:
                       | sed -n 's|.*tool/ports/prepare_port ||p' | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ')
             echo "attempt $attempt failed (rc $rc); missing ports: ${missing:-none found}" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
             [ -z "$missing" ] && break
-            (cd "$GENODE" && tool/ports/prepare_port -j4 $missing) >> "$RUNNER_TEMP/log/ports.log" 2>&1
+            (cd "$GENODE" && timeout 2400 tool/ports/prepare_port -j4 $missing) >> "$RUNNER_TEMP/log/ports.log" 2>&1
           done
           echo "build rc $rc" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           exit $rc
