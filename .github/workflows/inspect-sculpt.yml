@@ -8,31 +8,27 @@ jobs:
   inspect:
     runs-on: ubuntu-24.04
     steps:
-      - name: What Wi-Fi drivers does Sculpt OS install?
+      - name: Which browsers does Sculpt offer, and what do they need?
         run: |
           set -x
           mkdir -p out; D=https://depot.genode.org
-          sudo apt-get install -y xz-utils binutils >/dev/null
-          for u in genodelabs cnuke jschlatow alex-ab chelmuth nfeske sculpt; do
-            curl -fsSL "$D/$u/bin/x86_64/" -o "out/$u-bin.html" && echo "$u: $(grep -o 'href="[^"]*"' out/$u-bin.html | grep -i 'wifi\|wlan\|usb_net\|rtl\|rtw\|nic' | tr '\n' ' ')" >> out/listing.txt || echo "$u: no listing" >> out/listing.txt
+          sudo apt-get install -y xz-utils >/dev/null
+          # Sculpt 26.10 package index (what the "+" menu offers)
+          curl -fsSL "$D/genodelabs/index/26.10.xz" -o idx.xz && xz -dc idx.xz > out/index-26.10.txt
+          grep -ioE '[a-z_]+/pkg/[a-z0-9_.-]+/[0-9-]+[a-z]?' out/index-26.10.txt | sort -u > out/index-pkgs.txt || true
+          grep -iE 'falkon|morph|chrom|browser|qt.*web|webengine|audio|mixer|webcam|camera|usb_webcam|capture|blue' out/index-26.10.txt | head -80 > out/index-media.txt
+          # pkg listings and the newest archives file of the candidates
+          curl -fsSL "$D/genodelabs/pkg/" -o out/pkg-list.html
+          grep -o 'href="[^"]*"' out/pkg-list.html | sed 's/href="//;s/"//' | grep -iE 'falkon|morph|chrom|browser|webengine|audio|mixer|webcam|camera|record|player|blue' > out/pkg-candidates.txt
+          for p in $(cat out/pkg-candidates.txt | tr -d '/'); do
+            v=$(curl -fsSL "$D/genodelabs/pkg/$p/" | grep -o 'href="[^"]*\.tar\.xz"' | sed 's/href="//;s/"//' | sort -V | tail -1)
+            [ -n "$v" ] || continue
+            curl -fsSL "$D/genodelabs/pkg/$p/$v" -o p.tar.xz && mkdir -p "x/$p" && tar xJf p.tar.xz -C "x/$p"
+            { echo "== $p $v"; find "x/$p" -name archives -exec cat {} \; ; find "x/$p" -name runtime -exec head -c 3000 {} \; ; echo; } >> out/pkgs-detail.txt
           done
-          curl -fsSL "$D/genodelabs/index/" -o out/index.html && grep -o 'href="[^"]*"' out/index.html | tail -15 >> out/listing.txt
-          for comp in pc_wifi wifi; do
-            curl -fsSL "$D/genodelabs/bin/x86_64/$comp/" -o out/$comp.html || continue
-            v=$(grep -o 'href="[^"]*\.tar\.xz"' out/$comp.html | sed 's/href="//;s/"//' | sort -V | tail -1)
-            echo "$comp newest: $v" >> out/listing.txt
-            curl -fsSL "$D/genodelabs/bin/x86_64/$comp/$v" -o $comp.tar.xz && mkdir -p x-$comp && tar xJf $comp.tar.xz -C x-$comp
-          done
-          find x-* -type f | head -50 >> out/listing.txt
-          lib=$(find x-pc_wifi -name 'pc_wifi.lib.so' | head -1)
-          if [ -n "$lib" ]; then
-            strings -a "$lib" | grep -E '^(rtw|rtl|iwl|ath|mt7|mt76|brcm|r8188|rtl8xxxu)[a-z0-9_]*$' | sort -u > out/driver-names.txt
-            strings -a "$lib" | grep -E '__initcall_.*(driver|init)' | sort -u > out/initcalls.txt
-            strings -a "$lib" | grep -iE '8821c|rtw88|8188e|8xxxu' | sort -u | head -40 > out/realtek-hits.txt
-          fi
           ls -la out
       - name: Publish the findings
         run: |
           git config --global user.name "hermos-ci"; git config --global user.email "ci@hermos.invalid"
-          cd out && git init -q && git checkout -q -b ci/inspect-sculpt-log && git add -A && git commit -qm "Sculpt Wi-Fi driver inspection" \
+          cd out && git init -q && git checkout -q -b ci/inspect-sculpt-log && git add -A && git commit -qm "Sculpt browser/media package inspection" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/inspect-sculpt-log
