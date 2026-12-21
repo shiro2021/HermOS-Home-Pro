@@ -72,6 +72,7 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   libnsgif 1.0.0 e97bc7b86f19, libnsutils 0.1.1 490205e84fad, libutf8proc 2.4.0-1 47cbe0ef5228,
   libnslog 0.1.3 5198cc541ec8, libnspsl 0.1.7 a01df2a17079, nsgenbind 0.9 ca4452dbf35a,
   libsvgtiny 0.1.8 a041b0d9978f.
+* Note: library builds see CONTRIB_DIR, not GENODE_DIR (first CI try compiled nothing).
 * Build method: NetSurf generates sources at build time (libcss property parsers, hubbub entities,
   nsgenbind JavaScript bindings via bison/flex, messages and framebuffer resources via host tools).
   CI step 1 runs NetSurf's own native build (TARGET=framebuffer, NETSURF_FB_FRONTEND=ram) on the
