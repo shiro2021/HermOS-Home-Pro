@@ -189,3 +189,21 @@ Test: wifi_probe_test.py with fake RTL8821CE (10ec:c821), RTL8852BE (10ec:b852),
 Note on the laptop photo of 2026-12-14 01:45: "Realtek Wi-Fi: no driver" can only come from an inventory older than
 V10.13 (since V10.13 a Wi-Fi chip no driver holds reads "not started"); the boot USB stick (Intenso) is missing from
 the device list, so that boot was most likely the older HermOS installed on the NVMe, not V10.15.
+
+## Package system (step 1, private test builds, 2026-12-20/21; no ISO published)
+
+CI boot test (QEMU TCG, -nic user = real internet), --hermos-package-selftest yes, install list:
+genodelabs/pkg/sticks_blue_backdrop/2026-12-10 + genodelabs/index/26.10.
+
+| Check | Status | Evidence (ci/v10-log serial-boot.log, run 50740478411) |
+|---|---|---|
+| Uplink via DHCP in the VM | PASS | nic_router uplink 10.0.2.15, DNS 10.0.2.3 |
+| Download from depot.genode.org (fetchurl over lxip) | PASS | states download -> fetched |
+| Signature check against sculpt/depot/genodelabs/pubkey | PASS | "good signature" for index and pkg |
+| Dependency resolution (depot_query) | PASS | src+bin of backdrop, libc, vfs, zlib, libpng queued |
+| Stage (fs_tool) + extract (libarchive) | PASS | 9 archives "extracted ... to /depot/...", 0 failed/malformed |
+| All archives complete within the 15 min TCG window | NOT TESTED | the window ended during the last bin extracts |
+| Store on the data partition, fs_rom + deploy (running a package) | NOT DONE | part of the Falkon step |
+
+Fixes on the way: manager ROM label 'manager -> install'; fs_tool (26.08 stage step); libarchive/liblzma;
+vfs import at the vfs top level + vfs_import.lib.so; CI port download cache, time limits, www.x.org fallback.

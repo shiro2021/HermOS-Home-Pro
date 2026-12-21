@@ -82,6 +82,8 @@ builds are used to compile and QEMU-test, without publishing an ISO.
 
 ## Order
 1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
+   -> download/verify/stage/extract PASS 2026-12-21 (dist/V10_BETA_TEST_RESULTS.md); data-partition store,
+      fs_rom and deploy follow with Falkon
 2. NetSurf ported and as a Cell (built in, no download)
 3. browser Cell (falkon) on the package subsystem
 4. audio (bsd_audio_drv, mixer, System > Audio)
