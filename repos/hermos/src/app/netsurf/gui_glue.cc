@@ -42,6 +42,14 @@ namespace {
 
 		Window(Env &env) : env(env) { }
 
+		/* the Cell's content area, as the HermOS Gui server reports it (0x0 while unknown) */
+		Gui::Area content_area()
+		{
+			return gui.panorama().convert<Gui::Area>(
+				[&] (Gui::Rect r)      { return r.area; },
+				[&] (Gui::Undefined)   { return Gui::Area { }; });
+		}
+
 		void *mode(unsigned nw, unsigned nh)
 		{
 			w = nw; h = nh;
@@ -147,6 +155,14 @@ extern "C" int hermos_fb_open(int *w, int *h, void **ptr, int *stride)
 {
 	try {
 		_win.construct(*_env);
+		/* start at the size of the Cell's content area (wait briefly until the desktop knows it),
+		 * so the page is drawn 1:1 instead of being scaled into the Cell */
+		for (int i = 0; i < 50; ++i) {
+			Gui::Area const a = _win->content_area();
+			if (a.w >= 200 && a.h >= 150) { *w = int(a.w); *h = int(a.h); break; }
+			usleep(20000);
+		}
+		log("NetSurf: Cell content area ", *w, "x", *h);
 		*ptr = _win->mode((unsigned)*w, (unsigned)*h);
 		*stride = *w * 4;
 		return 0;
@@ -170,6 +186,19 @@ extern "C" void hermos_fb_refresh(int x, int y, int w, int h)
 extern "C" bool hermos_fb_event(nsfb_event_t *event, int timeout_ms)
 {
 	if (!_win.constructed()) return false;
+
+	/* the Cell was resized (maximise/restore, layout): tell NetSurf, every 200 ms at most */
+	static int resize_check = 0;
+	if (++resize_check >= 40 || timeout_ms > 200) {
+		resize_check = 0;
+		Gui::Area const a = _win->content_area();
+		if (a.w >= 200 && a.h >= 150 && (a.w != _win->w || a.h != _win->h)) {
+			event->type = NSFB_EVENT_RESIZE;
+			event->value.resize.w = int(a.w);
+			event->value.resize.h = int(a.h);
+			return true;
+		}
+	}
 
 	/* wait up to timeout_ms (NetSurf's scheduler) for input, in 5 ms steps */
 	for (int waited = 0; ; waited += 5) {
