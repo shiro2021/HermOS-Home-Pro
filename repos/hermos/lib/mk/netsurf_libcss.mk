@@ -306,17 +306,6 @@ SRC_C  := src/stylesheet.c \
 vpath %.c $(NS_DIR)/libcss
 INC_DIR += $(NS_DIR)/libcss/include \
            $(NS_DIR)/libcss/src \
-           $(NS_DIR)/libdom/include \
-           $(NS_DIR)/libhubbub/include \
-           $(NS_DIR)/libnsbmp/include \
-           $(NS_DIR)/libnsfb/include \
-           $(NS_DIR)/libnsgif/include \
-           $(NS_DIR)/libnslog/include \
-           $(NS_DIR)/libnspsl/include \
-           $(NS_DIR)/libnsutils/include \
-           $(NS_DIR)/libparserutils/include \
-           $(NS_DIR)/libsvgtiny/include \
-           $(NS_DIR)/libutf8proc/include \
-           $(NS_DIR)/libwapcaplet/include
+           $(NS_DIR)/include
 CC_OPT += -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_BSD_SOURCE -D_DEFAULT_SOURCE -std=c99
 CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough

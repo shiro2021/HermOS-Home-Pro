@@ -28,4 +28,5 @@ mkdir -p "$OUT"
 tar cf - --exclude=.git --exclude='*.o' --exclude='*.d' --exclude='*.a' --exclude=netsurf/nsfb \
 	netsurf libnsfb libcss libdom libhubbub libparserutils libwapcaplet libnsbmp libnsgif \
 	libnsutils libutf8proc libnslog libnspsl libsvgtiny | tar xf - -C "$OUT"
+mkdir -p "$OUT/include" && cp -r $P/include/. "$OUT/include/"   # installed headers, layout as the libraries publish them
 echo "NetSurf sources ready in $OUT"

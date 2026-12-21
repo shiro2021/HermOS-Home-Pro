@@ -39,7 +39,7 @@ for line in open(tsv):
             else:                                   d["inc"]["$(NS_DIR)/%s/%s" % (comp, p if p != "." else "")] += 1
 
 comps = sorted(per)
-all_inc = " ".join("$(NS_DIR)/%s/include" % c for c in comps if c != "netsurf")
+all_inc = "$(NS_DIR)/include"   # the installed headers (harvest.sh copies the native prefix)
 os.makedirs(os.path.join(out, "lib/mk"), exist_ok=True)
 for c in comps:
     d = per[c]
