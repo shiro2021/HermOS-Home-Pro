@@ -11,7 +11,7 @@ jobs:
       - name: Native NetSurf framebuffer build (records compiled files, flags, generated sources)
         run: |
           set -x
-          sudo apt-get update -q
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/*azure* ; sudo apt-get update -q || true
           sudo apt-get install -y -q build-essential pkg-config gperf bison flex libhtml-parser-perl \
             libcurl4-openssl-dev libpng-dev libjpeg-dev libexpat1-dev libfreetype-dev libssl-dev zlib1g-dev
           W=$PWD/ns; P=$W/inst; mkdir -p $W out; cd $W
