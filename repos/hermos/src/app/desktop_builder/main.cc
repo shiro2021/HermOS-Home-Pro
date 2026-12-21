@@ -85,7 +85,7 @@ namespace Hermos {
 	};
 
 	/* app kinds for the dynamic Cell launcher (spawned via the nested init) */
-	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES };
+	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF };
 	static constexpr int MAX_APPS = 6;
 
 	/*
@@ -2612,6 +2612,7 @@ namespace Hermos {
 			switch (k) {
 			case APP_TERMINAL: return "terminal";
 			case APP_FILES:    return "hermos_files";
+			case APP_NETSURF:  return "netsurf";
 			case APP_TESTNIT:  return "testnit";
 			default:           return "testnit";
 			}
@@ -2620,8 +2621,8 @@ namespace Hermos {
 		/*
 		 * Capability Broker (from V4): every app kind has a manifest (what it may reach, what it
 		 * may use). A launch whose manifest does not validate is refused. The manifests state what
-		 * the nested init really grants: the apps sandbox has no network and no block access of
-		 * its own, so every manifest says nic: none, block: none.
+		 * the nested init really grants: the apps sandbox has no block access of its own; only the
+		 * NetSurf Cell gets a Nic session (nic_router downlink domain), so only its manifest says nic: downlink.
 		 */
 		static char const *_manifest_for(App_kind k)
 		{
@@ -2630,6 +2631,8 @@ namespace Hermos {
 				return "+ manifest\n name: Files\n kind: system\n + caps\n  vfs: /apps/files,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 32M\n  cpu: 25";
 			case APP_TERMINAL:
 				return "+ manifest\n name: Terminal\n kind: system\n + caps\n  vfs: /apps/terminal,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 32M\n  cpu: 25";
+			case APP_NETSURF:
+				return "+ manifest\n name: NetSurf\n kind: system\n + caps\n  vfs: /netsurf,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 192M\n  cpu: 50";
 			case APP_TESTNIT:
 				return "+ manifest\n name: TestNit\n kind: system\n + caps\n  vfs: /apps/testnit,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 16M\n  cpu: 25";
 			default:
@@ -2734,6 +2737,7 @@ namespace Hermos {
 			if (Genode::strcmp(stack, "terminal") == 0) return APP_TERMINAL;
 			if (Genode::strcmp(stack, "files")    == 0) return APP_FILES;
 			if (Genode::strcmp(stack, "testnit")  == 0) return APP_TESTNIT;
+			if (Genode::strcmp(stack, "netsurf")  == 0) return APP_NETSURF;
 			return APP_NONE;
 		}
 
@@ -3005,6 +3009,58 @@ namespace Hermos {
 			});
 		}
 
+		/*
+		 * NetSurf (step 2 of doc/COMPONENTS_PLAN.md): the browser draws into its Cell's Gui
+		 * session; it reaches the network through its own lwIP stack (DHCP from the nic_router's
+		 * downlink domain), resources and fonts come from netsurf_res.tar, TLS uses ca-bundle.crt.
+		 */
+		void _emit_netsurf_stack(Xml_generator &g, int i)
+		{
+			Genode::String<16> const name { "netsurf", i };
+			g.node("start", [&] {
+				g.attribute("name", name.string());
+				g.attribute("caps", 1500);
+				g.attribute("ram", "192M");
+				g.node("binary", [&] { g.attribute("name", "netsurf"); });
+				g.node("config", [&] {
+					g.node("libc", [&] {
+						g.attribute("stdout", "/dev/log");
+						g.attribute("stderr", "/dev/log");
+						g.attribute("rtc",    "/dev/rtc");
+						g.attribute("rng",    "/dev/urandom");
+						g.attribute("socket", "/socket");
+					});
+					g.node("vfs", [&] {
+						g.node("dir", [&] {
+							g.attribute("name", "dev");
+							g.node("log"); g.node("null"); g.node("rtc");
+							g.node("jitterentropy", [&] { g.attribute("name", "random"); });
+							g.node("jitterentropy", [&] { g.attribute("name", "urandom"); });
+						});
+						g.node("dir", [&] {
+							g.attribute("name", "socket");
+							g.node("lwip", [&] { g.attribute("dhcp", "yes"); });
+						});
+						g.node("tar", [&] { g.attribute("name", "netsurf_res.tar"); });
+						g.node("dir", [&] {
+							g.attribute("name", "etc");
+							g.node("dir", [&] {
+								g.attribute("name", "ssl");
+								g.node("rom", [&] { g.attribute("name", "ca-bundle.crt"); g.attribute("binary", "no"); });
+							});
+						});
+						g.node("dir", [&] { g.attribute("name", "tmp"); g.node("ram"); });
+						g.node("dir", [&] { g.attribute("name", "home"); g.node("ram"); });
+					});
+				});
+				g.node("route", [&] {
+					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
+					g.node("service", [&] { g.attribute("name", "Nic"); g.node("parent"); });
+					g.node("any-service", [&] { g.node("parent"); });
+				});
+			});
+		}
+
 		/* emit the nested "apps" init config (one <start> per running app) */
 		/* the persistent data partition is served only while some app can use it */
 		bool _data_mounted() const
@@ -3085,6 +3141,7 @@ namespace Hermos {
 					g.node("service", [&] { g.attribute("name", "Timer"); });
 					g.node("service", [&] { g.attribute("name", "Rtc"); });
 					g.node("service", [&] { g.attribute("name", "Block"); });
+					g.node("service", [&] { g.attribute("name", "Nic"); });
 				});
 				g.node("default-route", [&] {
 					g.node("any-service", [&] { g.node("parent"); });
@@ -3099,6 +3156,7 @@ namespace Hermos {
 					if (_app_kind[i] == APP_NONE) continue;
 					if (_app_kind[i] == APP_TERMINAL) { _emit_terminal_stack(g, i); continue; }
 					if (_app_kind[i] == APP_FILES)    { _emit_files_stack(g, i);    continue; }
+					if (_app_kind[i] == APP_NETSURF)  { _emit_netsurf_stack(g, i);  continue; }
 					g.node("start", [&] {
 						Genode::String<8> const name { "app", i };
 						g.attribute("name", name.string());

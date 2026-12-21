@@ -33,6 +33,7 @@ model_opt=""
 # packages from depot.genode.org (doc/COMPONENTS_PLAN.md); the self-test fetches one small package at boot
 [[ ${HERMOS_PACKAGES:-0} == 1 ]] && brain_opt="$brain_opt --hermos-packages yes"
 [[ ${HERMOS_PACKAGE_SELFTEST:-0} == 1 ]] && brain_opt="$brain_opt --hermos-package-selftest yes"
+[[ ${HERMOS_NETSURF_CELL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-netsurf yes"
 # extra run-tool options, e.g. --depot-auto-update (CI builds missing depot archives itself)
 [[ -n ${HERMOS_RUN_OPT_EXTRA:-} ]] && brain_opt="$brain_opt $HERMOS_RUN_OPT_EXTRA"
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")

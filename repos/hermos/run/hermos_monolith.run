@@ -71,6 +71,15 @@ if {$packages} {
 }
 if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
 
+# NetSurf browser Cell (--hermos-netsurf yes, doc/COMPONENTS_PLAN.md step 2): app/netsurf (NetSurf 3.11,
+# framebuffer frontend drawing into its Cell's Gui session), resources and fonts from
+# contrib/hermos-netsurf/netsurf_res.tar (tools/netsurf/harvest.sh), network through the nic_router's
+# downlink domain (lwIP with DHCP inside the component), TLS with the same CA bundle as MyKee.
+set netsurf [expr {[cmd_arg --hermos-netsurf no] eq "yes"}]
+if {$netsurf} {
+	lappend hermos_build app/netsurf lib/vfs_lwip lib/vfs_jitterentropy lib/libpng lib/jpeg lib/freetype lib/expat lib/libiconv lib/libm
+}
+
 # Network like Sculpt OS (--hermos-wifi yes): Genode's wifi driver (Linux mac80211 + wpa_supplicant;
 # drivers for Intel iwlwifi, Atheros ath9k and Realtek rtlwifi PCIe chips) next to the wired
 # ipxe_nic, both as interfaces of the nic_router's uplink domain (DHCP on whichever has a
@@ -143,6 +152,7 @@ config
     + policy | label_prefix: depot_download | domain: downlink
     + policy | label_prefix: mykee_router | domain: ai
 @BROWSER_NIC@
+@NETSURF_NIC@
     + policy | label_prefix: drivers | domain: uplink
     + domain uplink
       + nat | domain: downlink | tcp-ports: 8192 | udp-ports: 8192 | icmp-ids: 8192
@@ -324,7 +334,7 @@ config
 
 @BRAIN_CHILD@
 
-+ start apps | caps: 6000 | ram: 256M
++ start apps | caps: @APPS_CAPS@ | ram: @APPS_RAM@
   + binary init
   + route
     + service Block | + child drivers
@@ -333,6 +343,7 @@ config
     + service Timer | + child timer
     + service Gui | + child desktop_builder
     + service Rtc | + child pc_rtc
+@NETSURF_APPS_NIC@
     + any-service | + parent
 @BROWSER_CHILD@
 -
@@ -577,7 +588,14 @@ if {$hardware_cell} {
 	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
 	set hw_report_policy "\n    + policy | label: desktop_builder -> hardware | report: drivers -> hermos_hardware -> hardware"
 }
+set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 6000; set apps_ram 256M
+if {$netsurf} {
+	set apps_caps 8000; set apps_ram 512M
+	set netsurf_nic      "    + policy | label_prefix: apps -> netsurf | domain: downlink"
+	set netsurf_apps_nic "    + service Nic | + child nic_router"
+}
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
+                                 @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
                                  @WIFI_DRIVERS_ROUTE@ $wifi_drivers_route @WIFI_REPORT_POLICY@ $wifi_report_policy \
@@ -945,6 +963,12 @@ exec cp $asset_dir/wallpaper.png bin/wallpaper.png
 exec cp $asset_dir/logo.png bin/logo.png
 exec cp $asset_dir/icon_leaf.png bin/icon_leaf.png
 exec cp $asset_dir/apps.registry bin/registry
+if {$netsurf} {
+	set f [open bin/registry a]; puts $f "NetSurf|netsurf|/assets/icon_search.png"; close $f
+	set res [genode_dir]/contrib/hermos-netsurf/netsurf_res.tar
+	if {![file exists $res]} { puts stderr "Error: $res missing (run tools/netsurf/harvest.sh)"; exit 1 }
+	exec cp $res bin/netsurf_res.tar
+}
 exec cp $asset_dir/files_menu.xml bin/files_menu
 exec cp [genode_dir]/repos/hermos/src/app/theme_engine/theme.hid bin/theme.hid
 exec cp [genode_dir]/repos/hermos/run/shiro_claude.system bin/shiro_claude.system
@@ -994,6 +1018,14 @@ if {$packages} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
 	if {![file exists bin/libarchive.lib.so]} { puts stderr "Error: libarchive.lib.so was not built"; exit 1 }
+}
+
+if {$netsurf} {
+	lappend boot_modules netsurf_res.tar
+	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so libpng.lib.so jpeg.lib.so freetype.lib.so expat.lib.so libiconv.lib.so libm.lib.so curl.lib.so libssh.lib.so libcrypto.lib.so libssl.lib.so zlib.lib.so} {
+		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
+	}
+	if {![file exists bin/netsurf]} { puts stderr "Error: netsurf was not built"; exit 1 }
 }
 
 # the browser's files (only when given)
