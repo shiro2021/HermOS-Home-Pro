@@ -79,6 +79,11 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   exactly that list with Genode's toolchain as a Genode program (target app/netsurf), with Genode's
   libc, curl, openssl, freetype, libpng, jpeg, expat, iconv; plus a new libnsfb surface 'genode'
   (Gui session: framebuffer, input) replacing the 'ram' surface.
+* Status 2026-12-21: native generation PASS on the GitHub runner (all 16 components, nsfb built;
+  821 compile commands harvested into tools/netsurf/compile-commands.tsv). tools/netsurf/harvest.sh
+  regenerates the sources into contrib/hermos-netsurf; tools/netsurf/gen_mk.py wrote
+  repos/hermos/lib/mk/netsurf_*.mk (13 libraries + netsurf itself); src/app/netsurf/target.mk links
+  them. Genode build of app/netsurf: running in CI (build-v10 step "NetSurf"), result NOT YET KNOWN.
 
 ## Order
 1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
