@@ -10,6 +10,7 @@
 
 #include "libnsfb.h"
 #include "libnsfb_plot.h"
+#include "libnsfb_plot_util.h"
 #include "libnsfb_event.h"
 #include "nsfb.h"
 #include "surface.h"

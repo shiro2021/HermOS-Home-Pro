@@ -11,3 +11,6 @@ LIBS    += netsurf_netsurf netsurf_libnsfb netsurf_libsvgtiny netsurf_libnsgif n
            netsurf_libutf8proc netsurf_libnspsl netsurf_libnslog netsurf_libnsutils netsurf_libcss \
            netsurf_libdom netsurf_libhubbub netsurf_libparserutils netsurf_libwapcaplet \
            libc libm libiconv curl libssl libcrypto zlib libpng jpeg freetype expat
+# Genode's libc headers trip -Wconversion in plain C code; NetSurf's own code is built without it too
+CC_WARN  = -Wall -Wno-unused-parameter
+CC_C_OPT += -Wno-conversion
