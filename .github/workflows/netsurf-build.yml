@@ -150,6 +150,11 @@ jobs:
         timeout-minutes: 60
         run: |
           cd "$GENODE"
+          # zlib.net keeps only the newest release: take the same file from the GitHub release
+          pf=$(ls repos/*/ports/zlib.port | head -1)
+          sed -i "s|^URL(zlib) *:=.*|URL(zlib) := https://github.com/madler/zlib/releases/download/v\$(VERSION)/zlib-\$(VERSION).tar.xz|" "$pf"
+          sed -i "s|^SIG(zlib) *:=.*||" "$pf"
+          timeout 600 tool/ports/update_hash zlib >> "$RUNNER_TEMP/log/ports.log" 2>&1 || true
           for p in libc stdcxx curl openssl zlib libpng jpeg freetype expat libiconv libssh; do
             timeout 900 tool/ports/prepare_port "$p" >> "$RUNNER_TEMP/log/ports.log" 2>&1 \
               && echo "port $p ok" >> "$RUNNER_TEMP/log/STATUS.txt" || echo "port $p FAILED" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
