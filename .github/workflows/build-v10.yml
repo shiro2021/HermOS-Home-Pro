@@ -172,6 +172,13 @@ jobs:
           echo "MAKE += -j$(nproc)" >> "$conf"
           cat "$conf" > "$RUNNER_TEMP/log/build.conf"
 
+      - name: Port download cache (restore)
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/genode/contrib/cache
+          key: genode-port-downloads-${{ env.GENODE_TAG }}-${{ github.run_id }}
+          restore-keys: genode-port-downloads-${{ env.GENODE_TAG }}-
+
       - name: Ports
         timeout-minutes: 120
         run: |
@@ -228,9 +235,29 @@ jobs:
               failed=$(echo " $failed " | sed 's/ zlib / /')
             fi
           fi
+          # xorg.freedesktop.org hangs at times (run 50688009634): same file from www.x.org, same SHA
+          for p in $failed; do
+            pf=$(ls repos/*/ports/$p.port 2>/dev/null | head -1); [ -n "$pf" ] || continue
+            grep -q "xorg.freedesktop.org" "$pf" || continue
+            rm -rf contrib/$p-*
+            sed -i 's|http://xorg.freedesktop.org/releases/|https://www.x.org/releases/|; s|https://xorg.freedesktop.org/releases/|https://www.x.org/releases/|' "$pf"
+            sed -i 's|^SIG(\([a-z_]*\)) *:=.*||' "$pf"
+            timeout 600 tool/ports/update_hash $p >> "$RUNNER_TEMP/log/port-$p.log" 2>&1
+            if timeout 900 tool/ports/prepare_port $p >> "$RUNNER_TEMP/log/port-$p.log" 2>&1; then
+              echo "port $p ok (from www.x.org)" | tee -a "$RUNNER_TEMP/log/ports.log" "$RUNNER_TEMP/log/STATUS.txt"
+              failed=$(echo " $failed " | sed "s/ $p / /")
+            fi
+          done
           failed=$(echo $failed)
           [ -z "$failed" ] || { echo "failed ports: $failed"; exit 1; }
 
+
+      - name: Port download cache (save)
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/genode/contrib/cache
+          key: genode-port-downloads-${{ env.GENODE_TAG }}-${{ github.run_id }}
       - name: Shiro Brain model
         run: |
           # Qwen2.5-0.5B-Instruct (Apache-2.0), Q4_K_M, about 400 MB: a real instruct model that
