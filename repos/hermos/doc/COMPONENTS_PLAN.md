@@ -93,7 +93,12 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   Run 50861719587 (2026-12-21): PASS NetSurf starts in its Cell, renders its own UI (error page) into
   the hexagonal Cell, lwIP DHCP 10.0.3.3 from the downlink domain. FAIL: "Couldn't resolve host name"
   (libc had no pipe: "failed to create pipe at /new"); Cell titled "App" (slot prefix). Fixed in the
-  next commit; re-test pending. Screenshot: dist/screens/netsurf-cell-qemu-2026-12-21.png
+  next commit. Screenshot: dist/screens/netsurf-cell-qemu-2026-12-21.png
+  Run 50895909619 (commit a9b5808): PASS http://example.com/ loaded over the real internet (DNS via
+  10.0.2.3, QEMU user net), Cell titled NetSurf, Agents list 'NetSurf Running'.
+  Screenshot: dist/screens/netsurf-example-com-qemu-2026-12-21.png. Open: the page was drawn at 800x600
+  and scaled into the Cell (tiny text): commit 8af748d draws at the Cell's content size and follows
+  resizes (build PASS, boot re-test pending). Input (mouse/keyboard in the page): NOT TESTED.
   Resources and DejaVu fonts go to netsurf_res.tar (/netsurf/res, /netsurf/fonts).
 
 ## Order
