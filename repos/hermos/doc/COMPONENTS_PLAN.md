@@ -65,6 +65,20 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   (Goa), host tools (nsgenbind, libcss property generator) built natively in CI; network through
   curl on lwip; fonts via freetype; certificates from ca-bundle.crt (already in HermOS).
 * A "NetSurf" Cell in the Agents panel, like Files and Terminal.
+* Pinned commits (github.com/netsurf-browser, 2026-12-21):
+  netsurf 3.11 3709818641a6, buildsystem 1.10 8c51c256bd09, libnsfb 0.2.2 d5b4c96268df,
+  libcss 0.9.2 fc8e3b2fd7d8, libdom 0.4.2 e89a7bc6b504, libhubbub 0.3.8 c06131aaf151,
+  libparserutils 0.2.5 6b98215cc1a4, libwapcaplet 0.4.3 de3c6ddfcb70, libnsbmp 0.1.7 907786f5c596,
+  libnsgif 1.0.0 e97bc7b86f19, libnsutils 0.1.1 490205e84fad, libutf8proc 2.4.0-1 47cbe0ef5228,
+  libnslog 0.1.3 5198cc541ec8, libnspsl 0.1.7 a01df2a17079, nsgenbind 0.9 ca4452dbf35a,
+  libsvgtiny 0.1.8 a041b0d9978f.
+* Build method: NetSurf generates sources at build time (libcss property parsers, hubbub entities,
+  nsgenbind JavaScript bindings via bison/flex, messages and framebuffer resources via host tools).
+  CI step 1 runs NetSurf's own native build (TARGET=framebuffer, NETSURF_FB_FRONTEND=ram) on the
+  Ubuntu runner and records every compiled .c file and generated file (make V=1); step 2 compiles
+  exactly that list with Genode's toolchain as a Genode program (target app/netsurf), with Genode's
+  libc, curl, openssl, freetype, libpng, jpeg, expat, iconv; plus a new libnsfb surface 'genode'
+  (Gui session: framebuffer, input) replacing the 'ram' surface.
 
 ## Order
 1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
