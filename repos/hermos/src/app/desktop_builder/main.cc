@@ -3048,6 +3048,11 @@ namespace Hermos {
 								g.attribute("name", "ssl");
 								g.node("rom", [&] { g.attribute("name", "ca-bundle.crt"); g.attribute("binary", "no"); });
 							});
+							if (_config.node().attribute_value("netsurf_selftest", false))
+								g.node("inline", [&] {
+									g.attribute("name", "netsurf_start_url");
+									g.append_content("http://example.com/\n");
+								});
 						});
 						g.node("dir", [&] { g.attribute("name", "tmp"); g.node("ram"); });
 						g.node("dir", [&] { g.attribute("name", "home"); g.node("ram"); });
@@ -5613,6 +5618,12 @@ namespace Hermos {
 			_render();
 
 			log("HermOS desktop_builder ready: input connected, Cells interactive");
+
+			/* CI boot test of the NetSurf Cell (run option --hermos-netsurf-selftest yes) */
+			if (_config.node().attribute_value("netsurf_selftest", false)) {
+				log("HermOS NetSurf self-test: launching the NetSurf Cell");
+				_launch_app(APP_NETSURF);
+			}
 		}
 	};
 }

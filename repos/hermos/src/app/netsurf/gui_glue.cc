@@ -16,6 +16,7 @@
 #include <util/reconstructible.h>
 
 extern "C" {
+#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include "libnsfb.h"
@@ -197,7 +198,15 @@ void Libc::Component::construct(Libc::Env &env)
 		static char  arg0[] = "netsurf";
 		static char  arg1[] = "-f";
 		static char  arg2[] = "genode";
-		static char *argv[] = { arg0, arg1, arg2, nullptr };
-		exit(main(3, argv));
+		/* optional start page: /etc/netsurf_start_url (the CI self-test sets it) */
+		static char  url[512] = { 0 };
+		if (FILE *f = fopen("/etc/netsurf_start_url", "r")) {
+			if (fgets(url, sizeof(url), f))
+				for (char *c = url; *c; ++c) if (*c == '\n' || *c == '\r') { *c = 0; break; }
+			fclose(f);
+		}
+		static char *argv[] = { arg0, arg1, arg2, url[0] ? url : nullptr, nullptr };
+		Genode::log("NetSurf: starting", url[0] ? " with " : "", (char const *)url);
+		exit(main(url[0] ? 4 : 3, argv));
 	});
 }

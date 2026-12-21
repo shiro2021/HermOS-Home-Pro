@@ -364,6 +364,7 @@ set browser_report ""
 # They are off unless the build asks for them with --hermos-preview yes.
 set desktop_preview ""
 if {[cmd_arg --hermos-preview no] eq "yes"} { set desktop_preview " | preview: yes" }
+if {[cmd_arg --hermos-netsurf-selftest no] eq "yes"} { append desktop_preview " | netsurf_selftest: yes" }
 if {$browser_dir ne ""} {
 	# the browser is hosted in Cell 2, which the desktop only opens at start with the preview on
 	set desktop_preview " | preview: yes"

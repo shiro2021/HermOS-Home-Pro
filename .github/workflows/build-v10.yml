@@ -31,8 +31,10 @@ jobs:
       HERMOS_WIFI: "1"
       HERMOS_DRIVERS: "1"
       HERMOS_PACKAGES: "1"
-      HERMOS_PACKAGE_SELFTEST: "1"
+      HERMOS_PACKAGE_SELFTEST: "0"
       HERMOS_NETSURF: "1"
+      HERMOS_NETSURF_CELL: "1"
+      HERMOS_NETSURF_SELFTEST: "1"
       # private test build: no release, no iso/ branch; the ISO goes to a 5-day Actions artifact
       HERMOS_PRIVATE: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
@@ -368,16 +370,31 @@ jobs:
         run: |
           sudo apt-get install -y -q qemu-system-x86 ovmf
           iso=$(ls release/V10-beta/HermOS-V10-beta*.iso | head -1)
-          t=240; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900
+          t=240; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900
+          M="$RUNNER_TEMP/qmon.sock"
           timeout $t qemu-system-x86_64 -machine q35 -m 4096 -smp 2 -cpu max \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-            -nic user,model=e1000 \
-            -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot || true
+            -nic user,model=e1000 -monitor unix:"$M",server,nowait \
+            -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
+          q=$!
+          # screenshots of the real screen (QEMU monitor screendump), for the NetSurf Cell check
+          for at in 480 840; do
+            sleep $(( at - ${last:-0} )); last=$at
+            python3 -c "import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(('screendump '+sys.argv[2]+'\\n').encode()); time.sleep(3)" \
+              "$M" "$RUNNER_TEMP/log/screen-$at.ppm" 2>/dev/null || true
+          done
+          wait $q || true
           tail -60 "$RUNNER_TEMP/log/serial-boot.log" || true
           if [ "$HERMOS_PACKAGE_SELFTEST" = 1 ]; then
             L="$RUNNER_TEMP/log/serial-boot.log"; S="$RUNNER_TEMP/log/STATUS.txt"
             echo "package self-test (depot_download state reports):" | tee -a "$S"
             grep -n "depot_download\|archive | path\|state: \|installation complete\|fetchurl\|verify" "$L" | grep -v DBG | tail -40 | tee -a "$S"
+          fi
+          if [ "$HERMOS_NETSURF_SELFTEST" = 1 ]; then
+            L="$RUNNER_TEMP/log/serial-boot.log"; S="$RUNNER_TEMP/log/STATUS.txt"
+            echo "NetSurf self-test (serial log):" | tee -a "$S"
+            grep -n -i "netsurf" "$L" | grep -v DBG | tail -60 | tee -a "$S"
+            ls -la "$RUNNER_TEMP"/log/screen-*.ppm 2>/dev/null | tee -a "$S"
           fi
 
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
