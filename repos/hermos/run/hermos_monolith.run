@@ -516,7 +516,7 @@ if {$packages} {
 	set depot_dirs ""
 	foreach u $dl_users {
 		set dl [string trim [exec cat [genode_dir]/repos/gems/sculpt/depot/$u/download]]
-		append depot_dirs "    | |   + dir $u\n    | |     + inline download | : $dl\n    | |     + rom pubkey | label: depot_$u.pub | binary: no\n"
+		append depot_dirs "    |     + dir $u\n    |       + inline download | : $dl\n    |       + rom pubkey | label: depot_$u.pub | binary: no\n"
 	}
 	set install_route [expr {$pkg_selftest ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
 	set packages_start "# packages: signed downloads from depot.genode.org (doc/COMPONENTS_PLAN.md)
@@ -527,10 +527,11 @@ if {$packages} {
     + vfs
     | + dir depot
     | | + ram
-    | | + import
-$depot_dirs    | + dir public
-    |   + ram
-    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes
+    | + dir public
+    | | + ram
+    | + import
+    |   + dir depot
+$depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes
     + policy | label_prefix: depot_download -> public -> | root: /public | writeable: yes
   + route
     + service ROM | label_prefix: depot_ | + parent
