@@ -45,6 +45,10 @@ for c in comps:
     d = per[c]
     # flags used by (nearly) every file of the component
     opts = [o for o, n in d["opts"].items() if n >= d["n"] * 0.9 and not o.startswith("-D_ALIGNED")]
+    # HermOS file system layout (netsurf.run / the NetSurf Cell: /netsurf/res, /netsurf/fonts)
+    opts = ['-DNETSURF_FB_RESPATH="/netsurf/res"' if o.startswith("-DNETSURF_FB_RESPATH=") else
+            '-DNETSURF_FB_FONTPATH="/netsurf/fonts"' if o.startswith("-DNETSURF_FB_FONTPATH=") else o
+            for o in opts]
     incs = []
     for i in d["inc"]:
         incs += all_inc.split() if i == "@ALL_INC@" else [i.rstrip("/")]

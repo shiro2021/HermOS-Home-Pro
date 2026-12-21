@@ -327,7 +327,7 @@ jobs:
         run: |
           set -o pipefail
           S="$RUNNER_TEMP/log/STATUS.txt"; L="$RUNNER_TEMP/log/netsurf.log"
-          sudo apt-get install -y -q gperf bison flex libhtml-parser-perl libcurl4-openssl-dev libpng-dev \
+          sudo apt-get install -y -q gperf bison flex libhtml-parser-perl fonts-dejavu-core libcurl4-openssl-dev libpng-dev \
             libjpeg-dev libexpat1-dev libfreetype-dev libssl-dev zlib1g-dev >> "$L" 2>&1 || true
           if tools/netsurf/harvest.sh "$GENODE/contrib/hermos-netsurf" >> "$L" 2>&1; then
             echo "netsurf: sources generated (pinned 3.11)" | tee -a "$S"

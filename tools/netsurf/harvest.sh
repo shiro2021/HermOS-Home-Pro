@@ -29,4 +29,9 @@ tar cf - --exclude=.git --exclude='*.o' --exclude='*.d' --exclude='*.a' --exclud
 	netsurf libnsfb libcss libdom libhubbub libparserutils libwapcaplet libnsbmp libnsgif \
 	libnsutils libutf8proc libnslog libnspsl libsvgtiny | tar xf - -C "$OUT"
 mkdir -p "$OUT/include" && cp -r $P/include/. "$OUT/include/"   # installed headers, layout as the libraries publish them
+# resources and fonts for the Genode VFS (/netsurf/res, /netsurf/fonts)
+mkdir -p "$OUT/rootfs/netsurf/fonts"
+cp -rL netsurf/frontends/framebuffer/res "$OUT/rootfs/netsurf/res"
+cp /usr/share/fonts/truetype/dejavu/DejaVuSans*.ttf /usr/share/fonts/truetype/dejavu/DejaVuSerif*.ttf "$OUT/rootfs/netsurf/fonts/" 2>/dev/null || true
+tar cf "$OUT/netsurf_res.tar" -C "$OUT/rootfs" netsurf
 echo "NetSurf sources ready in $OUT"
