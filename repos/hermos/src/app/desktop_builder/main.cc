@@ -3029,6 +3029,7 @@ namespace Hermos {
 						g.attribute("rtc",    "/dev/rtc");
 						g.attribute("rng",    "/dev/urandom");
 						g.attribute("socket", "/socket");
+						g.attribute("pipe",   "/pipe");
 					});
 					g.node("vfs", [&] {
 						g.node("dir", [&] {
@@ -3041,6 +3042,8 @@ namespace Hermos {
 							g.attribute("name", "socket");
 							g.node("lwip", [&] { g.attribute("dhcp", "yes"); });
 						});
+						/* curl's resolver thread signals through a pipe ("failed to create pipe at /new") */
+						g.node("dir", [&] { g.attribute("name", "pipe"); g.node("pipe"); });
 						g.node("tar", [&] { g.attribute("name", "netsurf_res.tar"); });
 						g.node("dir", [&] {
 							g.attribute("name", "etc");
@@ -4668,8 +4671,9 @@ namespace Hermos {
 			for (int i = 0; i < MAX_APPS; ++i) {
 				if (_app_kind[i] == APP_NONE) continue;
 				bool const up = _gui_root.cells().at(i) != nullptr;
-				add(_app_kind[i] == APP_TERMINAL ? "Terminal" : "Files", up ? "Running" : "Starting...",
-				    _app_kind[i] == APP_TERMINAL ? 1 : 0, true, i);
+				char const *const nm = _app_kind[i] == APP_TERMINAL ? "Terminal"
+				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf" : "Files";
+				add(nm, up ? "Running" : "Starting...", _app_kind[i] == APP_TERMINAL ? 1 : 0, true, i);
 			}
 			/* a launcher row only for what is not running yet: a running app is listed once,
 			 * under Active (V10 bare-metal test: Terminal and Files appeared in both lists) */

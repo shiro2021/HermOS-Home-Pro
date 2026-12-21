@@ -471,7 +471,7 @@ namespace Hermos {
 		 */
 		static int _slot_from_name(String<64> const &name)
 		{
-			static char const *const prefixes[] = { "term", "files", "app" };
+			static char const *const prefixes[] = { "term", "files", "netsurf", "app" };
 			char const *const p = name.string();
 			for (char const *pre : prefixes) {
 				size_t const len = Genode::strlen(pre);
@@ -505,7 +505,7 @@ namespace Hermos {
 			}
 
 			/* The desktop decides which Cell an app gets and encodes it in the child
-			 * name it starts the app under: term<N>, files<N>, app<N>. The Gui server
+			 * name it starts the app under: term<N>, files<N>, netsurf<N>, app<N>. The Gui server
 			 * honours that number instead of guessing from the connect order. */
 			int const preferred = _slot_from_name(name);
 
