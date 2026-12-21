@@ -2,6 +2,7 @@
 NS_DIR ?= $(CONTRIB_DIR)/hermos-netsurf
 LIBS   += libc libm libiconv
 LIBS   += curl libssl libcrypto zlib libpng jpeg freetype expat
+CC_OPT += -include $(REP_DIR)/src/app/netsurf/include/hermos_netsurf_compat.h
 SRC_C  := build/Linux-framebuffer/duktape/application_cache.c \
           build/Linux-framebuffer/duktape/attr.c \
           build/Linux-framebuffer/duktape/audio_track.c \
