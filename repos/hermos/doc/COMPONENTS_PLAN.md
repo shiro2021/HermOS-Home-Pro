@@ -89,7 +89,11 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   base library). Quick workflow: .github/workflows/netsurf-build.yml (push V10-beta:ci/netsurf-build).
 * NetSurf Cell: desktop_builder APP_NETSURF (registry entry 'NetSurf' with --hermos-netsurf yes),
   lwIP DHCP via the nic_router downlink domain, CA bundle, /etc/netsurf_start_url. Boot self-test
-  (--hermos-netsurf-selftest yes) opens http://example.com/ in QEMU with screenshots: NOT YET RUN.
+  (--hermos-netsurf-selftest yes) opens http://example.com/ in QEMU with screenshots.
+  Run 50861719587 (2026-12-21): PASS NetSurf starts in its Cell, renders its own UI (error page) into
+  the hexagonal Cell, lwIP DHCP 10.0.3.3 from the downlink domain. FAIL: "Couldn't resolve host name"
+  (libc had no pipe: "failed to create pipe at /new"); Cell titled "App" (slot prefix). Fixed in the
+  next commit; re-test pending. Screenshot: dist/screens/netsurf-cell-qemu-2026-12-21.png
   Resources and DejaVu fonts go to netsurf_res.tar (/netsurf/res, /netsurf/fonts).
 
 ## Order
