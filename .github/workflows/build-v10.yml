@@ -32,6 +32,7 @@ jobs:
       HERMOS_DRIVERS: "1"
       HERMOS_PACKAGES: "1"
       HERMOS_PACKAGE_SELFTEST: "1"
+      HERMOS_NETSURF: "1"
       # private test build: no release, no iso/ branch; the ISO goes to a 5-day Actions artifact
       HERMOS_PRIVATE: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
@@ -189,7 +190,8 @@ jobs:
           failed=""
           for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
                    bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama \
-                   linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg; do
+                   linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg \
+                   libiconv jpeg freetype expat; do
             # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;
             # for GNU ports the last attempt uses ftp.gnu.org itself
             ok=0
@@ -317,6 +319,26 @@ jobs:
           [ -d "$fw" ] || { echo "drivers: linux-firmware clone FAILED" | tee -a "$S"; exit 1; }
           (cd "$fw" && git sparse-checkout set --no-cone '/rtw88/' '/rtw89/' '/rtlwifi/' '/mediatek/WIFI_*MT7961*' '/mediatek/WIFI_*MT7922*' '/mediatek/mt7925/' && git checkout -q && rm -rf .git)
           echo "drivers: firmware $(du -sh "$fw" | cut -f1) in $(find "$fw" -type f | wc -l) files ($(cd "$fw"; ls -d */ | tr '\n' ' '))" | tee -a "$S"
+
+      - name: NetSurf (native generation step, then the Genode build of app/netsurf)
+        if: env.HERMOS_NETSURF == '1'
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          set -o pipefail
+          S="$RUNNER_TEMP/log/STATUS.txt"; L="$RUNNER_TEMP/log/netsurf.log"
+          sudo apt-get install -y -q gperf bison flex libhtml-parser-perl libcurl4-openssl-dev libpng-dev \
+            libjpeg-dev libexpat1-dev libfreetype-dev libssl-dev zlib1g-dev >> "$L" 2>&1 || true
+          if tools/netsurf/harvest.sh "$GENODE/contrib/hermos-netsurf" >> "$L" 2>&1; then
+            echo "netsurf: sources generated (pinned 3.11)" | tee -a "$S"
+          else echo "netsurf: source generation FAILED" | tee -a "$S"; tail -40 "$L"; exit 1; fi
+          if make -C "$GENODE/build/x86_64" app/netsurf KERNEL=nova BOARD=pc -j"$(nproc)" >> "$L" 2>&1; then
+            ls -la "$GENODE/build/x86_64/app/netsurf/netsurf" | tee -a "$S"
+            echo "netsurf: app/netsurf build PASS" | tee -a "$S"
+          else
+            echo "netsurf: app/netsurf build FAILED" | tee -a "$S"
+            grep -E "error|Error|undefined reference" "$L" | head -60 > "$RUNNER_TEMP/log/netsurf-errors.txt"; tail -60 "$L"; exit 1
+          fi
 
       - name: Build the ISO (missing ports are prepared and the build retried)
         run: |
