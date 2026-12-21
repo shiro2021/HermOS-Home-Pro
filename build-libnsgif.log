@@ -1,0 +1,22 @@
+make: Entering directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsgif'
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/coverage
+touch  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/stamp
+ COMPILE: src/gif.c
+cc -MMD -MP -DNSGIF_NAME=nsgif -DNSGIF_VERSION=1.0.0 -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsgif/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsgif/src -Wall -Wextra -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs -pedantic -Werror  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_gif.o -c src/gif.c
+ COMPILE: src/lzw.c
+cc -MMD -MP -DNSGIF_NAME=nsgif -DNSGIF_VERSION=1.0.0 -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsgif/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsgif/src -Wall -Wextra -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs -pedantic -Werror  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_lzw.o -c src/lzw.c
+      AR: build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.a
+rm -f  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.a
+ar cru build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.a build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_gif.o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_lzw.o
+ar: `u' modifier ignored since `D' is the default (see `U')
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include
+install -C  -m 644 include/nsgif.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig
+echo  "sed -e... libnsgif.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.pc"
+sed -e... libnsgif.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.pc
+sed -e 's#PREFIX#/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst#' -e 's#LIBDIR#lib#' -e 's#MAJOR#1#' -e 's#MINOR#0#' -e 's#PATCH#0#' -e 's#INCLUDEDIR#include#' -e 's#VERSION#1.0.0#' -e 's#REQUIRED##' -e 's#LIBRARIES##' libnsgif.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.pc
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.pc /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig/libnsgif.pc
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsgif.a /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+make: Leaving directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsgif'

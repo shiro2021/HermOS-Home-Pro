@@ -1,0 +1,20 @@
+make: Entering directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libwapcaplet'
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/coverage
+touch  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/stamp
+ COMPILE: src/libwapcaplet.c
+cc -MMD -MP -D_BSD_SOURCE -D_DEFAULT_SOURCE -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libwapcaplet/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libwapcaplet/src -Wall -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs -Werror  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_libwapcaplet.o -c src/libwapcaplet.c
+      AR: build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.a
+rm -f  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.a
+ar cru build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.a build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_libwapcaplet.o
+ar: `u' modifier ignored since `D' is the default (see `U')
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/libwapcaplet
+install -C  -m 644 include/libwapcaplet/libwapcaplet.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/libwapcaplet
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig
+echo  "sed -e... libwapcaplet.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.pc"
+sed -e... libwapcaplet.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.pc
+sed -e 's#PREFIX#/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst#' -e 's#LIBDIR#lib#' -e 's#MAJOR#0#' -e 's#MINOR#4#' -e 's#PATCH#3#' -e 's#INCLUDEDIR#include#' -e 's#VERSION#0.4.3#' -e 's#REQUIRED##' -e 's#LIBRARIES##' libwapcaplet.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.pc
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.pc /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig/libwapcaplet.pc
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libwapcaplet.a /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+make: Leaving directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libwapcaplet'

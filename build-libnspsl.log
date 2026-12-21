@@ -1,0 +1,20 @@
+make: Entering directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnspsl'
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/coverage
+touch  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/stamp
+ COMPILE: src/nspsl.c
+cc -MMD -MP -D_GNU_SOURCE -D_DEFAULT_SOURCE -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnspsl/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnspsl/src -Wall -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99 -D_POSIX_C_SOURCE=200809L  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_nspsl.o -c src/nspsl.c
+      AR: build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.a
+rm -f  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.a
+ar cru build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.a build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_nspsl.o
+ar: `u' modifier ignored since `D' is the default (see `U')
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include
+install -C  -m 644 include/nspsl.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig
+echo  "sed -e... libnspsl.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.pc"
+sed -e... libnspsl.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.pc
+sed -e 's#PREFIX#/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst#' -e 's#LIBDIR#lib#' -e 's#MAJOR#0#' -e 's#MINOR#1#' -e 's#PATCH#7#' -e 's#INCLUDEDIR#include#' -e 's#VERSION#0.1.7#' -e 's#REQUIRED##' -e 's#LIBRARIES#-lnspsl#' libnspsl.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.pc
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.pc /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig/libnspsl.pc
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnspsl.a /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+make: Leaving directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnspsl'

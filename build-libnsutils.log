@@ -1,0 +1,34 @@
+make: Entering directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils'
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/coverage
+touch  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/stamp
+ COMPILE: src/base64.c
+cc -MMD -MP -D_GNU_SOURCE -D_DEFAULT_SOURCE -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils/src -Wall -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99 -D_POSIX_C_SOURCE=200809L  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_base64.o -c src/base64.c
+ COMPILE: src/time.c
+cc -MMD -MP -D_GNU_SOURCE -D_DEFAULT_SOURCE -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils/src -Wall -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99 -D_POSIX_C_SOURCE=200809L  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_time.o -c src/time.c
+ COMPILE: src/unistd.c
+cc -MMD -MP -D_GNU_SOURCE -D_DEFAULT_SOURCE -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils/include/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils/src -Wall -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99 -D_POSIX_C_SOURCE=200809L  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_unistd.o -c src/unistd.c
+      AR: build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.a
+rm -f  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.a
+ar cru build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.a build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_base64.o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_time.o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_unistd.o
+ar: `u' modifier ignored since `D' is the default (see `U')
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+install -C  -m 644 include/nsutils/assert.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+install -C  -m 644 include/nsutils/errors.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+install -C  -m 644 include/nsutils/base64.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+install -C  -m 644 include/nsutils/endian.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+install -C  -m 644 include/nsutils/time.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+install -C  -m 644 include/nsutils/unistd.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/nsutils
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig
+echo  "sed -e... libnsutils.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.pc"
+sed -e... libnsutils.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.pc
+sed -e 's#PREFIX#/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst#' -e 's#LIBDIR#lib#' -e 's#MAJOR#0#' -e 's#MINOR#1#' -e 's#PATCH#1#' -e 's#INCLUDEDIR#include#' -e 's#VERSION#0.1.1#' -e 's#REQUIRED##' -e 's#LIBRARIES#-lnsutils -lrt#' libnsutils.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.pc
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.pc /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig/libnsutils.pc
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libnsutils.a /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+make: Leaving directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libnsutils'

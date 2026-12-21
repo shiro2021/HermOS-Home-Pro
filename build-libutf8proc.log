@@ -1,0 +1,20 @@
+make: Entering directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libutf8proc'
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static
+mkdir -p build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/coverage
+touch  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/stamp
+ COMPILE: src/utf8proc.c
+cc -MMD -MP -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libutf8proc/include/libutf8proc/ -I/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libutf8proc/src -DUTF8PROC_EXPORTS -Wall -W -Wundef -Wpointer-arith -Wcast-align -Wwrite-strings -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Wnested-externs  -D_ALIGNED="__attribute__((aligned))" -DSTMTEXPR=1 -DNDEBUG -O2 -std=c99  -o build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_utf8proc.o -c src/utf8proc.c
+      AR: build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.a
+rm -f  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.a
+ar cru build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.a build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/src_utf8proc.o
+ar: `u' modifier ignored since `D' is the default (see `U')
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/libutf8proc
+install -C  -m 644 include/libutf8proc/utf8proc.h /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/include/libutf8proc
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig
+echo  "sed -e... libutf8proc.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.pc"
+sed -e... libutf8proc.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.pc
+sed -e 's#PREFIX#/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst#' -e 's#LIBDIR#lib#' -e 's#MAJOR#2#' -e 's#MINOR#4#' -e 's#PATCH#0-1#' -e 's#INCLUDEDIR#include#' -e 's#VERSION#2.4.0-1#' -e 's#REQUIRED##' -e 's#LIBRARIES##' libutf8proc.pc.in >build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.pc
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.pc /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib/pkgconfig/libutf8proc.pc
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+install -C  -m 644 build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/libutf8proc.a /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/lib
+make: Leaving directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/libutf8proc'

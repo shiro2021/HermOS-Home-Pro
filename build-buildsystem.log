@@ -1,0 +1,12 @@
+make: Entering directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/buildsystem'
+mkdir -p /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/share/netsurf-buildsystem/makefiles /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/share/netsurf-buildsystem/testtools /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/share/netsurf-buildsystem/citools
+for M in Makefile.top Makefile.tools Makefile.subdir Makefile.pkgconfig Makefile.clang Makefile.gcc Makefile.norcroft Makefile.open64; do \
+	cp makefiles/$M /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/share/netsurf-buildsystem/makefiles/; \
+done
+for T in testrunner.pl; do \
+	cp testtools/$T /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/share/netsurf-buildsystem/testtools/; \
+done
+for C in jenkins-build.sh; do \
+	cp citools/$C /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/inst/share/netsurf-buildsystem/citools/; \
+done
+make: Leaving directory '/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/ns/buildsystem'
