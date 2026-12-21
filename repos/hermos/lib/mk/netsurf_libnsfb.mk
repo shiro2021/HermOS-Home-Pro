@@ -17,5 +17,5 @@ SRC_C  := src/libnsfb.c \
 vpath %.c $(NS_DIR)/libnsfb
 INC_DIR += $(NS_DIR)/libnsfb/include \
            $(NS_DIR)/libnsfb/src
-CC_OPT += -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_BSD_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -std=c99
+CC_OPT += -include strings.h -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_BSD_SOURCE -D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200112L -std=c99
 CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough

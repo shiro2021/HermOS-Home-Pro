@@ -6,5 +6,5 @@ SRC_C  := src/gif.c \
 vpath %.c $(NS_DIR)/libnsgif
 INC_DIR += $(NS_DIR)/libnsgif/include \
            $(NS_DIR)/libnsgif/src
-CC_OPT += -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DNSGIF_NAME=nsgif -DNSGIF_VERSION=1.0.0 -DSTMTEXPR=1 -std=c99
+CC_OPT += -include strings.h -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DNSGIF_NAME=nsgif -DNSGIF_VERSION=1.0.0 -DSTMTEXPR=1 -std=c99
 CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough

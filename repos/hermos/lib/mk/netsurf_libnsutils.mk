@@ -7,5 +7,5 @@ SRC_C  := src/base64.c \
 vpath %.c $(NS_DIR)/libnsutils
 INC_DIR += $(NS_DIR)/libnsutils/include \
            $(NS_DIR)/libnsutils/src
-CC_OPT += -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_DEFAULT_SOURCE -D_GNU_SOURCE -D_POSIX_C_SOURCE=200809L -std=c99
+CC_OPT += -include strings.h -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_DEFAULT_SOURCE -D_GNU_SOURCE -D_POSIX_C_SOURCE=200809L -std=c99
 CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough

@@ -5,5 +5,5 @@ SRC_C  := src/utf8proc.c
 vpath %.c $(NS_DIR)/libutf8proc
 INC_DIR += $(NS_DIR)/libutf8proc/include/libutf8proc \
            $(NS_DIR)/libutf8proc/src
-CC_OPT += -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -DUTF8PROC_EXPORTS -std=c99
+CC_OPT += -include strings.h -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -DUTF8PROC_EXPORTS -std=c99
 CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough

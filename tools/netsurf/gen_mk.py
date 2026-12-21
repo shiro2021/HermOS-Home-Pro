@@ -62,6 +62,6 @@ for c in comps:
         f.write("SRC_C  := " + " \\\n          ".join(d["src"]) + "\n")
         f.write("vpath %%.c $(NS_DIR)/%s\n" % c)
         f.write("INC_DIR += " + " \\\n           ".join(incs) + "\n")
-        f.write("CC_OPT += -D_ALIGNED='__attribute__((aligned))' " + " ".join(shlex.quote(o) for o in sorted(opts)) + "\n")
+        f.write("CC_OPT += -include strings.h -D_ALIGNED='__attribute__((aligned))' " + " ".join(shlex.quote(o) for o in sorted(opts)) + "\n")
         f.write("CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough\n")
     print(f"netsurf_{c}: {len(d['src'])} files, {len(incs)} include dirs, {len(opts)} flags")

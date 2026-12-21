@@ -35,5 +35,5 @@ vpath %.c $(NS_DIR)/libhubbub
 INC_DIR += $(NS_DIR)/libhubbub/include \
            $(NS_DIR)/libhubbub/src \
            $(NS_DIR)/include
-CC_OPT += -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_BSD_SOURCE -D_DEFAULT_SOURCE -std=c99
+CC_OPT += -include strings.h -D_ALIGNED='__attribute__((aligned))' -DNDEBUG -DSTMTEXPR=1 -D_BSD_SOURCE -D_DEFAULT_SOURCE -std=c99
 CC_WARN = -Wall -Wno-unused-parameter -Wno-unused-but-set-variable -Wno-implicit-fallthrough
