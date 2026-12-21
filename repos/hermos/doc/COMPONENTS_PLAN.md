@@ -84,7 +84,10 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   821 compile commands harvested into tools/netsurf/compile-commands.tsv). tools/netsurf/harvest.sh
   regenerates the sources into contrib/hermos-netsurf; tools/netsurf/gen_mk.py wrote
   repos/hermos/lib/mk/netsurf_*.mk (13 libraries + netsurf itself); src/app/netsurf/target.mk links
-  them. Genode build of app/netsurf: running in CI (build-v10 step "NetSurf"), result NOT YET KNOWN.
+  them. Genode build of app/netsurf, 2026-12-21: compiling (fixed: CONTRIB_DIR path, installed header
+  layout, strcasecmp via strings.h); remaining errors are collected with make -k by the quick workflow
+  .github/workflows/netsurf-build.yml (push V10-beta:ci/netsurf-build, log in ci/netsurf-build-log).
+  Resources and DejaVu fonts go to netsurf_res.tar (/netsurf/res, /netsurf/fonts).
 
 ## Order
 1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
