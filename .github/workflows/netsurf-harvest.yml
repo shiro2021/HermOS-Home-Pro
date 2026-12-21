@@ -1,0 +1,43 @@
+name: netsurf-harvest
+on:
+  push:
+    branches: [ "ci/netsurf-harvest" ]
+permissions:
+  contents: write
+jobs:
+  harvest:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Native NetSurf framebuffer build (records compiled files, flags, generated sources)
+        run: |
+          set -x
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential pkg-config gperf bison flex libhtml-parser-perl \
+            libcurl4-openssl-dev libpng-dev libjpeg-dev libexpat1-dev libfreetype-dev libssl-dev zlib1g-dev
+          W=$PWD/ns; P=$W/inst; mkdir -p $W out; cd $W
+          pins="netsurf:3709818641a6 buildsystem:8c51c256bd09 libnsfb:d5b4c96268df libcss:fc8e3b2fd7d8 libdom:e89a7bc6b504 libhubbub:c06131aaf151 libparserutils:6b98215cc1a4 libwapcaplet:de3c6ddfcb70 libnsbmp:907786f5c596 libnsgif:e97bc7b86f19 libnsutils:490205e84fad libutf8proc:47cbe0ef5228 libnslog:5198cc541ec8 libnspsl:a01df2a17079 nsgenbind:ca4452dbf35a libsvgtiny:a041b0d9978f"
+          for pr in $pins; do r=${pr%%:*}; c=${pr#*:}
+            git clone -q https://github.com/netsurf-browser/$r && git -C $r checkout -q $c || { echo "clone $r failed" >> ../out/errors.txt; }
+          done
+          export PKG_CONFIG_PATH=$P/lib/pkgconfig:$P/share/pkgconfig LD_LIBRARY_PATH=$P/lib PATH=$P/bin:$PATH
+          make -C buildsystem install PREFIX=$P > ../out/build-buildsystem.log 2>&1
+          for l in nsgenbind libwapcaplet libparserutils libhubbub libdom libcss libnslog libnspsl libnsutils libutf8proc libnsbmp libnsgif libsvgtiny; do
+            make -C $l V=1 PREFIX=$P install > ../out/build-$l.log 2>&1 || echo "$l FAILED" >> ../out/errors.txt
+          done
+          make -C libnsfb V=1 PREFIX=$P NSFB_SDL_AVAILABLE=no NSFB_XCB_AVAILABLE=no NSFB_WLD_AVAILABLE=no NSFB_VNC_AVAILABLE=no install > ../out/build-libnsfb.log 2>&1 || echo "libnsfb FAILED" >> ../out/errors.txt
+          make -C netsurf V=1 PREFIX=$P TARGET=framebuffer NETSURF_FB_FONTLIB=freetype NETSURF_USE_ROSPRITE=NO NETSURF_USE_RSVG=NO NETSURF_USE_WEBP=NO NETSURF_USE_VIDEO=NO > ../out/build-netsurf.log 2>&1 || echo "netsurf FAILED" >> ../out/errors.txt
+          ls -la netsurf/nsfb 2>/dev/null >> ../out/result.txt || echo "no nsfb binary" >> ../out/result.txt
+          # every C file compiled, per component, and the generated files
+          for f in ../out/build-*.log; do grep -oE " -c [^ ]+\.c" "$f" | awk '{print $2}' | sort -u > "${f%.log}.sources"; done
+          find . -path ./inst -prune -o \( -name "*.c" -o -name "*.h" -o -name "*.inc" \) -newer buildsystem/Makefile -print | grep -v "^./inst" | sort > ../out/generated.txt
+          grep -m3 -E "^(cc|gcc) .*\.c" ../out/build-netsurf.log > ../out/netsurf-cc-example.txt || true
+          grep -m2 -E "^(cc|gcc) .* -c .*libcss" ../out/build-libcss.log > ../out/libcss-cc-example.txt || true
+          # the generated sources themselves, for the Genode build
+          tar cJf ../out/generated.tar.xz $(cat ../out/generated.txt | grep -v "/test/") 2>/dev/null || true
+          ls -la ../out
+      - name: Publish
+        if: always()
+        run: |
+          git config --global user.name "hermos-ci"; git config --global user.email "ci@hermos.invalid"
+          cd out && git init -q && git checkout -q -b ci/netsurf-harvest-log && git add -A && git commit -qm "NetSurf native build harvest" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/netsurf-harvest-log
