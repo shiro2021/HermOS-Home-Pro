@@ -378,7 +378,10 @@ jobs:
           # download/extract test moves ~330 MB, too slow under TCG
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          ls -la /dev/kvm 2>&1 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           accel="-cpu max"; [ -w /dev/kvm ] && accel="-accel kvm -cpu host"
+          # without KVM the Falkon download/extract needs longer than the backdrop test
+          [ -n "$HERMOS_PACKAGE_SELFTEST_PKG" ] && [ ! -w /dev/kvm ] && t=1800
           echo "boot test: qemu $accel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           timeout $t qemu-system-x86_64 -machine q35 -m 6144 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
@@ -386,7 +389,7 @@ jobs:
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
           q=$!
           # progress over time (the serial log has no timestamps): every 30 s, how far the package chain is
-          ( for i in $(seq 1 60); do sleep 30
+          ( for i in $(seq 1 62); do sleep 30
               echo "t=$((i*30))s $(grep -c 'good signature' "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null) signatures, $(grep -ci 'extract' "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null) extract lines, $(grep -c 'installation complete' "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null) complete"
             done > "$RUNNER_TEMP/log/package-progress.txt" ) &
           # screenshots of the real screen (QEMU monitor screendump), for the NetSurf Cell check

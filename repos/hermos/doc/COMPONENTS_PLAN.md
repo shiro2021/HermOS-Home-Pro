@@ -120,6 +120,10 @@ builds are used to compile and QEMU-test, without publishing an ISO.
 2. NetSurf ported and as a Cell (built in, no download) -> DONE 2026-12-22
 3. browser Cell (falkon) on the package subsystem
    -> first: download test of cproc/pkg/falkon/2026-10-27 in QEMU (KVM), depot_fs 1400M
+      run 51055733020: PASS signatures + downloads of cproc bin archives (openssl, nss3, mesa, libdrm,
+      libc, falkon ...); FAIL it also fetched every *source* archive (qt5_webengine src) because
+      `source` defaults to yes (gen_depot_query.cc:70), and depot_fs ran out of caps. No KVM on the
+      runner (/dev/kvm not writable). Fixed: `source: no`, depot_fs caps 1000, 1800 s under TCG.
 4. audio (bsd_audio_drv, mixer, System > Audio)
 5. camera (usb_webcam, Camera Cell)
 6. Bluetooth (BTstack)
