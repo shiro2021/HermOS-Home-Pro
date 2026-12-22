@@ -2603,6 +2603,11 @@ namespace Hermos {
 			});
 			ev.handle_relative_motion([&] (int x, int y) {
 				h->submit_input(Input::Event(Input::Relative_motion { x, y }));
+				/* mice and touchpads move relatively; apps that place a pointer (NetSurf) need
+				 * the desktop pointer's position inside the Cell as well (QEMU input test,
+				 * 2026-12-22: the click on NetSurf's URL field landed nowhere) */
+				int ax, ay; _cell_point(_pointer_x, _pointer_y, idx, h, ax, ay);
+				h->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
 			});
 		}
 

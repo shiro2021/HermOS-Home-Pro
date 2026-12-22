@@ -101,7 +101,11 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   resizes. Run 50930485360: PASS toolbar drawn 1:1 and sharp in the Cell; FAIL page area black because
   the resize looped 422x165 <-> 422x200 (NetSurf keeps height >= 200, gui.c:2298). Fixed in efc8ce3.
   Screenshot: dist/screens/netsurf-cell-1to1-qemu-2026-12-22.png
-  Input test (CI, QEMU monitor: pointer to the URL field, click, type neverssl.com): run pending.
+  Input test (CI, QEMU monitor: pointer to the URL field, click, type neverssl.com), run 50959280765:
+  PASS page drawn sharp 1:1 (dist/screens/netsurf-page-1to1-qemu-2026-12-22.png), pointer on the URL
+  field, keys reach NetSurf (Ctrl+A selected the page text). FAIL the click did not focus the URL
+  field: the desktop forwarded only relative motion for a relative mouse, NetSurf needs positions.
+  Fixed: desktop_builder also forwards the pointer's position inside the Cell. Re-test pending.
   Resources and DejaVu fonts go to netsurf_res.tar (/netsurf/res, /netsurf/fonts).
 
 ## Order
