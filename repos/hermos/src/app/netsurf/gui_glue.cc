@@ -192,7 +192,13 @@ extern "C" bool hermos_fb_event(nsfb_event_t *event, int timeout_ms)
 	if (++resize_check >= 40 || timeout_ms > 200) {
 		resize_check = 0;
 		Gui::Area const a = _win->content_area();
-		if (a.w >= 200 && a.h >= 150 && (a.w != _win->w || a.h != _win->h)) {
+		/* compare with the last size the Cell reported, not with the buffer: NetSurf may choose
+		 * a larger buffer than asked (it keeps a minimum height), which looped the resize
+		 * between 422x165 and 422x200 in the QEMU test of 2026-12-22 */
+		static Gui::Area reported { };
+		if (reported.w == 0) reported = Gui::Area(_win->w, _win->h);
+		if (a.w >= 200 && a.h >= 150 && (a.w != reported.w || a.h != reported.h)) {
+			reported = a;
 			event->type = NSFB_EVENT_RESIZE;
 			event->value.resize.w = int(a.w);
 			event->value.resize.h = int(a.h);
