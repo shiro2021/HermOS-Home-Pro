@@ -34,6 +34,7 @@ model_opt=""
 [[ ${HERMOS_PACKAGES:-0} == 1 ]] && brain_opt="$brain_opt --hermos-packages yes"
 [[ ${HERMOS_PACKAGE_SELFTEST:-0} == 1 ]] && brain_opt="$brain_opt --hermos-package-selftest yes"
 [[ -n ${HERMOS_PACKAGE_SELFTEST_PKG:-} ]] && brain_opt="$brain_opt --hermos-package-selftest-pkg $HERMOS_PACKAGE_SELFTEST_PKG"
+[[ ${HERMOS_FALKON:-0} == 1 ]] && brain_opt="$brain_opt --hermos-falkon yes"
 [[ ${HERMOS_NETSURF_CELL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-netsurf yes"
 [[ ${HERMOS_NETSURF_SELFTEST:-0} == 1 ]] && brain_opt="$brain_opt --hermos-netsurf-selftest yes"
 # extra run-tool options, e.g. --depot-auto-update (CI builds missing depot archives itself)

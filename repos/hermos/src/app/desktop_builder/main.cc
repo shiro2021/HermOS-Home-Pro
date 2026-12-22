@@ -1042,6 +1042,28 @@ namespace Hermos {
 		}
 
 		/* ask the platform driver to reset the machine (ACPI reset register) */
+		/*
+		 * Package store version for depot_deploy (step 3 of doc/COMPONENTS_PLAN.md): every change
+		 * of depot_download's state bumps the version, so depot_deploy queries the blueprints of
+		 * its packages again once archives arrived (the way Sculpt's manager reports 'depot').
+		 */
+		Constructible<Attached_rom_dataspace> _depot_state_rom { };
+		Reporter _depot_version_report { _env, "depot", "depot_version", 128 };
+		unsigned _depot_version = 0;
+		void _report_depot_version()
+		{
+			_depot_version_report.enabled(true);
+			(void)_depot_version_report.generate_xml([&] (Xml_generator &g) {
+				g.attribute("version", _depot_version); });
+		}
+		void _handle_depot_state()
+		{
+			if (_depot_state_rom.constructed()) _depot_state_rom->update();
+			++_depot_version;
+			_report_depot_version();
+		}
+		Signal_handler<Main> _depot_sigh { _env.ep(), *this, &Main::_handle_depot_state };
+
 		Reporter _system_report { _env, "system", "system", 256 };
 		void _reboot()
 		{
@@ -5627,6 +5649,15 @@ namespace Hermos {
 			_render();
 
 			log("HermOS desktop_builder ready: input connected, Cells interactive");
+
+			/* packages: tell depot_deploy when the store changed */
+			if (_config.node().attribute_value("packages", false)) {
+				try {
+					_depot_state_rom.construct(_env, "depot_state");
+					_depot_state_rom->sigh(_depot_sigh);
+				} catch (...) { }
+				_report_depot_version();
+			}
 
 			/* CI boot test of the NetSurf Cell (run option --hermos-netsurf-selftest yes) */
 			if (_config.node().attribute_value("netsurf_selftest", false)) {

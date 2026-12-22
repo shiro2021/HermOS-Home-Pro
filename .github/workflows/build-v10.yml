@@ -34,6 +34,7 @@ jobs:
       # Falkon step (doc/COMPONENTS_PLAN.md 3): fetch cproc/pkg/falkon in the boot test, measure it
       HERMOS_PACKAGE_SELFTEST: "1"
       HERMOS_PACKAGE_SELFTEST_PKG: "cproc/pkg/falkon/2026-10-27"
+      HERMOS_FALKON: "1"
       HERMOS_NETSURF: "1"
       HERMOS_NETSURF_CELL: "1"
       HERMOS_NETSURF_SELFTEST: "0"
@@ -416,6 +417,8 @@ jobs:
             L="$RUNNER_TEMP/log/serial-boot.log"; S="$RUNNER_TEMP/log/STATUS.txt"
             echo "package self-test (depot_download state reports):" | tee -a "$S"
             grep -n "depot_download\|archive | path\|state: \|installation complete\|fetchurl\|verify" "$L" | grep -v DBG | tail -40 | tee -a "$S"
+            echo "Falkon start (serial log):" | tee -a "$S"
+            grep -n "falkon_\|falkon ->\|Cell .* hosting" "$L" | grep -v "DBG\|fetchurl\|report_rom\]   " | head -80 | tee -a "$S"
           fi
           if [ "$HERMOS_NETSURF_SELFTEST" = 1 ]; then
             L="$RUNNER_TEMP/log/serial-boot.log"; S="$RUNNER_TEMP/log/STATUS.txt"

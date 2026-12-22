@@ -65,6 +65,9 @@ set hardware_cell [expr {[cmd_arg --hermos-hardware-cell no] eq "yes"}]
 # uses a built-in list of one small genodelabs package, checked by CI's boot test).
 set packages     [expr {[cmd_arg --hermos-packages no] eq "yes"}]
 set pkg_selftest [expr {[cmd_arg --hermos-package-selftest no] eq "yes"}]
+# Falkon start test (--hermos-falkon yes): needs the package subsystem and the falkon pkg in the store
+set falkon [expr {$packages && [cmd_arg --hermos-falkon no] eq "yes"}]
+if {$falkon} { lappend hermos_build app/depot_deploy server/fs_rom }
 if {$packages} {
 	lappend hermos_build app/depot_download_manager app/depot_query app/fetchurl app/extract \
 	                     app/verify app/fs_tool server/chroot server/vfs lib/vfs_lxip lib/vfs_import lib/libarchive lib/liblzma
@@ -231,7 +234,7 @@ config
     + service ROM | label: dock_state | + child report_rom
     + service ROM | label: ahci_ports | + child report_rom
     + service ROM | label: nvme_controller | + child report_rom@HW_DESKTOP_ROUTE@
-    + service ROM | label: network_state | + child report_rom@WIFI_DESKTOP_ROUTE@
+    + service ROM | label: network_state | + child report_rom@WIFI_DESKTOP_ROUTE@@PKG_DESKTOP_ROUTE@
     + service Rtc         | + child pc_rtc
     + service Timer       | + child timer
     + service Block       | + child drivers
@@ -521,7 +524,7 @@ if {$ai_cloud_route eq ""} {
 	set mykee_vfs_net "\n      + dir socket\n        + lwip | ip_addr: 10.0.4.4 | netmask: 255.255.255.0 | gateway: 10.0.4.1 | nameserver: 1.1.1.1"
 }
 
-set packages_start ""; set pkg_report_policy ""
+set packages_start ""; set pkg_report_policy ""; set pkg_desktop_route ""
 if {$packages} {
 	set pkg_report_policy "\n    + policy | label: depot_download -> manager -> install | report: desktop_builder -> depot_install\n    + policy | label: desktop_builder -> depot_state | report: depot_download -> state"
 	set dl_users {genodelabs cproc}
@@ -535,6 +538,93 @@ if {$packages} {
 	# (~330 MB of archives, plus their packed copies while extracting) needs much more than a backdrop
 	set depot_ram    [cmd_arg --hermos-depot-ram 96M]
 	set download_ram [cmd_arg --hermos-download-ram 96M]
+	append desktop_preview " | packages: yes"
+	set pkg_desktop_route "\n    + service ROM | label: depot_state | + child report_rom"
+	append pkg_report_policy "\n    + policy | label: falkon_deploy -> depot | report: desktop_builder -> depot_version"
+	set falkon_start ""; set falkon_fs_policy ""
+	if {$falkon} {
+		append pkg_report_policy "\n    + policy | label: falkon_deploy -> blueprint | report: falkon_query -> blueprint"
+		append pkg_report_policy "\n    + policy | label: falkon_query -> query | report: falkon_deploy -> query"
+		append pkg_report_policy "\n    + policy | label: falkon_runtime -> config | report: falkon_deploy -> runtime"
+		append pkg_report_policy "\n    + policy | label_suffix: clipboard | report: falkon_runtime -> falkon -> clipboard"
+		set falkon_fs_policy "\n    + policy | label_prefix: falkon_query -> depot -> | root: /depot\n    + policy | label_prefix: falkon_rom -> | root: /depot"
+		set falkon_start "
+# Falkon (step 3): the downloaded cproc/pkg/falkon started the Sculpt way: depot_query reads the pkg's
+# blueprint from the store, depot_deploy turns it into a start node, fs_rom serves its ROMs from the store
++ start falkon_query | binary: depot_query | caps: 200 | ram: 8M
+  + config | query: rom
+    + vfs | + dir depot | + fs | label: depot -> /
+  + route
+    + service ROM | label: query  | + child report_rom
+    + service File_system         | + child depot_fs
+    + service Report              | + child report_rom
+    + any-service | + parent
+
++ start falkon_rom | binary: fs_rom | caps: 300 | ram: 96M
+  + provides | + service ROM
+  + route
+    + service File_system | + child depot_fs
+    + any-service | + parent
+
++ start falkon_fs | binary: vfs | ram: 64M
+  + provides | + service File_system
+  + config
+    + vfs
+      + dir config    | + ram
+      + dir downloads | + ram
+    + policy | label_prefix: falkon_runtime -> falkon -> config ->    | root: /config    | writeable: yes
+    + policy | label_prefix: falkon_runtime -> falkon -> downloads -> | root: /downloads | writeable: yes
+  + route | + any-service | + parent
+
++ start falkon_deploy | binary: depot_deploy | caps: 200 | ram: 8M
+  + config | arch: x86_64
+  | + static
+  |   + parent-provides
+  |     + service ROM
+  |     + service CPU
+  |     + service PD
+  |     + service RM
+  |     + service LOG
+  |     + service Timer
+  |     + service Rtc
+  |     + service Gui
+  |     + service Nic
+  |     + service File_system
+  |     + service Report
+  |     + service Gpu
+  |     + service Play
+  |     + service Record
+  |     + service Capture
+  | + common_routes
+  |   + service ROM | label_last: ld.lib.so | + parent
+  |   + service ROM | label_last: init      | + parent
+  |   + service CPU                         | + parent
+  |   + service PD                          | + parent
+  |   + service LOG                         | + parent
+  |   + service Timer                       | + parent
+  + route
+    + service ROM    | label: deploy    | + parent | label: falkon.deploy
+    + service ROM    | label: depot     | + child report_rom
+    + service ROM    | label: blueprint | + child report_rom
+    + service Report                    | + child report_rom
+    + any-service | + parent
+
++ start falkon_runtime | binary: init | caps: 12000 | ram: 2300M
+  + route
+    + service ROM | label_last: ld.lib.so | + parent
+    + service ROM | label_last: init      | + parent
+    + service ROM | label: config         | + child report_rom
+    + service ROM | label_last: clipboard | + child report_rom
+    + service ROM                         | + child falkon_rom
+    + service Report                      | + child report_rom
+    + service Timer                       | + child timer
+    + service Rtc                         | + child pc_rtc
+    + service Gui                         | + child desktop_builder
+    + service Nic                         | + child nic_router
+    + service File_system                 | + child falkon_fs
+    + any-service | + parent
+"
+	}
 	set packages_start "# packages: signed downloads from depot.genode.org (doc/COMPONENTS_PLAN.md)
 + start depot_fs | caps: 1000 | ram: $depot_ram
   + binary vfs
@@ -547,7 +637,7 @@ if {$packages} {
     | | + ram
     | + import
     |   + dir depot
-$depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes
+$depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes$falkon_fs_policy
     + policy | label_prefix: depot_download -> public -> | root: /public | writeable: yes
   + route
     + service ROM | label_prefix: depot_ | + parent
@@ -565,7 +655,7 @@ $depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /dep
     + any-service
       + parent
       + any-child
-"
+$falkon_start"
 }
 set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""; set log_tap_start ""
 if {$wifi} {
@@ -599,13 +689,14 @@ if {$netsurf} {
 	set netsurf_nic      "    + policy | label_prefix: apps -> netsurf | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }
+if {$falkon} { append netsurf_nic "\n    + policy | label_prefix: falkon_runtime | domain: downlink" }
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
                                  @WIFI_DRIVERS_ROUTE@ $wifi_drivers_route @WIFI_REPORT_POLICY@ $wifi_report_policy \
                                  @WIFI_DESKTOP_ROUTE@ $wifi_desktop_route @LOG_TAP_START@ $log_tap_start \
-                                 @PACKAGES_START@ $packages_start @PKG_REPORT_POLICY@ $pkg_report_policy \
+                                 @PACKAGES_START@ $packages_start @PKG_REPORT_POLICY@ $pkg_report_policy @PKG_DESKTOP_ROUTE@ $pkg_desktop_route \
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
@@ -988,6 +1079,31 @@ if {$packages} {
 	close $fd
 }
 
+# what falkon_deploy starts (--hermos-falkon yes): Falkon's runtime requirements (doc/falkon/runtime-*)
+# connected to falkon_runtime's parent routes; Mesa's GPU back end is the software one (softpipe)
+if {$falkon} {
+	set fd [open bin/falkon.deploy w]
+	puts $fd {deploy
++ start falkon | pkg: cproc/pkg/falkon/2026-10-27
+  + connect
+    + nic                   | + parent
+    + fs config             | + parent
+    + fs downloads          | + parent
+    + gui                   | + parent
+    + report shape          | + parent
+    + report clipboard      | + parent
+    + rom clipboard         | + parent
+    + rom mesa_gpu.lib.so   | + parent | label: cproc/bin/x86_64/mesa-minimal/2026-10-22/mesa_gpu-softpipe.lib.so
+    + gpu                   | + parent
+    + rtc                   | + parent
+    + record                | + parent
+    + play                  | + parent
+    + capture               | + parent
+    + rm                    | + parent
+-}
+	close $fd
+}
+
 #
 # Secrets and trust roots are build inputs, never committed:
 #  - the AI service key comes from the file named by HERMOS_MYKEE_KEY_FILE (empty = no AI);
@@ -1021,6 +1137,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 set boot_modules [list {*}[build_artifacts] hermos_drivers.config hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
+	if {$falkon} { lappend boot_modules falkon.deploy }
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list
 	foreach lib {vfs_import.lib.so libarchive.lib.so liblzma.lib.so zlib.lib.so libgcrypt.lib.so curl.lib.so libssh.lib.so libcrypto.lib.so libssl.lib.so vfs_lxip.lib.so lxip.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }

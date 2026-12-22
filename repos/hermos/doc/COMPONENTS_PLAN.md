@@ -132,6 +132,11 @@ builds are used to compile and QEMU-test, without publishing an ISO.
       data partition (RAM in live), report/rom clipboard -> report_rom, rom mesa_gpu.lib.so ->
       mesa_gpu-softpipe.lib.so, gpu -> none needed for softpipe (route to a stub if asked), rtc,
       record/play -> mixer (step 4; until then a black hole), capture -> none, rm -> parent.
+   -> run 51094333628 (KVM available after the udev rule): PASS all 27 Falkon archives downloaded,
+      signature-checked and committed to the store within 180 s ("installation complete").
+   -> start test (--hermos-falkon yes, commit after 4933815): falkon_query/falkon_deploy/falkon_rom/
+      falkon_fs/falkon_runtime in the run script, deploy ROM falkon.deploy, desktop_builder reports
+      the store version ('depot') on each depot_download state change. Result pending.
 4. audio (bsd_audio_drv, mixer, System > Audio)
 5. camera (usb_webcam, Camera Cell)
 6. Bluetooth (BTstack)
