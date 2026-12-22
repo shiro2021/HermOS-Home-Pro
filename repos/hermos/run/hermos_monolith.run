@@ -531,8 +531,12 @@ if {$packages} {
 		append depot_dirs "    |     + dir $u\n    |       + inline download | : $dl\n    |       + rom pubkey | label: depot_$u.pub | binary: no\n"
 	}
 	set install_route [expr {$pkg_selftest ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
+	# RAM of the package store (in RAM in the live session) and of the download chain: the Falkon test
+	# (~330 MB of archives, plus their packed copies while extracting) needs much more than a backdrop
+	set depot_ram    [cmd_arg --hermos-depot-ram 96M]
+	set download_ram [cmd_arg --hermos-download-ram 96M]
 	set packages_start "# packages: signed downloads from depot.genode.org (doc/COMPONENTS_PLAN.md)
-+ start depot_fs | ram: 96M
++ start depot_fs | ram: $depot_ram
   + binary vfs
   + provides | + service File_system
   + config
@@ -549,7 +553,7 @@ $depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /dep
     + service ROM | label_prefix: depot_ | + parent
     + any-service | + parent
 
-+ start depot_download | caps: 2000 | ram: 96M
++ start depot_download | caps: 2000 | ram: $download_ram
   + binary init
   + route
     + service ROM | label: config  | + parent | label: depot_download.config

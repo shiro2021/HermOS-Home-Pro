@@ -105,15 +105,21 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   PASS page drawn sharp 1:1 (dist/screens/netsurf-page-1to1-qemu-2026-12-22.png), pointer on the URL
   field, keys reach NetSurf (Ctrl+A selected the page text). FAIL the click did not focus the URL
   field: the desktop forwarded only relative motion for a relative mouse, NetSurf needs positions.
-  Fixed: desktop_builder also forwards the pointer's position inside the Cell. Re-test pending.
+  Fixed: desktop_builder also forwards the pointer's position inside the Cell.
+  Run 50986568587 (attempt 2): PASS click placed the caret in the URL field, typed text went in, Enter
+  navigated, a real site loaded (the test's Ctrl+A is not "select all" in NetSurf, so the typed text was
+  inserted into the old URL; the resulting host answered with an Apache page). Back button enabled.
+  Screenshots 540/600/840 s: dist/screens/netsurf-input-test-qemu-2026-12-22.png
+  **NetSurf step: DONE (2026-12-22)** — built in, Cell, network, TLS bundle, 1:1 drawing, resize, input.
   Resources and DejaVu fonts go to netsurf_res.tar (/netsurf/res, /netsurf/fonts).
 
 ## Order
 1. package subsystem (download + verify + extract + fs_rom + deploy), QEMU-tested with a small package
    -> download/verify/stage/extract PASS 2026-12-21 (dist/V10_BETA_TEST_RESULTS.md); data-partition store,
       fs_rom and deploy follow with Falkon
-2. NetSurf ported and as a Cell (built in, no download)
+2. NetSurf ported and as a Cell (built in, no download) -> DONE 2026-12-22
 3. browser Cell (falkon) on the package subsystem
+   -> first: download test of cproc/pkg/falkon/2026-10-27 in QEMU (KVM), depot_fs 1400M
 4. audio (bsd_audio_drv, mixer, System > Audio)
 5. camera (usb_webcam, Camera Cell)
 6. Bluetooth (BTstack)

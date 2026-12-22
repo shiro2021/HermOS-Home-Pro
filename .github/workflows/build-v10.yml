@@ -31,13 +31,15 @@ jobs:
       HERMOS_WIFI: "1"
       HERMOS_DRIVERS: "1"
       HERMOS_PACKAGES: "1"
-      HERMOS_PACKAGE_SELFTEST: "0"
+      # Falkon step (doc/COMPONENTS_PLAN.md 3): fetch cproc/pkg/falkon in the boot test, measure it
+      HERMOS_PACKAGE_SELFTEST: "1"
+      HERMOS_PACKAGE_SELFTEST_PKG: "cproc/pkg/falkon/2026-10-27"
       HERMOS_NETSURF: "1"
       HERMOS_NETSURF_CELL: "1"
-      HERMOS_NETSURF_SELFTEST: "1"
+      HERMOS_NETSURF_SELFTEST: "0"
       # private test build: no release, no iso/ branch; the ISO goes to a 5-day Actions artifact
       HERMOS_PRIVATE: "1"
-      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
+      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update --hermos-depot-ram 1400M --hermos-download-ram 256M"
     steps:
       - name: Free disk space
         run: |
@@ -372,11 +374,21 @@ jobs:
           iso=$(ls release/V10-beta/HermOS-V10-beta*.iso | head -1)
           t=240; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900
           M="$RUNNER_TEMP/qmon.sock"
-          timeout $t qemu-system-x86_64 -machine q35 -m 4096 -smp 2 -cpu max \
+          # KVM when the runner offers it (GitHub's Linux runners do, after a udev rule): the Falkon
+          # download/extract test moves ~330 MB, too slow under TCG
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          accel="-cpu max"; [ -w /dev/kvm ] && accel="-accel kvm -cpu host"
+          echo "boot test: qemu $accel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          timeout $t qemu-system-x86_64 -machine q35 -m 6144 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
           q=$!
+          # progress over time (the serial log has no timestamps): every 30 s, how far the package chain is
+          ( for i in $(seq 1 60); do sleep 30
+              echo "t=$((i*30))s $(grep -c 'good signature' "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null) signatures, $(grep -ci 'extract' "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null) extract lines, $(grep -c 'installation complete' "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null) complete"
+            done > "$RUNNER_TEMP/log/package-progress.txt" ) &
           # screenshots of the real screen (QEMU monitor screendump), for the NetSurf Cell check
           mon() { python3 -c "import socket,sys,time
           s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1])
