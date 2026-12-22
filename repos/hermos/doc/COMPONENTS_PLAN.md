@@ -98,7 +98,10 @@ builds are used to compile and QEMU-test, without publishing an ISO.
   10.0.2.3, QEMU user net), Cell titled NetSurf, Agents list 'NetSurf Running'.
   Screenshot: dist/screens/netsurf-example-com-qemu-2026-12-21.png. Open: the page was drawn at 800x600
   and scaled into the Cell (tiny text): commit 8af748d draws at the Cell's content size and follows
-  resizes (build PASS, boot re-test pending). Input (mouse/keyboard in the page): NOT TESTED.
+  resizes. Run 50930485360: PASS toolbar drawn 1:1 and sharp in the Cell; FAIL page area black because
+  the resize looped 422x165 <-> 422x200 (NetSurf keeps height >= 200, gui.c:2298). Fixed in efc8ce3.
+  Screenshot: dist/screens/netsurf-cell-1to1-qemu-2026-12-22.png
+  Input test (CI, QEMU monitor: pointer to the URL field, click, type neverssl.com): run pending.
   Resources and DejaVu fonts go to netsurf_res.tar (/netsurf/res, /netsurf/fonts).
 
 ## Order
