@@ -124,6 +124,14 @@ builds are used to compile and QEMU-test, without publishing an ISO.
       libc, falkon ...); FAIL it also fetched every *source* archive (qt5_webengine src) because
       `source` defaults to yes (gen_depot_query.cc:70), and depot_fs ran out of caps. No KVM on the
       runner (/dev/kvm not writable). Fixed: `source: no`, depot_fs caps 1000, 1800 s under TCG.
+   -> Falkon's runtime and archive list (CI, tool/depot/download): doc/falkon/runtime-cproc-2026-10-27,
+      doc/falkon/archives-cproc-2026-10-27 (69 ROMs, 2 raw + 25 bin archives).
+   -> design for starting it, the Sculpt way (gems): depot_query + depot_deploy turn the pkg runtime
+      into a start node whose ROMs are routed by label to an fs_rom on depot_fs (cached_fs_rom); the
+      session requirements map to: nic -> nic_router downlink, gui -> its Cell, fs config/downloads ->
+      data partition (RAM in live), report/rom clipboard -> report_rom, rom mesa_gpu.lib.so ->
+      mesa_gpu-softpipe.lib.so, gpu -> none needed for softpipe (route to a stub if asked), rtc,
+      record/play -> mixer (step 4; until then a black hole), capture -> none, rm -> parent.
 4. audio (bsd_audio_drv, mixer, System > Audio)
 5. camera (usb_webcam, Camera Cell)
 6. Bluetooth (BTstack)
