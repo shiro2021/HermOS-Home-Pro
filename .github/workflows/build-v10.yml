@@ -378,10 +378,22 @@ jobs:
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
           q=$!
           # screenshots of the real screen (QEMU monitor screendump), for the NetSurf Cell check
-          for at in 480 840; do
+          mon() { python3 -c "import socket,sys,time
+          s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1])
+          for c in sys.argv[2:]:
+              s.sendall((c+'\\n').encode()); time.sleep(0.25)
+          time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
+          for at in 480 540 600 840; do
             sleep $(( at - ${last:-0} )); last=$at
-            python3 -c "import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(('screendump '+sys.argv[2]+'\\n').encode()); time.sleep(3)" \
-              "$M" "$RUNNER_TEMP/log/screen-$at.ppm" 2>/dev/null || true
+            if [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && [ $at = 540 ]; then
+              # input test: pointer from the screen centre onto NetSurf's URL field, click, type a URL
+              mon "mouse_move 275 48" "mouse_move 275 48" "mouse_button 1" "mouse_button 0"
+            fi
+            if [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && [ $at = 600 ]; then
+              keys="ctrl-a"; for c in n e v e r s s l dot c o m ret; do keys="$keys $c"; done
+              set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
+            fi
+            mon "screendump $RUNNER_TEMP/log/screen-$at.ppm"
           done
           wait $q || true
           tail -60 "$RUNNER_TEMP/log/serial-boot.log" || true
