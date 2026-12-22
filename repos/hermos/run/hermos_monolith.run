@@ -551,7 +551,8 @@ if {$packages} {
 		set falkon_start "
 # Falkon (step 3): the downloaded cproc/pkg/falkon started the Sculpt way: depot_query reads the pkg's
 # blueprint from the store, depot_deploy turns it into a start node, fs_rom serves its ROMs from the store
-+ start falkon_query | binary: depot_query | caps: 200 | ram: 8M
++ start falkon_query | caps: 200 | ram: 8M
+  + binary depot_query
   + config | query: rom
     + vfs | + dir depot | + fs | label: depot -> /
   + route
@@ -560,13 +561,15 @@ if {$packages} {
     + service Report              | + child report_rom
     + any-service | + parent
 
-+ start falkon_rom | binary: fs_rom | caps: 300 | ram: 96M
++ start falkon_rom | caps: 300 | ram: 96M
+  + binary fs_rom
   + provides | + service ROM
   + route
     + service File_system | + child depot_fs
     + any-service | + parent
 
-+ start falkon_fs | binary: vfs | ram: 64M
++ start falkon_fs | ram: 64M
+  + binary vfs
   + provides | + service File_system
   + config
     + vfs
@@ -576,7 +579,8 @@ if {$packages} {
     + policy | label_prefix: falkon_runtime -> falkon -> downloads -> | root: /downloads | writeable: yes
   + route | + any-service | + parent
 
-+ start falkon_deploy | binary: depot_deploy | caps: 200 | ram: 8M
++ start falkon_deploy | caps: 200 | ram: 8M
+  + binary depot_deploy
   + config | arch: x86_64
   | + static
   |   + parent-provides
@@ -609,7 +613,8 @@ if {$packages} {
     + service Report                    | + child report_rom
     + any-service | + parent
 
-+ start falkon_runtime | binary: init | caps: 12000 | ram: 2300M
++ start falkon_runtime | caps: 12000 | ram: 2300M
+  + binary init
   + route
     + service ROM | label_last: ld.lib.so | + parent
     + service ROM | label_last: init      | + parent
