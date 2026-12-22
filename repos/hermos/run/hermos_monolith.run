@@ -977,7 +977,10 @@ if {$packages} {
 	foreach u {genodelabs cproc} { exec cp [genode_dir]/repos/gems/sculpt/depot/$u/pubkey bin/depot_$u.pub }
 	exec cp [genode_dir]/repos/gems/recipes/raw/depot_download/depot_download.config bin/depot_download.config
 	set fd [open bin/depot_selftest.install w]
-	puts $fd "install | arch: x86_64\n+ archive | path: genodelabs/pkg/sticks_blue_backdrop/2026-12-10\n+ index   | path: genodelabs/index/26.10\n-"
+	# the package to fetch: --hermos-package-selftest-pkg <user/pkg/name/version> (Falkon test:
+	# cproc/pkg/falkon/2026-10-27, ~330 MB); default: a small backdrop package
+	set selftest_pkg [cmd_arg --hermos-package-selftest-pkg genodelabs/pkg/sticks_blue_backdrop/2026-12-10]
+	puts $fd "install | arch: x86_64\n+ archive | path: $selftest_pkg\n+ index   | path: genodelabs/index/26.10\n-"
 	close $fd
 }
 
