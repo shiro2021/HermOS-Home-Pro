@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang=de><meta charset=utf-8><title>Dämmshop 24</title><noscript>Bitte JavaScript aktivieren.</noscript>
+<div id=app></div><script>
+const p = [["Holzfaser", 39], ["Zellulose", 38]];
+document.getElementById("app").innerHTML = "<main><h1>Angebote</h1><p>Alle Preise inklusive Mehrwertsteuer.</p>" +
+  p.map(x => "<p>" + x[0] + " kostet heute " + x[1] + " €/m² frei Haus.</p>").join("") + "</main>";
+</script></html>

@@ -1,0 +1,108 @@
+#
+# \brief  Search agent asks six shops for a price, each read by a cell of its own
+#
+# There is no network. The pages stand in for what NetSurf (plain) and Falkon
+# (rendered) would deliver. 'shop_c_rendered.html' was produced by Chromium.
+#
+
+build { core init timer lib/ld server/report_rom app/f1 app/search_agent }
+
+create_boot_directory
+
+install_config {
+config
++ parent-provides
+  + service LOG
+  + service PD
+  + service CPU
+  + service ROM
+  + service RM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
+
++ default-route
+  + any-service
+    + parent
+    + any-child
+
++ default | caps: 200 | ram: 4M
+
++ start timer
+  + provides
+    + service Timer
+
++ start report_rom
+  + provides
+    + service ROM
+    + service Report
+  + config
+    + policy | label: cells -> config | report: search_agent -> cells
+    + policy | label: search_agent -> card-0 | report: cells -> f1-0 -> card
+    + policy | label: search_agent -> card-0-js | report: cells -> f1-0-js -> card
+    + policy | label: search_agent -> card-1 | report: cells -> f1-1 -> card
+    + policy | label: search_agent -> card-1-js | report: cells -> f1-1-js -> card
+    + policy | label: search_agent -> card-2 | report: cells -> f1-2 -> card
+    + policy | label: search_agent -> card-2-js | report: cells -> f1-2-js -> card
+    + policy | label: search_agent -> card-3 | report: cells -> f1-3 -> card
+    + policy | label: search_agent -> card-3-js | report: cells -> f1-3-js -> card
+    + policy | label: search_agent -> card-4 | report: cells -> f1-4 -> card
+    + policy | label: search_agent -> card-4-js | report: cells -> f1-4-js -> card
+    + policy | label: search_agent -> card-5 | report: cells -> f1-5 -> card
+    + policy | label: search_agent -> card-5-js | report: cells -> f1-5-js -> card
+
++ start result_view | ram: 2M
+  + binary report_rom
+  + provides
+    + service ROM
+    + service Report
+  + config | verbose: yes
+
++ start search_agent
+  + config | question: Was kostet Holzfaser? | max_pages: 8 | max_parallel: 2 | page_timeout_sec: 60
+    + page | url: https://bauhof.example/daemmung | plain: shop_a.html
+    + page | url: https://holzhandel.example/natur | plain: shop_b.html
+    + page | url: https://daemmshop.example/angebote | plain: shop_c.html | js: shop_c_rendered.html
+    + page | url: https://profi.example/preise | plain: shop_d.html
+    + page | url: https://garten.example/moebel | plain: shop_e.html
+    + page | url: https://billig.example/super | plain: shop_f.html
+  + route
+    + service Report | label: result | + child result_view
+    + service Report                 | + child report_rom
+    + service ROM | label_prefix: card | + child report_rom
+    + service Timer                  | + child timer
+    + any-service                    | + parent
+
++ start cells | caps: 800 | ram: 48M
+  + binary init
+  + route
+    + service ROM | label: config    | + child report_rom
+    + service Report                 | + child report_rom
+    + any-service                    | + parent
+-
+}
+
+foreach page {a b c c_rendered d e f} {
+	copy_file [repository_contains run/search_agent.run]/run/search_agent/shop_$page.html \
+	          [run_dir]/genode/shop_$page.html
+}
+
+build_boot_image [build_artifacts]
+
+append qemu_args " -nographic "
+
+run_genode_until {init -> search_agent\] finished.*\n} 240
+
+proc require_match { what pattern } {
+	global output
+	if {![regexp $pattern $output]} {
+		puts stderr "Error: $what missing"
+		exit 1
+	}
+}
+
+require_match "two agreeing sources" {answer \| sources: 2\s.*?: 44 €/m²}
+require_match "answer via browser"   {via_browser: (yes|true)}
+require_match "warning"              {warning: page hides text}
+require_match "login"                {reason: login}
+require_match "verdict"              {verdict: sources differ}
