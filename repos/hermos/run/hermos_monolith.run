@@ -100,7 +100,7 @@ if {$netsurf} {
 set wifi [expr {[cmd_arg --hermos-wifi no] eq "yes"}]
 # USB network adapters (AX88179 and CDC ECM/NCM ones, e.g. most USB-C docks) and LTE modems with
 # MBIM, also as uplink-domain interfaces. Phones' USB tethering (RNDIS) has no Genode driver.
-if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi lib/libnl driver/usb_net server/log_tap }
+if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi lib/libnl lib/wpa_driver_nl80211 driver/usb_net server/log_tap }
 build $hermos_build
 
 set hermos_config {
@@ -949,6 +949,7 @@ config
   | + service Platform
   + route
   | + service ROM | label: devices | + child report_rom
+  | + service ROM | label: sleep_states | + child report_rom
   | + service Report               | + child report_rom
   | + service IRQ                  | + parent
   | + service IO_MEM               | + parent
@@ -1304,8 +1305,9 @@ if {$wifi} {
 	# pc_wifi.lib.so (same as Genode's pc_wifi.run with a local build). The boot-module
 	# list still names it, so give it the same dummy file the reference scenario uses.
 	if {![file exists bin/wifi.lib.so]} { exec echo dummy > bin/wifi.lib.so }
-	# Genode 26.11: the wifi driver also loads libnl.lib.so (wpa_supplicant's nl80211 back end)
-	foreach lib {pc_wifi.lib.so wifi libnl.lib.so} {
+	# Genode 26.11: the wifi driver also loads libnl.lib.so and wpa_driver_nl80211.lib.so
+	# (wpa_supplicant's nl80211 back end)
+	foreach lib {pc_wifi.lib.so wifi libnl.lib.so wpa_driver_nl80211.lib.so} {
 		if {![file exists bin/$lib]} { puts stderr "Error: $lib was not built"; exit 1 }
 		if {[lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
