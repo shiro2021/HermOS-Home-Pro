@@ -354,6 +354,7 @@ jobs:
           L="$RUNNER_TEMP/log/compile-check.log"; S="$RUNNER_TEMP/log/STATUS.txt"
           targets=$(cd repos/hermos/src && find . -name target.mk -not -path "*/netsurf/*" | sed 's|^\./||; s|/target.mk$||' | sort | tr '\n' ' ')
           ln -sfn "$GITHUB_WORKSPACE/repos/hermos" "$GENODE/repos/hermos" 2>/dev/null || true
+          targets="$targets $(cd repos/hermos/lib/mk && ls *.mk | grep -v "^netsurf_" | sed "s|^|lib/|; s|\.mk$||" | tr "\n" " ")"
           make -k -C "$GENODE/build/x86_64" $targets KERNEL=nova BOARD=pc -j"$(nproc)" > "$L" 2>&1 \
             && echo "compile check: all HermOS targets PASS" | tee -a "$S" \
             || { echo "compile check: FAILED" | tee -a "$S"
