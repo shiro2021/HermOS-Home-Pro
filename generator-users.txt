@@ -1,0 +1,9 @@
+repos/os/src/app/trace_subject_reporter/main.cc
+repos/os/src/app/ping/main.cc
+repos/os/src/app/global_keys_handler/main.cc
+repos/os/src/app/rom_reporter/main.cc
+repos/os/src/app/block_tester/main.cc
+repos/os/src/app/nit_focus/main.cc
+repos/os/src/app/smbios_decoder/main.cc
+repos/os/src/app/pci_decode/irq.h
+repos/os/src/app/pci_decode/main.cc

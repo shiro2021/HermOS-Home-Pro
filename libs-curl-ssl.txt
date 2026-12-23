@@ -1,0 +1,14 @@
+vfs_tresor_crypto_aes_cbc.mk
+vfs_tresor_crypto_memcopy.mk
+curl-minimal.inc
+libcrypto-minimal.inc
+libssl-minimal.mk
+curl-minimal.mk
+curl-minimal.mk
+libcrypto-minimal.mk
+libcrypto-minimal.mk
+libcrypto-minimal.mk
+libcrypto-minimal.mk
+virtualbox7-openssl.mk
+curl-minimal
+openssl-minimal

@@ -1,0 +1,30 @@
+repos/os/include/gui_session/connection.h:57:		Constructible<Rom_session_client> _info_rom { };
+repos/os/include/gui_session/connection.h:60:		Rom_session_capability _info_rom_capability()
+repos/os/include/gui_session/connection.h:73:		void _with_info_rom(auto const &fn)
+repos/os/include/gui_session/connection.h:75:			if (!_info_rom.constructed())
+repos/os/include/gui_session/connection.h:76:				_info_rom.construct(_info_rom_capability());
+repos/os/include/gui_session/connection.h:77:			fn(*_info_rom);
+repos/os/include/gui_session/connection.h:82:			_with_info_rom([&] (Rom_session_client &rom) {
+repos/os/include/gui_session/connection.h:242:		Capability<Rom_session> info_rom_cap()
+repos/os/include/gui_session/connection.h:245:			_with_info_rom([&] (Rom_session_client &rom) { result = rom.rpc_cap(); });
+repos/os/include/gui_session/connection.h:252:		 * Return geometry of the total panorama
+repos/os/include/gui_session/connection.h:257:		Panorama_result panorama()
+repos/os/include/gui_session/connection.h:305:			_with_info_rom([&] (Rom_session_client &rom) { rom.sigh(sigh); });
+repos/os/src/server/nitpicker/gui_session.cc:463:	Rect const domain_panorama =
+repos/os/src/server/nitpicker/gui_session.cc:467:	_action.gen_capture_info(g, domain_panorama);
+repos/os/src/server/nitpicker/main.cc:384:		void report_panorama(Generator &g, Rect const domain_panorama) const
+repos/os/src/server/nitpicker/main.cc:386:			gen_attr(g, domain_panorama);
+repos/os/src/server/nitpicker/main.cc:388:				g.node("capture", [&] { capture.gen_capture_attr(g, domain_panorama); }); });
+repos/os/src/server/nitpicker/main.cc:603:	void _report_panorama();
+repos/os/src/server/nitpicker/main.cc:649:	Reporter _panorama_reporter = { _env, "panorama" };
+repos/os/src/server/nitpicker/main.cc:665:	void gen_capture_info(Generator &g, Rect const domain_panorama) const override
+repos/os/src/server/nitpicker/main.cc:667:		_capture_root.report_panorama(g, domain_panorama);
+repos/os/src/server/nitpicker/main.cc:750:		_report_panorama();
+repos/os/src/server/nitpicker/main.cc:798:			/* panorama change may have made area around the pointer invisible */
+repos/os/src/server/nitpicker/main.cc:936:		_report_panorama();
+repos/os/src/server/nitpicker/main.cc:1119:	configure_reporter(config, _panorama_reporter);
+repos/os/src/server/nitpicker/main.cc:1185:void Nitpicker::Main::_report_panorama()
+repos/os/src/server/nitpicker/main.cc:1187:	if (!_panorama_reporter.enabled())
+repos/os/src/server/nitpicker/main.cc:1190:	(void)_panorama_reporter.generate([&] (Generator &g) {
+repos/os/src/server/nitpicker/main.cc:1192:			g.node("panorama", [&] { gen_attr(g, _fb_screen->_rect); });
+repos/os/src/server/nitpicker/main.cc:1194:		_capture_root.report_panorama(g, _view_stack.bounding_box());

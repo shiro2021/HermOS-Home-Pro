@@ -1,0 +1,20 @@
+repos/gems/src/app/fs_tool/main.cc:182:		New_file new_file(_root_dir, path, { });
+repos/gems/src/app/fs_tool/main.cc:185:			if (new_file.append(str, strlen(str)) != New_file::Append_result::OK)
+repos/gems/src/app/fs_tool/main.cc:195:	catch (New_file::Create_failed) {
+repos/gems/src/app/fs_tool/main.cc:211:		New_file            dst { _root_dir, to, { } };
+repos/gems/src/app/sculpt_manager/vfs.h:89:			New_file file { _root, path, { } };
+repos/gems/src/app/sculpt_manager/vfs.h:116:				New_file file { _root, to, { } };
+repos/gems/src/app/trace_recorder/ctf/backend.h:87:				New_file        metadata_file { root, metadata_path, { } };
+repos/gems/src/app/trace_recorder/ctf/metadata.h:73:		void write_file(Genode::New_file &dst) const
+repos/gems/src/app/trace_recorder/ctf/metadata.h:81:				if (dst.append(str, strlen(str)) != New_file::Append_result::OK)
+repos/gems/src/app/trace_recorder/ctf/metadata.h:89:					if (dst.append(start, len) != New_file::Append_result::OK)
+repos/gems/src/app/trace_recorder/ctf/metadata.h:96:					if (dst.append(start, len) != New_file::Append_result::OK)
+repos/gems/src/app/text_area/main.cc:240:			New_file new_file(_vfs, path, { });
+repos/gems/src/app/text_area/main.cc:245:				case New_file::Append_result::OK: break;
+repos/gems/src/app/text_area/main.cc:246:				case New_file::Append_result::WRITE_ERROR:
+repos/gems/src/app/text_area/main.cc:256:		catch (New_file::Create_failed) {
+repos/gems/src/lib/vfs/import/plugin.cc:47:			New_file dst_file(dst, path, { });
+repos/gems/src/lib/vfs/import/plugin.cc:60:				write_error = dst_file.append(buf, num_bytes) != New_file::Append_result::OK;
+repos/gems/src/lib/vfs/import/plugin.cc:66:		} catch (New_file::Create_failed) {
+repos/pc/src/test/framebuffer/intel/main.cc:119:				New_file file { _root_dir, "fb.config", { } };
+repos/os/include/os/vfs.h:32:	class  New_file;

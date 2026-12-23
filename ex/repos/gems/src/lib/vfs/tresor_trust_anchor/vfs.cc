@@ -1,0 +1,1805 @@
+/*
+ * \brief  Integration of the Tresor block encryption
+ * \author Martin Stein
+ * \author Josef Soentgen
+ * \date   2020-11-10
+ */
+
+/*
+ * Copyright (C) 2020 Genode Labs GmbH
+ *
+ * This file is part of the Genode OS framework, which is distributed
+ * under the terms of the GNU Affero General Public License version 3.
+ */
+
+/* Genode includes */
+#include <vfs/dir_file_system.h>
+#include <vfs/single_file_system.h>
+#include <vfs/env.h>
+#include <util/arg_string.h>
+
+/* OpenSSL includes */
+#include <openssl/sha.h>
+
+/* vfs tresor trust anchor includes */
+#include <io_job.h>
+#include <aes_256.h>
+
+enum { PRIVATE_KEY_SIZE = 32 };
+enum { PASSPHRASE_HASH_SIZE = 32 };
+enum { VERBOSE = 0 };
+
+
+namespace Vfs_tresor_trust_anchor {
+
+	using namespace Genode;
+	using namespace Genode::Vfs;
+
+	class Trust_anchor;
+	class Generate_key_file_system;
+	class Hashsum_file_system;
+	class Encrypt_file_system;
+	class Decrypt_file_system;
+	class Initialize_file_system;
+
+	struct File_system;
+}
+
+
+class Vfs_tresor_trust_anchor::Trust_anchor
+{
+	public:
+
+		using Path = Genode::Path<256>;
+
+		Path const key_file_name  { "encrypted_private_key" };
+		Path const hash_file_name { "superblock_hash" };
+
+		struct Complete_request
+		{
+			bool valid;
+			bool success;
+		};
+
+	private:
+
+		Trust_anchor(Trust_anchor const &) = delete;
+		Trust_anchor &operator=(Trust_anchor const&) = delete;
+
+		Vfs::Env &_vfs_env;
+
+		enum class State {
+			UNINITIALIZED,
+			INITIALIZIE_IN_PROGRESS,
+			INITIALIZED,
+		};
+		State _state { State::UNINITIALIZED };
+
+		enum class Lock_state { LOCKED, UNLOCKED };
+		Lock_state _lock_state { Lock_state::LOCKED };
+
+		enum class Job {
+			NONE,
+			DECRYPT,
+			ENCRYPT,
+			GENERATE,
+			INIT,
+			READ_HASH,
+			UPDATE_HASH,
+			UNLOCK
+		};
+		Job _job { Job::NONE };
+
+		enum class Job_state
+		{
+			NONE,
+			INIT_READ_JITTERENTROPY_PENDING,
+			INIT_READ_JITTERENTROPY_IN_PROGRESS,
+			PENDING,
+			IN_PROGRESS,
+			FINAL_SYNC,
+			COMPLETE
+		};
+
+		Job_state _job_state { Job_state::NONE };
+
+		bool _job_success { false };
+
+		struct Private_key
+		{
+			unsigned char value[PRIVATE_KEY_SIZE] __attribute__((aligned(sizeof(uint64_t)))) { };
+
+			uint64_t const *u64_ptr() const { return (uint64_t const *)value; }
+			uint64_t *u64_ptr() { return (uint64_t *)value; }
+		};
+
+		Private_key _private_key { };
+
+		struct Last_hash
+		{
+			enum { HASH_LEN = 32 };
+			unsigned char value[HASH_LEN] { };
+			static constexpr size_t length = HASH_LEN;
+		};
+		Last_hash _last_hash { };
+
+		struct Key
+		{
+			enum { KEY_LEN = 32 };
+			unsigned char value[KEY_LEN] __attribute__((aligned(sizeof(uint64_t)))) { };
+			static constexpr size_t length = KEY_LEN;
+
+			uint64_t const *u64_ptr() const { return (uint64_t const *)value; }
+			uint64_t *u64_ptr() { return (uint64_t *)value; }
+		};
+
+		Key _decrypt_key   { };
+		Key _encrypt_key   { };
+		Key _generated_key { };
+
+		bool _execute_encrypt()
+		{
+			switch (_job_state) {
+			case Job_state::PENDING:
+			{
+				Key key_plaintext { };
+				memcpy(key_plaintext.value, _encrypt_key.value, Key::KEY_LEN);
+
+				Aes_256::encrypt_with_zeroed_iv(
+					_encrypt_key.value,
+					Key::KEY_LEN,
+					key_plaintext.value,
+					_private_key.value,
+					PRIVATE_KEY_SIZE);
+
+				_job_state = Job_state::COMPLETE;
+				_job_success = true;
+				return true;
+			}
+			case Job_state::COMPLETE:
+			case Job_state::IN_PROGRESS:
+			case Job_state::NONE:
+			case Job_state::INIT_READ_JITTERENTROPY_PENDING:
+			case Job_state::INIT_READ_JITTERENTROPY_IN_PROGRESS:
+			case Job_state::FINAL_SYNC:
+				break;
+			}
+
+			return false;
+		}
+
+		bool _execute_decrypt()
+		{
+			switch (_job_state) {
+			case Job_state::PENDING:
+			{
+				Key key_ciphertext { };
+				memcpy(key_ciphertext.value, _decrypt_key.value, Key::KEY_LEN);
+
+				Aes_256::decrypt_with_zeroed_iv(
+					_decrypt_key.value,
+					Key::KEY_LEN,
+					key_ciphertext.value,
+					_private_key.value,
+					PRIVATE_KEY_SIZE);
+
+				_job_state = Job_state::COMPLETE;
+				_job_success = true;
+				return true;
+			}
+			case Job_state::COMPLETE:
+			case Job_state::IN_PROGRESS:
+			case Job_state::NONE:
+			case Job_state::INIT_READ_JITTERENTROPY_PENDING:
+			case Job_state::INIT_READ_JITTERENTROPY_IN_PROGRESS:
+			case Job_state::FINAL_SYNC:
+				break;
+			}
+
+			return false;
+		}
+
+		bool _execute_generate(Key &key)
+		{
+			bool progress = false;
+
+			switch (_job_state) {
+			case Job_state::INIT_READ_JITTERENTROPY_PENDING:
+			case Job_state::PENDING:
+			{
+				if (!_open_jitterentropy_file_and_queue_read()) {
+					break;
+				}
+				_job_state = Job_state::IN_PROGRESS;
+				progress = true;
+			}
+			[[fallthrough]];
+
+			case Job_state::INIT_READ_JITTERENTROPY_IN_PROGRESS:
+			case Job_state::IN_PROGRESS:
+			{
+				if (!_read_jitterentropy_file_finished()) {
+					break;
+				}
+				if (_jitterentropy_io_job_buffer.size != (size_t)Key::KEY_LEN) {
+					class Bad_jitterentropy_io_buffer_size { };
+					throw Bad_jitterentropy_io_buffer_size { };
+				}
+				memcpy(key.value,
+				       _jitterentropy_io_job_buffer.base,
+				       _jitterentropy_io_job_buffer.size);
+
+				_job_state = Job_state::COMPLETE;
+				_job_success = true;
+				progress = true;
+				break;
+			}
+
+			case Job_state::COMPLETE:
+			case Job_state::FINAL_SYNC:
+			case Job_state::NONE:
+				break;
+			}
+
+			return progress;
+		}
+
+		bool _execute_unlock()
+		{
+			bool progress = false;
+
+			switch (_job_state) {
+			case Job_state::PENDING:
+			{
+				if (!_open_key_file_and_queue_read(_base_path)) {
+					break;
+				}
+
+				_job_state = Job_state::IN_PROGRESS;
+				progress |= true;
+			}
+
+			[[fallthrough]];
+			case Job_state::IN_PROGRESS:
+			{
+				if (!_read_key_file_finished()) {
+					break;
+				}
+				if (_key_io_job_buffer.size == Aes_256_key_wrap::CIPHERTEXT_SIZE) {
+
+					bool private_key_corrupt;
+					Aes_256_key_wrap::unwrap_key(
+						_private_key.u64_ptr(),
+						sizeof(_private_key.value),
+						private_key_corrupt,
+						_key_io_job_buffer.u64_ptr(),
+						_key_io_job_buffer.size,
+						_passphrase_hash_buffer.u64_ptr(),
+						_passphrase_hash_buffer.size);
+
+					if (private_key_corrupt) {
+
+						error("failed to unwrap the private key");
+						_job_success = false;
+
+					} else {
+
+						_job_success = true;
+					}
+					_job_state = Job_state::COMPLETE;
+					progress = true;
+
+				} else {
+
+					error("content read from file 'encrypted_private_key' "
+					      "has unexpected size");
+
+					_job_state   = Job_state::COMPLETE;
+					_job_success = false;
+					progress = true;
+				}
+			}
+
+			[[fallthrough]];
+			case Job_state::COMPLETE:
+				break;
+
+			case Job_state::NONE: [[fallthrough]];
+			default:              break;
+			}
+
+			return progress;
+		}
+
+		bool _execute_init()
+		{
+			bool progress = false;
+
+			switch (_job_state) {
+			case Job_state::INIT_READ_JITTERENTROPY_PENDING:
+			{
+				if (!_open_private_key_file_and_queue_read()) {
+					break;
+				}
+				_job_state = Job_state::INIT_READ_JITTERENTROPY_IN_PROGRESS;
+				progress = true;
+			}
+			[[fallthrough]];
+			case Job_state::INIT_READ_JITTERENTROPY_IN_PROGRESS:
+			{
+				if (!_read_private_key_file_finished()) {
+					break;
+				}
+				if (_private_key_io_job_buffer.size != (size_t)PRIVATE_KEY_SIZE) {
+					class Bad_private_key_io_buffer_size { };
+					throw Bad_private_key_io_buffer_size { };
+				}
+				memcpy(_private_key.value,
+				       _private_key_io_job_buffer.base,
+				       _private_key_io_job_buffer.size);
+
+				_key_io_job_buffer.size = Aes_256_key_wrap::CIPHERTEXT_SIZE;
+				Aes_256_key_wrap::wrap_key(
+					_key_io_job_buffer.u64_ptr(),
+					_key_io_job_buffer.size,
+					_private_key_io_job_buffer.u64_ptr(),
+					_private_key_io_job_buffer.size,
+					_passphrase_hash_buffer.u64_ptr(),
+					_passphrase_hash_buffer.size);
+
+				_job_state = Job_state::PENDING;
+				progress = true;
+			}
+			[[fallthrough]];
+			case Job_state::PENDING:
+			{
+				if (!_open_key_file_and_write(_base_path)) {
+					_job_state = Job_state::COMPLETE;
+					_job_success = false;
+					return true;
+				}
+
+				_job_state = Job_state::IN_PROGRESS;
+				progress |= true;
+			}
+
+			[[fallthrough]];
+			case Job_state::IN_PROGRESS:
+				if (!_write_op_on_key_file_is_in_final_sync_step()) {
+					break;
+				}
+
+				_job_state   = Job_state::FINAL_SYNC;
+				_job_success = true;
+
+				progress |= true;
+			[[fallthrough]];
+			case Job_state::FINAL_SYNC:
+
+				if (!_final_sync_of_write_op_on_key_file_finished()) {
+					break;
+				}
+
+				_job_state   = Job_state::COMPLETE;
+				_job_success = true;
+
+				progress |= true;
+			[[fallthrough]];
+			case Job_state::COMPLETE:
+				break;
+
+			case Job_state::NONE: [[fallthrough]];
+			default:              break;
+			}
+
+			return progress;
+		}
+
+		bool _execute_read_hash()
+		{
+			bool progress = false;
+
+			switch (_job_state) {
+			case Job_state::PENDING:
+				if (!_open_hash_file_and_queue_read(_base_path)) {
+					_job_state = Job_state::COMPLETE;
+					_job_success = false;
+					return true;
+				}
+
+				_job_state = Job_state::IN_PROGRESS;
+				progress |= true;
+
+			[[fallthrough]];
+			case Job_state::IN_PROGRESS:
+			{
+				if (!_read_hash_file_finished()) {
+					break;
+				}
+
+				size_t const hash_len =
+					min(_hash_io_job_buffer.size, sizeof (_last_hash.value));
+				memcpy(_last_hash.value, _hash_io_job_buffer.buffer, hash_len);
+
+				_job_state   = Job_state::COMPLETE;
+				_job_success = true;
+
+				progress |= true;
+			}
+			[[fallthrough]];
+			case Job_state::COMPLETE:
+				break;
+
+			case Job_state::NONE: [[fallthrough]];
+			default:              break;
+			}
+
+			return progress;
+		}
+
+
+		bool _execute_update_hash()
+		{
+			bool progress = false;
+
+			switch (_job_state) {
+			case Job_state::PENDING:
+			{
+				if (!_open_hash_file_and_write(_base_path)) {
+					_job_state = Job_state::COMPLETE;
+					_job_success = false;
+					return true;
+				}
+
+				/* keep new hash in last hash */
+				size_t const hash_len =
+					min(_hash_io_job_buffer.size, sizeof (_hash_io_job_buffer.size));
+				memcpy(_last_hash.value, _hash_io_job_buffer.buffer, hash_len);
+
+				_job_state = Job_state::IN_PROGRESS;
+				progress |= true;
+			}
+			[[fallthrough]];
+			case Job_state::IN_PROGRESS:
+				if (!_write_op_on_hash_file_is_in_final_sync_step()) {
+					break;
+				}
+
+				_job_state   = Job_state::FINAL_SYNC;
+				_job_success = true;
+
+				progress |= true;
+			[[fallthrough]];
+			case Job_state::FINAL_SYNC:
+
+				if (!_final_sync_of_write_op_on_hash_file_finished()) {
+					break;
+				}
+
+				_job_state   = Job_state::COMPLETE;
+				_job_success = true;
+
+				progress |= true;
+				break;
+
+			case Job_state::COMPLETE:
+			case Job_state::NONE:
+			case Job_state::INIT_READ_JITTERENTROPY_PENDING:
+			case Job_state::INIT_READ_JITTERENTROPY_IN_PROGRESS:
+				break;
+			}
+
+			return progress;
+		}
+
+		bool _execute_one_step()
+		{
+			switch (_job) {
+			case Job::DECRYPT:     return _execute_decrypt();
+			case Job::ENCRYPT:     return _execute_encrypt();
+			case Job::GENERATE:    return _execute_generate(_generated_key);
+			case Job::INIT:        return _execute_init();
+			case Job::READ_HASH:   return _execute_read_hash();
+			case Job::UPDATE_HASH: return _execute_update_hash();
+			case Job::UNLOCK     : return _execute_unlock();
+			case Job::NONE: [[fallthrough]];
+			default: return false;
+			}
+
+			/* never reached */
+			return false;
+		}
+
+		void _close_handle(Vfs::File_handle **handle)
+		{
+			if (*handle == nullptr)
+				return;
+
+			destroy(_vfs_env.alloc(), *handle);
+			(*handle) = nullptr;
+		}
+
+		struct Jitterentropy_io_job_buffer : Util::Io_job::Buffer
+		{
+			char buffer[32] { };
+
+			Jitterentropy_io_job_buffer()
+			{
+				Buffer::base = buffer;
+				Buffer::size = sizeof (buffer);
+			}
+		};
+
+		Vfs::File_handle *_jitterentropy_handle  { nullptr };
+		Constructible<Util::Io_job> _jitterentropy_io_job { };
+		Jitterentropy_io_job_buffer _jitterentropy_io_job_buffer { };
+
+
+		struct Private_key_io_job_buffer : Util::Io_job::Buffer
+		{
+			char buffer[PRIVATE_KEY_SIZE] __attribute__((aligned(sizeof(uint64_t)))) { };
+
+			Private_key_io_job_buffer()
+			{
+				Buffer::base = buffer;
+				Buffer::size = sizeof (buffer);
+			}
+
+			uint64_t const *u64_ptr() const { return (uint64_t const *)buffer; }
+			uint64_t *u64_ptr() { return (uint64_t *)buffer; }
+		};
+
+		Vfs::File_handle *_private_key_handle { nullptr };
+		Constructible<Util::Io_job> _private_key_io_job { };
+		Private_key_io_job_buffer _private_key_io_job_buffer { };
+
+		/* key */
+
+		Vfs::File_handle *_key_handle  { nullptr };
+		Constructible<Util::Io_job> _key_io_job { };
+
+		struct Key_io_job_buffer : Util::Io_job::Buffer
+		{
+			char buffer[Aes_256_key_wrap::CIPHERTEXT_SIZE] __attribute__((aligned(sizeof(uint64_t)))) { };
+
+			Key_io_job_buffer()
+			{
+				Buffer::base = buffer;
+				Buffer::size = sizeof (buffer);
+			}
+
+			uint64_t const *u64_ptr() const { return (uint64_t const *)buffer; }
+			uint64_t *u64_ptr() { return (uint64_t *)buffer; }
+		};
+
+		struct Passphrase_hash_buffer : Util::Io_job::Buffer
+		{
+			char buffer[PASSPHRASE_HASH_SIZE] __attribute__((aligned(sizeof(uint64_t)))) { };
+
+			Passphrase_hash_buffer()
+			{
+				Buffer::base = buffer;
+				Buffer::size = sizeof (buffer);
+			}
+
+			uint64_t const *u64_ptr() const { return (uint64_t const *)buffer; }
+			uint64_t *u64_ptr() { return (uint64_t *)buffer; }
+		};
+
+		Key_io_job_buffer      _key_io_job_buffer      { };
+		Passphrase_hash_buffer _passphrase_hash_buffer { };
+
+		bool _check_key_file(Path const &path)
+		{
+			Path file_path = path;
+			file_path.append_element(key_file_name.string());
+
+			Vfs::File_system::Stat out_stat { };
+			Stat_result const stat_res =
+				_vfs_env.fs().stat(file_path.string(), out_stat);
+
+			if (stat_res == Stat_result::OK) {
+
+				_state = State::INITIALIZED;
+				return true;
+			}
+			_state = State::UNINITIALIZED;
+			return false;
+		}
+
+		bool _open_private_key_file_and_queue_read()
+		{
+			_private_key_handle = new (_vfs_env.alloc())
+				Vfs::File_handle(_vfs_env.file_handles(),
+				                 _vfs_env.fs(),
+				                 _vfs_env.alloc(),
+				                 { .path = "/dev/jitterentropy", .writeable = false });
+
+			_private_key_io_job.construct(*_private_key_handle, Util::Io_job::Operation::READ,
+			                      _private_key_io_job_buffer, 0,
+			                      Util::Io_job::Partial_result::ALLOW);
+
+			if (_private_key_io_job->execute() && _private_key_io_job->completed()) {
+				destroy(_vfs_env.alloc(), _private_key_handle);
+				_private_key_handle = nullptr;
+				_private_key_io_job_buffer.size = _private_key_io_job->current_offset();
+				_private_key_io_job.destruct();
+				return true;
+			}
+			return true;
+		}
+
+		bool _open_jitterentropy_file_and_queue_read()
+		{
+			_jitterentropy_handle = new (_vfs_env.alloc())
+				Vfs::File_handle(_vfs_env.file_handles(),
+				                 _vfs_env.fs(),
+				                 _vfs_env.alloc(),
+				                 { .path = "/dev/jitterentropy", .writeable = false });
+
+			_jitterentropy_io_job.construct(*_jitterentropy_handle, Util::Io_job::Operation::READ,
+			                      _jitterentropy_io_job_buffer, 0,
+			                      Util::Io_job::Partial_result::ALLOW);
+
+			if (_jitterentropy_io_job->execute() && _jitterentropy_io_job->completed()) {
+				destroy(_vfs_env.alloc(), _jitterentropy_handle);
+				_jitterentropy_handle = nullptr;
+				_jitterentropy_io_job_buffer.size = _jitterentropy_io_job->current_offset();
+				_jitterentropy_io_job.destruct();
+				return true;
+			}
+			return true;
+		}
+
+		bool _open_key_file_and_queue_read(Path const &path)
+		{
+			Path file_path = path;
+			file_path.append_element(key_file_name.string());
+
+			_key_handle = new (_vfs_env.alloc())
+				Vfs::File_handle(_vfs_env.file_handles(),
+				                 _vfs_env.fs(),
+				                 _vfs_env.alloc(),
+				                 { .path = file_path.string(), .writeable = false });
+
+			_key_io_job.construct(*_key_handle, Util::Io_job::Operation::READ,
+			                      _key_io_job_buffer, 0,
+			                      Util::Io_job::Partial_result::ALLOW);
+			if (_key_io_job->execute() && _key_io_job->completed()) {
+				_state = State::INITIALIZED;
+				destroy(_vfs_env.alloc(), _key_handle);
+				_key_handle = nullptr;
+				return true;
+			}
+			return true;
+		}
+
+		bool _read_private_key_file_finished()
+		{
+			if (!_private_key_io_job.constructed()) {
+				return true;
+			}
+
+			/* XXX trigger sync */
+
+			bool const progress  = _private_key_io_job->execute();
+			bool const completed = _private_key_io_job->completed();
+			if (completed) {
+				_close_handle(&_private_key_handle);
+				_private_key_io_job_buffer.size = _private_key_io_job->current_offset();
+				_private_key_io_job.destruct();
+			}
+
+			return progress && completed;
+		}
+
+		bool _read_jitterentropy_file_finished()
+		{
+			if (!_jitterentropy_io_job.constructed()) {
+				return true;
+			}
+
+			/* XXX trigger sync */
+
+			bool const progress  = _jitterentropy_io_job->execute();
+			bool const completed = _jitterentropy_io_job->completed();
+			if (completed) {
+				_close_handle(&_jitterentropy_handle);
+				_jitterentropy_io_job_buffer.size = _jitterentropy_io_job->current_offset();
+				_jitterentropy_io_job.destruct();
+			}
+
+			return progress && completed;
+		}
+
+		bool _read_key_file_finished()
+		{
+			if (!_key_io_job.constructed()) {
+				return true;
+			}
+
+			/* XXX trigger sync */
+
+			bool const progress  = _key_io_job->execute();
+			bool const completed = _key_io_job->completed();
+			if (completed) {
+				_state = State::INITIALIZED;
+				_close_handle(&_key_handle);
+				_key_io_job_buffer.size = _key_io_job->current_offset();
+				_key_io_job.destruct();
+			}
+
+			return progress && completed;
+		}
+
+		bool _open_key_file_and_write(Path const &path)
+		{
+			Path file_path = path;
+			file_path.append_element(key_file_name.string());
+
+			_key_handle = new (_vfs_env.alloc())
+				Vfs::File_handle(_vfs_env.file_handles(),
+				                 _vfs_env.fs(),
+				                 _vfs_env.alloc(),
+				                 { .path = file_path.string(), .writeable = true });
+
+			_key_io_job.construct(*_key_handle, Util::Io_job::Operation::WRITE,
+			                      _key_io_job_buffer, 0);
+			if (_key_io_job->execute() && _key_io_job->completed()) {
+				_start_sync_at_key_io_job();
+			}
+			return true;
+		}
+
+
+		/* hash */
+
+		Vfs::File_handle *_hash_handle { nullptr };
+
+		Constructible<Util::Io_job> _hash_io_job { };
+
+		struct Hash_io_job_buffer : Util::Io_job::Buffer
+		{
+			char buffer[64] { };
+
+			Hash_io_job_buffer()
+			{
+				Buffer::base = buffer;
+				Buffer::size = sizeof (buffer);
+			}
+		};
+
+		Hash_io_job_buffer _hash_io_job_buffer { };
+
+		bool _open_hash_file_and_queue_read(Path const &path)
+		{
+			Path file_path = path;
+			file_path.append_element(hash_file_name.string());
+
+			_hash_handle = new (_vfs_env.alloc())
+				Vfs::File_handle(_vfs_env.file_handles(),
+				                 _vfs_env.fs(),
+				                 _vfs_env.alloc(),
+				                 { .path = file_path.string(), .writeable = false });
+
+			_hash_io_job.construct(*_hash_handle, Util::Io_job::Operation::READ,
+			                       _hash_io_job_buffer, 0,
+			                       Util::Io_job::Partial_result::ALLOW);
+			if (_hash_io_job->execute() && _hash_io_job->completed()) {
+				destroy(_vfs_env.alloc(), _hash_handle);
+				_hash_handle = nullptr;
+				_hash_io_job.destruct();
+				return true;
+			}
+			return true;
+		}
+
+		bool _read_hash_file_finished()
+		{
+			if (!_hash_io_job.constructed()) {
+				return true;
+			}
+			bool const progress  = _hash_io_job->execute();
+			bool const completed = _hash_io_job->completed();
+			if (completed) {
+				_close_handle(&_hash_handle);
+				_hash_io_job.destruct();
+			}
+
+			return progress && completed;
+		}
+
+		void _start_sync_at_hash_io_job()
+		{
+			_hash_io_job.construct(*_hash_handle, Util::Io_job::Operation::SYNC,
+			                       _hash_io_job_buffer, 0);
+		}
+
+		void _start_sync_at_key_io_job()
+		{
+			_key_io_job.construct(*_key_handle, Util::Io_job::Operation::SYNC,
+			                      _key_io_job_buffer, 0);
+		}
+
+		bool _open_hash_file_and_write(Path const &path)
+		{
+			Path file_path = path;
+			file_path.append_element(hash_file_name.string());
+
+			_hash_handle = new (_vfs_env.alloc())
+				Vfs::File_handle(_vfs_env.file_handles(),
+				                 _vfs_env.fs(),
+				                 _vfs_env.alloc(),
+				                 { .path = file_path.string(), .writeable = true });
+
+			_hash_io_job.construct(*_hash_handle, Util::Io_job::Operation::WRITE,
+			                      _hash_io_job_buffer, 0);
+
+			if (_hash_io_job->execute() && _hash_io_job->completed()) {
+				_start_sync_at_hash_io_job();
+			}
+			return true;
+		}
+
+		bool _write_op_on_hash_file_is_in_final_sync_step()
+		{
+			if (_hash_io_job->op() == Util::Io_job::Operation::SYNC) {
+				return true;
+			}
+			bool const progress  = _hash_io_job->execute();
+			bool const completed = _hash_io_job->completed();
+			if (completed) {
+				_start_sync_at_hash_io_job();
+			}
+			return progress && completed;
+		}
+
+		bool _final_sync_of_write_op_on_hash_file_finished()
+		{
+			if (!_hash_io_job.constructed()) {
+				return true;
+			}
+			bool const progress  = _hash_io_job->execute();
+			bool const completed = _hash_io_job->completed();
+			if (completed) {
+				_close_handle(&_hash_handle);
+				_hash_io_job.destruct();
+			}
+			return progress && completed;
+		}
+
+		bool _write_op_on_key_file_is_in_final_sync_step()
+		{
+			if (_key_io_job->op() == Util::Io_job::Operation::SYNC) {
+				return true;
+			}
+			bool const progress  = _key_io_job->execute();
+			bool const completed = _key_io_job->completed();
+			if (completed) {
+				_start_sync_at_key_io_job();
+			}
+			return progress && completed;
+		}
+
+		bool _final_sync_of_write_op_on_key_file_finished()
+		{
+			if (!_key_io_job.constructed()) {
+				return true;
+			}
+			bool const progress  = _key_io_job->execute();
+			bool const completed = _key_io_job->completed();
+			if (completed) {
+				_state = State::INITIALIZED;
+				_close_handle(&_key_handle);
+				_key_io_job.destruct();
+			}
+			return progress && completed;
+		}
+
+		Path const _base_path;
+
+	public:
+
+		Trust_anchor(Vfs::Env &vfs_env, Path const &path)
+		: _vfs_env(vfs_env), _base_path(path) { }
+
+		void resume_after_update()
+		{
+			if (_check_key_file(_base_path)) {
+
+				if (_open_key_file_and_queue_read(_base_path)) {
+
+					while (!_read_key_file_finished()) {
+						_vfs_env.io().commit_and_wait();
+					}
+				}
+			}
+			else {
+				if (VERBOSE) {
+					log("No key file found, TA not initialized");
+				}
+			}
+		}
+
+		bool initialized() const
+		{
+			return _state == State:: INITIALIZED;
+		}
+
+		bool execute()
+		{
+			bool result = false;
+
+			while (_execute_one_step() == true)
+				result = true;
+
+			return result;
+		}
+
+		bool queue_initialize(Const_byte_range_ptr const &src)
+		{
+			if (_job != Job::NONE) {
+				return false;
+			}
+
+			if (_state != State::UNINITIALIZED) {
+				return false;
+			}
+			SHA256((unsigned char const *)src.start, src.num_bytes,
+			       (unsigned char *)_passphrase_hash_buffer.base);
+
+			_passphrase_hash_buffer.size = SHA256_DIGEST_LENGTH;
+
+			_job       = Job::INIT;
+			_job_state = Job_state::INIT_READ_JITTERENTROPY_PENDING;
+			return true;
+		}
+
+		Complete_request complete_queue_initialize()
+		{
+			if (_job != Job::INIT || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			_lock_state = Lock_state::UNLOCKED;
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+
+		bool queue_unlock(Const_byte_range_ptr const &src)
+		{
+			if (_job != Job::NONE) {
+				return false;
+			}
+
+			if (_state != State::INITIALIZED) {
+				return false;
+			}
+
+			if (_lock_state == Lock_state::UNLOCKED) {
+				_job         = Job::UNLOCK;
+				_job_state   = Job_state::COMPLETE;
+				_job_success = true;
+				return true;
+			}
+
+			SHA256((unsigned char const *)src.start, src.num_bytes,
+			       (unsigned char *)_passphrase_hash_buffer.base);
+
+			_passphrase_hash_buffer.size = SHA256_DIGEST_LENGTH;
+
+			_job       = Job::UNLOCK;
+			_job_state = Job_state::PENDING;
+			return true;
+		}
+
+		Complete_request complete_queue_unlock()
+		{
+			if (_job != Job::UNLOCK || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			_lock_state = Lock_state::UNLOCKED;
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+
+		bool queue_read_last_hash()
+		{
+			if (_job != Job::NONE) {
+				return false;
+			}
+
+			if (_lock_state != Lock_state::UNLOCKED) {
+				return false;
+			}
+
+			_job       = Job::READ_HASH;
+			_job_state = Job_state::PENDING;
+			return true;
+		}
+
+		Complete_request complete_read_last_hash(Byte_range_ptr const &dst)
+		{
+			if (_job != Job::READ_HASH || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			if (dst.num_bytes < _last_hash.length) {
+				warning("truncate hash");
+			}
+
+			memcpy(dst.start, _last_hash.value, dst.num_bytes);
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+
+		bool queue_update_last_hash(Const_byte_range_ptr const &src)
+		{
+			if (_job != Job::NONE) {
+				return false;
+			}
+
+			if (_lock_state != Lock_state::UNLOCKED) {
+				return false;
+			}
+
+			if (src.num_bytes != _last_hash.length) {
+				return false;
+			}
+
+			size_t const len = min(src.num_bytes, _hash_io_job_buffer.size);
+
+			_hash_io_job_buffer.size = len;
+
+			memcpy(_hash_io_job_buffer.buffer, src.start, len);
+
+			memcpy(_last_hash.value, src.start, len);
+
+			_job       = Job::UPDATE_HASH;
+			_job_state = Job_state::PENDING;
+			return true;
+		}
+
+		Complete_request complete_update_last_hash()
+		{
+			if (_job != Job::UPDATE_HASH || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+
+		bool queue_encrypt_key(Const_byte_range_ptr const &src)
+		{
+			if (_job != Job::NONE) {
+				return false;
+			}
+
+			if (_lock_state != Lock_state::UNLOCKED) {
+				return false;
+			}
+
+			if (src.num_bytes != _encrypt_key.length) {
+				error(__func__, ": key length mismatch, expected: ",
+				      _encrypt_key.length, " got: ", src.num_bytes);
+				return false;
+			}
+
+			memcpy(_encrypt_key.value, src.start, src.num_bytes);
+
+			_job       = Job::ENCRYPT;
+			_job_state = Job_state::PENDING;
+			return true;
+		}
+
+		Complete_request complete_encrypt_key(Byte_range_ptr const &dst)
+		{
+			if (_job != Job::ENCRYPT || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			if (dst.num_bytes != _encrypt_key.length) {
+				error(__func__, ": key length mismatch, expected: ",
+				      _encrypt_key.length, " got: ", dst.num_bytes);
+				return { true, false };
+			}
+
+			memcpy(dst.start, _encrypt_key.value, _encrypt_key.length);
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+
+		bool queue_decrypt_key(Const_byte_range_ptr const &src)
+		{
+			if (_job != Job::NONE) {
+				return false;
+			}
+
+			if (_lock_state != Lock_state::UNLOCKED) {
+				return false;
+			}
+
+			if (src.num_bytes != _decrypt_key.length) {
+				error(__func__, ": key length mismatch, expected: ",
+				      _decrypt_key.length, " got: ", src.num_bytes);
+				return false;
+			}
+
+			memcpy(_decrypt_key.value, src.start, src.num_bytes);
+
+			_job       = Job::DECRYPT;
+			_job_state = Job_state::PENDING;
+			return true;
+		}
+
+		Complete_request complete_decrypt_key(Byte_range_ptr const &dst)
+		{
+			if (_job != Job::DECRYPT || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			if (dst.num_bytes != _decrypt_key.length) {
+				error(__func__, ": key length mismatch, expected: ",
+				      _decrypt_key.length, " got: ", dst.num_bytes);
+				return { true, false };
+			}
+
+			memcpy(dst.start, _decrypt_key.value, _decrypt_key.length);
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+
+		bool queue_generate_key()
+		{
+			if (_job_state != Job_state::NONE) {
+				return false;
+			}
+
+			_job       = Job::GENERATE;
+			_job_state = Job_state::PENDING;
+			return true;
+		}
+
+		Complete_request complete_generate_key(Byte_range_ptr const &dst)
+		{
+			if (_job != Job::GENERATE || _job_state != Job_state::COMPLETE) {
+				return { false, false };
+			}
+
+			size_t len = dst.num_bytes;
+
+			if (len < _generated_key.length) {
+				warning("truncate generated key");
+			} else {
+				len = min(len, _generated_key.length);
+			}
+
+			memcpy(dst.start, _generated_key.value, len);
+			bzero(_generated_key.value, sizeof(_generated_key.value));
+
+			_job       = Job::NONE;
+			_job_state = Job_state::NONE;
+			return { true, _job_success };
+		}
+};
+
+
+class Vfs_tresor_trust_anchor::Hashsum_file_system : public Single_file_system
+{
+	private:
+
+		Trust_anchor &_trust_anchor;
+
+		struct File_channel : Vfs::File_channel
+		{
+			Allocator    &_alloc;
+			Trust_anchor &_trust_anchor;
+
+			enum class State { NONE, PENDING_WRITE_ACK, PENDING_READ };
+			State _state { State::NONE };
+
+			File_channel(Allocator &alloc, Trust_anchor &ta)
+			:
+				Vfs::File_channel({ .writeable = true }),
+				_alloc(alloc), _trust_anchor(ta)
+			{ }
+
+			Read_result read(At, Byte_range_ptr const &src) override
+			{
+				_trust_anchor.execute();
+
+				if (_state == State::NONE) {
+					try {
+						bool const ok = _trust_anchor.queue_read_last_hash();
+						if (!ok)
+							return Read_error::DENIED;
+
+						_state = State::PENDING_READ;
+					} catch (...) {
+						return Read_error::DENIED;
+					}
+
+					_trust_anchor.execute();
+					return Read_error::RETRY;
+				}
+
+				if (_state == State::PENDING_READ) {
+					try {
+						Trust_anchor::Complete_request const cr =
+							_trust_anchor.complete_read_last_hash(src);
+						if (!cr.valid) {
+							_trust_anchor.execute();
+							return Read_error::RETRY;
+						}
+
+						_state = State::NONE;
+						if (cr.success)
+							return src.num_bytes;
+					} catch (...) { }
+					return Read_error::DENIED;
+				}
+
+				if (_state == State::PENDING_WRITE_ACK) {
+					try {
+						Trust_anchor::Complete_request const cr =
+							_trust_anchor.complete_update_last_hash();
+						if (!cr.valid) {
+							_trust_anchor.execute();
+							return Read_error::RETRY;
+						}
+
+						_state = State::NONE;
+						if (cr.success)
+							return src.num_bytes;
+					} catch (...) { }
+					return Read_error::DENIED;
+				}
+
+				return Read_error::DENIED;
+			}
+
+			Write_result write(At, Const_byte_range_ptr const &src) override
+			{
+				_trust_anchor.execute();
+
+				if (_state != State::NONE)
+					return Write_error::RETRY;
+
+				try {
+					bool const ok = _trust_anchor.queue_update_last_hash(src);
+					if (!ok)
+						return Write_error::RETRY;
+					_state = State::PENDING_WRITE_ACK;
+				} catch (...) {
+					return Write_error::DENIED;
+				}
+
+				_trust_anchor.execute();
+				return src.num_bytes;
+			}
+
+			Resize_result resize(file_size) override { return Resize_result::OK; }
+
+			bool read_ready()  const override { return true; }
+			bool write_ready() const override { return true; }
+
+			void destruct() override { destroy(_alloc, this); }
+		};
+
+	public:
+
+		Hashsum_file_system(Parent_fs &parent_fs, Trust_anchor &ta)
+		:
+			Single_file_system(parent_fs, {
+				.ident = "hash",
+				.name  = "hash",
+				.rwx   = File::RW_TRANSACTIONAL
+			}),
+			_trust_anchor(ta)
+		{ }
+
+		Open_result open(char const *path, Open_attr, Allocator &alloc) override
+		{
+			if (!_single_file(path))
+				return Open_error::DENIED;
+
+			try { return *new (alloc) File_channel(alloc, _trust_anchor); }
+			catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+			catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+		}
+};
+
+
+class Vfs_tresor_trust_anchor::Generate_key_file_system : public Single_file_system
+{
+	private:
+
+		Trust_anchor &_trust_anchor;
+
+		struct File_channel : Vfs::File_channel
+		{
+			Allocator    &_alloc;
+			Trust_anchor &_trust_anchor;
+
+			enum class State { NONE, PENDING };
+			State _state { State::NONE, };
+
+			File_channel(Allocator &alloc, Trust_anchor &ta)
+			:
+				Vfs::File_channel({ .writeable = true }),
+				_alloc(alloc), _trust_anchor(ta)
+			{ }
+
+			Read_result read(At, Byte_range_ptr const &dst) override
+			{
+				if (_state == State::NONE) {
+
+					if (!_trust_anchor.queue_generate_key())
+						return Read_error::RETRY;
+
+					_state = State::PENDING;
+				}
+
+				(void)_trust_anchor.execute();
+
+				Trust_anchor::Complete_request const cr =
+					_trust_anchor.complete_generate_key(dst);
+				if (!cr.valid)
+					return Read_error::RETRY;
+
+				_state = State::NONE;
+				if (cr.success)
+					return dst.num_bytes;
+				return Read_error::DENIED;
+			}
+
+			Resize_result resize(file_size) override { return Resize_result::OK; }
+
+			bool read_ready()  const override { return true; }
+			bool write_ready() const override { return false; }
+
+			void destruct() override { destroy(_alloc, this); }
+		};
+
+	public:
+
+		Generate_key_file_system(Parent_fs &parent_fs, Trust_anchor &ta)
+		:
+			Single_file_system(parent_fs, {
+				.ident = "generate_key",
+				.name  = "generate_key",
+				.rwx   = File::RW_TRANSACTIONAL
+			}),
+			_trust_anchor(ta)
+		{ }
+
+		Open_result open(char const *path, Open_attr, Allocator &alloc) override
+		{
+			if (!_single_file(path))
+				return Open_error::DENIED;
+
+			try { return *new (alloc) File_channel(alloc, _trust_anchor); }
+			catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+			catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+		}
+};
+
+
+class Vfs_tresor_trust_anchor::Encrypt_file_system : public Single_file_system
+{
+	private:
+
+		Trust_anchor &_trust_anchor;
+
+		struct File_channel : Vfs::File_channel
+		{
+			Allocator    &_alloc;
+			Trust_anchor &_trust_anchor;
+
+			enum State { NONE, PENDING };
+			State _state = State::NONE;
+
+			File_channel(Allocator &alloc, Trust_anchor &ta)
+			:
+				Vfs::File_channel({ .writeable = true }),
+				_alloc(alloc), _trust_anchor(ta)
+			{ }
+
+			Read_result read(At, Byte_range_ptr const &dst) override
+			{
+				if (_state != State::PENDING)
+					return Read_error::DENIED;
+
+				_trust_anchor.execute();
+
+				try {
+					Trust_anchor::Complete_request const cr =
+						_trust_anchor.complete_encrypt_key(dst);
+					if (!cr.valid)
+						return Read_error::RETRY;
+
+					_state = State::NONE;
+
+					if (cr.success)
+						return dst.num_bytes;
+				} catch (...) { }
+				return Read_error::DENIED;
+			}
+
+			Write_result write(At, Const_byte_range_ptr const &src) override
+			{
+				if (_state != State::NONE)
+					return Write_error::RETRY;
+
+				try {
+					bool const ok = _trust_anchor.queue_encrypt_key(src);
+					if (!ok)
+						return Write_error::RETRY;
+					_state = State::PENDING;
+				} catch (...) {
+					return Write_error::DENIED;
+				}
+
+				_trust_anchor.execute();
+				return src.num_bytes;
+			}
+
+			Resize_result resize(file_size) override { return Resize_result::OK; }
+
+			bool read_ready()  const override { return true; }
+			bool write_ready() const override { return true; }
+
+			void destruct() override { destroy(_alloc, this); }
+		};
+
+	public:
+
+		Encrypt_file_system(Parent_fs &parent_fs, Trust_anchor &ta)
+		:
+			Single_file_system(parent_fs, {
+				.ident = "encrypt",
+				.name  = "encrypt",
+				.rwx   = File::RW_TRANSACTIONAL
+			}),
+			_trust_anchor(ta)
+		{ }
+
+		Open_result open(char const *path, Open_attr, Allocator &alloc) override
+		{
+			if (!_single_file(path))
+				return Open_error::DENIED;
+
+			try { return *new (alloc) File_channel(alloc, _trust_anchor); }
+			catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+			catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+		}
+};
+
+
+class Vfs_tresor_trust_anchor::Decrypt_file_system : public Single_file_system
+{
+	private:
+
+		Trust_anchor &_trust_anchor;
+
+		struct File_channel : Vfs::File_channel
+		{
+			Allocator    &_alloc;
+			Trust_anchor &_trust_anchor;
+
+			enum State { NONE, PENDING };
+			State _state = State::NONE;
+
+			File_channel(Allocator &alloc, Trust_anchor &ta)
+			:
+				Vfs::File_channel({ .writeable = true }),
+				_alloc(alloc), _trust_anchor(ta), _state(State::NONE)
+			{ }
+
+			Read_result read(At, Byte_range_ptr const &dst) override
+			{
+				if (_state != State::PENDING)
+					return Read_error::DENIED;
+
+				_trust_anchor.execute();
+
+				try {
+					Trust_anchor::Complete_request const cr =
+						_trust_anchor.complete_decrypt_key(dst);
+					if (!cr.valid)
+						return Read_error::RETRY;
+
+					_state = State::NONE;
+					if (cr.success)
+						return dst.num_bytes;
+				} catch (...) { }
+				return Read_error::DENIED;
+			}
+
+			Write_result write(At, Const_byte_range_ptr const &src) override
+			{
+				if (_state != State::NONE)
+					return Write_error::RETRY;
+
+				try {
+					bool const ok = _trust_anchor.queue_decrypt_key(src);
+					if (!ok)
+						return Write_error::RETRY;
+					_state = State::PENDING;
+				} catch (...) {
+					return Write_error::DENIED;
+				}
+
+				_trust_anchor.execute();
+				return src.num_bytes;
+			}
+
+			Resize_result resize(file_size) override { return Resize_result::OK; }
+
+			bool read_ready()  const override { return true; }
+			bool write_ready() const override { return true; }
+
+			void destruct() override { destroy(_alloc, this); }
+		};
+
+	public:
+
+		Decrypt_file_system(Parent_fs &parent_fs, Trust_anchor &ta)
+		:
+			Single_file_system(parent_fs, {
+				.ident = "decrypt",
+				.name  = "decrypt",
+				.rwx   = File::RW_TRANSACTIONAL
+			}),
+			_trust_anchor(ta)
+		{ }
+
+		Open_result open(char const *path, Open_attr, Allocator &alloc) override
+		{
+			if (!_single_file(path))
+				return Open_error::DENIED;
+
+			try {
+				return *new (alloc) File_channel(alloc, _trust_anchor);
+			}
+			catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+			catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+		}
+};
+
+
+class Vfs_tresor_trust_anchor::Initialize_file_system : public Single_file_system
+{
+	private:
+
+		Trust_anchor &_trust_anchor;
+
+		struct File_channel : Vfs::File_channel
+		{
+			Allocator    &_alloc;
+			Trust_anchor &_trust_anchor;
+
+			enum class State { NONE, PENDING };
+			State _state { State::NONE };
+
+			bool _init_pending { false };
+
+			File_channel(Allocator &alloc, Trust_anchor &ta)
+			:
+				Vfs::File_channel({ .writeable = true }),
+				_alloc(alloc), _trust_anchor(ta)
+			{ }
+
+			Read_result read(At, Byte_range_ptr const &buf) override
+			{
+				if (_state != State::PENDING)
+					return Read_error::DENIED;
+
+				(void)_trust_anchor.execute();
+
+				Trust_anchor::Complete_request const cr =
+					_init_pending ? _trust_anchor.complete_queue_unlock()
+					              : _trust_anchor.complete_queue_initialize();
+				if (!cr.valid)
+					return Read_error::RETRY;
+
+				_state        = State::NONE;
+				_init_pending = false;
+
+				if (cr.success) {
+
+					char const *str { "ok" };
+					if (buf.num_bytes < 3) {
+						error("read buffer too small");
+						return Read_error::DENIED;
+					}
+					memcpy(buf.start, str, 3);
+					return 3;
+
+				} else {
+
+					char const *str { "failed" };
+					if (buf.num_bytes < 7) {
+						error("read buffer too small");
+						return Read_error::DENIED;
+					}
+					memcpy(buf.start, str, 7);
+					return 7;
+				}
+			}
+
+			Write_result write(At, Const_byte_range_ptr const &src) override
+			{
+				if (_state != State::NONE)
+					return Write_error::RETRY;
+
+				_init_pending = _trust_anchor.initialized();
+
+				bool const res = _init_pending ? _trust_anchor.queue_unlock(src)
+				                               : _trust_anchor.queue_initialize(src);
+
+				if (!res)
+					return Write_error::DENIED;
+
+				_state = State::PENDING;
+
+				return src.num_bytes;
+			}
+
+			Resize_result resize(file_size) override { return Resize_result::OK; }
+
+			bool read_ready()  const override { return true; }
+			bool write_ready() const override { return true; }
+
+			void destruct() override { destroy(_alloc, this); }
+		};
+
+	public:
+
+		Initialize_file_system(Parent_fs &parent_fs, Trust_anchor &ta)
+		:
+			Single_file_system(parent_fs, {
+				.ident = "initialize",
+				.name  = "initialize",
+				.rwx   = File::RW_TRANSACTIONAL
+			}),
+			_trust_anchor(ta)
+		{ }
+
+		Open_result open(char const *path, Open_attr, Allocator &alloc) override
+		{
+			if (!_single_file(path))
+				return Open_error::DENIED;
+
+			try {
+				return *new (alloc) File_channel(alloc, _trust_anchor);
+			}
+			catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+			catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+		}
+};
+
+
+struct Vfs_tresor_trust_anchor::File_system : Dir_file_system, Vfs::File_system::Factory
+{
+	Trust_anchor _trust_anchor;
+
+	Decrypt_file_system      _decrypt_fs { *this, _trust_anchor };
+	Encrypt_file_system      _encrypt_fs { *this, _trust_anchor };
+	Generate_key_file_system _gen_key_fs { *this, _trust_anchor };
+	Hashsum_file_system      _hash_fs    { *this, _trust_anchor };
+	Initialize_file_system   _init_fs    { *this, _trust_anchor };
+
+	using Storage_path = String<256>;
+	static Storage_path _storage_path(Node const &node)
+	{
+		if (!node.has_attribute("storage_dir")) {
+			error("mandatory 'storage_dir' attribute missing");
+			struct Missing_storage_dir_attribute { };
+			throw Missing_storage_dir_attribute();
+		}
+		return node.attribute_value("storage_dir", Storage_path());
+	}
+
+	Instance::Attempt create(Vfs::Env &, Parent_fs &, Node const &node) override
+	{
+		if (_decrypt_fs.matches(node)) return { *this, { _decrypt_fs } };
+		if (_encrypt_fs.matches(node)) return { *this, { _encrypt_fs } };
+		if (_gen_key_fs.matches(node)) return { *this, { _gen_key_fs } };
+		if (_hash_fs   .matches(node)) return { *this, { _hash_fs    } };
+		if (_init_fs   .matches(node)) return { *this, { _init_fs    } };
+
+		return Error::DENIED;
+	}
+
+	void _free(Instance &) override { };
+
+	using Config = String<128>;
+
+	static Config _config(Node const &node)
+	{
+		char buf[Config::capacity()] { };
+
+		Generator::generate({ buf, sizeof(buf) }, "dir", [&] (Generator &g) {
+
+			g.attribute("name", node.attribute_value("name", String<32>("")));
+
+			g.node("decrypt");
+			g.node("encrypt");
+			g.node("generate_key");
+			g.node("hash");
+			g.node("initialize");
+
+		}).with_error([] (Buffer_error) {
+			warning("VFS-tresor_trust_anchor config exceeds maximum buffer size");
+		});
+
+		return Config(Cstring(buf));
+	}
+
+	File_system(Vfs::Env &vfs_env, Parent_fs &parent_fs, Node const &node)
+	:
+		Dir_file_system(vfs_env, parent_fs,
+		                node.attribute_value("name", Dir_file_system::Name()),
+		                Ident::from_node(node)),
+		_trust_anchor(vfs_env, _storage_path(node).string())
+	{ }
+
+	~File_system() { Dir_file_system::update(Node(), *this); }
+
+	Progress update(Node const &config, Vfs::File_system::Factory &) override
+	{
+		return _config(config).with_span([&] (Span const &s) {
+			return Dir_file_system::update(Node(s), *this); });
+	}
+
+	void resume_after_update() override
+	{
+		_trust_anchor.resume_after_update();
+	}
+
+	void destruct() override { destroy(_env.alloc(), this); }
+};
+
+
+/**************************
+ ** VFS plugin interface **
+ **************************/
+
+extern "C" Genode::Vfs::File_system::Factory *vfs_file_system_factory(void)
+{
+	using namespace Genode;
+
+	struct Factory : Vfs::File_system::Factory
+	{
+		using Fs = Vfs_tresor_trust_anchor::File_system;
+
+		Instance::Attempt create(Vfs::Env &env, Vfs::Parent_fs &parent_fs,
+		                         Node const &node) override
+		{
+			try {
+				return { *this, { *new (env.alloc()) Fs(env, parent_fs, node) } };
+
+			} catch (...) { error("could not create 'tresor_trust_anchor'"); }
+			return Error::DENIED;
+		}
+
+		void _free(Instance &instance) override { instance.fs.destruct(); };
+	};
+
+	static Factory factory;
+	return &factory;
+}

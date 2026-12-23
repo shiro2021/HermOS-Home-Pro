@@ -1,0 +1,1443 @@
+/*
+ * \brief  OSS to Record and Play session translator plugin
+ * \author Josef Soentgen
+ * \date   2024-02-20
+ */
+
+/*
+ * Copyright (C) 2024 Genode Labs GmbH
+ *
+ * This file is part of the Genode OS framework, which is distributed
+ * under the terms of the GNU Affero General Public License version 3.
+ */
+
+/* Genode includes */
+#include <base/registry.h>
+#include <base/signal.h>
+#include <os/vfs.h>
+#include <play_session/connection.h>
+#include <record_session/connection.h>
+#include <timer_session/connection.h>
+#include <vfs/dir_file_system.h>
+#include <vfs/readonly_value_file_system.h>
+#include <vfs/single_file_system.h>
+#include <vfs/value_file_system.h>
+
+static constexpr bool VERBOSE = false;
+
+namespace Vfs_oss {
+
+	using namespace Genode;
+	using namespace Genode::Vfs;
+
+	using Name = String<32>;
+
+	struct Audio;
+	struct Data_file_system;
+	struct File_system;
+}
+
+
+struct Vfs_oss::Audio : Noncopyable
+{
+	public:
+
+		struct Info
+		{
+			unsigned  plugin_version;
+			unsigned  channels;
+			unsigned  format;
+			unsigned  sample_rate;
+			unsigned  ifrag_total;
+			unsigned  ifrag_size;
+			unsigned  ifrag_avail;
+			unsigned  ifrag_bytes;
+			unsigned  ofrag_total;
+			unsigned  ofrag_size;
+			unsigned  ofrag_avail;
+			unsigned  ofrag_bytes;
+			long long optr_samples;
+			unsigned  optr_fifo_samples;
+			unsigned  play_underruns;
+
+			Readonly_value_file_system<unsigned>  &_channels_fs;
+			Readonly_value_file_system<unsigned>  &_format_fs;
+			Value_file_system<unsigned>           &_sample_rate_fs;
+			Value_file_system<unsigned>           &_ifrag_total_fs;
+			Value_file_system<unsigned>           &_ifrag_size_fs;
+			Readonly_value_file_system<unsigned>  &_ifrag_avail_fs;
+			Readonly_value_file_system<unsigned>  &_ifrag_bytes_fs;
+			Value_file_system<unsigned>           &_ofrag_total_fs;
+			Value_file_system<unsigned>           &_ofrag_size_fs;
+			Readonly_value_file_system<unsigned>  &_ofrag_avail_fs;
+			Readonly_value_file_system<unsigned>  &_ofrag_bytes_fs;
+			Readonly_value_file_system<long long> &_optr_samples_fs;
+			Readonly_value_file_system<unsigned>  &_optr_fifo_samples_fs;
+			Value_file_system<unsigned>           &_play_underruns_fs;
+
+			Info(Readonly_value_file_system<unsigned>  &channels_fs,
+			     Readonly_value_file_system<unsigned>  &format_fs,
+			     Value_file_system<unsigned>           &sample_rate_fs,
+			     Value_file_system<unsigned>           &ifrag_total_fs,
+			     Value_file_system<unsigned>           &ifrag_size_fs,
+			     Readonly_value_file_system<unsigned>  &ifrag_avail_fs,
+			     Readonly_value_file_system<unsigned>  &ifrag_bytes_fs,
+			     Value_file_system<unsigned>           &ofrag_total_fs,
+			     Value_file_system<unsigned>           &ofrag_size_fs,
+			     Readonly_value_file_system<unsigned>  &ofrag_avail_fs,
+			     Readonly_value_file_system<unsigned>  &ofrag_bytes_fs,
+			     Readonly_value_file_system<long long> &optr_samples_fs,
+			     Readonly_value_file_system<unsigned>  &optr_fifo_samples_fs,
+			     Value_file_system<unsigned>           &play_underruns_fs)
+			:
+				plugin_version        { 2 },
+				channels              { 0 },
+				format                { 0 },
+				sample_rate           { 0 },
+				ifrag_total           { 0 },
+				ifrag_size            { 0 },
+				ifrag_avail           { 0 },
+				ifrag_bytes           { 0 },
+				ofrag_total           { 0 },
+				ofrag_size            { 0 },
+				ofrag_avail           { 0 },
+				ofrag_bytes           { 0 },
+				optr_samples          { 0 },
+				optr_fifo_samples     { 0 },
+				play_underruns        { 0 },
+				_channels_fs          { channels_fs },
+				_format_fs            { format_fs },
+				_sample_rate_fs       { sample_rate_fs },
+				_ifrag_total_fs       { ifrag_total_fs },
+				_ifrag_size_fs        { ifrag_size_fs },
+				_ifrag_avail_fs       { ifrag_avail_fs },
+				_ifrag_bytes_fs       { ifrag_bytes_fs },
+				_ofrag_total_fs       { ofrag_total_fs },
+				_ofrag_size_fs        { ofrag_size_fs },
+				_ofrag_avail_fs       { ofrag_avail_fs },
+				_ofrag_bytes_fs       { ofrag_bytes_fs },
+				_optr_samples_fs      { optr_samples_fs },
+				_optr_fifo_samples_fs { optr_fifo_samples_fs },
+				_play_underruns_fs    { play_underruns_fs }
+			{ }
+
+			void update()
+			{
+				_channels_fs         .value(channels);
+				_format_fs           .value(format);
+				_sample_rate_fs      .value(sample_rate);
+				_ifrag_total_fs      .value(ifrag_total);
+				_ifrag_size_fs       .value(ifrag_size);
+				_ifrag_avail_fs      .value(ifrag_avail);
+				_ifrag_bytes_fs      .value(ifrag_bytes);
+				_ofrag_total_fs      .value(ofrag_total);
+				_ofrag_size_fs       .value(ofrag_size);
+				_ofrag_avail_fs      .value(ofrag_avail);
+				_ofrag_bytes_fs      .value(ofrag_bytes);
+				_optr_samples_fs     .value(optr_samples);
+				_optr_fifo_samples_fs.value(optr_fifo_samples);
+				_play_underruns_fs   .value(play_underruns);
+			}
+
+			void print(Output &out) const
+			{
+				char buf[512] { };
+
+				Generator::generate({ buf, sizeof(buf) }, "oss",
+					[&] (Generator &g) {
+						g.attribute("plugin_version",    plugin_version);
+						g.attribute("channels",          channels);
+						g.attribute("format",            format);
+						g.attribute("sample_rate",       sample_rate);
+						g.attribute("ifrag_total",       ifrag_total);
+						g.attribute("ifrag_size",        ifrag_size);
+						g.attribute("ifrag_avail",       ifrag_avail);
+						g.attribute("ifrag_bytes",       ifrag_bytes);
+						g.attribute("ofrag_total",       ofrag_total);
+						g.attribute("ofrag_size",        ofrag_size);
+						g.attribute("ofrag_avail",       ofrag_avail);
+						g.attribute("ofrag_bytes",       ofrag_bytes);
+						g.attribute("optr_samples",      optr_samples);
+						g.attribute("optr_fifo_samples", optr_fifo_samples);
+						g.attribute("play_underruns",    play_underruns);
+					}).with_error([&] (Buffer_error) {
+						warning("VFS-OSS info exceeds maximum buffer size");
+					});
+
+				Genode::print(out, Cstring(buf));
+			}
+		};
+
+		/*
+		 * Simple sample buffer used for storing play samples given
+		 * by the client in float and record samples in int16_t given
+		 * by the mixer.
+		 *
+		 * The used indicator variable is implicitly guarded by
+		 * the calling code checking read/write avail beforehand.
+		 */
+		template <typename T, unsigned SIZE_LOG2>
+		struct Sample_buffer_base
+		{
+			static constexpr unsigned SIZE = 1u << SIZE_LOG2,
+			                          MASK = SIZE - 1;
+			T _samples[SIZE] { };
+
+			unsigned _rpos = 0;
+			unsigned _wpos = 0;
+			unsigned _used = 0;
+
+			void reset()
+			{
+				_rpos = _wpos = _used = 0;
+			}
+
+			void insert(T value)
+			{
+				_used++;
+				_wpos = (_wpos + 1) & MASK;
+				_samples[_wpos] = value;
+			}
+
+			T remove()
+			{
+				_used--;
+				_rpos = (_rpos + 1) & MASK;
+				return _samples[_rpos];
+			}
+
+			bool read_samples_avail(unsigned const min) const {
+				return _used >= min; }
+
+			bool write_samples_avail(unsigned const min) const {
+				return SIZE - _used >= min; }
+
+			unsigned used() const { return _used; }
+
+			unsigned used_bytes() const { return _used * sizeof(T); }
+
+			size_t sample_size() const { return sizeof(T); }
+		};
+
+		struct Periodic_timer
+		{
+			Timer::Connection _timer;
+			bool              _started;
+
+			Periodic_timer(Genode::Env &env)
+			: _timer { env }, _started { false } { }
+
+			void sigh(Signal_context_capability cap) {
+				_timer.sigh(cap); }
+
+			void start(unsigned const duration_us)
+			{
+				_timer.trigger_periodic(duration_us);
+				_started = true;
+			}
+
+			void stop()
+			{
+				_timer.trigger_periodic(0);
+				_started = false;
+			}
+
+			bool started() const { return _started; }
+		};
+
+	private:
+
+		Vfs::Env &_vfs_env;
+
+		Info &_info;
+		Readonly_value_file_system<Info, 512> &_info_fs;
+
+		unsigned _frame_size { 0 };
+
+		static unsigned _format_size(unsigned fmt)
+		{
+			if (fmt == 0x00000010u) /* S16LE */
+				return 2u;
+
+			return 0u;
+		}
+
+		void _with_duration(size_t const bytes, auto const &fn)
+		{
+			unsigned const samples      = (unsigned)bytes / _frame_size;
+			float    const tmp_duration = float(1'000'000u)
+			                            / float(_info.sample_rate)
+			                            * float(samples);
+
+			fn(unsigned(tmp_duration), samples);
+		}
+
+		/************
+		 ** Output **
+		 ************/
+
+		struct Stereo_output
+		{
+			using Sample_buffer = Sample_buffer_base<float, 14>;
+
+			struct Channel { unsigned value; };
+
+			struct Num_samples { unsigned value; };
+
+			static constexpr unsigned    CHANNELS = 2u;
+			static constexpr float const SCALE    = 1.0f/32768;
+
+			Genode::Env &_env;
+
+			Constructible<Play::Connection> _session       [CHANNELS] { };
+			Sample_buffer                   _session_buffer[CHANNELS] { };
+			Periodic_timer                  _timer                    { _env };
+			Play::Time_window               _time_window              { };
+			bool                            _started                  { false };
+
+			/* runtime parameters */
+			Play::Duration _duration       { 0 };
+			Num_samples    _samples        { 0 };
+			unsigned       _underrun_limit { 0 };
+
+			void _for_each_sample(Sample_buffer     &buffer,
+			                      Num_samples const  samples,
+			                      auto        const &fn)
+			{
+				for (unsigned i = 0; i < samples.value; i++)
+					fn(buffer.remove());
+			}
+
+			void _for_each_session(auto const &fn)
+			{
+				for (auto &session : _session)
+					if (session.constructed())
+						fn(*session);
+			}
+
+			void _create_sessions(Genode::Env &env)
+			{
+				/* for now force stereo only */
+				if (CHANNELS != 2) {
+					struct Unsupported_channel_number : Exception { };
+					throw Unsupported_channel_number();
+				}
+
+				char const * const channel_map[CHANNELS] = { "left", "right" };
+
+				for (unsigned i = 0; i < CHANNELS; i++)
+					_session[i].construct(env, channel_map[i]);
+			}
+
+			void _destroy_sessions()
+			{
+				for (unsigned i = 0; i < CHANNELS; i++)
+					_session[i].destruct();
+			}
+
+			Stereo_output(Genode::Env &env) : _env { env } { }
+
+			void update_parameters(Play::Duration const duration,
+			                       Num_samples    const samples)
+			{
+				_duration = duration;
+				_samples  = samples;
+
+				_underrun_limit = 1'000'000u / _duration.us;
+			}
+
+			void schedule_and_enqueue()
+			{
+				bool first = true;
+
+				if (!_session[0].constructed())
+					_create_sessions(_env);
+
+				unsigned buffer_idx = 0;
+				_for_each_session([&] (Play::Connection &session) {
+					if (first) {
+						_time_window = session.schedule_and_enqueue(_time_window, _duration,
+							[&] (auto &submit) {
+								_for_each_sample(_session_buffer[buffer_idx], _samples,
+									[&] (float const v) { submit(v); }); });
+						first = false;
+					} else {
+						session.enqueue(_time_window,
+							[&] (auto &submit) {
+								_for_each_sample(_session_buffer[buffer_idx], _samples,
+									[&] (float const v) { submit(v); }); });
+					}
+
+					++buffer_idx;
+				});
+			}
+
+			void consume(Channel              const  channel,
+			             Const_byte_range_ptr const &src,
+			             Num_samples          const  src_samples)
+			{
+				int16_t const *data = reinterpret_cast<int16_t const*>(src.start);
+
+				for (unsigned i = 0; i < src_samples.value; i++) {
+					float const v = SCALE * float(data[i * CHANNELS + channel.value]);
+					_session_buffer[channel.value].insert(v);
+				}
+			}
+
+			void halt()
+			{
+				_timer.stop();
+
+				_for_each_session([&] (Play::Connection &session) {
+					session.stop();
+				});
+
+				_destroy_sessions();
+
+				for (auto &buffer : _session_buffer)
+					buffer.reset();
+
+				_time_window = Play::Time_window { };
+			}
+
+			void timer_sigh(Signal_context_capability cap) {
+				_timer.sigh(cap); }
+
+			void timer_start() {
+				_timer.start(_duration.us); }
+
+			bool timer_started() const {
+				return _timer.started(); }
+
+			void play_started(bool start) {
+				_started = start; }
+
+			bool play_started() const {
+				return _started; }
+
+			bool samples_avail(unsigned const samples) const {
+				return _session_buffer[0].read_samples_avail(samples); }
+
+			bool space_avail(unsigned const samples) const {
+				return _session_buffer[0].write_samples_avail(samples); }
+
+			unsigned samples_per_channel() const { return _samples.value; }
+
+			unsigned underrun_limit() const { return _underrun_limit; }
+		};
+
+		Constructible<Stereo_output> _stereo_output { };
+
+		void _with_stereo_output(auto const &fn)
+		{
+			if (_stereo_output.constructed())
+				fn(*_stereo_output);
+		}
+
+		void _with_stereo_output(auto const &fn) const
+		{
+			if (_stereo_output.constructed())
+				fn(*_stereo_output);
+		}
+
+		bool _try_schedule_and_enqueue(Stereo_output &output)
+		{
+			if (!output.samples_avail(output.samples_per_channel()))
+				return false;
+
+			output.play_started(true);
+
+			if (!output.timer_started())
+				output.timer_start();
+
+			output.schedule_and_enqueue();
+
+			/*
+			 * For now we ignore 'optr_samples' altogether but we
+			 * could use it later on to denote the samples currently
+			 * played while 'optr_fifo_samples' sums up the samples
+			 * in the ring-buffer.
+			 *
+			 * XXX optr_fifo_samples currently represents optr_samples
+			 */
+			_info.optr_fifo_samples += output.samples_per_channel();
+			_update_output_info();
+
+			return true;
+		}
+
+		void _try_starting_schedule_and_enqueue(Stereo_output &output)
+		{
+			if (!output.play_started())
+				(void)_try_schedule_and_enqueue(output);
+		}
+
+		void _halt_output(Stereo_output &output)
+		{
+			output.halt();
+			output.play_started(false);
+		}
+
+		void _update_output_info()
+		{
+			_info.ofrag_bytes = unsigned((_info.ofrag_total * _info.ofrag_size)
+			                  - (_info.optr_fifo_samples * _frame_size));
+			_info.ofrag_avail = _info.ofrag_bytes / _info.ofrag_size;
+
+			_info.update();
+			_info_fs.value(_info);
+		}
+
+		/***********
+		 ** Input **
+		 ***********/
+
+		struct Stereo_input
+		{
+			using Sample_buffer = Sample_buffer_base<int16_t, 14>;
+
+			static constexpr unsigned CHANNELS = 2u;
+
+			Genode::Env &_env;
+
+			struct Duration { unsigned us; };
+
+			Constructible<Record::Connection> _session       [CHANNELS] { };
+			Sample_buffer                     _session_buffer[CHANNELS] { };
+			Periodic_timer                    _timer                    { _env };
+
+			/* runtime parameters */
+			Duration            _timer_duration { 0 };
+			Record::Num_samples _num_samples    { 0 };
+
+			void _for_each_record_session(auto const &fn)
+			{
+				for (auto &session : _session)
+					if (session.constructed())
+						fn(*session);
+			}
+
+			void _create_sessions(Genode::Env &env)
+			{
+				/* for now force stereo input */
+				if (CHANNELS != 2) {
+					struct Unsupported_channel_number : Exception { };
+					throw Unsupported_channel_number();
+				}
+
+				char const * const channel_map[CHANNELS] = { "left", "right" };
+
+				for (unsigned i = 0; i < CHANNELS; i++)
+					_session[i].construct(env, channel_map[i]);
+			}
+
+			void _destroy_sessions()
+			{
+				for (unsigned i = 0; i < CHANNELS; i++)
+					_session[i].destruct();
+			}
+
+			Stereo_input(Genode::Env &env) : _env { env } { }
+
+			void update_parameters(Duration            const duration,
+			                       Record::Num_samples const num_samples)
+			{
+				_timer_duration = duration;
+				_num_samples    = num_samples;
+			}
+
+			void halt()
+			{
+				_timer.stop();
+
+				for (auto &buffer : _session_buffer)
+					buffer.reset();
+
+				_destroy_sessions();
+			}
+
+			enum class Record_result { RECORD_OK, RECORD_UNDERRUN, RECORD_OVERRUN };
+
+			Record_result record()
+			{
+				if (!_session[0].constructed())
+					_create_sessions(_env);
+
+				if (!_session_buffer[0].write_samples_avail(_num_samples.value()))
+					return Record_result::RECORD_OVERRUN;
+
+				auto clamped = [&] (float v)
+				{
+					return (v >  1.0) ?  1.0
+					     : (v < -1.0) ? -1.0
+					     :  v;
+				};
+
+				auto float_to_s16 = [&] (float v) { return int16_t(clamped(v)*32767); };
+
+				bool depleted = false;
+				_session[0]->record(_num_samples,
+					[&] (Record::Time_window const tw,
+						 Record::Connection::Samples_ptr const &samples) {
+							for (unsigned i = 0; i < _num_samples.value(); i++)
+								_session_buffer[0].insert(float_to_s16(samples.start[i]));
+
+						_session[1]->record_at(tw, _num_samples,
+							[&] (Record::Connection::Samples_ptr const &samples) {
+								for (unsigned i = 0; i < _num_samples.value(); i++)
+									_session_buffer[1].insert(float_to_s16(samples.start[i]));
+							});
+					},
+					[&] { depleted = true; });
+
+				return depleted ? Record_result::RECORD_UNDERRUN : Record_result::RECORD_OK;
+			}
+
+			size_t produce(Byte_range_ptr const &dst, size_t const length)
+			{
+				unsigned const samples = unsigned(length
+				                       / (CHANNELS * _session_buffer[0].sample_size()));
+
+				int16_t *data = reinterpret_cast<int16_t*>(dst.start);
+				for (unsigned i = 0; i < samples; i++) {
+					data[i*CHANNELS+0] = _session_buffer[0].remove();
+					data[i*CHANNELS+1] = _session_buffer[1].remove();
+				}
+
+				return length;
+			}
+
+			void timer_sigh(Signal_context_capability cap) {
+				_timer.sigh(cap); }
+
+			void timer_start() {
+				_timer.start(_timer_duration.us); }
+
+			bool timer_started() const {
+				return _timer.started(); }
+
+			unsigned bytes_avail() const { return _session_buffer[0].used_bytes() * CHANNELS; }
+		};
+
+		Constructible<Stereo_input> _stereo_input { };
+
+		void _with_input(auto const &fn)
+		{
+			if (_stereo_input.constructed())
+				fn(*_stereo_input);
+		}
+
+		void _with_input(auto const &fn) const
+		{
+			if (_stereo_input.constructed())
+				fn(*_stereo_input);
+		}
+
+		void _try_record(Stereo_input &input)
+		{
+			if (!input.timer_started())
+				input.timer_start();
+
+			using Record_result = Stereo_input::Record_result;
+
+			Record_result const result = input.record();
+			switch (result) {
+			case Record_result::RECORD_OK:
+				break;
+			case Record_result::RECORD_UNDERRUN:
+				warning("underrun while recording");
+				break;
+			case Record_result::RECORD_OVERRUN:
+				warning("overrun while recording");
+				input.halt();
+				break;
+			}
+
+			_info.ifrag_bytes = input.bytes_avail();
+			_update_input_info();
+		}
+
+		void _halt_input(Stereo_input &input)
+		{
+			_info.ifrag_bytes = 0;
+			input.halt();
+		}
+
+		void _update_input_info()
+		{
+			_info.ifrag_avail = _info.ifrag_bytes / _info.ifrag_size;
+
+			_info.update();
+			_info_fs.value(_info);
+		}
+
+		struct Config
+		{
+			enum : unsigned {
+
+				FRAGS_TOTAL  = 4u,
+				FRAGS_QUEUED = FRAGS_TOTAL / 2,
+
+				/*  512 S16LE stereo -> 11.6 ms at 44.1kHz */
+				MIN_OFRAG_SIZE = 2048u,
+				/* 2048 S16LE stereo -> 46.4 ms at 44.1kHz */
+				MAX_OFRAG_SIZE = 8192u,
+
+				MIN_IFRAG_SIZE = MIN_OFRAG_SIZE,
+				MAX_IFRAG_SIZE = MAX_OFRAG_SIZE,
+
+				/* cover lower input rates (e.g. voice recordings) */
+				MIN_SAMPLE_RATE =  8'000u,
+				/* limit max to reasonable playback rates */
+				MAX_SAMPLE_RATE = 48'000u,
+			};
+
+			bool     verbose;
+
+			unsigned frags_total;
+			unsigned frags_queued;
+
+			bool     play_enabled;
+			unsigned max_ofrag_size;
+			unsigned min_ofrag_size;
+
+			bool     record_enabled;
+			unsigned max_ifrag_size;
+			unsigned min_ifrag_size;
+
+			unsigned max_sample_rate;
+			unsigned min_sample_rate;
+
+			void print(Output &out) const
+			{
+				Genode::print(out, "verbose: ",         verbose,         " "
+				                   "play_enabled: ",    play_enabled,    " "
+				                   "min_ofrag_size: ",  min_ofrag_size,  " "
+				                   "max_ofrag_size: ",  max_ofrag_size,  " "
+				                   "record_enabled: ",  record_enabled,  " "
+				                   "min_ifrag_size: ",  min_ifrag_size,  " "
+				                   "max_ifrag_size: ",  max_ifrag_size,  " "
+				                   "min_sample_rate: ", min_sample_rate, " "
+				                   "max_sample_rate: ", max_sample_rate, " "
+				);
+			}
+
+			static Config from_node(Node const &);
+		};
+
+		Config const _config;
+
+	public:
+
+		Audio(Vfs::Env                              &env,
+		      Info                                  &info,
+		      Readonly_value_file_system<Info, 512> &info_fs,
+		      Node                            const &config)
+		:
+			_vfs_env { env },
+			_info    { info },
+			_info_fs { info_fs },
+			_config  { Config::from_node(config) }
+		{
+			log("OSS: ", _config);
+
+			/* hard-code initial values for now */
+			_info.channels    = 2u;
+			_info.format      = (unsigned)0x00000010; /* S16LE */
+			_info.sample_rate = 44'100u;
+
+			_frame_size = _info.channels * _format_size(_info.format);
+
+			if (_config.play_enabled) {
+				_stereo_output.construct(_vfs_env.env());
+
+				_info.ofrag_size  = _config.min_ofrag_size;
+				_info.ofrag_total = _config.frags_total;
+				_info.ofrag_avail = _info.ofrag_total;
+				_info.ofrag_bytes = _info.ofrag_avail * _info.ofrag_size;
+
+				update_output_duration(_info.ofrag_size);
+			}
+
+			if (_config.record_enabled) {
+				_stereo_input.construct(_vfs_env.env());
+
+				_info.ifrag_size  = _config.min_ifrag_size;
+				_info.ifrag_total = _config.frags_total;
+				_info.ifrag_avail = 0;
+				_info.ifrag_bytes = 0;
+
+				update_input_duration(_info.ifrag_size);
+			}
+
+			_info.update();
+			_info_fs.value(_info);
+		}
+
+		bool verbose() const { return _config.verbose; }
+
+		unsigned frags_total() const { return _config.frags_total; }
+
+		/********************
+		 ** Record session **
+		 ********************/
+
+		unsigned max_ifrag_size() const { return _config.max_ifrag_size; }
+
+		unsigned min_ifrag_size() const { return _config.min_ifrag_size; }
+
+		void update_input_duration(unsigned const bytes)
+		{
+			_with_input([&] (Stereo_input &input) {
+				_with_duration(bytes, [&] (unsigned const duration, unsigned const samples) {
+					input.update_parameters(Stereo_input::Duration { duration },
+					                        Record::Num_samples    { samples });
+				});
+			});
+		}
+
+		void record_timer_sigh(Signal_context_capability cap)
+		{
+			_with_input([&] (Stereo_input &input) {
+				input.timer_sigh(cap); });
+		}
+
+		bool handle_record_timer()
+		{
+			bool result = false;
+			_with_input([&] (Stereo_input &input) {
+				_try_record(input);
+				result = true;
+			});
+			return result;
+		}
+
+		void enable_input(bool enable)
+		{
+			if (_config.verbose)
+				log(__func__, ": ", enable ? "on" : "off");
+
+			_with_input([&] (Stereo_input &input) {
+				if (enable == false) _halt_input(input);
+				else                 _try_record(input);
+			});
+		}
+
+		bool read_ready() const
+		{
+			if (!_config.record_enabled)
+				return false;
+
+			bool result = false;
+			_with_input([&] (Stereo_input const &input) {
+				result = input.bytes_avail() >= _info.ifrag_size;
+			});
+			return result;
+		}
+
+		File_channel::Read_result read(Byte_range_ptr const &dst)
+		{
+			if (!_config.record_enabled)
+				return File_channel::Read_error::DENIED;
+
+			File_channel::Read_result result = File_channel::Read_error::DENIED;
+			_with_input([&] (Stereo_input &input) {
+
+				/* get the ball rolling on first read */
+				if (!input.timer_started())
+					_try_record(input);
+
+				/*
+				 * Wait until we have at least on input fragment
+				 * available
+				 */
+
+				unsigned const avail = input.bytes_avail();
+				if (avail < _info.ifrag_size) {
+					result = File_channel::Read_error::RETRY;
+					return;
+				}
+
+				size_t const length = min((size_t)_info.ifrag_size,
+				                          dst.num_bytes);
+				result = input.produce(dst, length);
+
+				_info.ifrag_bytes = input.bytes_avail();
+				_update_input_info();
+			});
+			return result;
+		}
+
+		unsigned max_sample_rate() const { return _config.max_sample_rate; }
+
+		unsigned min_sample_rate() const { return _config.min_sample_rate; }
+
+		/******************
+		 ** Play session **
+		 ******************/
+
+		unsigned max_ofrag_size() const { return _config.max_ofrag_size; }
+
+		unsigned min_ofrag_size() const { return _config.min_ofrag_size; }
+
+		void update_output_duration(unsigned const bytes)
+		{
+			_with_stereo_output([&] (Stereo_output &output) {
+				_with_duration(bytes, [&] (unsigned const duration, unsigned const samples) {
+					output.update_parameters(Play::Duration             { duration },
+					                         Stereo_output::Num_samples { samples });
+				});
+			});
+		}
+
+		void play_timer_sigh(Signal_context_capability cap) {
+			_stereo_output->timer_sigh(cap); }
+
+		bool handle_play_timer()
+		{
+			bool enqueued = false;
+			_with_stereo_output([&] (Stereo_output &output) {
+
+				/*
+				 * We may encountered an underrun when the timer triggered
+				 * the last time. At this point fifo samples has already
+				 * been zero, only decrement it when something was played.
+				 */
+				if (_info.optr_fifo_samples) {
+					_info.optr_fifo_samples -= output.samples_per_channel();
+					_update_output_info();
+				}
+
+				enqueued = _try_schedule_and_enqueue(output);
+				if (!enqueued) {
+
+					_info.play_underruns++;
+
+					if (_info.play_underruns >= output.underrun_limit()) {
+						warning("hit underrun limit (", output.underrun_limit(),
+						        ") - stopping playback");
+						_halt_output(output);
+						_info.play_underruns = 0;
+					}
+				}
+			});
+			return enqueued;
+		}
+
+		void enable_output(bool enable)
+		{
+			if (_config.verbose)
+				log(__func__, ": ", enable ? "on" : "off");
+
+			_with_stereo_output([&] (Stereo_output &output) {
+				if (enable == false) _halt_output(output);
+				else                 _try_starting_schedule_and_enqueue(output);
+			});
+		}
+
+		bool write_ready() const
+		{
+			bool result = false;
+			_with_stereo_output([&] (Stereo_output const &output) {
+				unsigned const samples_per_channel = output.samples_per_channel();
+				result = output.space_avail  (  samples_per_channel)
+				     && !output.samples_avail(_config.frags_queued * samples_per_channel);
+			});
+			return result;
+		}
+
+		File_channel::Write_result write(Const_byte_range_ptr const &src)
+		{
+			auto sample_count = [&] (Const_byte_range_ptr const &range) {
+				return (unsigned)range.num_bytes / _frame_size; };
+
+			unsigned const samples = sample_count(src);
+
+			File_channel::Write_result result = File_channel::Write_error::DENIED;
+
+			_with_stereo_output([&] (Stereo_output &output) {
+
+				/* treat a full buffer and enough buffered in the same way */
+				if (!output.space_avail(samples)) {
+					result = File_channel::Write_error::RETRY;
+					return;
+				}
+
+				if (output.samples_avail(_config.frags_queued * output.samples_per_channel())) {
+					result = File_channel::Write_error::RETRY;
+					return;
+				}
+
+				for (unsigned i = 0; i < _info.channels; i++)
+					output.consume(Stereo_output::Channel { i }, src,
+					               Stereo_output::Num_samples { samples });
+
+				/*
+				 * Kick-off playback at the first complete fragment, afterwards
+				 * this is a NOP as the periodic timer handles further
+				 * scheduling.
+				 */
+				_try_starting_schedule_and_enqueue(output);
+
+				result = src.num_bytes;
+			});
+
+			return result;
+		}
+};
+
+
+Vfs_oss::Audio::Config Vfs_oss::Audio::Config::from_node(Node const &config)
+{
+	auto default_size = [&] (Node         const &config,
+	                         char const * const  attr,
+	                         unsigned     const  value) {
+			return config.attribute_value(attr, value); };
+
+	auto cap_max = [&] (Node         const &config,
+	                    char const * const  attr,
+	                    unsigned     const  default_value) {
+		return min(default_size(config, attr, default_value),
+		           default_value); };
+
+	auto cap_min = [&] (Node         const &config,
+	                    char const * const  attr,
+	                    unsigned     const  default_value) {
+		return max(default_size(config, attr, default_value),
+		           default_value); };
+
+	auto limit = [&] (unsigned const value, unsigned const max_value) {
+		return value > max_value ? max_value : value; };
+
+	/* constrain frag sizes to [min, max] */
+	return {
+		.verbose = config.attribute_value("verbose", VERBOSE),
+
+		/* hard-coded for now */
+		.frags_total  = FRAGS_TOTAL,
+		.frags_queued = FRAGS_QUEUED,
+
+		.play_enabled   = config.attribute_value("play_enabled", true),
+		.max_ofrag_size = cap_max(config,        "max_ofrag_size", MAX_OFRAG_SIZE),
+		.min_ofrag_size = limit(cap_min(config,  "min_ofrag_size", MIN_OFRAG_SIZE),
+		                        MAX_OFRAG_SIZE),
+
+		.record_enabled = config.attribute_value("record_enabled", true),
+		.max_ifrag_size = cap_max(config,        "max_ifrag_size", MAX_IFRAG_SIZE),
+		.min_ifrag_size = limit(cap_min(config,  "min_ifrag_size", MIN_IFRAG_SIZE),
+		                        MAX_IFRAG_SIZE),
+
+		.max_sample_rate = cap_max(config,        "max_sample_rate", MAX_SAMPLE_RATE),
+		.min_sample_rate = limit(cap_min(config,  "min_sample_rate", MIN_SAMPLE_RATE),
+		                        MAX_SAMPLE_RATE)
+	};
+}
+
+
+class Vfs_oss::Data_file_system : public Single_file_system
+{
+	private:
+
+		Data_file_system(Data_file_system const &);
+		Data_file_system &operator = (Data_file_system const &);
+
+		Entrypoint         &_ep;
+		Vfs::Env::User     &_vfs_user;
+		Audio              &_audio;
+
+		struct File_channel : Vfs::File_channel
+		{
+			Allocator &_alloc;
+			Audio     &_audio;
+
+			File_channel(Allocator &alloc, Attr attr, Audio &audio)
+			:
+				Vfs::File_channel(attr), _alloc(alloc), _audio(audio)
+			{ }
+
+			~File_channel()
+			{
+				_audio.enable_input(false);
+
+				if (writeable)
+					_audio.enable_output(false);
+			}
+
+			Read_result read(At, Byte_range_ptr const &dst) override {
+				return _audio.read(dst); }
+
+			Write_result write(At, Const_byte_range_ptr const &src) override {
+				return _audio.write(src); }
+
+			Resize_result resize(file_size) override { return Resize_result::OK; }
+
+			bool read_ready() const override { return _audio.read_ready(); }
+
+			bool write_ready() const override { return _audio.write_ready(); }
+
+			void destruct() override { destroy(_alloc, this); }
+		};
+
+		Io_signal_handler<Data_file_system> _play_timer {
+			_ep, *this, &Data_file_system::_handle_play_timer };
+
+		void _handle_play_timer()
+		{
+			if (_audio.handle_play_timer())
+				_vfs_user.wakeup_vfs_user();
+		}
+
+		Io_signal_handler<Data_file_system> _record_timer {
+			_ep, *this, &Data_file_system::_handle_record_timer };
+
+		void _handle_record_timer()
+		{
+			if (_audio.handle_record_timer())
+				_vfs_user.wakeup_vfs_user();
+		}
+
+	public:
+
+		Data_file_system(Parent_fs      &parent_fs,
+		                 Entrypoint     &ep,
+		                 Vfs::Env::User &vfs_user,
+		                 Audio          &audio,
+		                 Name     const &name)
+		:
+			Single_file_system { parent_fs, {
+				.ident = { { "data ", name } },
+				.name  = name,
+				.rwx   = File::RO
+			} },
+			_ep       { ep },
+			_vfs_user { vfs_user },
+			_audio    { audio }
+		{
+			_audio.play_timer_sigh(_play_timer);
+			_audio.record_timer_sigh(_record_timer);
+		}
+
+		Open_result open(char const *path, Open_attr attr, Allocator &alloc) override
+		{
+			if (!_single_file(path))
+				return Open_error::DENIED;
+
+			try {
+				return *new (alloc)
+					File_channel(alloc, { .writeable = attr.writeable }, _audio);
+			}
+			catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+			catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+		}
+};
+
+
+struct Vfs_oss::File_system : public Union_file_system,
+                              private Vfs::File_system::Factory
+{
+	using Label = String<64>;
+	using Name  = Vfs_oss::Name;
+	using This  = File_system;
+
+	Vfs::Env &_env;
+
+	/* RO/RW files */
+	Readonly_value_file_system<unsigned>  _channels_fs          { *this, "channels", 0U };
+	Readonly_value_file_system<unsigned>  _format_fs            { *this, "format", 0U };
+	Value_file_system<unsigned>           _sample_rate_fs       { *this, "sample_rate", 0U };
+	Value_file_system<unsigned>           _ifrag_total_fs       { *this, "ifrag_total", 0U };
+	Value_file_system<unsigned>           _ifrag_size_fs        { *this, "ifrag_size", 0U} ;
+	Readonly_value_file_system<unsigned>  _ifrag_avail_fs       { *this, "ifrag_avail", 0U };
+	Readonly_value_file_system<unsigned>  _ifrag_bytes_fs       { *this, "ifrag_bytes", 0U };
+	Value_file_system<unsigned>           _ofrag_total_fs       { *this, "ofrag_total", 0U };
+	Value_file_system<unsigned>           _ofrag_size_fs        { *this, "ofrag_size", 0U} ;
+	Readonly_value_file_system<unsigned>  _ofrag_avail_fs       { *this, "ofrag_avail", 0U };
+	Readonly_value_file_system<unsigned>  _ofrag_bytes_fs       { *this, "ofrag_bytes", 0U };
+	Readonly_value_file_system<long long> _optr_samples_fs      { *this, "optr_samples", 0LL };
+	Readonly_value_file_system<unsigned>  _optr_fifo_samples_fs { *this, "optr_fifo_samples", 0U };
+	Value_file_system<unsigned>           _play_underruns_fs    { *this, "play_underruns", 0U };
+	Value_file_system<unsigned>           _enable_input_fs      { *this, "enable_input", 1U };
+	Value_file_system<unsigned>           _enable_output_fs     { *this, "enable_output", 1U };
+
+	/* WO files */
+	Value_file_system<unsigned>           _halt_input_fs        { *this, "halt_input", 0U };
+	Value_file_system<unsigned>           _halt_output_fs       { *this, "halt_output", 0U };
+
+	Audio::Info _info { _channels_fs, _format_fs, _sample_rate_fs,
+	                    _ifrag_total_fs, _ifrag_size_fs,
+	                    _ifrag_avail_fs, _ifrag_bytes_fs,
+	                    _ofrag_total_fs, _ofrag_size_fs,
+	                    _ofrag_avail_fs, _ofrag_bytes_fs,
+	                    _optr_samples_fs, _optr_fifo_samples_fs,
+	                    _play_underruns_fs };
+
+	Readonly_value_file_system<Audio::Info, 512> _info_fs { *this, "info", _info };
+
+	Audio _audio;
+
+	Data_file_system _data_fs;
+	Dir_file_system  _dot_dir_fs;
+
+
+	/********************
+	 ** Watch handlers **
+	 ********************/
+
+	void notify_watchers(Span const &rel_path) override
+	{
+		if (rel_path.equals(Span::from_cstring("/enable_input")))   _enable_input_changed();
+		if (rel_path.equals(Span::from_cstring("/halt_input")))     _halt_input_changed();
+		if (rel_path.equals(Span::from_cstring("/ifrag_total")))    _ifrag_total_changed();
+		if (rel_path.equals(Span::from_cstring("/ifrag_size")))     _ifrag_size_changed();
+		if (rel_path.equals(Span::from_cstring("/enable_output")))  _enable_output_changed();
+		if (rel_path.equals(Span::from_cstring("/halt_output")))    _halt_output_changed();
+		if (rel_path.equals(Span::from_cstring("/ofrag_total")))    _ofrag_total_changed();
+		if (rel_path.equals(Span::from_cstring("/ofrag_size")))     _ofrag_size_changed();
+		if (rel_path.equals(Span::from_cstring("/play_underruns"))) _play_underruns_changed();
+		if (rel_path.equals(Span::from_cstring("/sample_rate")))    _sample_rate_changed();
+
+		Union_file_system::notify_watchers(rel_path);
+	}
+
+	void _enable_input_changed()
+	{
+		bool const enable = (bool)_enable_input_fs.value();
+		_audio.enable_input(enable);
+	}
+
+	void _halt_input_changed()
+	{
+		bool const halt = (bool)_halt_input_fs.value();
+		if (halt)
+			_audio.enable_input(false);
+	}
+
+	void _ifrag_total_changed()
+	{
+		/*
+		 * NOP for now as it is set in tandem with ifrag_size
+		 * that in return limits number of fragments.
+		 */
+	}
+
+	void _ifrag_size_changed()
+	{
+		/*
+		 * Should only be changed while input is currently disabled.
+		 */
+
+		unsigned const ifrag_size_max = _audio.max_ifrag_size();
+		unsigned const ifrag_size_min = _audio.min_ifrag_size();
+
+		unsigned ifrag_size_new = _ifrag_size_fs.value();
+
+		ifrag_size_new = max(ifrag_size_new, ifrag_size_min);
+		ifrag_size_new = min(ifrag_size_new, ifrag_size_max);
+
+		_info.ifrag_size = ifrag_size_new;
+
+		_info.ifrag_total = _audio.frags_total();
+		_info.ifrag_avail = 0;
+		_info.ifrag_bytes = _info.ifrag_avail * _info.ifrag_size;
+
+		_audio.update_input_duration(_info.ifrag_size);
+
+		_info.update();
+		_info_fs.value(_info);
+
+		if (_audio.verbose())
+			log("Input fragment size changed to ", _info.ifrag_size);
+	}
+
+	void _enable_output_changed()
+	{
+		bool const enable = (bool)_enable_output_fs.value();
+		_audio.enable_output(enable);
+	}
+
+	void _halt_output_changed()
+	{
+		bool const halt = (bool)_halt_output_fs.value();
+		if (halt)
+			_audio.enable_output(false);
+	}
+
+	void _ofrag_total_changed()
+	{
+		/*
+		 * NOP for now as it is set in tandem with ofrag_size
+		 * that in return limits number of fragments.
+		 */
+	}
+
+	void _ofrag_size_changed()
+	{
+		/*
+		 * Should only be changed while output is currently disabled.
+		 */
+
+		unsigned const ofrag_size_max = _audio.max_ofrag_size();
+		unsigned const ofrag_size_min = _audio.min_ofrag_size();
+
+		unsigned ofrag_size_new = _ofrag_size_fs.value();
+
+		ofrag_size_new = max(ofrag_size_new, ofrag_size_min);
+		ofrag_size_new = min(ofrag_size_new, ofrag_size_max);
+
+		_info.ofrag_size = ofrag_size_new;
+
+		_info.ofrag_total = _audio.frags_total();
+
+		_info.ofrag_avail = _info.ofrag_total;
+		_info.ofrag_bytes = _info.ofrag_total * _info.ofrag_size;
+
+		_audio.update_output_duration(_info.ofrag_size);
+
+		_info.update();
+		_info_fs.value(_info);
+
+		if (_audio.verbose())
+			log("Output fragment size changed to ", _info.ofrag_size);
+	}
+
+	void _play_underruns_changed()
+	{
+		/* reset counter */
+		_info.play_underruns = 0;
+
+		_info.update();
+		_info_fs.value(_info);
+	}
+
+	void _sample_rate_changed()
+	{
+		unsigned const sample_rate_max = _audio.max_sample_rate();
+		unsigned const sample_rate_min = _audio.min_sample_rate();
+
+		unsigned sample_rate_new = _sample_rate_fs.value();
+
+		sample_rate_new = max(sample_rate_new, sample_rate_min);
+		sample_rate_new = min(sample_rate_new, sample_rate_max);
+
+		_info.sample_rate = sample_rate_new;
+
+		_audio.update_output_duration(_info.ofrag_size);
+
+		_info.update();
+		_info_fs.value(_info);
+
+		if (_audio.verbose())
+			log("Sample rate changed to ", _info.sample_rate);
+	}
+
+	static Name name(Node const &config)
+	{
+		return config.attribute_value("name", Name("oss"));
+	}
+
+	/**
+	 * File_system_factory interface
+	 */
+	Instance::Attempt create(Vfs::Env &, Parent_fs &, Node const &node) override
+	{
+		struct { Vfs::File_system &fs; } entries[] {
+			{ _dot_dir_fs           },
+			{ _data_fs              },
+			{ _info_fs              },
+			{ _channels_fs          },
+			{ _format_fs            },
+			{ _optr_samples_fs      },
+			{ _optr_fifo_samples_fs },
+			{ _play_underruns_fs    },
+			{ _sample_rate_fs       },
+			{ _ifrag_avail_fs       }, { _ifrag_bytes_fs       },
+			{ _ofrag_avail_fs       }, { _ofrag_bytes_fs       },
+			{ _enable_input_fs      }, { _enable_output_fs     },
+			{ _halt_input_fs        }, { _halt_output_fs       },
+			{ _ifrag_total_fs       }, { _ifrag_size_fs        },
+			{ _ofrag_total_fs       }, { _ofrag_size_fs        },
+		};
+
+		for (auto &e : entries)
+			if (e.fs.matches(node)) return { *this, { e.fs } };
+
+		return Error::DENIED;
+	}
+
+	void _free(Instance &) override { };
+
+	using Config = String<1024>;
+	static Config _config(Name const &name)
+	{
+		char buf[Config::capacity()] { };
+
+		Generator::generate({ buf, sizeof(buf) }, "compound", [&] (Generator &g) {
+
+			g.named_node("data", name);
+			g.named_node("dir", Name(".", name), [&] {
+				g.named_node("readonly_value", "info");
+				g.named_node("readonly_value", "channels");
+				g.named_node("value",          "sample_rate");
+				g.named_node("readonly_value", "format");
+				g.named_node("value",          "enable_input");
+				g.named_node("value",          "enable_output");
+				g.named_node("value",          "halt_input");
+				g.named_node("value",          "halt_output");
+				g.named_node("value",          "ifrag_total");
+				g.named_node("value",          "ifrag_size");
+				g.named_node("readonly_value", "ifrag_avail");
+				g.named_node("readonly_value", "ifrag_bytes");
+				g.named_node("value",          "ofrag_total");
+				g.named_node("value",          "ofrag_size");
+				g.named_node("readonly_value", "ofrag_avail");
+				g.named_node("readonly_value", "ofrag_bytes");
+				g.named_node("readonly_value", "optr_samples");
+				g.named_node("readonly_value", "optr_fifo_samples");
+				g.named_node("value",          "play_underruns");
+			});
+		}).with_error([] (Buffer_error) {
+			warning("VFS-OSS compound exceeds maximum buffer size");
+		});
+
+		return Config(Cstring(buf));
+	}
+
+	File_system(Vfs::Env &vfs_env, Parent_fs &parent_fs, Node const &node)
+	:
+		Union_file_system { vfs_env, parent_fs, Ident::from_node(node) },
+		_env        { vfs_env },
+		_audio      { _env, _info, _info_fs, node },
+		_data_fs    { *this, _env.env().ep(), _env.user(), _audio, name(node) },
+		_dot_dir_fs { vfs_env, *this, Dir_file_system::Name(".", name(node)) }
+	{ }
+
+	Progress update(Node const &node, Vfs::File_system::Factory &) override
+	{
+		return _config(name(node)).with_span([&] (Span const &s) {
+			return Union_file_system::update(Node(s), *this); });
+	}
+
+	void destruct() override { destroy(_env.alloc(), this); }
+};
+
+
+extern "C" Genode::Vfs::File_system::Factory *vfs_file_system_factory(void)
+{
+	using namespace Genode;
+
+	struct Factory : Vfs::File_system::Factory
+	{
+		using Fs = Vfs_oss::File_system;
+
+		Instance::Attempt create(Vfs::Env &env, Vfs::Parent_fs &parent_fs,
+		                         Node const &config) override
+		{
+			return { *this, { *new (env.alloc()) Fs(env, parent_fs, config) } };
+		}
+
+		void _free(Instance &instance) override { instance.fs.destruct(); };
+	};
+
+	static Factory f;
+	return &f;
+}
