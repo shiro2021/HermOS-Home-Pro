@@ -174,7 +174,7 @@ jobs:
           conf=build/x86_64/etc/build.conf
           sed -i '/^REPOSITORIES/d' "$conf"
           # dde_rump: the ext2 file system (vfs_rump) for the installed system's data partition
-          for r in base-nova base os demo hermos libports ports gems pc dde_linux dde_ipxe dde_rump; do
+          for r in base-nova base os demo hermos libports ports gems pc dde_linux dde_ipxe dde_rump dde_bsd; do
             echo "REPOSITORIES += \$(GENODE_DIR)/repos/$r" >> "$conf"
           done
           echo "MAKE += -j$(nproc)" >> "$conf"
