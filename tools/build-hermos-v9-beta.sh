@@ -2,7 +2,7 @@
 #
 # Build the HermOS beta release files (currently V10 Beta) on the development laptop.
 #
-#   HERMOS_GENODE_DIR=<Genode 26.08 tree> \
+#   HERMOS_GENODE_DIR=<Genode 26.11 tree> \
 #   HERMOS_BRAIN_MODEL=<shiro-mini .gguf> \
 #     tools/build-hermos-v9-beta.sh [OUTDIR]
 #
@@ -28,7 +28,7 @@ out=${1:-$repo/release/$ver}
 kind=live
 [[ ${HERMOS_NO_INSTALL:-0} == 1 ]] && kind=look-only
 
-: "${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.08 tree (see repos/hermos/doc/BUILD.md)}"
+: "${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.11 tree (see repos/hermos/doc/BUILD.md)}"
 if [[ -z ${HERMOS_BRAIN_MODEL:-} && ${HERMOS_ALLOW_NO_BRAIN:-0} != 1 ]]; then
 	echo "error: HERMOS_BRAIN_MODEL is not set. V9 Beta ships the Shiro Brain;" >&2
 	echo "       point it at the Shiro-Mini .gguf (tools/shiro-brain/train_shiro.py makes one)," >&2
@@ -44,7 +44,7 @@ if [[ -e $out ]]; then
 	exit 2
 fi
 
-grep -q '"HermOS V10 Beta (Genode 26.08)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
+grep -q '"HermOS V10 Beta (Genode 26.11)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
 	echo "error: the desktop's version string is not 'HermOS V10 Beta'; wrong branch?" >&2
 	exit 2
 }

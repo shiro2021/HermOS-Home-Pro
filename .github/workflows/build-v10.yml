@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     env:
-      GENODE_TAG: "26.08"
+      GENODE_TAG: "26.11"
       ISO_BRANCH: "iso/V10.16-beta"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_WIFI: "1"

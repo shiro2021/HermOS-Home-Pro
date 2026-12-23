@@ -3746,7 +3746,7 @@ namespace Hermos {
 		_text(s, px + 24, py + 22, 15.0f, _white(), "SYSTEM STATUS");
 		_text(s, px + 24, py + 54, 15.0f, _white(), "Status:    RUNNING");
 		_text(s, px + 24, py + 78, 15.0f, _white(), "Edition:   Server");
-		_text(s, px + 24, py + 102, 15.0f, _white(), "Kernel:    NOVA / Genode 26.08");
+		_text(s, px + 24, py + 102, 15.0f, _white(), "Kernel:    NOVA / Genode 26.11");
 		_text(s, px + 24, py + 126, 15.0f, _white(), "Director:  Hermes agent (active)");
 
 		/* services panel */
@@ -4587,7 +4587,7 @@ namespace Hermos {
 				_cpy(pg.intro, sizeof pg.intro, "HermOS - A More Human Computer");
 				row("Version", si.version);
 				row("Kernel", si.kernel);
-				row("Framework", "Genode 26.08 (genode.org)");
+				row("Framework", "Genode 26.11 (genode.org)");
 				row("CPU", si.cpu);
 				row("Memory", si.memory);
 				row("Source", "github.com/shiro2021/HermOS-Home-Pro");
@@ -4599,7 +4599,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V10 Beta (Genode 26.08)");
+			_cpy(si.version, sizeof si.version, "HermOS V10 Beta (Genode 26.11)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);

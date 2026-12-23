@@ -22,7 +22,7 @@ for output in "$release_iso" "$release_img" "$manifest"; do
 done
 if [[ ! -x "$genode_dir/toolchain/bin/genode-x86-g++" ]]; then
   echo "Genode build tree/toolchain not found: $genode_dir" >&2
-  echo "Set HERMOS_GENODE_DIR to a prepared Genode 26.08 checkout." >&2
+  echo "Set HERMOS_GENODE_DIR to a prepared Genode 26.11 checkout." >&2
   exit 1
 fi
 

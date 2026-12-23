@@ -149,6 +149,9 @@ builds are used to compile and QEMU-test, without publishing an ISO.
       Falkon version in the Sculpt indexes against ld 26.08's symbols; otherwise HermOS moves to the
       Genode release that matches the current depot (26.11), or Falkon is built here from cproc's
       recipes against 26.08.
+DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (released 2026-11-26), the
+   release matching the current depot (Sculpt 26.10 packages, cproc Falkon 2026-10-27). NOVA stays the
+   kernel. All work continues on 26.11; the 26.08 ABI checks are dropped.
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.

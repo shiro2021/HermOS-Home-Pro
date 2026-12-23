@@ -9,13 +9,13 @@
 # 2. installer ISO: the same composition with (1) embedded as the installer
 #                   payload, made bootable under BIOS and UEFI.
 #
-# Environment: HERMOS_GENODE_DIR (Genode 26.08 tree with repos/hermos linked in,
+# Environment: HERMOS_GENODE_DIR (Genode 26.11 tree with repos/hermos linked in,
 # see repos/hermos/doc/BUILD.md) and CROSS_DEV_PREFIX. Needs debugfs (e2fsprogs).
 set -euo pipefail
 [[ $# -eq 1 ]] || { echo "usage: $0 OUTDIR" >&2; exit 2; }
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 here=$(cd -- "$(dirname -- "$0")" && pwd)
-genode=${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.08 tree}
+genode=${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.11 tree}
 export CROSS_DEV_PREFIX=${CROSS_DEV_PREFIX:-/usr/local/genode/tool/current/bin/genode-x86-}
 export PATH=$(dirname "$CROSS_DEV_PREFIX"):$PATH
 build=$genode/build/x86_64

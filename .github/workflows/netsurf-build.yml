@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      GENODE_TAG: "26.08"
+      GENODE_TAG: "26.11"
     steps:
       - name: Free disk space
         run: |
