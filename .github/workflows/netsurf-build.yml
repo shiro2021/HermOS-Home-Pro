@@ -181,13 +181,16 @@ jobs:
           for u in cproc genodelabs; do mkdir -p depot/$u; cp repos/gems/sculpt/depot/$u/download repos/gems/sculpt/depot/$u/pubkey depot/$u/; done
           # indexes of the Sculpt releases: which Falkon versions exist
           for idx in genodelabs/index/26.04 genodelabs/index/26.10 cproc/index/26.04 cproc/index/26.10 cproc/index/26.08; do
-            timeout 300 tool/depot/download $idx >> "$O/index.log" 2>&1 || echo "no $idx" >> "$O/index.log"
+            timeout 300 tool/depot/download $idx >> "$O/index.log" 2>&1 || { echo "no $idx" >> "$O/index.log"; }
+            ls -la depot/$idx >> "$O/index.log" 2>&1
           done
           find depot/*/index -type f | while read f; do echo "== $f"; grep -n -i "falkon\|morph\|browser" "$f"; done > "$O/browser-in-indexes.txt" 2>&1
           # symbols our ld.lib.so exports (26.08)
           sed -n 's/^\([^ ]*\) [TVWBDRU].*/\1/p' repos/base/lib/symbols/ld | sort -u > "$O/ld-26.08.syms"
           check() {   # $1 = pkg path
-            timeout 1500 tool/depot/download "$1" > "$O/dl-$(echo $1 | tr / _).log" 2>&1 || { echo "$1: download failed"; return; }
+            # user/pkg/<arch>/name/version: the binaries for that architecture
+            p=$(echo "$1" | sed 's|/pkg/|/pkg/x86_64/|')
+            timeout 1500 tool/depot/download "$p" > "$O/dl-$(echo $1 | tr / _).log" 2>&1 || { echo "$1: download failed"; tail -5 "$O/dl-$(echo $1 | tr / _).log"; return; }
             : > "$O/undef.tmp"
             for a in $(cat depot/$1/archives); do
               b=$(echo $a | sed 's|/src/|/bin/x86_64/|'); [ -d depot/$b ] || continue
