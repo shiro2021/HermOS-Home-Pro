@@ -17,7 +17,7 @@
 #include <root/component.h>
 
 #include <framebuffer_session/framebuffer_session.h>
-#include <util/xml_node.h>
+#include <util/hid.h>
 
 namespace Hermos {
 

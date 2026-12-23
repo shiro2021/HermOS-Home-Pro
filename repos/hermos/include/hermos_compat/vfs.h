@@ -11,7 +11,8 @@ namespace Hermos {
 
 	static inline Genode::Node const &empty_vfs_config()
 	{
-		static char const text[] = "<vfs/>";
+		/* HID: Genode 26.11 parses configuration nodes only as HID, no longer as XML */
+		static char const text[] = "vfs\n";
 		static Genode::Node node(Genode::Const_byte_range_ptr(text, sizeof(text) - 1));
 		return node;
 	}

@@ -31,7 +31,7 @@
 #include <os/reporter.h>
 #include <nitpicker_gfx/box_painter.h>
 #include <util/string.h>
-#include <util/xml_generator.h>
+#include <util/hid.h>
 #include <os/vfs.h>
 #include <hermos_compat/vfs.h>
 
@@ -99,11 +99,11 @@ namespace Hermos {
 	 *
 	 * Pattern: repos/os/src/app/shim (the Genode child-relay template).
 	 */
-	struct Theme_config_producer : Dynamic_rom_session::Xml_producer
+	struct Theme_config_producer : Dynamic_rom_session::Producer
 	{
 		int const _w, _h;
 
-		void produce_xml(Xml_generator &xml) override
+		void generate(Generator &xml) override
 		{
 			/* the screen-size hand-off: root attributes of <config> */
 			xml.attribute("width",  _w);
@@ -130,7 +130,7 @@ namespace Hermos {
 			});
 		}
 
-		Theme_config_producer(int w, int h) : Xml_producer("config"), _w(w), _h(h) { }
+		Theme_config_producer(int w, int h) : Producer("config"), _w(w), _h(h) { }
 	};
 
 	struct Theme_child_policy : Genode::Child_policy
@@ -351,7 +351,7 @@ namespace Hermos {
 
 		/* the native VFS front-end (the <vfs> node in our config) replaces
 		 * the libc open/read path. The config is applied in the constructor
-		 * body (Node cannot be built from Xml_node directly). */
+		 * body (Node cannot be built from Node directly). */
 		Attached_rom_dataspace _config { _env, "config" };
 		Root_directory _vfs { _env, _asset_heap, Hermos::empty_vfs_config() };
 		void         *_font_data { nullptr };
@@ -598,7 +598,7 @@ namespace Hermos {
 			_cpy(_wifi_join_pass, sizeof _wifi_join_pass, enc);
 			_wifi_saved = !ssid[0];
 			_wifi_auth_fail = false;
-			(void)_wifi_config->generate_xml([&] (Xml_generator &g) {
+			(void)_wifi_config->generate_xml([&] (Generator &g) {
 				g.attribute("scan_interval", 10);
 				g.attribute("update_quality_interval", 30);
 				g.attribute("rfkill", "no");
@@ -802,7 +802,7 @@ namespace Hermos {
 		void _apply_settings()
 		{
 			_mykee_key_report.enabled(true);
-			(void)_mykee_key_report.generate_xml([&] (Xml_generator &g) {
+			(void)_mykee_key_report.generate([&] (Generator &g) {
 				if (_key[0]) g.attribute("key", (char const *)_key); });
 			if (_saved_ssid[0] && _wifi_config.constructed() && !_wifi_join[0]) {
 				_wifi_report_enc(_saved_ssid, _saved_prot, _saved_pass);
@@ -1053,7 +1053,7 @@ namespace Hermos {
 		void _report_depot_version()
 		{
 			_depot_version_report.enabled(true);
-			(void)_depot_version_report.generate_xml([&] (Xml_generator &g) {
+			(void)_depot_version_report.generate([&] (Generator &g) {
 				g.attribute("version", _depot_version); });
 		}
 		void _handle_depot_state()
@@ -1069,7 +1069,7 @@ namespace Hermos {
 		{
 			log("HermOS: reboot requested");
 			_system_report.enabled(true);
-			(void)_system_report.generate_xml([&] (Xml_generator &g) { g.attribute("state", "reset"); });
+			(void)_system_report.generate([&] (Generator &g) { g.attribute("state", "reset"); });
 		}
 
 		/* app launcher: report_rom-driven config for the nested "apps" init */
@@ -2853,7 +2853,7 @@ namespace Hermos {
 		}
 
 		/* emit a full terminal sandbox (terminal + vfs + fs_rom + bash) for slot i */
-		void _emit_terminal_stack(Xml_generator &g, int i)
+		void _emit_terminal_stack(Generator &g, int i)
 		{
 			Genode::String<16> const term  { "term", i };
 			Genode::String<16> const vfs   { "vfs", i };
@@ -2996,7 +2996,7 @@ namespace Hermos {
 		}
 
 		/* emit the Files app: hermos_files (the universal data engine) */
-		void _emit_files_stack(Xml_generator &g, int i)
+		void _emit_files_stack(Generator &g, int i)
 		{
 			Genode::String<16> const name { "files", i };
 			g.node("start", [&] {
@@ -3041,7 +3041,7 @@ namespace Hermos {
 		 * session; it reaches the network through its own lwIP stack (DHCP from the nic_router's
 		 * downlink domain), resources and fonts come from netsurf_res.tar, TLS uses ca-bundle.crt.
 		 */
-		void _emit_netsurf_stack(Xml_generator &g, int i)
+		void _emit_netsurf_stack(Generator &g, int i)
 		{
 			Genode::String<16> const name { "netsurf", i };
 			g.node("start", [&] {
@@ -3081,7 +3081,7 @@ namespace Hermos {
 							if (_config.node().attribute_value("netsurf_selftest", false))
 								g.node("inline", [&] {
 									g.attribute("name", "netsurf_start_url");
-									g.append_content("http://example.com/\n");
+									g.append_quoted("http://example.com/");   /* HID: inline content is quoted lines */
 								});
 						});
 						g.node("dir", [&] { g.attribute("name", "tmp"); g.node("ram"); });
@@ -3108,7 +3108,7 @@ namespace Hermos {
 		/* part_block exposes partition <N> of the disk the scan found; data_fs serves it
 		 * as a File_system (the rump kernel's ext2fs). The disk is named only by the
 		 * label the drivers' per-disk policies expect (data_<ahci1|nvme0>). */
-		void _emit_data_stack(Xml_generator &g)
+		void _emit_data_stack(Generator &g)
 		{
 			Genode::String<24> const dlabel("data_", _data_label.string());
 
@@ -3165,7 +3165,7 @@ namespace Hermos {
 
 		void _emit_apps_config()
 		{
-			(void)_apps_report.generate_xml([&] (Xml_generator &g) {
+			(void)_apps_report.generate([&] (Generator &g) {
 				g.node("parent-provides", [&] {
 					g.node("service", [&] { g.attribute("name", "ROM"); });
 					g.node("service", [&] { g.attribute("name", "CPU"); });
@@ -3241,7 +3241,7 @@ namespace Hermos {
 			log("HermOS submitting prompt (", (unsigned)_prompt_len, " chars): '",
 			    _excerpt(static_cast<char const *>(_prompt), _prompt_len), "'");
 			_ai_waiting = true;
-			(void)_ui_intent.generate_xml([&] (Xml_generator &g) {
+			(void)_ui_intent.generate([&] (Generator &g) {
 				g.attribute("prompt", _prompt);
 			});
 			_prompt_len = 0;
@@ -5043,11 +5043,11 @@ namespace Hermos {
 		void _handle_theme()
 		{
 			_theme_state->update();
-			Xml_node const theme_state = _theme_state->xml();
+			Node const theme_state = _theme_state->xml();
 
-			theme_state.with_optional_sub_node("theme", [&] (Xml_node const &theme) {
+			theme_state.with_optional_sub_node("theme", [&] (Node const &theme) {
 
-				theme.with_optional_sub_node("colors", [&] (Xml_node const &colors) {
+				theme.with_optional_sub_node("colors", [&] (Node const &colors) {
 					_parse_color(colors.attribute_value("glass",    String<32>("13,18,30,220")).string(),
 					             _glass_r,    _glass_g,    _glass_b,    _glass_a);
 					_parse_color(colors.attribute_value("active",   String<32>("254,186,121,255")).string(),
@@ -5059,7 +5059,7 @@ namespace Hermos {
 					});
 
 					/* Step 4: the cell-icon paths from the theme */
-					theme.with_optional_sub_node("icons", [&] (Xml_node const &icons) {
+					theme.with_optional_sub_node("icons", [&] (Node const &icons) {
 						_copy_icon_path(_icon_close,
 						                icons.attribute_value("close",    String<64>("")).string());
 						_copy_icon_path(_icon_minimize,
@@ -5076,8 +5076,8 @@ namespace Hermos {
 					_load_theme_icon(_icon_mic,      _ti_mic);
 					_load_theme_icon(_icon_pause,    _ti_pause);
 
-				theme.with_optional_sub_node("layout", [&] (Xml_node const &layout) {
-					layout.for_each_sub_node("slot", [&] (Xml_node const &slot) {
+				theme.with_optional_sub_node("layout", [&] (Node const &layout) {
+					layout.for_each_sub_node("slot", [&] (Node const &slot) {
 						String<16> const id = slot.attribute_value("id", String<16>(""));
 						int const i = _cell_index(id.string());
 						if (i < 0 || i >= NUM_CELLS) return;
@@ -5090,14 +5090,14 @@ namespace Hermos {
 				});
 
 				/* the sidebar rectangle (absolute pixels from the theme) */
-				theme.with_optional_sub_node("sidebar", [&] (Xml_node const &sb) {
+				theme.with_optional_sub_node("sidebar", [&] (Node const &sb) {
 					_sb_x = (int)sb.attribute_value("x", (unsigned long)_sb_x);
 					_sb_y = (int)sb.attribute_value("y", (unsigned long)_sb_y);
 					_sb_w = (int)sb.attribute_value("w", (unsigned long)_sb_w);
 					_sb_h = (int)sb.attribute_value("h", (unsigned long)_sb_h);
 				});
 
-				theme.with_optional_sub_node("appcell", [&] (Xml_node const &n) {
+				theme.with_optional_sub_node("appcell", [&] (Node const &n) {
 					_appcell.x = (int)n.attribute_value("x", 0UL);  _appcell.y = (int)n.attribute_value("y", 0UL);
 					_appcell.w = (int)n.attribute_value("w", 0UL);  _appcell.h = (int)n.attribute_value("h", 0UL);
 					_appcell.cascade = (int)n.attribute_value("cascade", 0UL);
@@ -5105,7 +5105,7 @@ namespace Hermos {
 				});
 
 				/* Shiro Command Bar style (canvas pixels, computed by the theme engine) */
-				theme.with_optional_sub_node("commandbar", [&] (Xml_node const &n) {
+				theme.with_optional_sub_node("commandbar", [&] (Node const &n) {
 					Scene::CmdBar &b = _sstate.cmdbar;
 					auto f = [&] (char const *k) { return float(n.attribute_value(k, 0UL)); };
 					b.x = f("x"); b.y = f("y"); b.w = f("w"); b.font = f("font");
@@ -5116,7 +5116,7 @@ namespace Hermos {
 				});
 
 				/* Cell frame look (theme.hid `+ frame`): lengths arrive in tenths of a screen pixel */
-				theme.with_optional_sub_node("frame", [&] (Xml_node const &n) {
+				theme.with_optional_sub_node("frame", [&] (Node const &n) {
 					Scene::FrameStyle &fs = _sstate.frame;
 					float const to_design = float(Scene::DH) / (10.0f * float(_h));
 					auto len = [&] (char const *k, float dflt) {
@@ -5151,7 +5151,7 @@ namespace Hermos {
 				});
 
 				/* OS-wide ink (theme.hid `+ ink`) */
-				theme.with_optional_sub_node("ink", [&] (Xml_node const &n) {
+				theme.with_optional_sub_node("ink", [&] (Node const &n) {
 					Scene::Ink &ink = _sstate.ink;
 					auto col = [&] (char const *k, Scene::Rgba dflt) {
 						String<16> const v = n.attribute_value(k, String<16>(""));
@@ -5169,17 +5169,17 @@ namespace Hermos {
 				});
 
 				/* Plasma-style panels: visibility mode + thickness (design px) */
-				theme.with_optional_sub_node("panels", [&] (Xml_node const &panels) {
-					auto apply = [&] (Scene::Panel &pn, Xml_node const &n) {
+				theme.with_optional_sub_node("panels", [&] (Node const &panels) {
+					auto apply = [&] (Scene::Panel &pn, Node const &n) {
 						String<16> const m = n.attribute_value("mode", String<16>("visible"));
 						if      (m == "hidden")   pn.mode = Scene::Visibility::Hidden;
 						else if (m == "autohide") pn.mode = Scene::Visibility::AutoHide;
 						else                      pn.mode = Scene::Visibility::AlwaysVisible;
 						pn.thickness = float(n.attribute_value("size", (unsigned long)pn.thickness));
 					};
-					panels.with_optional_sub_node("left",   [&] (Xml_node const &n) { apply(_sstate.left,   n); });
-					panels.with_optional_sub_node("bottom", [&] (Xml_node const &n) { apply(_sstate.bottom, n); });
-					panels.with_optional_sub_node("right",  [&] (Xml_node const &n) {
+					panels.with_optional_sub_node("left",   [&] (Node const &n) { apply(_sstate.left,   n); });
+					panels.with_optional_sub_node("bottom", [&] (Node const &n) { apply(_sstate.bottom, n); });
+					panels.with_optional_sub_node("right",  [&] (Node const &n) {
 						apply(_sstate.right, n);
 						_sstate.right_slim = float(n.attribute_value("slim", (unsigned long)_sstate.right_slim));
 						_sstate.right_rail = float(n.attribute_value("rail", (unsigned long)_sstate.right_rail));
@@ -5191,8 +5191,8 @@ namespace Hermos {
 
 				/* Step 3: the normalized snap slots (quick tiling) */
 				_snap_count = 0;
-				theme.with_optional_sub_node("snaps", [&] (Xml_node const &snaps) {
-					snaps.for_each_sub_node("snap", [&] (Xml_node const &snap) {
+				theme.with_optional_sub_node("snaps", [&] (Node const &snaps) {
+					snaps.for_each_sub_node("snap", [&] (Node const &snap) {
 						if (_snap_count >= MAX_SNAPS) return;
 						Snap_def &s = _snaps[_snap_count];
 						s.valid = true;
@@ -5228,7 +5228,7 @@ namespace Hermos {
 		{
 			_dock_state_rom.update();
 			try {
-				Genode::Xml_node dock = _dock_state_rom.xml();
+				Genode::Node dock = _dock_state_rom.node();
 				bool visible = dock.attribute_value("visible", false);
 				int height = (int)dock.attribute_value("height", 0UL);
 
@@ -5448,7 +5448,7 @@ namespace Hermos {
 
 			/* publish the exact screen dimensions for the theme engine */
 			_screen_state.enabled(true);
-			(void)_screen_state.generate_xml([&] (Xml_generator &g) {
+			(void)_screen_state.generate([&] (Generator &g) {
 				g.attribute("width",  _w);
 				g.attribute("height", _h);
 			});

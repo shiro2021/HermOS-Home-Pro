@@ -14,7 +14,7 @@
 #include <base/log.h>
 #include <base/signal.h>
 #include <os/reporter.h>
-#include <util/xml_generator.h>
+#include <util/hid.h>
 #include <util/string.h>
 #include <base/heap.h>
 #include <os/vfs.h>
@@ -115,8 +115,8 @@ namespace Theme {
 
 			/* Step 2: the screen size comes from OUR OWN config, generated
 			 * by the desktop_builder at spawn time — no screen_state report */
-			_screen_w = (int)_config.xml().attribute_value("width",  0UL);
-			_screen_h = (int)_config.xml().attribute_value("height", 0UL);
+			_screen_w = (int)_config.node().attribute_value("width",  0UL);
+			_screen_h = (int)_config.node().attribute_value("height", 0UL);
 
 			if (_screen_w < 1 || _screen_h < 1) {
 				Genode::error("Theme Engine: invalid screen size in config");
@@ -320,7 +320,7 @@ namespace Theme {
 		void _publish()
 		{
 			_theme.enabled(true);
-			(void)_theme.generate_xml([&] (Genode::Xml_generator &xml) {
+			(void)_theme.generate([&] (Genode::Generator &xml) {
 				xml.node("theme", [&] () {
 					xml.node("colors", [&] () {
 						xml.attribute("glass",    _glass);

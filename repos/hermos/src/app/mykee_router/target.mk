@@ -1,5 +1,5 @@
 TARGET = mykee_router
-LIBS   = base libc stdcxx curl
+LIBS   = base libc stdcxx curl-minimal
 SRC_CC = main.cc
 
 # vendored single-header nlohmann/json (json.hpp)

@@ -86,7 +86,7 @@ struct Log_tap::Main
 	{
 		if (!_dirty) return;
 		_dirty = false;
-		(void)_report.generate_xml([&] (Xml_generator &g) {
+		(void)_report.generate([&] (Generator &g) {
 			for (unsigned i = 0; i < _keep_count; ++i) {
 				Line const &l = _keep[(_keep_next + KEEP - _keep_count + i) % KEEP];
 				g.node("important", [&] { g.attribute("text", (char const *)l.text); });

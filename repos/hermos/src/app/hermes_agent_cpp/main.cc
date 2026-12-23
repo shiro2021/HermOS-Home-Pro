@@ -185,7 +185,7 @@ static void httpd_tick()
 			"<body style=\"background:#0a0c10;color:#e8eaf0;font-family:sans-serif\">"
 			"<h1>HermOS Server</h1>"
 			"<p>Status: <b>RUNNING</b></p><p>Edition: Server</p>"
-			"<p>Kernel: NOVA / Genode 26.08</p>"
+			"<p>Kernel: NOVA / Genode 26.11</p>"
 			"<p>Only what runs here is listed.</p><ul>"
 			"<li>hermes-httpd :80 (this page)</li>"
 			"<li>mykee-router (AI gateway, internal)</li>"

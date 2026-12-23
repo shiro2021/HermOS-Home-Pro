@@ -58,7 +58,7 @@ for c in comps:
         f.write("NS_DIR ?= $(CONTRIB_DIR)/hermos-netsurf\n")
         f.write("LIBS   += libc libm libiconv\n" if c != "netsurf" else "LIBS   += libc libm libiconv\n")
         if c == "netsurf":
-            f.write("LIBS   += curl libssl libcrypto zlib libpng jpeg freetype expat\n")
+            f.write("LIBS   += curl-minimal libssl-minimal libcrypto-minimal zlib libpng jpeg freetype expat\n")
             f.write("CC_OPT += -include $(REP_DIR)/src/app/netsurf/include/hermos_netsurf_compat.h\n")
         if c == "libdom":
             f.write("LIBS   += expat\n")

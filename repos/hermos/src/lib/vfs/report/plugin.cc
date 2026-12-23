@@ -31,6 +31,9 @@
 #if __has_include(<vfs/file_system_factory.h>)
 #  define HERMOS_OLD_VFS_PLUGIN_API 1
 #  include <vfs/file_system_factory.h>
+#elif !__has_include(<vfs/vfs_handle.h>)
+/* Genode 26.11: no Vfs_handle any more, files are opened as File_channel objects */
+#  define HERMOS_FILE_CHANNEL_VFS_API 1
 #endif
 #include <report_session/connection.h>
 #include <base/attached_dataspace.h>
@@ -203,7 +206,139 @@ extern "C" Genode::Vfs::File_system_factory *vfs_file_system_factory(void)
 	return &factory;
 }
 
-#else   /* ---- the current interface ---- */
+#elif defined(HERMOS_FILE_CHANNEL_VFS_API)
+
+/* ---- the Genode 26.11 interface: File_channel ---- */
+
+namespace Vfs_report {
+
+	using namespace Genode;
+	using namespace Genode::Vfs;
+
+	struct File_system;
+}
+
+
+struct Vfs_report::File_system : Single_file_system
+{
+	Vfs::Env &_env;
+
+	using Label = String<64>;
+
+	Label  const _label;
+	size_t const _buffer_size;
+
+	Report::Connection _report { _env.env(), _label.string(), _buffer_size };
+	Attached_dataspace _ds      { _env.env().rm(), _report.dataspace() };
+
+	char  *_base()       { return _ds.local_addr<char>(); }
+	size_t _size() const { return _ds.size(); }
+
+	/*
+	 * One open file: writes accumulate in the report dataspace, sync and close
+	 * (destruct) submit them, so a plain write-then-close commits the report.
+	 */
+	struct File_channel : Vfs::File_channel
+	{
+		Allocator   &_alloc;
+		File_system &_fs;
+		size_t       _length = 0;
+
+		File_channel(Allocator &alloc, Attr attr, File_system &fs)
+		: Vfs::File_channel(attr), _alloc(alloc), _fs(fs) { }
+
+		void _submit() { _fs._report.submit(_length); }
+
+		Write_result write(At const at, Const_byte_range_ptr const &src) override
+		{
+			size_t const off = size_t(at.pos);
+			if (off >= _fs._size())
+				return Write_error::DENIED;
+
+			size_t const n = min(src.num_bytes, _fs._size() - off);
+			memcpy(_fs._base() + off, src.start, n);
+			_length = max(_length, off + n);
+			return n;
+		}
+
+		Read_result read(At, Byte_range_ptr const &) override { return Read_error::DENIED; }
+
+		Resize_result resize(file_size len) override
+		{
+			if (len > _fs._size())
+				return Resize_result::DENIED;
+			_length = size_t(len);
+			return Resize_result::OK;
+		}
+
+		Sync_result sync() override { _submit(); return Sync_result::OK; }
+
+		bool read_ready()  const override { return false; }
+		bool write_ready() const override { return true;  }
+
+		void destruct() override
+		{
+			if (writeable && _length) _submit();
+			destroy(_alloc, this);
+		}
+	};
+
+	File_system(Vfs::Env &env, Parent_fs &parent_fs, Node const &config)
+	:
+		Single_file_system(parent_fs, {
+			.ident = Ident::from_node(config),
+			.name  = File::Name::from_node(config),
+			.rwx   = File::WO_CONTINUOUS
+		}),
+		_env(env),
+		_label(config.attribute_value("label", config.attribute_value("name", Label("report")))),
+		_buffer_size(config.attribute_value("buffer", 4096u))
+	{ }
+
+	void destruct() override { destroy(_env.alloc(), this); }
+
+	Open_result open(char const *path, Open_attr attr, Allocator &alloc) override
+	{
+		if (!_single_file(path))
+			return Open_error::DENIED;
+
+		try {
+			return *new (alloc) File_channel(alloc, { .writeable = attr.writeable }, *this);
+		}
+		catch (Out_of_ram)  { return Open_error::OUT_OF_RAM; }
+		catch (Out_of_caps) { return Open_error::OUT_OF_CAPS; }
+	}
+
+	Stat_result stat(char const *path, Stat &out) override
+	{
+		Stat_result const result = Single_file_system::stat(path, out);
+		out.size = _size();
+		return result;
+	}
+};
+
+
+extern "C" Genode::Vfs::File_system::Factory *vfs_file_system_factory(void)
+{
+	using namespace Genode;
+
+	struct Factory : Vfs::File_system::Factory
+	{
+		Instance::Attempt create(Vfs::Env &env, Vfs::Parent_fs &parent_fs,
+		                         Node const &node) override
+		{
+			return { *this, { *new (env.alloc())
+				Vfs_report::File_system(env, parent_fs, node) } };
+		}
+
+		void _free(Instance &instance) override { instance.fs.destruct(); }
+	};
+
+	static Factory f;
+	return &f;
+}
+
+#else   /* ---- the Genode 26.08 interface (Vfs_handle) ---- */
 
 namespace Vfs_report {
 
@@ -383,4 +518,4 @@ extern "C" Genode::Vfs::File_system::Factory *vfs_file_system_factory(void)
 	return &f;
 }
 
-#endif /* HERMOS_OLD_VFS_PLUGIN_API */
+#endif /* VFS plugin interface generations */

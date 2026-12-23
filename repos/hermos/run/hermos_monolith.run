@@ -42,7 +42,7 @@ set hermos_build {
 	app/hermos_files
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
-	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl lib/libssh lib/libssl lib/libcrypto lib/zlib
+	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl-minimal lib/libssl-minimal lib/libcrypto-minimal lib/zlib
 	server/event_to_input server/report_rom timer
 	driver/rtc
 	app/acpica
@@ -1231,7 +1231,7 @@ if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
 	if {$falkon} { lappend boot_modules falkon.deploy }
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list
-	foreach lib {vfs_import.lib.so libarchive.lib.so liblzma.lib.so zlib.lib.so libgcrypt.lib.so curl.lib.so libssh.lib.so libcrypto.lib.so libssl.lib.so vfs_lxip.lib.so lxip.lib.so} {
+	foreach lib {vfs_import.lib.so libarchive.lib.so liblzma.lib.so zlib.lib.so libgcrypt.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so vfs_lxip.lib.so lxip.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
 	if {![file exists bin/libarchive.lib.so]} { puts stderr "Error: libarchive.lib.so was not built"; exit 1 }
@@ -1239,7 +1239,7 @@ if {$packages} {
 
 if {$netsurf} {
 	lappend boot_modules netsurf_res.tar
-	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so libpng.lib.so jpeg.lib.so freetype.lib.so expat.lib.so libiconv.lib.so libm.lib.so curl.lib.so libssh.lib.so libcrypto.lib.so libssl.lib.so zlib.lib.so} {
+	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so libpng.lib.so jpeg.lib.so freetype.lib.so expat.lib.so libiconv.lib.so libm.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so zlib.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
 	if {![file exists bin/netsurf]} { puts stderr "Error: netsurf was not built"; exit 1 }

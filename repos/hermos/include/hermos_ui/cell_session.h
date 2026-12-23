@@ -14,6 +14,7 @@
 #ifndef _HERMOS_UI__CELL_SESSION_H_
 #define _HERMOS_UI__CELL_SESSION_H_
 
+#include <util/hid.h>
 #include <base/attached_ram_dataspace.h>
 #include <base/heap.h>
 #include <base/ram_allocator.h>
@@ -93,11 +94,22 @@ namespace Hermos {
 
 				void _write(unsigned w, unsigned h)
 				{
-					String<96> const xml("<info xpos=\"0\" ypos=\"0\" width=\"", w, "\" height=\"", h, "\"/>");
+					/*
+					 * Genode 26.11 parses the Gui info ROM as HID (Gui::Connection::panorama(),
+					 * window() read it with Node), so the size is generated, not written as XML text
+					 */
+					char text[128] { };
+					size_t len = 0;
+					Generator::generate(Byte_range_ptr(text, sizeof(text)), "info", [&] (Generator &g) {
+						g.attribute("xpos",   0);
+						g.attribute("ypos",   0);
+						g.attribute("width",  w);
+						g.attribute("height", h);
+					}).with_result([&] (size_t n) { len = n; }, [&] (Buffer_error) { });
 					_cur = (_cur + 1) % RING;
 					if (_ring[_cur].constructed()) _ring[_cur].destruct();
-					_ring[_cur].construct(_env.ram(), _env.rm(), xml.length() - 1);   /* length() counts the NUL */
-					Genode::memcpy(_ring[_cur]->local_addr<char>(), xml.string(), xml.length() - 1);
+					_ring[_cur].construct(_env.ram(), _env.rm(), len ? len : 1);
+					Genode::memcpy(_ring[_cur]->local_addr<char>(), text, len);
 					_w = w; _h = h; _fresh = true;
 				}
 

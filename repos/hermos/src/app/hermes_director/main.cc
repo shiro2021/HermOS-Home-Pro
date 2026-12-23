@@ -6,7 +6,7 @@
 #include <os/reporter.h>
 #include <root/component.h>
 #include <util/string.h>
-#include <util/xml_generator.h>
+#include <util/hid.h>
 
 #include <hermos_director/session.h>
 
@@ -144,7 +144,7 @@ namespace Hermos {
 		{
 			Worker_profile const &profile = WORKER_PROFILES[0];
 
-			(void)_config_report.generate_xml([&] (Genode::Xml_generator &g) {
+			(void)_config_report.generate([&] (Genode::Generator &g) {
 
 				/*
 				 * Static skeleton of the sandbox. The director owns this

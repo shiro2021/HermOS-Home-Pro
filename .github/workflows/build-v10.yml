@@ -195,7 +195,7 @@ jobs:
           { echo "== gnupg/verify layout"; ls repos/*/ports/ | grep -n -i "gnupg\|gcrypt\|gpg" ; find repos -path '*verify*' -name target.mk -exec sh -c 'echo {}; cat {}' \; ; grep -rln "gnupg" repos/*/lib/mk repos/*/lib/import 2>/dev/null | head; } > "$RUNNER_TEMP/log/gnupg-layout.txt" 2>&1 || true
           # one port at a time, so one failure names itself and the others still get prepared
           failed=""
-          for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
+          for p in curl-minimal jitterentropy libc libpng linux lwip openssl-minimal stdcxx zlib \
                    bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama \
                    linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg \
                    libiconv jpeg freetype expat dde_bsd; do

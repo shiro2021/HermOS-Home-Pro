@@ -18,7 +18,7 @@
 #include <input/component.h>
 #include <input_session/connection.h>
 #include <os/reporter.h>
-#include <util/xml_generator.h>
+#include <util/hid.h>
 
 using namespace Genode;
 
@@ -53,7 +53,7 @@ namespace Hermos::Bottom_dock {
 
 		void _apply_config()
 		{
-			_config.xml().with_optional_sub_node("dock", [&] (Xml_node const &dock) {
+			_config.node().with_optional_sub_node("dock", [&] (Node const &dock) {
 				_height      = (int)dock.attribute_value("height",  100UL);
 				_trigger_pct = (int)dock.attribute_value("trigger",   2UL);
 			});
@@ -64,7 +64,7 @@ namespace Hermos::Bottom_dock {
 			_dock.enabled(true);
 			/* the report carries the state as ROOT attributes:
 			 * <dock_state visible="..." height="..."/> */
-			(void)_dock.generate_xml([&] (Xml_generator &xml) {
+			(void)_dock.generate([&] (Generator &xml) {
 				xml.attribute("visible", _visible);
 				xml.attribute("height",  _visible ? _height : 0);
 			});

@@ -10,7 +10,7 @@ INC_DIR += $(NS_DIR)/libnsfb/include $(NS_DIR)/libnsfb/src
 LIBS    += netsurf_netsurf netsurf_libnsfb netsurf_libsvgtiny netsurf_libnsgif netsurf_libnsbmp \
            netsurf_libutf8proc netsurf_libnspsl netsurf_libnslog netsurf_libnsutils netsurf_libcss \
            netsurf_libdom netsurf_libhubbub netsurf_libparserutils netsurf_libwapcaplet \
-           base libc libm libiconv curl libssl libcrypto zlib libpng jpeg freetype expat
+           base libc libm libiconv curl-minimal libssl-minimal libcrypto-minimal zlib libpng jpeg freetype expat
 # Genode's libc headers trip -Wconversion in plain C code; NetSurf's own code is built without it too
 CC_WARN  = -Wall -Wno-unused-parameter
 CC_C_OPT += -Wno-conversion

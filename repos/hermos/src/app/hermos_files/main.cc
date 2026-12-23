@@ -232,7 +232,8 @@ class FileManager
 		bool write(char const *abs_path, void const *data, size_t size)
 		{
 			try {
-				New_file file(_dir, Directory::Path(abs_path));
+				/* Genode 26.11: New_file takes the modification time ({ } = unknown, as fs_tool does) */
+				New_file file(_dir, Directory::Path(abs_path), { });
 				return file.append((char const *)data, size)
 				    == New_file::Append_result::OK;
 			} catch (...) { return false; }

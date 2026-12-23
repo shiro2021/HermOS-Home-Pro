@@ -20,6 +20,12 @@ use std::time::Duration;
 /// deliberately tolerant: it looks for a `prompt="..."` attribute and otherwise
 /// falls back to the raw trimmed text.
 fn extract_prompt(xml: &str) -> String {
+    /* Genode 26.11 reports are HID: `ui_intent | prompt: <text>` (value ends at " | " or the line end) */
+    if let Some(start) = xml.find("prompt: ") {
+        let rest = &xml[start + 8..];
+        let end = rest.find(" | ").or_else(|| rest.find('\n')).unwrap_or(rest.len());
+        return rest[..end].trim_end().to_string();
+    }
     if let Some(start) = xml.find("prompt=\"") {
         let rest = &xml[start + 8..];
         if let Some(end) = rest.find('"') {
