@@ -35,6 +35,8 @@ jobs:
       HERMOS_PACKAGE_SELFTEST: "1"
       HERMOS_PACKAGE_SELFTEST_PKG: "cproc/pkg/falkon/2026-10-27"
       HERMOS_FALKON: "1"
+      HERMOS_AUDIO: "1"
+      HERMOS_AUDIO_SELFTEST: "1"
       HERMOS_NETSURF: "1"
       HERMOS_NETSURF_CELL: "1"
       HERMOS_NETSURF_SELFTEST: "0"
@@ -196,7 +198,7 @@ jobs:
           for p in curl jitterentropy libc libpng libssh linux lwip openssl stdcxx zlib \
                    bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama \
                    linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg \
-                   libiconv jpeg freetype expat; do
+                   libiconv jpeg freetype expat dde_bsd; do
             # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;
             # for GNU ports the last attempt uses ftp.gnu.org itself
             ok=0
@@ -388,6 +390,7 @@ jobs:
           timeout $t qemu-system-x86_64 -machine q35 -m 8192 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
+            -audiodev wav,id=snd0,path="$RUNNER_TEMP/log/audio.wav" -device intel-hda -device hda-duplex,audiodev=snd0 \
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
           q=$!
           # progress over time (the serial log has no timestamps): every 30 s, how far the package chain is
@@ -421,6 +424,28 @@ jobs:
             grep -n "depot_download\|archive | path\|state: \|installation complete\|fetchurl\|verify" "$L" | grep -v DBG | tail -40 | tee -a "$S"
             echo "Falkon start (serial log):" | tee -a "$S"
             grep -n "falkon_\|falkon ->\|Cell .* hosting" "$L" | grep -v "DBG\|fetchurl\|report_rom\]   " | head -80 | tee -a "$S"
+          fi
+          if [ "$HERMOS_AUDIO_SELFTEST" = 1 ]; then
+            S="$RUNNER_TEMP/log/STATUS.txt"
+            echo "Audio self-test (440 Hz tone recorded from QEMU's HD Audio device):" | tee -a "$S"
+            grep -n "\[init -> drivers -> audio\]\|\[init -> mixer\]\|waveform_player" "$RUNNER_TEMP/log/serial-boot.log" | head -30 | tee -a "$S"
+            python3 - "$RUNNER_TEMP/log/audio.wav" <<'PY' 2>&1 | tee -a "$S"
+          import sys, wave, struct, math
+          try:
+              w = wave.open(sys.argv[1]); n = w.getnframes(); ch = w.getnchannels(); sw = w.getsampwidth(); rate = w.getframerate()
+              raw = w.readframes(n)
+          except Exception as e:
+              print("audio.wav: unreadable:", e); sys.exit(0)
+          print(f"audio.wav: {n} frames, {ch} ch, {sw*8} bit, {rate} Hz, {n/max(rate,1):.1f} s")
+          if sw != 2 or n == 0: sys.exit(0)
+          s = struct.unpack("<%dh" % (len(raw)//2), raw)[::ch]
+          nz = [i for i, v in enumerate(s) if abs(v) > 300]
+          if not nz: print("audio: SILENT (no sample above 300)"); sys.exit(0)
+          seg = s[nz[0]:nz[0] + rate]               # one second after the sound starts
+          rms = math.sqrt(sum(v*v for v in seg) / len(seg))
+          zc = sum(1 for a, b in zip(seg, seg[1:]) if (a < 0) != (b < 0))
+          print(f"audio: sound starts at {nz[0]/rate:.1f} s, rms {rms:.0f}, ~{zc/2*rate/len(seg):.0f} Hz (expected 440)")
+          PY
           fi
           if [ "$HERMOS_NETSURF_SELFTEST" = 1 ]; then
             L="$RUNNER_TEMP/log/serial-boot.log"; S="$RUNNER_TEMP/log/STATUS.txt"

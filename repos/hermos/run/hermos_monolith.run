@@ -79,6 +79,15 @@ if {$hardware_cell} { lappend hermos_build app/hermos_hardware }
 # contrib/hermos-netsurf/netsurf_res.tar (tools/netsurf/harvest.sh), network through the nic_router's
 # downlink domain (lwIP with DHCP inside the component), TLS with the same CA bundle as MyKee.
 set netsurf [expr {[cmd_arg --hermos-netsurf no] eq "yes"}]
+
+# audio (--hermos-audio yes, doc/COMPONENTS_PLAN.md step 4): OpenBSD's HD Audio/AC97 driver (dde_bsd
+# pci_audio) in the drivers subsystem plays and records through the record_play_mixer at the top level,
+# which serves Play/Record sessions to applications (Falkon, players). --hermos-audio-selftest yes plays
+# a 440 Hz tone (waveform_player) so the QEMU test can record it.
+set audio          [expr {[cmd_arg --hermos-audio no] eq "yes"}]
+set audio_selftest [expr {$audio && [cmd_arg --hermos-audio-selftest no] eq "yes"}]
+if {$audio}          { lappend hermos_build driver/audio/pci server/record_play_mixer }
+if {$audio_selftest} { lappend hermos_build app/waveform_player server/dynamic_rom }
 if {$netsurf} {
 	lappend hermos_build app/netsurf lib/vfs_lwip lib/vfs_jitterentropy lib/libpng lib/jpeg lib/freetype lib/expat lib/libiconv lib/libm
 }
@@ -142,9 +151,10 @@ config
     + service Report | + child report_rom
     + service Timer | + child timer
     + service Event | + child event_to_input
-    + service Uplink | + child nic_router@WIFI_DRIVERS_ROUTE@
+    + service Uplink | + child nic_router@WIFI_DRIVERS_ROUTE@@AUDIO_DRIVERS_ROUTE@
     + any-service   | + parent
 
+@AUDIO_MIXER@
 + start nic_router | caps: 200 | ram: 10M
   + provides
     + service Nic
@@ -630,6 +640,9 @@ if {$packages} {
     + service File_system                 | + child falkon_fs
     + any-service | + parent
 "
+		if {$audio} {
+			set falkon_start [string map [list "    + service File_system                 | + child falkon_fs\n" "    + service File_system                 | + child falkon_fs\n    + service Play                        | + child mixer\n    + service Record                      | + child mixer\n"] $falkon_start]
+		}
 	}
 	set packages_start "# packages: signed downloads from depot.genode.org (doc/COMPONENTS_PLAN.md)
 + start depot_fs | caps: 1000 | ram: $depot_ram
@@ -696,7 +709,62 @@ if {$netsurf} {
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }
 if {$falkon} { append netsurf_nic "\n    + policy | label_prefix: falkon_runtime | domain: downlink" }
+# the audio driver's quota (200 caps, 8M) on top of whatever the drivers subsystem has
+if {$audio} {
+	regexp {\+ start drivers \| caps: ([0-9]+) \| ram: ([0-9]+)M} $hermos_config -> dcaps dram
+	set hermos_config [string map [list "+ start drivers | caps: $dcaps | ram: ${dram}M" "+ start drivers | caps: [expr {$dcaps + 250}] | ram: [expr {$dram + 10}]M"] $hermos_config]
+}
+set audio_mixer ""; set audio_drivers_route ""
+if {$audio} {
+	set audio_drivers_route "\n    + service Play   | + child mixer\n    + service Record | + child mixer"
+	set audio_mixer {
+# audio mixer: applications play into it, the driver records the mix (left/right) and plays what
+# the microphone delivers (mic_left/mic_right)
++ start mixer | caps: 150 | ram: 4M
+  + binary record_play_mixer
+  + provides
+    + service Record
+    + service Play
+  + config | jitter_ms: 10
+    + mix left  | + play | label_suffix: left
+    + mix right | + play | label_suffix: right
+    + mix mic_left  | + play | label_suffix: mic_left
+    + mix mic_right | + play | label_suffix: mic_right
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+    + policy | label_suffix: mic_left  | record: mic_left  | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+    + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+  + route
+    + service Timer | + child timer
+    + any-service   | + parent
+}
+	if {$audio_selftest} {
+		append audio_mixer {
++ start audio_test_tone | caps: 100 | ram: 2M
+  + binary dynamic_rom
+  + provides | + service ROM
+  + config
+    + rom config
+      + inline
+      | + config | period_ms: 12
+      |   + play | label: left  | wave: sine | hz: 440 | sample_rate_hz: 44100
+      |   + play | label: right | wave: sine | hz: 440 | sample_rate_hz: 44100
+      + sleep | milliseconds: 600000
+  + route
+    + service Timer | + child timer
+    + any-service   | + parent
+
++ start waveform_player | caps: 100 | ram: 4M
+  + route
+    + service ROM   | label: config | + child audio_test_tone
+    + service Play  | + child mixer
+    + service Timer | + child timer
+    + any-service   | + parent
+}
+	}
+}
 install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
+                                 @AUDIO_MIXER@ $audio_mixer @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
                                  @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
@@ -776,7 +844,23 @@ if {$wifi} {
     + any-service      | + parent
 }
 }
+set audio_platform_policy ""; set audio_child ""
+if {$audio} {
+	set audio_platform_policy "\n    + policy | label_prefix: audio\n      + pci | class: AUDIO\n      + pci | class: HDAUDIO"
+	set audio_child {
++ start audio | caps: 200 | ram: 8M
+  + binary pci_audio
+  + config | report_mixer: no | record_play: yes
+  + route
+    + service Platform | + child platform
+    + service Dma      | + child platform
+    + service Play     | + parent
+    + service Record   | + parent
+    + any-service      | + parent
+}
+}
 puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_POLICY@ $hw_policy @HW_CHILD@ $hw_child \
+                                          @AUDIO_PLATFORM_POLICY@ $audio_platform_policy @AUDIO_CHILD@ $audio_child \
                                           @WIFI_PLATFORM_POLICY@ $wifi_platform_policy @WIFI_CHILD@ $wifi_child \
                                           @USB_NET_POLICY@ $usb_net_policy] {
 config
@@ -795,6 +879,8 @@ config
   + service Uplink
   + service Report
   + service Rtc
+  + service Play
+  + service Record
 
 + default | caps: 300 | ram: 32M
 
@@ -830,7 +916,7 @@ config
     + service PD  | + parent
     + service CPU | + parent
     + service ROM | + parent
-@HW_CHILD@@WIFI_CHILD@
+@HW_CHILD@@WIFI_CHILD@@AUDIO_CHILD@
 + start pci_decode | caps: 100 | ram: 2M
   + route
     + service Report              | + child report_rom
@@ -860,7 +946,7 @@ config
   + config
     + report | devices: yes
     + policy | label_prefix: usb | info: yes | + pci | class: USB
-    + policy | label_prefix: nic | info: yes | + pci | class: ETHERNET@WIFI_PLATFORM_POLICY@
+    + policy | label_prefix: nic | info: yes | + pci | class: ETHERNET@WIFI_PLATFORM_POLICY@@AUDIO_PLATFORM_POLICY@
     + policy | label_prefix: ahci | + pci | class: AHCI
     + policy | label_prefix: nvme | + pci | class: NVME
     + policy | label_prefix: acpica | + device | name: acpi

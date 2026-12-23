@@ -143,6 +143,17 @@ builds are used to compile and QEMU-test, without publishing an ISO.
       once the store was complete (cproc/bin/x86_64/falkon/2026-10-22/falkon ...), falkon_runtime
       started it. FAIL falkon_rom asked for 148 MB more RAM (fs_rom copies each ROM; QtWebEngine).
       Fixed: falkon_rom 1500M, QEMU 8G, 1300 s window, screenshots up to 1200 s.
+      run 51216945377: Falkon's binary loads, then FAIL "LD: jump slot relocation failed for symbol
+      Genode::Node::_search_by_type(char const*) const": cproc built Falkon 2026-10-27 against a newer
+      Genode ABI than HermOS's 26.08 ld.lib.so. Next: CI ABI check (netsurf-build.yml) of every cproc
+      Falkon version in the Sculpt indexes against ld 26.08's symbols; otherwise HermOS moves to the
+      Genode release that matches the current depot (26.11), or Falkon is built here from cproc's
+      recipes against 26.08.
+4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
+   drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
+   (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.
+   --hermos-audio-selftest yes: waveform_player plays 440 Hz; CI QEMU records intel-hda/hda-duplex
+   output to audio.wav and measures level and frequency. Result pending.
 4. audio (bsd_audio_drv, mixer, System > Audio)
 5. camera (usb_webcam, Camera Cell)
 6. Bluetooth (BTstack)
