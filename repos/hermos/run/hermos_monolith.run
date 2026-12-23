@@ -763,7 +763,18 @@ if {$audio} {
 }
 	}
 }
-install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
+
+#
+# Genode 26.11 HID has no '#' comments: a comment line starts with '.' at its
+# indentation. The configs below keep their '#' comments for readability; this
+# turns them into HID comments when a config is written.
+#
+proc hid_comments { text } {
+	regsub -all -line {^([ \t]*)#} $text {\1.} text
+	return $text
+}
+
+install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
                                  @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
@@ -774,7 +785,7 @@ install_config [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $b
                                  @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
                                  @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
                                  @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
-                                 @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]
+                                 @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]]
 
 #
 # drivers subsystem: the interactive driver stack without block/network.
@@ -859,7 +870,7 @@ if {$audio} {
     + any-service      | + parent
 }
 }
-puts $drivers_config_fd [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_POLICY@ $hw_policy @HW_CHILD@ $hw_child \
+puts $drivers_config_fd [hid_comments [string map [list @DISK_WRITEABLE@ $disk_writeable @HW_POLICY@ $hw_policy @HW_CHILD@ $hw_child \
                                           @AUDIO_PLATFORM_POLICY@ $audio_platform_policy @AUDIO_CHILD@ $audio_child \
                                           @WIFI_PLATFORM_POLICY@ $wifi_platform_policy @WIFI_CHILD@ $wifi_child \
                                           @USB_NET_POLICY@ $usb_net_policy] {
@@ -1095,7 +1106,7 @@ config
       + parent
       + any-child
 -
-}]
+}]]
 close $drivers_config_fd
 
 # (terminal sandbox + apps.config removed — cells now boot empty and are
