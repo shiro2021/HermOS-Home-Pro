@@ -347,6 +347,19 @@ jobs:
             grep -E "error|Error|undefined reference" "$L" | head -60 > "$RUNNER_TEMP/log/netsurf-errors.txt"; tail -60 "$L"; exit 1
           fi
 
+      - name: "Compile check of every HermOS target (make -k, all errors in one run)"
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          L="$RUNNER_TEMP/log/compile-check.log"; S="$RUNNER_TEMP/log/STATUS.txt"
+          targets=$(cd repos/hermos/src && find . -name target.mk -not -path "*/netsurf/*" | sed 's|^\./||; s|/target.mk$||' | sort | tr '\n' ' ')
+          ln -sfn "$GITHUB_WORKSPACE/repos/hermos" "$GENODE/repos/hermos" 2>/dev/null || true
+          make -k -C "$GENODE/build/x86_64" $targets KERNEL=nova BOARD=pc -j"$(nproc)" > "$L" 2>&1 \
+            && echo "compile check: all HermOS targets PASS" | tee -a "$S" \
+            || { echo "compile check: FAILED" | tee -a "$S"
+                 grep -E "error:|undefined reference" "$L" | sed 's|.*/repos/hermos/||' | sort -u > "$RUNNER_TEMP/log/compile-errors.txt"
+                 echo "$(wc -l < "$RUNNER_TEMP/log/compile-errors.txt") error lines (compile-errors.txt)" | tee -a "$S"; }
+
       - name: Build the ISO (missing ports are prepared and the build retried)
         run: |
           set +e

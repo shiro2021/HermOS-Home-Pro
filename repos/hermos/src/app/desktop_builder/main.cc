@@ -598,7 +598,7 @@ namespace Hermos {
 			_cpy(_wifi_join_pass, sizeof _wifi_join_pass, enc);
 			_wifi_saved = !ssid[0];
 			_wifi_auth_fail = false;
-			(void)_wifi_config->generate_xml([&] (Generator &g) {
+			(void)_wifi_config->generate([&] (Generator &g) {
 				g.attribute("scan_interval", 10);
 				g.attribute("update_quality_interval", 30);
 				g.attribute("rfkill", "no");
@@ -5043,7 +5043,7 @@ namespace Hermos {
 		void _handle_theme()
 		{
 			_theme_state->update();
-			Node const theme_state = _theme_state->xml();
+			Node const theme_state = _theme_state->node();
 
 			theme_state.with_optional_sub_node("theme", [&] (Node const &theme) {
 
