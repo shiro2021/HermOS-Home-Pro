@@ -138,7 +138,11 @@ builds are used to compile and QEMU-test, without publishing an ISO.
       falkon_fs/falkon_runtime in the run script, deploy ROM falkon.deploy, desktop_builder reports
       the store version ('depot') on each depot_download state change.
       run 51139882571: FAIL before boot, init schema rejects 'binary:' as a start attribute (it is a
-      '+ binary' sub-node). Fixed in 8fdf829; boot test pending.
+      '+ binary' sub-node). Fixed in 8fdf829.
+      run 51178330991: PASS depot_deploy generated Falkon's start node with all content-ROM routes
+      once the store was complete (cproc/bin/x86_64/falkon/2026-10-22/falkon ...), falkon_runtime
+      started it. FAIL falkon_rom asked for 148 MB more RAM (fs_rom copies each ROM; QtWebEngine).
+      Fixed: falkon_rom 1500M, QEMU 8G, 1300 s window, screenshots up to 1200 s.
 4. audio (bsd_audio_drv, mixer, System > Audio)
 5. camera (usb_webcam, Camera Cell)
 6. Bluetooth (BTstack)

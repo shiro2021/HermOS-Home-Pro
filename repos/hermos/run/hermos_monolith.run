@@ -551,6 +551,7 @@ if {$packages} {
 		set falkon_start "
 # Falkon (step 3): the downloaded cproc/pkg/falkon started the Sculpt way: depot_query reads the pkg's
 # blueprint from the store, depot_deploy turns it into a start node, fs_rom serves its ROMs from the store
+# (fs_rom copies each ROM into RAM: QtWebEngine alone is 148 MB, so falkon_rom needs 1500M)
 + start falkon_query | caps: 200 | ram: 8M
   + binary depot_query
   + config | query: rom
@@ -561,7 +562,7 @@ if {$packages} {
     + service Report              | + child report_rom
     + any-service | + parent
 
-+ start falkon_rom | caps: 300 | ram: 96M
++ start falkon_rom | caps: 1000 | ram: 1500M
   + binary fs_rom
   + provides | + service ROM
   + route

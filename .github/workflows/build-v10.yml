@@ -384,7 +384,8 @@ jobs:
           # without KVM the Falkon download/extract needs longer than the backdrop test
           [ -n "$HERMOS_PACKAGE_SELFTEST_PKG" ] && [ ! -w /dev/kvm ] && t=1800
           echo "boot test: qemu $accel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-          timeout $t qemu-system-x86_64 -machine q35 -m 6144 -smp 2 $accel \
+          [ "$HERMOS_FALKON" = 1 ] && t=1300
+          timeout $t qemu-system-x86_64 -machine q35 -m 8192 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
@@ -399,7 +400,8 @@ jobs:
           for c in sys.argv[2:]:
               s.sendall((c+'\\n').encode()); time.sleep(0.25)
           time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
-          for at in 480 540 600 840; do
+          shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && shots="480 840 1000 1200"
+          for at in $shots; do
             sleep $(( at - ${last:-0} )); last=$at
             if [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && [ $at = 540 ]; then
               # input test: pointer from the screen centre onto NetSurf's URL field, click, type a URL
