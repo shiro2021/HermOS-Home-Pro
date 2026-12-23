@@ -1,0 +1,1122 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+gperf is already the newest version (3.1-1build1).
+bison is already the newest version (2:3.8.2+dfsg-1ubuntu0.24.04.1).
+flex is already the newest version (2.6.4-8.2build1).
+libhtml-parser-perl is already the newest version (3.81-1ubuntu0.1).
+libhtml-parser-perl set to manually installed.
+fonts-dejavu-core is already the newest version (2.37-8).
+fonts-dejavu-core set to manually installed.
+libexpat1-dev is already the newest version (2.6.1-2ubuntu0.9).
+libexpat1-dev set to manually installed.
+libssl-dev is already the newest version (3.0.13-0ubuntu3.18).
+zlib1g-dev is already the newest version (1:1.3.dfsg-3.1ubuntu2.3).
+The following additional packages will be installed:
+  bzip2-doc libbrotli-dev libbz2-dev libjpeg-turbo8-dev libjpeg8-dev
+  libpng-tools
+Suggested packages:
+  libcurl4-doc libidn-dev libkrb5-dev libldap2-dev librtmp-dev libssh2-1-dev
+  freetype2-doc
+The following NEW packages will be installed:
+  bzip2-doc libbrotli-dev libbz2-dev libcurl4-openssl-dev libfreetype-dev
+  libjpeg-dev libjpeg-turbo8-dev libjpeg8-dev libpng-dev libpng-tools
+0 upgraded, 10 newly installed, 0 to remove and 210 not upgraded.
+Need to get 2497 kB of archives.
+After this operation, 7830 kB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 bzip2-doc all 1.0.8-5.1ubuntu0.1 [499 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libbrotli-dev amd64 1.1.0-2ubuntu0.1 [353 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libbz2-dev amd64 1.0.8-5.1ubuntu0.1 [33.6 kB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcurl4-openssl-dev amd64 8.5.0-2ubuntu10.17 [446 kB]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpng-dev amd64 1.6.43-5ubuntu0.7 [265 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libfreetype-dev amd64 2.13.2+dfsg-1ubuntu0.2 [574 kB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjpeg-turbo8-dev amd64 2.1.5-2ubuntu2 [295 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjpeg8-dev amd64 8c-2ubuntu11 [1484 B]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libjpeg-dev amd64 8c-2ubuntu11 [1482 B]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpng-tools amd64 1.6.43-5ubuntu0.7 [28.5 kB]
+Fetched 2497 kB in 0s (46.5 MB/s)
+Selecting previously unselected package bzip2-doc.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 222625 files and directories currently installed.)
+Preparing to unpack .../0-bzip2-doc_1.0.8-5.1ubuntu0.1_all.deb ...
+Unpacking bzip2-doc (1.0.8-5.1ubuntu0.1) ...
+Selecting previously unselected package libbrotli-dev:amd64.
+Preparing to unpack .../1-libbrotli-dev_1.1.0-2ubuntu0.1_amd64.deb ...
+Unpacking libbrotli-dev:amd64 (1.1.0-2ubuntu0.1) ...
+Selecting previously unselected package libbz2-dev:amd64.
+Preparing to unpack .../2-libbz2-dev_1.0.8-5.1ubuntu0.1_amd64.deb ...
+Unpacking libbz2-dev:amd64 (1.0.8-5.1ubuntu0.1) ...
+Selecting previously unselected package libcurl4-openssl-dev:amd64.
+Preparing to unpack .../3-libcurl4-openssl-dev_8.5.0-2ubuntu10.17_amd64.deb ...
+Unpacking libcurl4-openssl-dev:amd64 (8.5.0-2ubuntu10.17) ...
+Selecting previously unselected package libpng-dev:amd64.
+Preparing to unpack .../4-libpng-dev_1.6.43-5ubuntu0.7_amd64.deb ...
+Unpacking libpng-dev:amd64 (1.6.43-5ubuntu0.7) ...
+Selecting previously unselected package libfreetype-dev:amd64.
+Preparing to unpack .../5-libfreetype-dev_2.13.2+dfsg-1ubuntu0.2_amd64.deb ...
+Unpacking libfreetype-dev:amd64 (2.13.2+dfsg-1ubuntu0.2) ...
+Selecting previously unselected package libjpeg-turbo8-dev:amd64.
+Preparing to unpack .../6-libjpeg-turbo8-dev_2.1.5-2ubuntu2_amd64.deb ...
+Unpacking libjpeg-turbo8-dev:amd64 (2.1.5-2ubuntu2) ...
+Selecting previously unselected package libjpeg8-dev:amd64.
+Preparing to unpack .../7-libjpeg8-dev_8c-2ubuntu11_amd64.deb ...
+Unpacking libjpeg8-dev:amd64 (8c-2ubuntu11) ...
+Selecting previously unselected package libjpeg-dev:amd64.
+Preparing to unpack .../8-libjpeg-dev_8c-2ubuntu11_amd64.deb ...
+Unpacking libjpeg-dev:amd64 (8c-2ubuntu11) ...
+Selecting previously unselected package libpng-tools.
+Preparing to unpack .../9-libpng-tools_1.6.43-5ubuntu0.7_amd64.deb ...
+Unpacking libpng-tools (1.6.43-5ubuntu0.7) ...
+Setting up bzip2-doc (1.0.8-5.1ubuntu0.1) ...
+Setting up libjpeg-turbo8-dev:amd64 (2.1.5-2ubuntu2) ...
+Setting up libpng-tools (1.6.43-5ubuntu0.7) ...
+Setting up libpng-dev:amd64 (1.6.43-5ubuntu0.7) ...
+Setting up libcurl4-openssl-dev:amd64 (8.5.0-2ubuntu10.17) ...
+Setting up libjpeg8-dev:amd64 (8c-2ubuntu11) ...
+Setting up libbrotli-dev:amd64 (1.1.0-2ubuntu0.1) ...
+Setting up libbz2-dev:amd64 (1.0.8-5.1ubuntu0.1) ...
+Setting up libjpeg-dev:amd64 (8c-2ubuntu11) ...
+Setting up libfreetype-dev:amd64 (2.13.2+dfsg-1ubuntu0.2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for install-info (7.1-3build2) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1013]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+NetSurf sources ready in /home/runner/work/_temp/genode/contrib/hermos-netsurf
+make: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+  [00;33mLibrary[0m libc.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    libc.abi.so
+  [00;33mLibrary[0m libm.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    libm.abi.so
+  [00;33mLibrary[0m libiconv.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    libiconv.abi.so
+  [00;33mLibrary[0m curl.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    curl.abi.so
+  [00;33mLibrary[0m libssl.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    libssl.abi.so
+  [00;33mLibrary[0m libcrypto.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    libcrypto.abi.so
+  [00;33mLibrary[0m zlib.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    zlib.abi.so
+  [00;33mLibrary[0m libpng.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    libpng.abi.so
+  [00;33mLibrary[0m jpeg.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    jpeg.abi.so
+  [00;33mLibrary[0m freetype.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    freetype.abi.so
+  [00;33mLibrary[0m expat.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    expat.abi.so
+  [00;33mLibrary[0m netsurf_netsurf.lib.a
+    COMPILE  build/Linux-framebuffer/duktape/application_cache.o
+    COMPILE  build/Linux-framebuffer/duktape/attr.o
+    COMPILE  build/Linux-framebuffer/duktape/audio_track.o
+    COMPILE  build/Linux-framebuffer/duktape/audio_track_list.o
+    COMPILE  build/Linux-framebuffer/duktape/autocomplete_error_event.o
+    COMPILE  build/Linux-framebuffer/duktape/autocomplete_error_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/bar_prop.o
+    COMPILE  build/Linux-framebuffer/duktape/before_unload_event.o
+    COMPILE  build/Linux-framebuffer/duktape/binding.o
+    COMPILE  build/Linux-framebuffer/duktape/broadcast_channel.o
+    COMPILE  build/Linux-framebuffer/duktape/canvas_gradient.o
+    COMPILE  build/Linux-framebuffer/duktape/canvas_pattern.o
+    COMPILE  build/Linux-framebuffer/duktape/canvas_proxy.o
+    COMPILE  build/Linux-framebuffer/duktape/canvas_rendering_context2d.o
+    COMPILE  build/Linux-framebuffer/duktape/canvas_rendering_context2d_settings.o
+    COMPILE  build/Linux-framebuffer/duktape/character_data.o
+    COMPILE  build/Linux-framebuffer/duktape/close_event.o
+    COMPILE  build/Linux-framebuffer/duktape/close_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/comment.o
+    COMPILE  build/Linux-framebuffer/duktape/composition_event.o
+    COMPILE  build/Linux-framebuffer/duktape/composition_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/console.o
+    COMPILE  build/Linux-framebuffer/duktape/css.o
+    COMPILE  build/Linux-framebuffer/duktape/css_grouping_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_import_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_margin_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_media_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_namespace_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_page_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_rule_list.o
+    COMPILE  build/Linux-framebuffer/duktape/css_style_declaration.o
+    COMPILE  build/Linux-framebuffer/duktape/css_style_rule.o
+    COMPILE  build/Linux-framebuffer/duktape/css_style_sheet.o
+    COMPILE  build/Linux-framebuffer/duktape/custom_event.o
+    COMPILE  build/Linux-framebuffer/duktape/custom_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/data_transfer.o
+    COMPILE  build/Linux-framebuffer/duktape/data_transfer_item.o
+    COMPILE  build/Linux-framebuffer/duktape/data_transfer_item_list.o
+    COMPILE  build/Linux-framebuffer/duktape/dedicated_worker_global_scope.o
+    COMPILE  build/Linux-framebuffer/duktape/document.o
+    COMPILE  build/Linux-framebuffer/duktape/document_fragment.o
+    COMPILE  build/Linux-framebuffer/duktape/document_type.o
+    COMPILE  build/Linux-framebuffer/duktape/dom_element_map.o
+    COMPILE  build/Linux-framebuffer/duktape/dom_implementation.o
+    COMPILE  build/Linux-framebuffer/duktape/dom_parser.o
+    COMPILE  build/Linux-framebuffer/duktape/dom_settable_token_list.o
+    COMPILE  build/Linux-framebuffer/duktape/dom_string_map.o
+    COMPILE  build/Linux-framebuffer/duktape/dom_token_list.o
+    COMPILE  build/Linux-framebuffer/duktape/drag_event.o
+    COMPILE  build/Linux-framebuffer/duktape/drag_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/drawing_style.o
+    COMPILE  build/Linux-framebuffer/duktape/element.o
+    COMPILE  build/Linux-framebuffer/duktape/error_event.o
+    COMPILE  build/Linux-framebuffer/duktape/error_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/event.o
+    COMPILE  build/Linux-framebuffer/duktape/event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/event_listener.o
+    COMPILE  build/Linux-framebuffer/duktape/event_modifier_init.o
+    COMPILE  build/Linux-framebuffer/duktape/event_source.o
+    COMPILE  build/Linux-framebuffer/duktape/event_source_init.o
+    COMPILE  build/Linux-framebuffer/duktape/event_target.o
+    COMPILE  build/Linux-framebuffer/duktape/external.o
+    COMPILE  build/Linux-framebuffer/duktape/focus_event.o
+    COMPILE  build/Linux-framebuffer/duktape/focus_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/hash_change_event.o
+    COMPILE  build/Linux-framebuffer/duktape/hash_change_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/history.o
+    COMPILE  build/Linux-framebuffer/duktape/hit_region_options.o
+    COMPILE  build/Linux-framebuffer/duktape/html_all_collection.o
+    COMPILE  build/Linux-framebuffer/duktape/html_anchor_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_applet_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_area_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_audio_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_base_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_body_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_br_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_button_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_canvas_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_collection.o
+    COMPILE  build/Linux-framebuffer/duktape/html_data_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_data_list_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_details_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_dialog_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_directory_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_div_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_dlist_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_embed_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_field_set_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_font_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_form_controls_collection.o
+    COMPILE  build/Linux-framebuffer/duktape/html_form_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_frame_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_frame_set_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_head_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_heading_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_hr_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_html_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_iframe_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_image_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_input_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_keygen_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_label_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_legend_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_li_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_link_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_map_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_marquee_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_media_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_menu_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_menu_item_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_meta_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_meter_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_mod_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_object_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_olist_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_opt_group_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_option_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_options_collection.o
+    COMPILE  build/Linux-framebuffer/duktape/html_output_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_paragraph_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_param_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_picture_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_pre_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_progress_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_quote_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_script_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_select_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_source_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_span_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_style_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_caption_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_cell_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_col_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_data_cell_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_header_cell_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_row_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_table_section_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_template_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_text_area_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_time_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_title_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_track_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_ulist_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_unknown_element.o
+    COMPILE  build/Linux-framebuffer/duktape/html_video_element.o
+    COMPILE  build/Linux-framebuffer/duktape/image_bitmap.o
+    COMPILE  build/Linux-framebuffer/duktape/image_data.o
+    COMPILE  build/Linux-framebuffer/duktape/keyboard_event.o
+    COMPILE  build/Linux-framebuffer/duktape/keyboard_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/location.o
+    COMPILE  build/Linux-framebuffer/duktape/media_controller.o
+    COMPILE  build/Linux-framebuffer/duktape/media_error.o
+    COMPILE  build/Linux-framebuffer/duktape/media_list.o
+    COMPILE  build/Linux-framebuffer/duktape/message_channel.o
+    COMPILE  build/Linux-framebuffer/duktape/message_event.o
+    COMPILE  build/Linux-framebuffer/duktape/message_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/message_port.o
+    COMPILE  build/Linux-framebuffer/duktape/mime_type.o
+    COMPILE  build/Linux-framebuffer/duktape/mime_type_array.o
+    COMPILE  build/Linux-framebuffer/duktape/mouse_event.o
+    COMPILE  build/Linux-framebuffer/duktape/mouse_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/mutation_event.o
+    COMPILE  build/Linux-framebuffer/duktape/mutation_observer.o
+    COMPILE  build/Linux-framebuffer/duktape/mutation_observer_init.o
+    COMPILE  build/Linux-framebuffer/duktape/mutation_record.o
+    COMPILE  build/Linux-framebuffer/duktape/named_node_map.o
+    COMPILE  build/Linux-framebuffer/duktape/navigator.o
+    COMPILE  build/Linux-framebuffer/duktape/node.o
+    COMPILE  build/Linux-framebuffer/duktape/node_filter.o
+    COMPILE  build/Linux-framebuffer/duktape/node_iterator.o
+    COMPILE  build/Linux-framebuffer/duktape/node_list.o
+    COMPILE  build/Linux-framebuffer/duktape/page_transition_event.o
+    COMPILE  build/Linux-framebuffer/duktape/page_transition_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/path2d.o
+    COMPILE  build/Linux-framebuffer/duktape/plugin.o
+    COMPILE  build/Linux-framebuffer/duktape/plugin_array.o
+    COMPILE  build/Linux-framebuffer/duktape/pop_state_event.o
+    COMPILE  build/Linux-framebuffer/duktape/pop_state_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/processing_instruction.o
+    COMPILE  build/Linux-framebuffer/duktape/pseudo_element.o
+    COMPILE  build/Linux-framebuffer/duktape/radio_node_list.o
+    COMPILE  build/Linux-framebuffer/duktape/range.o
+    COMPILE  build/Linux-framebuffer/duktape/related_event.o
+    COMPILE  build/Linux-framebuffer/duktape/related_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/shared_worker.o
+    COMPILE  build/Linux-framebuffer/duktape/shared_worker_global_scope.o
+    COMPILE  build/Linux-framebuffer/duktape/storage.o
+    COMPILE  build/Linux-framebuffer/duktape/storage_event.o
+    COMPILE  build/Linux-framebuffer/duktape/storage_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/style_sheet.o
+    COMPILE  build/Linux-framebuffer/duktape/style_sheet_list.o
+    COMPILE  build/Linux-framebuffer/duktape/svg_element.o
+    COMPILE  build/Linux-framebuffer/duktape/text.o
+    COMPILE  build/Linux-framebuffer/duktape/text_metrics.o
+    COMPILE  build/Linux-framebuffer/duktape/text_track.o
+    COMPILE  build/Linux-framebuffer/duktape/text_track_cue.o
+    COMPILE  build/Linux-framebuffer/duktape/text_track_cue_list.o
+    COMPILE  build/Linux-framebuffer/duktape/text_track_list.o
+    COMPILE  build/Linux-framebuffer/duktape/time_ranges.o
+    COMPILE  build/Linux-framebuffer/duktape/touch.o
+    COMPILE  build/Linux-framebuffer/duktape/track_event.o
+    COMPILE  build/Linux-framebuffer/duktape/track_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/tree_walker.o
+    COMPILE  build/Linux-framebuffer/duktape/ui_event.o
+    COMPILE  build/Linux-framebuffer/duktape/ui_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/url.o
+    COMPILE  build/Linux-framebuffer/duktape/url_search_params.o
+    COMPILE  build/Linux-framebuffer/duktape/validity_state.o
+    COMPILE  build/Linux-framebuffer/duktape/video_track.o
+    COMPILE  build/Linux-framebuffer/duktape/video_track_list.o
+    COMPILE  build/Linux-framebuffer/duktape/web_socket.o
+    COMPILE  build/Linux-framebuffer/duktape/wheel_event.o
+    COMPILE  build/Linux-framebuffer/duktape/wheel_event_init.o
+    COMPILE  build/Linux-framebuffer/duktape/window.o
+    COMPILE  build/Linux-framebuffer/duktape/worker.o
+    COMPILE  build/Linux-framebuffer/duktape/worker_global_scope.o
+    COMPILE  build/Linux-framebuffer/duktape/worker_location.o
+    COMPILE  build/Linux-framebuffer/duktape/worker_navigator.o
+    COMPILE  build/Linux-framebuffer/duktape/xml_document.o
+    COMPILE  build/Linux-framebuffer/duktape/xml_serializer.o
+    COMPILE  build/Linux-framebuffer/image-caret_image.o
+    COMPILE  build/Linux-framebuffer/image-hand_image.o
+    COMPILE  build/Linux-framebuffer/image-history_image.o
+    COMPILE  build/Linux-framebuffer/image-history_image_g.o
+    COMPILE  build/Linux-framebuffer/image-left_arrow.o
+    COMPILE  build/Linux-framebuffer/image-left_arrow_g.o
+    COMPILE  build/Linux-framebuffer/image-menu_image.o
+    COMPILE  build/Linux-framebuffer/image-move_image.o
+    COMPILE  build/Linux-framebuffer/image-osk_image.o
+    COMPILE  build/Linux-framebuffer/image-pointer_image.o
+    COMPILE  build/Linux-framebuffer/image-progress_image.o
+    COMPILE  build/Linux-framebuffer/image-reload.o
+    COMPILE  build/Linux-framebuffer/image-reload_g.o
+    COMPILE  build/Linux-framebuffer/image-right_arrow.o
+    COMPILE  build/Linux-framebuffer/image-right_arrow_g.o
+    COMPILE  build/Linux-framebuffer/image-scrolld.o
+    COMPILE  build/Linux-framebuffer/image-scrolll.o
+    COMPILE  build/Linux-framebuffer/image-scrollr.o
+    COMPILE  build/Linux-framebuffer/image-scrollu.o
+    COMPILE  build/Linux-framebuffer/image-stop_image.o
+    COMPILE  build/Linux-framebuffer/image-stop_image_g.o
+    COMPILE  build/Linux-framebuffer/image-throbber0.o
+    COMPILE  build/Linux-framebuffer/image-throbber1.o
+    COMPILE  build/Linux-framebuffer/image-throbber2.o
+    COMPILE  build/Linux-framebuffer/image-throbber3.o
+    COMPILE  build/Linux-framebuffer/image-throbber4.o
+    COMPILE  build/Linux-framebuffer/image-throbber5.o
+    COMPILE  build/Linux-framebuffer/image-throbber6.o
+    COMPILE  build/Linux-framebuffer/image-throbber7.o
+    COMPILE  build/Linux-framebuffer/image-throbber8.o
+    COMPILE  content/content.o
+    COMPILE  content/content_factory.o
+    COMPILE  content/fetch.o
+    COMPILE  content/fetchers/about/about.o
+    COMPILE  content/fetchers/about/blank.o
+    COMPILE  content/fetchers/about/certificate.o
+    COMPILE  content/fetchers/about/chart.o
+    COMPILE  content/fetchers/about/choices.o
+    COMPILE  content/fetchers/about/config.o
+    COMPILE  content/fetchers/about/imagecache.o
+    COMPILE  content/fetchers/about/nscolours.o
+    COMPILE  content/fetchers/about/query.o
+    COMPILE  content/fetchers/about/query_auth.o
+    COMPILE  content/fetchers/about/query_fetcherror.o
+    COMPILE  content/fetchers/about/query_privacy.o
+    COMPILE  content/fetchers/about/query_timeout.o
+    COMPILE  content/fetchers/about/testament.o
+    COMPILE  content/fetchers/curl.o
+    COMPILE  content/fetchers/data.o
+    COMPILE  content/fetchers/file/dirlist.o
+    COMPILE  content/fetchers/file/file.o
+    COMPILE  content/fetchers/resource.o
+    COMPILE  content/handlers/css/css.o
+    COMPILE  content/handlers/css/dump.o
+    COMPILE  content/handlers/css/hints.o
+    COMPILE  content/handlers/css/internal.o
+    COMPILE  content/handlers/css/select.o
+    COMPILE  content/handlers/html/box_construct.o
+    COMPILE  content/handlers/html/box_inspect.o
+    COMPILE  content/handlers/html/box_manipulate.o
+    COMPILE  content/handlers/html/box_normalise.o
+    COMPILE  content/handlers/html/box_special.o
+    COMPILE  content/handlers/html/box_textarea.o
+    COMPILE  content/handlers/html/css.o
+    COMPILE  content/handlers/html/css_fetcher.o
+    COMPILE  content/handlers/html/dom_event.o
+    COMPILE  content/handlers/html/font.o
+    COMPILE  content/handlers/html/form.o
+    COMPILE  content/handlers/html/forms.o
+    COMPILE  content/handlers/html/html.o
+    COMPILE  content/handlers/html/imagemap.o
+    COMPILE  content/handlers/html/interaction.o
+    COMPILE  content/handlers/html/layout.o
+    COMPILE  content/handlers/html/layout_flex.o
+    COMPILE  content/handlers/html/object.o
+    COMPILE  content/handlers/html/redraw.o
+    COMPILE  content/handlers/html/redraw_border.o
+    COMPILE  content/handlers/html/script.o
+    COMPILE  content/handlers/html/table.o
+    COMPILE  content/handlers/html/textselection.o
+    COMPILE  content/handlers/image/bmp.o
+    COMPILE  content/handlers/image/gif.o
+    COMPILE  content/handlers/image/ico.o
+    COMPILE  content/handlers/image/image.o
+    COMPILE  content/handlers/image/image_cache.o
+    COMPILE  content/handlers/image/jpeg.o
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/content/handlers/image/jpeg.c:54:2: warning: #warning Using libjpeg (libjpeg-turbo is recommended) [-Wcpp]
+   54 | #warning Using libjpeg (libjpeg-turbo is recommended)
+      |  ^~~~~~~
+    COMPILE  content/handlers/image/png.o
+    COMPILE  content/handlers/image/svg.o
+    COMPILE  content/handlers/javascript/content.o
+    COMPILE  content/handlers/javascript/duktape/dukky.o
+    COMPILE  content/handlers/javascript/duktape/duktape.o
+    COMPILE  content/handlers/javascript/fetcher.o
+    COMPILE  content/handlers/text/textplain.o
+    COMPILE  content/hlcache.o
+    COMPILE  content/llcache.o
+    COMPILE  content/mimesniff.o
+    COMPILE  content/no_backing_store.o
+    COMPILE  content/textsearch.o
+    COMPILE  content/urldb.o
+    COMPILE  desktop/bitmap.o
+    COMPILE  desktop/browser.o
+    COMPILE  desktop/browser_history.o
+    COMPILE  desktop/browser_window.o
+    COMPILE  desktop/cookie_manager.o
+    COMPILE  desktop/cw_helper.o
+    COMPILE  desktop/download.o
+    COMPILE  desktop/font_haru.o
+    COMPILE  desktop/frames.o
+    COMPILE  desktop/global_history.o
+    COMPILE  desktop/gui_factory.o
+    COMPILE  desktop/hotlist.o
+    COMPILE  desktop/knockout.o
+    COMPILE  desktop/local_history.o
+    COMPILE  desktop/mouse.o
+    COMPILE  desktop/netsurf.o
+    COMPILE  desktop/page-info.o
+    COMPILE  desktop/plot_style.o
+    COMPILE  desktop/print.o
+    COMPILE  desktop/save_complete.o
+    COMPILE  desktop/save_pdf.o
+    COMPILE  desktop/save_text.o
+    COMPILE  desktop/scrollbar.o
+    COMPILE  desktop/search.o
+    COMPILE  desktop/searchweb.o
+    COMPILE  desktop/selection.o
+    COMPILE  desktop/system_colour.o
+    COMPILE  desktop/textarea.o
+    COMPILE  desktop/textinput.o
+    COMPILE  desktop/treeview.o
+    COMPILE  desktop/version.o
+    COMPILE  frontends/framebuffer/bitmap.o
+    COMPILE  frontends/framebuffer/clipboard.o
+    COMPILE  frontends/framebuffer/corewindow.o
+    COMPILE  frontends/framebuffer/fbtk/bitmap.o
+    COMPILE  frontends/framebuffer/fbtk/event.o
+    COMPILE  frontends/framebuffer/fbtk/fbtk.o
+    COMPILE  frontends/framebuffer/fbtk/fill.o
+    COMPILE  frontends/framebuffer/fbtk/osk.o
+    COMPILE  frontends/framebuffer/fbtk/scroll.o
+    COMPILE  frontends/framebuffer/fbtk/text.o
+    COMPILE  frontends/framebuffer/fbtk/user.o
+    COMPILE  frontends/framebuffer/fbtk/window.o
+    COMPILE  frontends/framebuffer/fetch.o
+    COMPILE  frontends/framebuffer/findfile.o
+    COMPILE  frontends/framebuffer/font_freetype.o
+    COMPILE  frontends/framebuffer/framebuffer.o
+    COMPILE  frontends/framebuffer/gui.o
+    COMPILE  frontends/framebuffer/local_history.o
+    COMPILE  frontends/framebuffer/schedule.o
+In file included from /home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/utils/log.h:78,
+                 from /home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:23:
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c: In function ‘schedule_run’:
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:189:15: warning: format ‘%ld’ expects argument of type ‘long int’, but argument 3 has type ‘long long int’ [-Wformat=]
+  189 |               "returning time to next event as %ldms",
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  190 |               (rettime.tv_sec * 1000) + (rettime.tv_usec / 1000));
+      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                       |
+      |                                       long long int
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/include/nslog/nslog.h:196:49: note: in definition of macro ‘NSLOG’
+  196 |                         nslog__log(&_nslog_ctx, logmsg, ##args);        \
+      |                                                 ^~~~~~
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:189:50: note: format string is defined here
+  189 |               "returning time to next event as %ldms",
+      |                                                ~~^
+      |                                                  |
+      |                                                  long int
+      |                                                %lld
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c: In function ‘list_schedule’:
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:203:30: warning: format ‘%ld’ expects argument of type ‘long int’, but argument 3 has type ‘time_t’ {aka ‘long long int’} [-Wformat=]
+  203 |         NSLOG(netsurf, INFO, "schedule list at %ld:%ld", tv.tv_sec,
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~  ~~~~~~~~~
+      |                                                            |
+      |                                                            time_t {aka long long int}
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/include/nslog/nslog.h:196:49: note: in definition of macro ‘NSLOG’
+  196 |                         nslog__log(&_nslog_ctx, logmsg, ##args);        \
+      |                                                 ^~~~~~
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:203:50: note: format string is defined here
+  203 |         NSLOG(netsurf, INFO, "schedule list at %ld:%ld", tv.tv_sec,
+      |                                                ~~^
+      |                                                  |
+      |                                                  long int
+      |                                                %lld
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:209:38: warning: format ‘%ld’ expects argument of type ‘long int’, but argument 4 has type ‘time_t’ {aka ‘long long int’} [-Wformat=]
+  209 |                 NSLOG(netsurf, INFO, "Schedule %p at %ld:%ld", cur_nscb,
+      |                                      ^~~~~~~~~~~~~~~~~~~~~~~~
+  210 |                       cur_nscb->tv.tv_sec, cur_nscb->tv.tv_usec);
+      |                       ~~~~~~~~~~~~~~~~~~~
+      |                                   |
+      |                                   time_t {aka long long int}
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/include/nslog/nslog.h:196:49: note: in definition of macro ‘NSLOG’
+  196 |                         nslog__log(&_nslog_ctx, logmsg, ##args);        \
+      |                                                 ^~~~~~
+/home/runner/work/_temp/genode/contrib/hermos-netsurf/netsurf/frontends/framebuffer/schedule.c:209:56: note: format string is defined here
+  209 |                 NSLOG(netsurf, INFO, "Schedule %p at %ld:%ld", cur_nscb,
+      |                                                      ~~^
+      |                                                        |
+      |                                                        long int
+      |                                                      %lld
+    COMPILE  utils/bloom.o
+    COMPILE  utils/corestrings.o
+    COMPILE  utils/file.o
+    COMPILE  utils/filename.o
+    COMPILE  utils/filepath.o
+    COMPILE  utils/hashmap.o
+    COMPILE  utils/hashtable.o
+    COMPILE  utils/http/cache-control.o
+    COMPILE  utils/http/challenge.o
+    COMPILE  utils/http/content-disposition.o
+    COMPILE  utils/http/content-type.o
+    COMPILE  utils/http/generics.o
+    COMPILE  utils/http/parameter.o
+    COMPILE  utils/http/primitives.o
+    COMPILE  utils/http/strict-transport-security.o
+    COMPILE  utils/http/www-authenticate.o
+    COMPILE  utils/idna.o
+    COMPILE  utils/libdom.o
+    COMPILE  utils/log.o
+    COMPILE  utils/messages.o
+    COMPILE  utils/nscolour.o
+    COMPILE  utils/nsoption.o
+    COMPILE  utils/nsurl/nsurl.o
+    COMPILE  utils/nsurl/parse.o
+    COMPILE  utils/punycode.o
+    COMPILE  utils/ssl_certs.o
+    COMPILE  utils/talloc.o
+    COMPILE  utils/time.o
+    COMPILE  utils/url.o
+    COMPILE  utils/useragent.o
+    COMPILE  utils/utf8.o
+    COMPILE  utils/utils.o
+    MERGE    netsurf_netsurf.lib.a
+  [00;33mLibrary[0m netsurf_libnsfb.lib.a
+    COMPILE  src/cursor.o
+    COMPILE  src/dump.o
+    COMPILE  src/libnsfb.o
+    COMPILE  src/palette.o
+    COMPILE  src/plot/16bpp.o
+    COMPILE  src/plot/32bpp-xbgr8888.o
+    COMPILE  src/plot/32bpp-xrgb8888.o
+    COMPILE  src/plot/8bpp.o
+    COMPILE  src/plot/api.o
+    COMPILE  src/plot/generic.o
+    COMPILE  src/plot/util.o
+    COMPILE  src/surface/ram.o
+    COMPILE  src/surface/surface.o
+    MERGE    netsurf_libnsfb.lib.a
+  [00;33mLibrary[0m netsurf_libsvgtiny.lib.a
+    COMPILE  src/svgtiny.o
+    COMPILE  src/svgtiny_gradient.o
+    COMPILE  src/svgtiny_list.o
+    MERGE    netsurf_libsvgtiny.lib.a
+  [00;33mLibrary[0m netsurf_libnsgif.lib.a
+    COMPILE  src/gif.o
+    COMPILE  src/lzw.o
+    MERGE    netsurf_libnsgif.lib.a
+  [00;33mLibrary[0m netsurf_libnsbmp.lib.a
+    COMPILE  src/libnsbmp.o
+    MERGE    netsurf_libnsbmp.lib.a
+  [00;33mLibrary[0m netsurf_libutf8proc.lib.a
+    COMPILE  src/utf8proc.o
+    MERGE    netsurf_libutf8proc.lib.a
+  [00;33mLibrary[0m netsurf_libnspsl.lib.a
+    COMPILE  src/nspsl.o
+    MERGE    netsurf_libnspsl.lib.a
+  [00;33mLibrary[0m netsurf_libnslog.lib.a
+    COMPILE  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/filter-lexer.o
+    COMPILE  build-x86_64-linux-gnu-x86_64-linux-gnu-release-lib-static/filter-parser.o
+    COMPILE  src/filter.o
+    COMPILE  src/core.o
+    MERGE    netsurf_libnslog.lib.a
+  [00;33mLibrary[0m netsurf_libnsutils.lib.a
+    COMPILE  src/base64.o
+    COMPILE  src/time.o
+    COMPILE  src/unistd.o
+    MERGE    netsurf_libnsutils.lib.a
+  [00;33mLibrary[0m netsurf_libcss.lib.a
+    COMPILE  src/charset/detect.o
+    COMPILE  src/lex/lex.o
+    COMPILE  src/parse/font_face.o
+    COMPILE  src/parse/important.o
+    COMPILE  src/parse/language.o
+    COMPILE  src/parse/mq.o
+    COMPILE  src/parse/parse.o
+    COMPILE  src/parse/properties/autogenerated_align_content.o
+    COMPILE  src/parse/properties/autogenerated_align_items.o
+    COMPILE  src/parse/properties/autogenerated_align_self.o
+    COMPILE  src/parse/properties/autogenerated_background_attachment.o
+    COMPILE  src/parse/properties/autogenerated_background_color.o
+    COMPILE  src/parse/properties/autogenerated_background_image.o
+    COMPILE  src/parse/properties/autogenerated_background_repeat.o
+    COMPILE  src/parse/properties/autogenerated_border_bottom.o
+    COMPILE  src/parse/properties/autogenerated_border_bottom_color.o
+    COMPILE  src/parse/properties/autogenerated_border_bottom_style.o
+    COMPILE  src/parse/properties/autogenerated_border_bottom_width.o
+    COMPILE  src/parse/properties/autogenerated_border_collapse.o
+    COMPILE  src/parse/properties/autogenerated_border_left.o
+    COMPILE  src/parse/properties/autogenerated_border_left_color.o
+    COMPILE  src/parse/properties/autogenerated_border_left_style.o
+    COMPILE  src/parse/properties/autogenerated_border_left_width.o
+    COMPILE  src/parse/properties/autogenerated_border_right.o
+    COMPILE  src/parse/properties/autogenerated_border_right_color.o
+    COMPILE  src/parse/properties/autogenerated_border_right_style.o
+    COMPILE  src/parse/properties/autogenerated_border_right_width.o
+    COMPILE  src/parse/properties/autogenerated_border_side_color.o
+    COMPILE  src/parse/properties/autogenerated_border_side_style.o
+    COMPILE  src/parse/properties/autogenerated_border_side_width.o
+    COMPILE  src/parse/properties/autogenerated_border_top.o
+    COMPILE  src/parse/properties/autogenerated_border_top_color.o
+    COMPILE  src/parse/properties/autogenerated_border_top_style.o
+    COMPILE  src/parse/properties/autogenerated_border_top_width.o
+    COMPILE  src/parse/properties/autogenerated_bottom.o
+    COMPILE  src/parse/properties/autogenerated_box_sizing.o
+    COMPILE  src/parse/properties/autogenerated_break_after.o
+    COMPILE  src/parse/properties/autogenerated_break_before.o
+    COMPILE  src/parse/properties/autogenerated_break_inside.o
+    COMPILE  src/parse/properties/autogenerated_caption_side.o
+    COMPILE  src/parse/properties/autogenerated_clear.o
+    COMPILE  src/parse/properties/autogenerated_color.o
+    COMPILE  src/parse/properties/autogenerated_column_count.o
+    COMPILE  src/parse/properties/autogenerated_column_fill.o
+    COMPILE  src/parse/properties/autogenerated_column_gap.o
+    COMPILE  src/parse/properties/autogenerated_column_rule_color.o
+    COMPILE  src/parse/properties/autogenerated_column_rule_style.o
+    COMPILE  src/parse/properties/autogenerated_column_rule_width.o
+    COMPILE  src/parse/properties/autogenerated_column_span.o
+    COMPILE  src/parse/properties/autogenerated_column_width.o
+    COMPILE  src/parse/properties/autogenerated_counter_increment.o
+    COMPILE  src/parse/properties/autogenerated_counter_reset.o
+    COMPILE  src/parse/properties/autogenerated_cue_after.o
+    COMPILE  src/parse/properties/autogenerated_cue_before.o
+    COMPILE  src/parse/properties/autogenerated_direction.o
+    COMPILE  src/parse/properties/autogenerated_display.o
+    COMPILE  src/parse/properties/autogenerated_empty_cells.o
+    COMPILE  src/parse/properties/autogenerated_flex_basis.o
+    COMPILE  src/parse/properties/autogenerated_flex_direction.o
+    COMPILE  src/parse/properties/autogenerated_flex_grow.o
+    COMPILE  src/parse/properties/autogenerated_flex_shrink.o
+    COMPILE  src/parse/properties/autogenerated_flex_wrap.o
+    COMPILE  src/parse/properties/autogenerated_float.o
+    COMPILE  src/parse/properties/autogenerated_font_size.o
+    COMPILE  src/parse/properties/autogenerated_font_style.o
+    COMPILE  src/parse/properties/autogenerated_font_variant.o
+    COMPILE  src/parse/properties/autogenerated_height.o
+    COMPILE  src/parse/properties/autogenerated_justify_content.o
+    COMPILE  src/parse/properties/autogenerated_left.o
+    COMPILE  src/parse/properties/autogenerated_letter_spacing.o
+    COMPILE  src/parse/properties/autogenerated_line_height.o
+    COMPILE  src/parse/properties/autogenerated_list_style_image.o
+    COMPILE  src/parse/properties/autogenerated_list_style_position.o
+    COMPILE  src/parse/properties/autogenerated_margin_bottom.o
+    COMPILE  src/parse/properties/autogenerated_margin_left.o
+    COMPILE  src/parse/properties/autogenerated_margin_right.o
+    COMPILE  src/parse/properties/autogenerated_margin_side.o
+    COMPILE  src/parse/properties/autogenerated_margin_top.o
+    COMPILE  src/parse/properties/autogenerated_max_height.o
+    COMPILE  src/parse/properties/autogenerated_max_width.o
+    COMPILE  src/parse/properties/autogenerated_min_height.o
+    COMPILE  src/parse/properties/autogenerated_min_width.o
+    COMPILE  src/parse/properties/autogenerated_order.o
+    COMPILE  src/parse/properties/autogenerated_orphans.o
+    COMPILE  src/parse/properties/autogenerated_outline_color.o
+    COMPILE  src/parse/properties/autogenerated_outline_style.o
+    COMPILE  src/parse/properties/autogenerated_outline_width.o
+    COMPILE  src/parse/properties/autogenerated_overflow_x.o
+    COMPILE  src/parse/properties/autogenerated_overflow_y.o
+    COMPILE  src/parse/properties/autogenerated_padding_bottom.o
+    COMPILE  src/parse/properties/autogenerated_padding_left.o
+    COMPILE  src/parse/properties/autogenerated_padding_right.o
+    COMPILE  src/parse/properties/autogenerated_padding_side.o
+    COMPILE  src/parse/properties/autogenerated_padding_top.o
+    COMPILE  src/parse/properties/autogenerated_page_break_after.o
+    COMPILE  src/parse/properties/autogenerated_page_break_before.o
+    COMPILE  src/parse/properties/autogenerated_page_break_inside.o
+    COMPILE  src/parse/properties/autogenerated_pause_after.o
+    COMPILE  src/parse/properties/autogenerated_pause_before.o
+    COMPILE  src/parse/properties/autogenerated_pitch.o
+    COMPILE  src/parse/properties/autogenerated_pitch_range.o
+    COMPILE  src/parse/properties/autogenerated_position.o
+    COMPILE  src/parse/properties/autogenerated_richness.o
+    COMPILE  src/parse/properties/autogenerated_right.o
+    COMPILE  src/parse/properties/autogenerated_side.o
+    COMPILE  src/parse/properties/autogenerated_speak.o
+    COMPILE  src/parse/properties/autogenerated_speak_header.o
+    COMPILE  src/parse/properties/autogenerated_speak_numeral.o
+    COMPILE  src/parse/properties/autogenerated_speak_punctuation.o
+    COMPILE  src/parse/properties/autogenerated_speech_rate.o
+    COMPILE  src/parse/properties/autogenerated_stress.o
+    COMPILE  src/parse/properties/autogenerated_table_layout.o
+    COMPILE  src/parse/properties/autogenerated_text_align.o
+    COMPILE  src/parse/properties/autogenerated_text_indent.o
+    COMPILE  src/parse/properties/autogenerated_text_transform.o
+    COMPILE  src/parse/properties/autogenerated_top.o
+    COMPILE  src/parse/properties/autogenerated_unicode_bidi.o
+    COMPILE  src/parse/properties/autogenerated_vertical_align.o
+    COMPILE  src/parse/properties/autogenerated_visibility.o
+    COMPILE  src/parse/properties/autogenerated_volume.o
+    COMPILE  src/parse/properties/autogenerated_white_space.o
+    COMPILE  src/parse/properties/autogenerated_widows.o
+    COMPILE  src/parse/properties/autogenerated_width.o
+    COMPILE  src/parse/properties/autogenerated_word_spacing.o
+    COMPILE  src/parse/properties/autogenerated_writing_mode.o
+    COMPILE  src/parse/properties/autogenerated_z_index.o
+    COMPILE  src/parse/properties/azimuth.o
+    COMPILE  src/parse/properties/background.o
+    COMPILE  src/parse/properties/background_position.o
+    COMPILE  src/parse/properties/border.o
+    COMPILE  src/parse/properties/border_color.o
+    COMPILE  src/parse/properties/border_style.o
+    COMPILE  src/parse/properties/border_spacing.o
+    COMPILE  src/parse/properties/border_width.o
+    COMPILE  src/parse/properties/clip.o
+    COMPILE  src/parse/properties/column_rule.o
+    COMPILE  src/parse/properties/columns.o
+    COMPILE  src/parse/properties/content.o
+    COMPILE  src/parse/properties/cue.o
+    COMPILE  src/parse/properties/cursor.o
+    COMPILE  src/parse/properties/elevation.o
+    COMPILE  src/parse/properties/fill_opacity.o
+    COMPILE  src/parse/properties/flex.o
+    COMPILE  src/parse/properties/flex_flow.o
+    COMPILE  src/parse/properties/font.o
+    COMPILE  src/parse/properties/font_family.o
+    COMPILE  src/parse/properties/font_weight.o
+    COMPILE  src/parse/properties/list_style.o
+    COMPILE  src/parse/properties/list_style_type.o
+    COMPILE  src/parse/properties/margin.o
+    COMPILE  src/parse/properties/opacity.o
+    COMPILE  src/parse/properties/outline.o
+    COMPILE  src/parse/properties/overflow.o
+    COMPILE  src/parse/properties/pause.o
+    COMPILE  src/parse/properties/padding.o
+    COMPILE  src/parse/properties/play_during.o
+    COMPILE  src/parse/properties/properties.o
+    COMPILE  src/parse/properties/quotes.o
+    COMPILE  src/parse/properties/stroke_opacity.o
+    COMPILE  src/parse/properties/text_decoration.o
+    COMPILE  src/parse/properties/utils.o
+    COMPILE  src/parse/properties/voice_family.o
+    COMPILE  src/parse/propstrings.o
+    COMPILE  src/select/arena.o
+    COMPILE  src/select/computed.o
+    COMPILE  src/select/dispatch.o
+    COMPILE  src/select/font_face.o
+    COMPILE  src/select/format_list_style.o
+    COMPILE  src/select/hash.o
+    COMPILE  src/select/properties/align_content.o
+    COMPILE  src/select/properties/align_items.o
+    COMPILE  src/select/properties/align_self.o
+    COMPILE  src/select/properties/azimuth.o
+    COMPILE  src/select/properties/background_attachment.o
+    COMPILE  src/select/properties/background_color.o
+    COMPILE  src/select/properties/background_image.o
+    COMPILE  src/select/properties/background_position.o
+    COMPILE  src/select/properties/background_repeat.o
+    COMPILE  src/select/properties/border_bottom_color.o
+    COMPILE  src/select/properties/border_bottom_style.o
+    COMPILE  src/select/properties/border_bottom_width.o
+    COMPILE  src/select/properties/border_collapse.o
+    COMPILE  src/select/properties/border_left_color.o
+    COMPILE  src/select/properties/border_left_style.o
+    COMPILE  src/select/properties/border_left_width.o
+    COMPILE  src/select/properties/border_right_color.o
+    COMPILE  src/select/properties/border_right_style.o
+    COMPILE  src/select/properties/border_right_width.o
+    COMPILE  src/select/properties/border_spacing.o
+    COMPILE  src/select/properties/border_top_color.o
+    COMPILE  src/select/properties/border_top_style.o
+    COMPILE  src/select/properties/border_top_width.o
+    COMPILE  src/select/properties/bottom.o
+    COMPILE  src/select/properties/box_sizing.o
+    COMPILE  src/select/properties/break_after.o
+    COMPILE  src/select/properties/break_before.o
+    COMPILE  src/select/properties/break_inside.o
+    COMPILE  src/select/properties/caption_side.o
+    COMPILE  src/select/properties/clear.o
+    COMPILE  src/select/properties/clip.o
+    COMPILE  src/select/properties/color.o
+    COMPILE  src/select/properties/column_count.o
+    COMPILE  src/select/properties/column_fill.o
+    COMPILE  src/select/properties/column_gap.o
+    COMPILE  src/select/properties/column_rule_color.o
+    COMPILE  src/select/properties/column_rule_style.o
+    COMPILE  src/select/properties/column_rule_width.o
+    COMPILE  src/select/properties/column_span.o
+    COMPILE  src/select/properties/column_width.o
+    COMPILE  src/select/properties/content.o
+    COMPILE  src/select/properties/counter_increment.o
+    COMPILE  src/select/properties/counter_reset.o
+    COMPILE  src/select/properties/cue_after.o
+    COMPILE  src/select/properties/cue_before.o
+    COMPILE  src/select/properties/cursor.o
+    COMPILE  src/select/properties/direction.o
+    COMPILE  src/select/properties/display.o
+    COMPILE  src/select/properties/elevation.o
+    COMPILE  src/select/properties/empty_cells.o
+    COMPILE  src/select/properties/fill_opacity.o
+    COMPILE  src/select/properties/flex_basis.o
+    COMPILE  src/select/properties/flex_direction.o
+    COMPILE  src/select/properties/flex_grow.o
+    COMPILE  src/select/properties/flex_shrink.o
+    COMPILE  src/select/properties/flex_wrap.o
+    COMPILE  src/select/properties/float.o
+    COMPILE  src/select/properties/font_family.o
+    COMPILE  src/select/properties/font_size.o
+    COMPILE  src/select/properties/font_style.o
+    COMPILE  src/select/properties/font_variant.o
+    COMPILE  src/select/properties/font_weight.o
+    COMPILE  src/select/properties/height.o
+    COMPILE  src/select/properties/helpers.o
+    COMPILE  src/select/properties/justify_content.o
+    COMPILE  src/select/properties/left.o
+    COMPILE  src/select/properties/letter_spacing.o
+    COMPILE  src/select/properties/line_height.o
+    COMPILE  src/select/properties/list_style_image.o
+    COMPILE  src/select/properties/list_style_position.o
+    COMPILE  src/select/properties/list_style_type.o
+    COMPILE  src/select/properties/margin_bottom.o
+    COMPILE  src/select/properties/margin_left.o
+    COMPILE  src/select/properties/margin_right.o
+    COMPILE  src/select/properties/margin_top.o
+    COMPILE  src/select/properties/max_height.o
+    COMPILE  src/select/properties/max_width.o
+    COMPILE  src/select/properties/min_height.o
+    COMPILE  src/select/properties/min_width.o
+    COMPILE  src/select/properties/opacity.o
+    COMPILE  src/select/properties/order.o
+    COMPILE  src/select/properties/orphans.o
+    COMPILE  src/select/properties/outline_color.o
+    COMPILE  src/select/properties/outline_style.o
+    COMPILE  src/select/properties/outline_width.o
+    COMPILE  src/select/properties/overflow_x.o
+    COMPILE  src/select/properties/overflow_y.o
+    COMPILE  src/select/properties/padding_bottom.o
+    COMPILE  src/select/properties/padding_left.o
+    COMPILE  src/select/properties/padding_right.o
+    COMPILE  src/select/properties/padding_top.o
+    COMPILE  src/select/properties/page_break_after.o
+    COMPILE  src/select/properties/page_break_before.o
+    COMPILE  src/select/properties/page_break_inside.o
+    COMPILE  src/select/properties/pause_after.o
+    COMPILE  src/select/properties/pause_before.o
+    COMPILE  src/select/properties/pitch.o
+    COMPILE  src/select/properties/pitch_range.o
+    COMPILE  src/select/properties/play_during.o
+    COMPILE  src/select/properties/position.o
+    COMPILE  src/select/properties/quotes.o
+    COMPILE  src/select/properties/richness.o
+    COMPILE  src/select/properties/right.o
+    COMPILE  src/select/properties/speak.o
+    COMPILE  src/select/properties/speak_header.o
+    COMPILE  src/select/properties/speak_numeral.o
+    COMPILE  src/select/properties/speak_punctuation.o
+    COMPILE  src/select/properties/speech_rate.o
+    COMPILE  src/select/properties/stress.o
+    COMPILE  src/select/properties/stroke_opacity.o
+    COMPILE  src/select/properties/table_layout.o
+    COMPILE  src/select/properties/text_align.o
+    COMPILE  src/select/properties/text_decoration.o
+    COMPILE  src/select/properties/text_indent.o
+    COMPILE  src/select/properties/text_transform.o
+    COMPILE  src/select/properties/top.o
+    COMPILE  src/select/properties/unicode_bidi.o
+    COMPILE  src/select/properties/vertical_align.o
+    COMPILE  src/select/properties/visibility.o
+    COMPILE  src/select/properties/voice_family.o
+    COMPILE  src/select/properties/volume.o
+    COMPILE  src/select/properties/white_space.o
+    COMPILE  src/select/properties/widows.o
+    COMPILE  src/select/properties/width.o
+    COMPILE  src/select/properties/word_spacing.o
+    COMPILE  src/select/properties/writing_mode.o
+    COMPILE  src/select/properties/z_index.o
+    COMPILE  src/select/select.o
+    COMPILE  src/select/strings.o
+    COMPILE  src/select/unit.o
+    COMPILE  src/stylesheet.o
+    COMPILE  src/utils/errors.o
+    COMPILE  src/utils/utils.o
+    MERGE    netsurf_libcss.lib.a
+  [00;33mLibrary[0m netsurf_libdom.lib.a
+    COMPILE  bindings/hubbub/parser.o
+    COMPILE  bindings/xml/expat_xmlparser.o
+    COMPILE  src/core/attr.o
+    COMPILE  src/core/cdatasection.o
+    COMPILE  src/core/characterdata.o
+    COMPILE  src/core/comment.o
+    COMPILE  src/core/doc_fragment.o
+    COMPILE  src/core/document.o
+    COMPILE  src/core/document_type.o
+    COMPILE  src/core/element.o
+    COMPILE  src/core/entity_ref.o
+    COMPILE  src/core/implementation.o
+    COMPILE  src/core/namednodemap.o
+    COMPILE  src/core/node.o
+    COMPILE  src/core/nodelist.o
+    COMPILE  src/core/pi.o
+    COMPILE  src/core/string.o
+    COMPILE  src/core/text.o
+    COMPILE  src/core/tokenlist.o
+    COMPILE  src/core/typeinfo.o
+    COMPILE  src/events/custom_event.o
+    COMPILE  src/events/dispatch.o
+    COMPILE  src/events/document_event.o
+    COMPILE  src/events/event.o
+    COMPILE  src/events/event_listener.o
+    COMPILE  src/events/event_target.o
+    COMPILE  src/events/keyboard_event.o
+    COMPILE  src/events/mouse_event.o
+    COMPILE  src/events/mouse_multi_wheel_event.o
+    COMPILE  src/events/mouse_wheel_event.o
+    COMPILE  src/events/mutation_event.o
+    COMPILE  src/events/mutation_name_event.o
+    COMPILE  src/events/text_event.o
+    COMPILE  src/events/ui_event.o
+    COMPILE  src/html/html_anchor_element.o
+    COMPILE  src/html/html_applet_element.o
+    COMPILE  src/html/html_area_element.o
+    COMPILE  src/html/html_base_element.o
+    COMPILE  src/html/html_basefont_element.o
+    COMPILE  src/html/html_body_element.o
+    COMPILE  src/html/html_br_element.o
+    COMPILE  src/html/html_button_element.o
+    COMPILE  src/html/html_canvas_element.o
+    COMPILE  src/html/html_collection.o
+    COMPILE  src/html/html_directory_element.o
+    COMPILE  src/html/html_div_element.o
+    COMPILE  src/html/html_dlist_element.o
+    COMPILE  src/html/html_document.o
+    COMPILE  src/html/html_element.o
+    COMPILE  src/html/html_fieldset_element.o
+    COMPILE  src/html/html_font_element.o
+    COMPILE  src/html/html_form_element.o
+    COMPILE  src/html/html_frame_element.o
+    COMPILE  src/html/html_frameset_element.o
+    COMPILE  src/html/html_head_element.o
+    COMPILE  src/html/html_heading_element.o
+    COMPILE  src/html/html_hr_element.o
+    COMPILE  src/html/html_html_element.o
+    COMPILE  src/html/html_iframe_element.o
+    COMPILE  src/html/html_image_element.o
+    COMPILE  src/html/html_input_element.o
+    COMPILE  src/html/html_isindex_element.o
+    COMPILE  src/html/html_label_element.o
+    COMPILE  src/html/html_legend_element.o
+    COMPILE  src/html/html_li_element.o
+    COMPILE  src/html/html_link_element.o
+    COMPILE  src/html/html_map_element.o
+    COMPILE  src/html/html_menu_element.o
+    COMPILE  src/html/html_meta_element.o
+    COMPILE  src/html/html_mod_element.o
+    COMPILE  src/html/html_object_element.o
+    COMPILE  src/html/html_olist_element.o
+    COMPILE  src/html/html_opt_group_element.o
+    COMPILE  src/html/html_option_element.o
+    COMPILE  src/html/html_options_collection.o
+    COMPILE  src/html/html_paragraph_element.o
+    COMPILE  src/html/html_param_element.o
+    COMPILE  src/html/html_pre_element.o
+    COMPILE  src/html/html_quote_element.o
+    COMPILE  src/html/html_script_element.o
+    COMPILE  src/html/html_select_element.o
+    COMPILE  src/html/html_style_element.o
+    COMPILE  src/html/html_table_element.o
+    COMPILE  src/html/html_tablecaption_element.o
+    COMPILE  src/html/html_tablecell_element.o
+    COMPILE  src/html/html_tablecol_element.o
+    COMPILE  src/html/html_tablerow_element.o
+    COMPILE  src/html/html_tablesection_element.o
+    COMPILE  src/html/html_text_area_element.o
+    COMPILE  src/html/html_title_element.o
+    COMPILE  src/html/html_ulist_element.o
+    COMPILE  src/utils/character_valid.o
+    COMPILE  src/utils/hashtable.o
+    COMPILE  src/utils/namespace.o
+    COMPILE  src/utils/validate.o
+    COMPILE  src/utils/walk.o
+    MERGE    netsurf_libdom.lib.a
+  [00;33mLibrary[0m netsurf_libhubbub.lib.a
+    COMPILE  src/charset/detect.o
+    COMPILE  src/parser.o
+    COMPILE  src/tokeniser/entities.o
+    COMPILE  src/tokeniser/tokeniser.o
+    COMPILE  src/treebuilder/after_after_body.o
+    COMPILE  src/treebuilder/after_after_frameset.o
+    COMPILE  src/treebuilder/after_body.o
+    COMPILE  src/treebuilder/after_frameset.o
+    COMPILE  src/treebuilder/after_head.o
+    COMPILE  src/treebuilder/before_head.o
+    COMPILE  src/treebuilder/before_html.o
+    COMPILE  src/treebuilder/element-type.o
+    COMPILE  src/treebuilder/generic_rcdata.o
+    COMPILE  src/treebuilder/in_body.o
+    COMPILE  src/treebuilder/in_caption.o
+    COMPILE  src/treebuilder/in_cell.o
+    COMPILE  src/treebuilder/in_column_group.o
+    COMPILE  src/treebuilder/in_foreign_content.o
+    COMPILE  src/treebuilder/in_frameset.o
+    COMPILE  src/treebuilder/in_head.o
+    COMPILE  src/treebuilder/in_head_noscript.o
+    COMPILE  src/treebuilder/in_row.o
+    COMPILE  src/treebuilder/in_select.o
+    COMPILE  src/treebuilder/in_select_in_table.o
+    COMPILE  src/treebuilder/in_table.o
+    COMPILE  src/treebuilder/in_table_body.o
+    COMPILE  src/treebuilder/initial.o
+    COMPILE  src/treebuilder/treebuilder.o
+    COMPILE  src/utils/errors.o
+    COMPILE  src/utils/string.o
+    MERGE    netsurf_libhubbub.lib.a
+  [00;33mLibrary[0m netsurf_libparserutils.lib.a
+    COMPILE  src/charset/aliases.o
+    COMPILE  src/charset/codec.o
+    COMPILE  src/charset/codecs/codec_8859.o
+    COMPILE  src/charset/codecs/codec_ascii.o
+    COMPILE  src/charset/codecs/codec_ext8.o
+    COMPILE  src/charset/codecs/codec_utf16.o
+    COMPILE  src/charset/codecs/codec_utf8.o
+    COMPILE  src/charset/encodings/utf16.o
+    COMPILE  src/charset/encodings/utf8.o
+    COMPILE  src/input/filter.o
+    COMPILE  src/input/inputstream.o
+    COMPILE  src/utils/buffer.o
+    COMPILE  src/utils/errors.o
+    COMPILE  src/utils/stack.o
+    COMPILE  src/utils/vector.o
+    MERGE    netsurf_libparserutils.lib.a
+  [00;33mLibrary[0m netsurf_libwapcaplet.lib.a
+    COMPILE  src/libwapcaplet.o
+    MERGE    netsurf_libwapcaplet.lib.a
+  [00;33mLibrary[0m ld.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    ld.abi.so
+  [00;33mLibrary[0m base.lib.a
+    MERGE    base.lib.a
+  [01;33mProgram[0m app/netsurf/netsurf
+    COMPILE  genode_surface.o
+    COMPILE  gui_glue.o
+    LINK     netsurf
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'

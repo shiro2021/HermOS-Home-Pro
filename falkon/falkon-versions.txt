@@ -1,0 +1,6 @@
+cproc/pkg/falkon/2025-10-27
+cproc/pkg/falkon/2026-05-05
+cproc/pkg/falkon/2026-10-27
+cproc/pkg/falkon_qt6/2025-10-27
+cproc/pkg/falkon_qt6/2026-05-05
+cproc/pkg/falkon_qt6/2026-10-27

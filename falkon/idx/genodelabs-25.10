@@ -1,0 +1,47 @@
+<index>
+
+  <supports arch="x86_64"/>
+  <supports arch="arm_v8a"/>
+
+  <index name="GUI">
+    <pkg path="genodelabs/pkg/sticks_blue_backdrop/2025-11-20" info="default desktop background"/>
+    <pkg path="genodelabs/pkg/themed_wm/2025-11-20"            info="ready-to-use window manager"/>
+    <pkg path="genodelabs/pkg/fonts_fs/2025-11-20"             info="font provider"/>
+    <pkg path="genodelabs/pkg/wm/2025-11-20"                   info="window manager"/>
+    <pkg path="genodelabs/pkg/motif_decorator/2025-11-20"      info="Motif-style window decorator"/>
+    <pkg path="genodelabs/pkg/themed_decorator/2025-11-20"     info="modern-looking window decorator"/>
+    <pkg path="genodelabs/pkg/window_layouter/2025-11-20"      info="default window layouter"/>
+  </index>
+
+  <index name="Tools">
+    <pkg path="genodelabs/pkg/system_shell/2025-11-20"      info="command-line interface to the system"/>
+    <pkg path="genodelabs/pkg/system_clock-pc/2025-11-20"   info="real-time-clock service" arch="x86_64"/>
+    <pkg path="genodelabs/pkg/qt6_textedit/2025-11-20"      info="Qt6-based text editor"/>
+    <pkg path="genodelabs/pkg/report_dump/2025-11-20"       info="save periodic snapshots of the report fs"/>
+    <pkg path="genodelabs/pkg/recall_fs/2025-11-20"         info="component-specific file-system view"/>
+    <pkg path="genodelabs/pkg/file_vault/2025-11-20"        info="encrypted file store"/>
+    <pkg path="genodelabs/pkg/black_hole/2025-11-20"        info="pseudo service provider"/>
+    <pkg path="genodelabs/pkg/usb_webcam/2025-11-20"        info="USB webcam"/>
+    <pkg path="genodelabs/pkg/bsd_audio/2025-11-20"         info="audio driver" arch="x86_64"/>
+    <pkg path="genodelabs/pkg/record_play_mixer/2025-11-20" info="audio mixer"/>
+    <pkg path="genodelabs/pkg/terminal/2025-11-20"          info="graphical terminal"/>
+    <pkg path="genodelabs/pkg/gdb_x86/2025-11-20"           info="GNU debugger" arch="x86_64"/>
+  </index>
+
+  <index name="Demos">
+    <pkg path="genodelabs/pkg/nano3d/2025-11-20"       info="simple software-rendering demo"/>
+    <pkg path="genodelabs/pkg/mesa_gears/2025-11-20"   info="Mesa gears demo"/>
+    <pkg path="genodelabs/pkg/test-capture/2025-11-20" info="test for displaying a capture session"/>
+  </index>
+
+  <index name="Virtual machines" arch="x86_64">
+    <pkg path="genodelabs/pkg/vbox6/2025-11-20"             info="VBox6 for running Linux"/>
+  </index>
+
+  <index name="Mesa 3D">
+    <pkg path="genodelabs/pkg/mesa_gpu-cpu/2025-11-20"   info="software-rendering driver"/>
+    <pkg path="genodelabs/pkg/mesa_gpu-intel/2025-11-20" info="Intel GPU driver (IRIS)" arch="x86_64"/>
+  </index>
+
+</index>
+

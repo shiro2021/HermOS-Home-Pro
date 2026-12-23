@@ -1,0 +1,193 @@
+[00;33m  [0mgenerate zlib.hash
+[00;33mlibc  [0mdownload http://ftp-archive.freebsd.org/pub/FreeBSD-Archive/old-releases/amd64/12.0-RELEASE/src.txz
+[00;33mlibc  [0mextract src.txz (libc)
+[00;33mlibc  [0mgenerate rpcb_prot.h
+[00;33mlibc  [0mgenerate nis.h
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/MB_CUR_MAX.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/_CurrentRuneLocale.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/cdefs_no_hidden.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/fpmath_riscv.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/gdtoa.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/ieeefp_riscv.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/mktime.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/printfcommon.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/rcmd.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/res_init_c.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/runetype.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/semaphore.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/setlocale.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/sigsetjmp_riscv.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/thread_local.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/types.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/vfwprintf_c_warn.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/xlocale.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/xlocale_private.patch
+[00;33mlibc  [0mapply /home/runner/work/_temp/genode/repos/libports/src/lib/libc/patches/xprintf_float.patch
+[00;33mlibc  [0minstall include/libc
+[00;33mlibc  [0minstall include/libc/rpc
+[00;33mlibc  [0minstall include/libc/rpcsvc
+[00;33mlibc  [0minstall include/libc/gssapi
+[00;33mlibc  [0minstall include/libc/arpa
+[00;33mlibc  [0minstall include/libc/vm
+[00;33mlibc  [0minstall include/libc/net
+[00;33mlibc  [0minstall include/libc/netinet
+[00;33mlibc  [0minstall include/libc/netinet6
+[00;33mlibc  [0minstall include/libc/bsm
+[00;33mlibc  [0minstall include/libc/sys/rpc
+[00;33mlibc  [0minstall include/libc/sys
+[00;33mlibc  [0minstall include/libc/sys/disk
+[00;33mlibc  [0minstall include/libc/xlocale
+[00;33mlibc  [0minstall include/spec/x86/libc
+[00;33mlibc  [0minstall include/libc/x86
+[00;33mlibc  [0minstall include/spec/x86_32/libc
+[00;33mlibc  [0minstall include/spec/x86_32/libc/machine
+[00;33mlibc  [0minstall include/spec/x86_64/libc
+[00;33mlibc  [0minstall include/spec/x86_64/libc/machine
+[00;33mlibc  [0minstall include/spec/arm/libc
+[00;33mlibc  [0minstall include/spec/arm/libc/machine
+[00;33mlibc  [0minstall include/spec/arm_64/libc
+[00;33mlibc  [0minstall include/spec/arm_64/libc/machine
+[00;33mlibc  [0minstall include/spec/riscv/libc
+[00;33mlibc  [0minstall include/spec/riscv/libc/machine
+[00;33mlibc  [0mgenerate osreldate.h
+[00;33mlibc  [0mcreate symlinks
+[00;33mlibc  [0mgenerate libc.hash
+[00;33mstdcxx  [0mdownload http://ftp.fu-berlin.de/gnu/gcc/gcc-14.2.0/gcc-14.2.0.tar.xz
+[00;33mstdcxx  [0mextract gcc-14.2.0.tar.xz (gcc)
+ln -sf ../../config/io/basic_file_stdio.h src/lib/stdcxx/include/bits/basic_file.h
+ln -sf ../../config/allocator/new_allocator_base.h src/lib/stdcxx/include/bits/c++allocator.h
+ln -sf ../../config/io/c_io_stdio.h src/lib/stdcxx/include/bits/c++io.h
+ln -sf ../../config/locale/generic/c_locale.h src/lib/stdcxx/include/bits/c++locale.h
+ln -sf ../../config/cpu/generic/opt/ext/opt_random.h src/lib/stdcxx/include/ext/opt_random.h
+ln -sf ../precompiled/extc++.h src/lib/stdcxx/include/bits/extc++.h
+ln -sf ../precompiled/stdc++.h src/lib/stdcxx/include/bits/stdc++.h
+ln -sf ../precompiled/stdtr1c++.h src/lib/stdcxx/include/bits/stdtr1c++.h
+ln -sf ../../gthr-posix.h src/lib/stdcxx/include/bits/gthr-default.h
+ln -sf atomicity_builtins/atomicity.h src/lib/stdcxx/config/cpu/generic/atomicity.cc
+ln -sf collate_members.cc src/lib/stdcxx/config/locale/generic/collate_members_cow.cc
+ln -sf messages_members.cc src/lib/stdcxx/config/locale/generic/messages_members_cow.cc
+ln -sf monetary_members.cc src/lib/stdcxx/config/locale/generic/monetary_members_cow.cc
+ln -sf numeric_members.cc src/lib/stdcxx/config/locale/generic/numeric_members_cow.cc
+[00;33mstdcxx  [0mapply src/lib/stdcxx/*.patch
+[00;33mstdcxx  [0mgenerate stdcxx.hash
+[00;33mstdcxx  [0minstall include/stdcxx
+[00;33mstdcxx  [0minstall include/stdcxx/bits
+[00;33mstdcxx  [0minstall include/stdcxx/config
+[00;33mcurl  [0mdownload https://curl.se/download/curl-8.7.1.tar.gz
+[00;33mcurl  [0mextract curl-8.7.1.tar.gz (curl)
+[00;33mcurl  [0mapply src/lib/curl/curl_setup.patch
+[00;33mcurl  [0mapply src/lib/curl/max_write_size.patch
+[00;33mcurl  [0mgenerate curl.hash
+[00;33mcurl  [0minstall include
+[00;33mopenssl  [0mdownload https://www.openssl.org/source/openssl-1.1.1w.tar.gz
+[00;33mopenssl  [0mextract openssl-1.1.1w.tar.gz (openssl)
+[00;33mopenssl  [0mapply src/lib/openssl/crypto.patch
+[00;33mopenssl  [0mgenerate openssl.hash
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesni-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/vpaes-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bf/asm/bf-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/bn-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/co-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/x86-gf2m.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/x86-mont.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/camellia/asm/cmll-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/chacha/asm/chacha-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/des/asm/des-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/ec/asm/ecp_nistz256-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/md5/asm/md5-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/modes/asm/ghash-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/poly1305/asm/poly1305-x86.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/rc4/asm/rc4-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/ripemd/asm/rmd-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha1-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha256-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha512-586.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/whrlpool/asm/wp-mmx.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/x86cpuid.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesni-mb-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesni-sha1-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesni-sha256-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesni-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/vpaes-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm//rsaz-avx2.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm//rsaz-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm//x86_64-gf2m.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm//x86_64-mont.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm//x86_64-mont5.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/camellia/asm/cmll-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/chacha/asm/chacha-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/ec/asm/ecp_nistz256-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/ec/asm/x25519-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/md5/asm/md5-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/modes/asm/aesni-gcm-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/modes/asm/ghash-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/poly1305/asm/poly1305-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/rc4/asm/rc4-md5-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/rc4/asm/rc4-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/keccak1600-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha1-mb-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha1-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha256-mb-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha256-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha512-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/whrlpool/asm/wp-x86_64.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/x86_64cpuid.s
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aes-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesv8-arm32.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/armv4-gf2m.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/armv4-mont.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/chacha/asm/chacha-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/ec/asm/ecp_nistz256-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/modes/asm/ghash-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/modes/asm/ghashv8-arm32.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/poly1305/asm/poly1305-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/keccak1600-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha1-armv4-large.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha256-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha512-armv4.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/armv4cpuid.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/aesv8-arm64.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/aes/asm/vpaes-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/bn/asm/armv8-mont.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/chacha/asm/chacha-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/ec/asm/ecp_nistz256-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/modes/asm/ghashv8-arm64.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/poly1305/asm/poly1305-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/keccak1600-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha1-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha256-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/sha/asm/sha512-armv8.S
+[00;33mopenssl  [0mgenerate src/lib/openssl/crypto/arm64cpuid.S
+[00;33mopenssl  [0minstall include
+[00;33mzlib  [0mdownload https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz
+[00;33mzlib  [0mextract zlib-1.3.2.tar.xz (zlib)
+[00;33mzlib  [0mgenerate zlib.hash
+[00;33mzlib  [0minstall include/zlib
+[00;33mlibpng  [0mdownload http://prdownloads.sourceforge.net/libpng/libpng-1.6.55.tar.xz
+[00;33mlibpng  [0mextract libpng-1.6.55.tar.xz (libpng)
+[00;33mlibpng  [0mgenerate libpng.hash
+[00;33mlibpng  [0minstall include/libpng
+[00;33mjpeg  [0mdownload http://www.ijg.org/files/jpegsrc.v9d.tar.gz
+[00;33mjpeg  [0mextract jpegsrc.v9d.tar.gz (jpeg)
+[00;33mjpeg  [0mgenerate jpeg.hash
+[00;33mjpeg  [0minstall include/jpeg
+[00;33mfreetype  [0mdownload https://sourceforge.net/projects/freetype/files/freetype2/2.3.9/freetype-2.3.9.tar.gz
+[00;33mfreetype  [0mextract freetype-2.3.9.tar.gz (freetype)
+[00;33mfreetype  [0mgenerate freetype.hash
+[00;33mfreetype  [0minstall include
+[00;33mfreetype  [0minstall include/freetype
+[00;33mexpat  [0mdownload https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.gz
+[00;33mexpat  [0mextract expat-2.5.0.tar.gz (expat)
+[00;33mexpat  [0mgenerate expat.hash
+[00;33mexpat  [0minstall include
+[00;33mlibiconv  [0mdownload https://ftpmirror.gnu.org/libiconv/libiconv-1.14.tar.gz
+[00;33mlibiconv  [0mextract libiconv-1.14.tar.gz (libiconv)
+[00;33mlibiconv  [0mgenerate libiconv.hash
+[00;33mlibssh  [0mdownload https://www.libssh.org/files/0.8/libssh-0.8.4.tar.xz
+[00;33mlibssh  [0mextract libssh-0.8.4.tar.xz (libssh)
+[00;33mlibssh  [0mapply src/lib/libssh/event_bind.patch
+[00;33mlibssh  [0mapply src/lib/libssh/sftp_support.patch
+[00;33mlibssh  [0mapply src/lib/libssh/sftp_server_free.patch
+[00;33mlibssh  [0mapply src/lib/libssh/event_immediate_poll.patch
+[00;33mlibssh  [0mgenerate libssh.hash
+[00;33mlibssh  [0minstall include

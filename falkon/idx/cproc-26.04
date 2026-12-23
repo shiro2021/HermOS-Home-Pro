@@ -1,0 +1,53 @@
+index
++ supports | arch: x86_64
++ supports | arch: arm_v8a
+
++ index GUI
+  + pkg | path: cproc/pkg/sticks_blue_backdrop/2026-05-21 | info: default desktop background
+  + pkg | path: cproc/pkg/themed_wm/2026-05-21            | info: ready-to-use window manager
+  + pkg | path: cproc/pkg/font/2026-05-21                 | info: font provider
+  + pkg | path: cproc/pkg/wm/2026-04-29                   | info: window manager
+  + pkg | path: cproc/pkg/motif_decorator/2026-04-16      | info: Motif-style window decorator
+  + pkg | path: cproc/pkg/themed_decorator/2026-05-21     | info: modern-looking window decorator
+  + pkg | path: cproc/pkg/window_layouter/2026-05-08      | info: default window layouter
+
++ index Tools
+  + pkg | path: cproc/pkg/system_shell/2026-05-21-a      | info: command-line interface to the system
+  + pkg | path: cproc/pkg/system_clock-pc/2026-04-29   | info: real-time-clock service | arch: x86_64
+  + pkg | path: cproc/pkg/report_dump/2026-05-21       | info: save periodic snapshots of the report fs
+  + pkg | path: cproc/pkg/recall_fs/2026-04-16         | info: component-specific file-system view
+  + pkg | path: cproc/pkg/file_vault/2026-05-21        | info: encrypted file store
+  + pkg | path: cproc/pkg/black_hole/2026-04-16        | info: pseudo service provider
+  + pkg | path: cproc/pkg/usb_webcam/2026-05-21        | info: USB webcam
+  + pkg | path: cproc/pkg/bsd_audio/2026-04-16         | info: audio driver | arch: x86_64
+  + pkg | path: cproc/pkg/record_play_mixer/2026-04-16 | info: audio mixer
+  + pkg | path: cproc/pkg/terminal/2026-06-22          | info: graphical terminal
+  + pkg | path: cproc/pkg/gdb_x86/2026-05-21           | info: GNU debugger | arch: x86_64
+  + pkg | path: cproc/pkg/terminal_crosslink/2026-04-16 | info: terminal service connecting two clients
+  + pkg | path: cproc/pkg/socat_tcp/2026-05-21         | info: socat connecting a terminal over TCP
+
++ index Demos
+  + pkg | path: cproc/pkg/nano3d/2026-04-16       | info: simple software-rendering demo
+  + pkg | path: cproc/pkg/mesa_gears/2026-05-21   | info: Mesa gears demo
+  + pkg | path: cproc/pkg/test-capture/2026-04-16 | info: test for displaying a capture session
+
++ index Virtual machines | arch: x86_64
+  + pkg | path: cproc/pkg/vbox6/2026-05-21 | info: VBox6 for running Linux
+
++ index Mesa 3D
+  + pkg | path: cproc/pkg/mesa_gpu-cpu/2026-05-08   | info: software-rendering driver
+  + pkg | path: cproc/pkg/mesa_gpu-intel/2026-05-08 | info: Intel GPU driver (IRIS) | arch: x86_64
+
++ index Web browsers
+  + pkg | path: cproc/pkg/falkon/2026-05-05                 | info: Qt5-based web browser
+  + pkg | path: cproc/pkg/falkon-jemalloc/2026-05-05        | info: Qt5-based web browser
+  + pkg | path: cproc/pkg/falkon_qt6/2026-05-05             | info: Qt5-based web browser
+  + pkg | path: cproc/pkg/falkon_qt6-jemalloc/2026-05-05    | info: Qt5-based web browser
+  + pkg | path: cproc/pkg/morph_browser/2026-05-05          | info: Qt5-based web browser
+  + pkg | path: cproc/pkg/morph_browser-jemalloc/2026-05-05 | info: Qt5-based web browser
+
++ index Goa Offline SDK
+  + pkg | path: cproc/pkg/goa_offline_sdk/2026-08-06     | info: Goa Offline SDK     | arch: x86_64
+  + pkg | path: cproc/pkg/goa_offline_testbed/2026-06-04 | info: Goa Offline Testbed | arch: x86_64
+-
+

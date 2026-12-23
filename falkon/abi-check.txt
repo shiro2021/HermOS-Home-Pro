@@ -1,0 +1,50 @@
+cproc/pkg/falkon/2026-10-27: 135 Genode symbols used, 8 not in ld 26.08
+    Genode::Vfs::Root::Factory::Factory(Genode::Allocator&)
+    Genode::Node::_for_each_sub_node(Genode::Node::Indent, Genode::Span const&, Genode::Callable<void, Genode::Node::Indent const&, Genode::Span const&>::Ft const&)
+    Genode::Generator::_attribute(char const*, char const*, unsigned long)
+    Genode::Generator::_append_quoted(Genode::Span const&)
+    Genode::Generator::_copy(Genode::Node const&)
+    Genode::Node::_search_by_type(char const*) const
+    Genode::Node::_with_tag_value(char const*, Genode::Callable<void, Genode::Span const&, Genode::Span const&>::Ft const&) const
+    Genode::Node::_search_by_index(unsigned int) const
+cproc/pkg/falkon/2025-10-27: 146 Genode symbols used, 10 not in ld 26.08
+    Genode::Hrd_generator::_attribute(char const*, char const*, unsigned long)
+    Genode::Hrd_generator::_append_quoted(Genode::Span const&)
+    Genode::Hrd_generator::_copy(Genode::Hrd_node const&)
+    Genode::Hrd_generator::_node(char const*, Genode::Callable<void>::Ft const&)
+    Genode::Allocator_avl_base::alloc_aligned(unsigned long, unsigned int, Genode::Range_allocator::Range)
+    Genode::Timeout::schedule_one_shot(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::schedule_periodic(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::Timeout(Timer::Connection&)
+    Genode::Hrd_node::_for_each_sub_node(Genode::Span const&, Genode::Callable<void, Genode::Hrd_node::Indent const&, Genode::Span const&>::Ft const&)
+    Genode::Hrd_node::_with_tag_value(char const*, Genode::Callable<void, Genode::Span const&, Genode::Span const&>::Ft const&) const
+cproc/pkg/falkon/2026-05-05: 148 Genode symbols used, 4 not in ld 26.08
+    Genode::Vfs::Global_file_system_factory::Global_file_system_factory(Genode::Allocator&)
+    Genode::Timeout::schedule_one_shot(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::schedule_periodic(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::Timeout(Timer::Connection&)
+cproc/pkg/falkon_qt6/2025-10-27: 146 Genode symbols used, 10 not in ld 26.08
+    Genode::Hrd_generator::_attribute(char const*, char const*, unsigned long)
+    Genode::Hrd_generator::_append_quoted(Genode::Span const&)
+    Genode::Hrd_generator::_copy(Genode::Hrd_node const&)
+    Genode::Hrd_generator::_node(char const*, Genode::Callable<void>::Ft const&)
+    Genode::Allocator_avl_base::alloc_aligned(unsigned long, unsigned int, Genode::Range_allocator::Range)
+    Genode::Timeout::schedule_one_shot(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::schedule_periodic(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::Timeout(Timer::Connection&)
+    Genode::Hrd_node::_for_each_sub_node(Genode::Span const&, Genode::Callable<void, Genode::Hrd_node::Indent const&, Genode::Span const&>::Ft const&)
+    Genode::Hrd_node::_with_tag_value(char const*, Genode::Callable<void, Genode::Span const&, Genode::Span const&>::Ft const&) const
+cproc/pkg/falkon_qt6/2026-05-05: 148 Genode symbols used, 4 not in ld 26.08
+    Genode::Vfs::Global_file_system_factory::Global_file_system_factory(Genode::Allocator&)
+    Genode::Timeout::schedule_one_shot(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::schedule_periodic(Genode::Microseconds, Genode::Timeout_handler&)
+    Genode::Timeout::Timeout(Timer::Connection&)
+cproc/pkg/falkon_qt6/2026-10-27: 135 Genode symbols used, 8 not in ld 26.08
+    Genode::Vfs::Root::Factory::Factory(Genode::Allocator&)
+    Genode::Node::_for_each_sub_node(Genode::Node::Indent, Genode::Span const&, Genode::Callable<void, Genode::Node::Indent const&, Genode::Span const&>::Ft const&)
+    Genode::Generator::_attribute(char const*, char const*, unsigned long)
+    Genode::Generator::_append_quoted(Genode::Span const&)
+    Genode::Generator::_copy(Genode::Node const&)
+    Genode::Node::_search_by_type(char const*) const
+    Genode::Node::_with_tag_value(char const*, Genode::Callable<void, Genode::Span const&, Genode::Span const&>::Ft const&) const
+    Genode::Node::_search_by_index(unsigned int) const

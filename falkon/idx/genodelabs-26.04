@@ -1,0 +1,39 @@
+index
++ supports | arch: x86_64
++ supports | arch: arm_v8a
+
++ index GUI
+  + pkg | path: genodelabs/pkg/sticks_blue_backdrop/2026-05-18 | info: default desktop background
+  + pkg | path: genodelabs/pkg/themed_wm/2026-06-04            | info: ready-to-use window manager
+  + pkg | path: genodelabs/pkg/font/2026-05-18                 | info: font provider
+  + pkg | path: genodelabs/pkg/wm/2026-06-04                   | info: window manager
+  + pkg | path: genodelabs/pkg/motif_decorator/2026-04-16      | info: Motif-style window decorator
+  + pkg | path: genodelabs/pkg/themed_decorator/2026-05-18     | info: modern-looking window decorator
+  + pkg | path: genodelabs/pkg/window_layouter/2026-05-18      | info: default window layouter
+
++ index Tools
+  + pkg | path: genodelabs/pkg/system_shell/2026-05-18      | info: command-line interface to the system
+  + pkg | path: genodelabs/pkg/system_clock-pc/2026-05-18   | info: real-time-clock service | arch: x86_64
+  + pkg | path: genodelabs/pkg/report_dump/2026-05-18       | info: save periodic snapshots of the report fs
+  + pkg | path: genodelabs/pkg/recall_fs/2026-04-16         | info: component-specific file-system view
+  + pkg | path: genodelabs/pkg/file_vault/2026-05-18        | info: encrypted file store
+  + pkg | path: genodelabs/pkg/black_hole/2026-04-16        | info: pseudo service provider
+  + pkg | path: genodelabs/pkg/usb_webcam/2026-05-18        | info: USB webcam
+  + pkg | path: genodelabs/pkg/bsd_audio/2026-04-16         | info: audio driver | arch: x86_64
+  + pkg | path: genodelabs/pkg/record_play_mixer/2026-04-16 | info: audio mixer
+  + pkg | path: genodelabs/pkg/terminal/2026-05-18          | info: graphical terminal
+  + pkg | path: genodelabs/pkg/gdb_x86/2026-05-18           | info: GNU debugger | arch: x86_64
+
++ index Demos
+  + pkg | path: genodelabs/pkg/nano3d/2026-04-16       | info: simple software-rendering demo
+  + pkg | path: genodelabs/pkg/mesa_gears/2026-05-18   | info: Mesa gears demo
+  + pkg | path: genodelabs/pkg/test-capture/2026-04-16 | info: test for displaying a capture session
+
++ index Virtual machines | arch: x86_64
+  + pkg | path: genodelabs/pkg/vbox6/2026-05-18 | info: VBox6 for running Linux
+
++ index Mesa 3D
+  + pkg | path: genodelabs/pkg/mesa_gpu-cpu/2026-05-18   | info: software-rendering driver
+  + pkg | path: genodelabs/pkg/mesa_gpu-intel/2026-05-18 | info: Intel GPU driver (IRIS) | arch: x86_64
+-
+
