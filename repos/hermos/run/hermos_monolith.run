@@ -765,12 +765,14 @@ if {$audio} {
 }
 
 #
-# Genode 26.11 HID has no '#' comments: a comment line starts with '.' at its
-# indentation. The configs below keep their '#' comments for readability; this
-# turns them into HID comments when a config is written.
+# Genode 26.11 HID has no '#' comments. The configs below keep their '#' comments
+# for readability; they are removed when a config is written. (Turning them into
+# HID '.' comments is not enough: the run tool's sub-config extraction prints
+# "Dropping commented-out line" into the extracted config, which then fails the
+# schema check of e.g. 'timer'.)
 #
 proc hid_comments { text } {
-	regsub -all -line {^([ \t]*)#} $text {\1.} text
+	regsub -all -line {^[ \t]*#[^\n]*\n} $text {} text
 	return $text
 }
 
