@@ -154,6 +154,10 @@ DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (rele
    kernel. All work continues on 26.11; the 26.08 ABI checks are dropped.
    DECISION 2026-12-23 (user): all changes are committed to branch V11 (from V10-beta at 145f252);
    CI runs are started with: git push -f origin V11:ci/build-v10 (quick NetSurf test: V11:ci/netsurf-build).
+   26.11 status: run 51360620447 (1098e65): build + ISO PASS, boots in QEMU (KVM) to the HermOS desktop
+   PASS (dist/screens/hermos-genode-26.11-first-boot-qemu-2026-12-23.png). FAIL: platform driver binary
+   is pc_platform in 26.11 (no devices -> no network, no storage), mixer needs a Report route (state),
+   wifi driver needs libnl.lib.so. Fixed in the next commit.
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.
