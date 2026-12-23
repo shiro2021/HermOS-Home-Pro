@@ -174,16 +174,35 @@ jobs:
           grep -c "COMPILE" "$L" >> "$S" || true
           cp "$GENODE/contrib/hermos-netsurf/netsurf_res.tar" "$RUNNER_TEMP/log/" 2>/dev/null || true
 
-      - name: Falkon package inspection (runtime, archives, sizes) for the Browser Cell
+      - name: Falkon ABI check against this Genode (which cproc Falkon fits ld.lib.so 26.08?)
         continue-on-error: true
         run: |
           cd "$GENODE"; O="$RUNNER_TEMP/log/falkon"; mkdir -p "$O"
           for u in cproc genodelabs; do mkdir -p depot/$u; cp repos/gems/sculpt/depot/$u/download repos/gems/sculpt/depot/$u/pubkey depot/$u/; done
-          timeout 1200 tool/depot/download cproc/pkg/falkon/2026-10-27 > "$O/download.log" 2>&1 || tail -20 "$O/download.log"
-          cp -r depot/cproc/pkg/falkon/2026-10-27 "$O/pkg" 2>/dev/null || true
-          du -sh depot/*/bin/x86_64/* 2>/dev/null | sort -h > "$O/bin-sizes.txt"
-          for d in depot/*/bin/x86_64/*/*; do echo "== $d"; ls -la "$d"; done > "$O/bin-files.txt" 2>&1
-          for d in depot/*/raw/*/* depot/*/pkg/*/*; do echo "== $d"; ls -la "$d"; done > "$O/raw-pkg-files.txt" 2>&1
+          # indexes of the Sculpt releases: which Falkon versions exist
+          for idx in genodelabs/index/26.04 genodelabs/index/26.10 cproc/index/26.04 cproc/index/26.10 cproc/index/26.08; do
+            timeout 300 tool/depot/download $idx >> "$O/index.log" 2>&1 || echo "no $idx" >> "$O/index.log"
+          done
+          find depot/*/index -type f | while read f; do echo "== $f"; grep -n -i "falkon\|morph\|browser" "$f"; done > "$O/browser-in-indexes.txt" 2>&1
+          # symbols our ld.lib.so exports (26.08)
+          sed -n 's/^\([^ ]*\) [TVWBDRU].*/\1/p' repos/base/lib/symbols/ld | sort -u > "$O/ld-26.08.syms"
+          check() {   # $1 = pkg path
+            timeout 1500 tool/depot/download "$1" > "$O/dl-$(echo $1 | tr / _).log" 2>&1 || { echo "$1: download failed"; return; }
+            : > "$O/undef.tmp"
+            for a in $(cat depot/$1/archives); do
+              b=$(echo $a | sed 's|/src/|/bin/x86_64/|'); [ -d depot/$b ] || continue
+              find depot/$b -type f | while read f; do nm -D --undefined-only "$f" 2>/dev/null | awk '{print $2}'; done >> "$O/undef.tmp"
+            done
+            sort -u "$O/undef.tmp" | c++filt | grep "^Genode::\|^Linker::\|^Libc::" > "$O/undef-genode.txt" || true
+            sort -u "$O/undef.tmp" | grep "^_ZN6Genode\|^_ZNK6Genode\|^_ZN6Linker\|^_ZNK6Linker" > "$O/undef-mangled.txt" || true
+            miss=$(comm -23 "$O/undef-mangled.txt" "$O/ld-26.08.syms" | wc -l)
+            echo "$1: $(wc -l < "$O/undef-mangled.txt") Genode symbols used, $miss not in ld 26.08"
+            comm -23 "$O/undef-mangled.txt" "$O/ld-26.08.syms" | c++filt | head -30 | sed 's/^/    /'
+          }
+          { check cproc/pkg/falkon/2026-10-27
+            for v in $(grep -ho 'cproc/pkg/falkon/[0-9-]*' depot/*/index/* 2>/dev/null | sort -u); do [ "$v" = cproc/pkg/falkon/2026-10-27 ] || check "$v"; done
+          } > "$O/abi-check.txt" 2>&1
+          cat "$O/abi-check.txt"
 
       - name: Publish the log to ci/netsurf-build-log
         if: always()
