@@ -163,7 +163,10 @@ DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (rele
    (dist/screens/falkon-on-hermos-26.11-qemu-2026-12-24.png). Open: Cell titled "App" (fixed: titled
    from the label), a second empty Cell, cookie database (mmap on the File_system config dir fails),
    page load not tested yet. Audio: pci_audio finds azalia0 [8086:2668] but "No codecs found" with
-   QEMU intel-hda; next test uses ich9-intel-hda (q35's own HD Audio).
+   QEMU intel-hda; same with ich9-intel-hda (azalia0 [8086:293e], "No codecs found").
+   Run 51528655378 (AC97): the audio driver failed ("IPC call to an invalid object") and the network
+   stalled (fetchurl stuck, DHCP repeating), probably the shared legacy interrupt of AC97 and e1000;
+   back to ich9-intel-hda. QGenodeScreen sessions no longer take a Cell. HD Audio codec: open.
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.
