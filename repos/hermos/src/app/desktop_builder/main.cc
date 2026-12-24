@@ -1062,6 +1062,27 @@ namespace Hermos {
 			if (_depot_state_rom.constructed()) _depot_state_rom->update();
 			++_depot_version;
 			_report_depot_version();
+			_retry_failed_downloads();
+		}
+
+		/*
+		 * A download can break off (network hiccup: "Operation was aborted by an application
+		 * callback", QEMU test 2026-12-24). When depot_download is done and archives failed,
+		 * ask again (a changed install request makes it fetch what is still missing), a few times.
+		 */
+		unsigned _download_retries = 0;
+		void _retry_failed_downloads()
+		{
+			if (!_falkon_requested || !_depot_state_rom.constructed() || _download_retries >= 5) return;
+			Node const state = _depot_state_rom->node();
+			if (state.attribute_value("progress", false)) return;
+			unsigned failed = 0;
+			state.for_each_sub_node("archive", [&] (Node const &a) {
+				if (a.attribute_value("state", String<16>()) == "failed") ++failed; });
+			if (!failed) return;
+			++_download_retries;
+			log("HermOS: ", failed, " archive(s) failed to download, retry ", _download_retries, " of 5");
+			_report_falkon_install();
 		}
 		Signal_handler<Main> _depot_sigh { _env.ep(), *this, &Main::_handle_depot_state };
 
@@ -1089,19 +1110,25 @@ namespace Hermos {
 			return false;
 		}
 
+		void _report_falkon_install()
+		{
+			_falkon_install_report.enabled(true);
+			(void)_falkon_install_report.generate([&] (Generator &g) {
+				g.attribute("arch", "x86_64");
+				if (_download_retries) g.attribute("retry", _download_retries);
+				g.node("archive", [&] {
+					g.attribute("path", FALKON_PKG);
+					g.attribute("source", "no"); });
+			});
+		}
+
 		void _start_falkon()
 		{
 			if (!_falkon_enabled() || _falkon_requested) return;
 			_falkon_requested = true;
 			log("HermOS: starting Falkon (", FALKON_PKG, ")");
 
-			_falkon_install_report.enabled(true);
-			(void)_falkon_install_report.generate([&] (Generator &g) {
-				g.attribute("arch", "x86_64");
-				g.node("archive", [&] {
-					g.attribute("path", FALKON_PKG);
-					g.attribute("source", "no"); });
-			});
+			_report_falkon_install();
 
 			/* Falkon's runtime requirements, connected to falkon_runtime's parent routes */
 			_falkon_deploy_report.enabled(true);

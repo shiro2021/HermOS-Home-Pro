@@ -551,7 +551,8 @@ if {$packages} {
 		set dl [string trim [exec cat [genode_dir]/repos/gems/sculpt/depot/$u/download]]
 		append depot_dirs "    |     + dir $u\n    |       + inline download | : $dl\n    |       + rom pubkey | label: depot_$u.pub | binary: no\n"
 	}
-	set install_route [expr {$pkg_selftest ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
+	# with Falkon the install request always comes from desktop_builder (Browser entry, download retries)
+	set install_route [expr {($pkg_selftest && !$falkon) ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
 	# RAM of the package store (in RAM in the live session) and of the download chain: the Falkon test
 	# (~330 MB of archives, plus their packed copies while extracting) needs much more than a backdrop
 	set depot_ram    [cmd_arg --hermos-depot-ram 96M]
