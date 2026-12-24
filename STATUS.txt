@@ -1,0 +1,110 @@
+run 51666465802 attempt 1, commit b739182c9a2e026f6cdd278d06d25d6d79a98047, started 2026-12-24T21:04:18Z
+host packages
+genode source from the cache
+genode debb0cca6056ded5703cd6896def888bf5a67a21 Thu Nov 26 14:07:50 2026 +0100
+tool chain 25.05
+no prebuilt tool chain 25.05: building it (log: toolchain.log)
+tool chain built
+genode-x86-gcc (GCC) 14.2.0
+shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+Wi-Fi config symbols not set by olddefconfig: none
+pc_wifi: +170 files; initcalls: __initcall_rtw_8822be_driver_init6 __initcall_rtw_8822ce_driver_init6 __initcall_rtw_8723de_driver_init6 __initcall_rtw_8821ce_driver_init6 __initcall_rtw_8814ae_driver_init6 __initcall_rtw89_8851be_driver_init6 __initcall_rtw89_8852ae_driver_init6 __initcall_rtw89_8852be_driver_init6 __initcall_rtw89_8852bte_driver_init6 __initcall_rtw89_8852ce_driver_init6 __initcall_rtw89_8922ae_driver_init6 __initcall_rtl92se_driver_init6 __initcall_rtl92de_module_init6 __initcall_rtl8723e_driver_init6 __initcall_rtl8723be_driver_init6 __initcall_rtl_btcoexist_module_init6 __initcall_rtl8821ae_driver_init6 __initcall_rtl92ee_driver_init6 __initcall_mt7925_pci_driver_init6
+module names: btcoexist mt7925_common mt7925e rtl8192d_common rtl8192de rtl8192ee rtl8192se rtl8723_common rtl8723ae rtl8723be rtl8821ae rtw88_8723d rtw88_8723de rtw88_8723x rtw88_8814a rtw88_8814ae rtw88_8821c rtw88_8821ce rtw88_8822b rtw88_8822be rtw88_8822c rtw88_8822ce rtw88_core rtw88_pci rtw89_8851b rtw89_8851be rtw89_8852a rtw89_8852ae rtw89_8852b rtw89_8852b_common rtw89_8852be rtw89_8852bt rtw89_8852bte rtw89_8852c rtw89_8852ce rtw89_8922a rtw89_8922ae rtw89_core rtw89_pci
+usb_net: +drivers/net/usb/rndis_host.c; initcalls: __initcall_rndis_driver_init6
+lib: 3 stub(s): _bcd2bin ieee80211_report_wowlan_wakeup pci_set_power_state
+drivers: pc_wifi built; unresolved beyond Genode's own: none
+drivers: usb_net built
+drivers: firmware 50M in 81 files (mediatek/ rtlwifi/ rtw88/ rtw89/ )
+netsurf: sources generated (pinned 3.11)
+-rwxr-xr-x 1 runner runner 21251384 Dec 24 22:26 /home/runner/work/_temp/genode/build/x86_64/app/netsurf/netsurf
+netsurf: app/netsurf build PASS
+compile check: all HermOS targets PASS
+build rc 0
+crw-rw-rw- 1 root kvm 10, 232 Dec 24 22:41 /dev/kvm
+boot test: qemu -accel kvm -cpu host
+W1 web reader (page_fetch, web_reader, web_cell):
+181:[init -> web_reader] ready
+239:[init -> page_fetch] lwIP Nic interface down
+240:[init -> page_fetch] Using DHCP for interface configuration.
+537:[init -> desktop_builder] HermOS desktop_builder: web reader connected
+567:[init -> page_fetch] lwIP Nic interface up address=10.0.3.2 netmask=255.255.255.0 gateway=10.0.3.1 nameserver=10.0.2.3
+568:[init -> page_fetch] page_fetch: ready
+Audio self-test (440 Hz tone recorded from QEMU's HD Audio device):
+165: ROM: [0000000076ad3000,0000000076ae4df8) waveform_player
+226:[init -> report_rom]   + play | label: waveform_player -> left
+230:[init -> report_rom]   + play | label: waveform_player -> right
+231:[init -> report_rom]   + play | label: waveform_player -> left
+383:[init -> drivers -> audio] --- probe drivers ---
+465:[init -> drivers -> audio] azalia0 [8086:293e]
+466:[init -> drivers -> audio] : 
+1101:[init -> drivers -> audio] azalia0: No codecs found
+1102:[init -> drivers -> audio] [31mError: no supported sound card found[0m
+audio.wav: 0 frames, 2 ch, 16 bit, 44100 Hz, 0.0 s
+NetSurf self-test (serial log):
+2211:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2223:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2235:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2247:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2259:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2271:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2283:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2295:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2307:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2319:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2331:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2343:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2355:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2367:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2379:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2393:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2405:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2417:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2429:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2441:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2453:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2474:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2490:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2495:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2500:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2505:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2513:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2522:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2527:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2532:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2537:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2545:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2557:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2569:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2581:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2590:[init -> report_rom]   + child netsurf2 | binary: netsurf
+2598:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2610:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2622:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2634:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2646:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2658:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2670:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2682:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2694:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2706:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2718:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2730:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2742:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2754:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2766:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2778:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2790:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2802:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2814:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2826:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2838:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2850:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2862:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+2874:[init -> report_rom]     + interface | label: apps -> netsurf2 ->  | link_state: true
+-rw-r--r-- 1 runner runner 4718609 Dec 24 22:49 /home/runner/work/_temp/log/screen-480.ppm
+-rw-r--r-- 1 runner runner 4718609 Dec 24 22:50 /home/runner/work/_temp/log/screen-540.ppm
+-rw-r--r-- 1 runner runner 4718609 Dec 24 22:51 /home/runner/work/_temp/log/screen-600.ppm
+-rw-r--r-- 1 runner runner 4718609 Dec 24 22:55 /home/runner/work/_temp/log/screen-840.ppm
+finished 2026-12-24T22:56:56Z, job status: success
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   64G   82G  44% /

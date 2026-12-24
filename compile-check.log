@@ -1,0 +1,647 @@
+make: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: Entering directory '/home/runner/work/_temp/genode/build/x86_64'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+  [00;33mLibrary[0m ldso_so_support.lib.a
+  [00;33mLibrary[0m libc.abi.so
+  [00;33mLibrary[0m libm.abi.so
+  [00;33mLibrary[0m stdcxx.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    stdcxx.abi.so
+  [00;33mLibrary[0m llama.lib.so
+    COMPILE  afmoe.o
+    COMPILE  apertus.o
+    COMPILE  arcee.o
+    COMPILE  arctic.o
+    COMPILE  arwkv7.o
+    COMPILE  baichuan.o
+    COMPILE  bailingmoe.o
+    COMPILE  bailingmoe2.o
+    COMPILE  bailingmoe3.o
+    COMPILE  beam.o
+    COMPILE  bert.o
+    COMPILE  binary-ops.o
+    COMPILE  bitnet.o
+    COMPILE  bloom.o
+    COMPILE  chameleon.o
+    COMPILE  chatglm.o
+    COMPILE  clef.o
+    COMPILE  clip.o
+    COMPILE  clover-moe.o
+    COMPILE  codeshell.o
+    COMPILE  cogvlm.o
+    COMPILE  cohere2.o
+    COMPILE  cohere2moe.o
+    COMPILE  command-r.o
+    COMPILE  cpu-feats.o
+    COMPILE  dbrx.o
+    COMPILE  deci.o
+    COMPILE  deepseek.o
+    COMPILE  deepseek2.o
+    COMPILE  deepseek2ocr.o
+    COMPILE  deepseek32.o
+    COMPILE  deepseek4.o
+    COMPILE  deepseek41.o
+    COMPILE  delta-net-base.o
+    COMPILE  dflash.o
+    COMPILE  dflash2.o
+    COMPILE  domyn-edge.o
+    COMPILE  dots1.o
+    COMPILE  dots3note.o
+    COMPILE  dream.o
+    COMPILE  dspark.o
+    COMPILE  eagle3.o
+    COMPILE  ernie4-5-moe.o
+    COMPILE  ernie4-5.o
+    COMPILE  eurobert.o
+    COMPILE  exaone-moe.o
+    COMPILE  exaone.o
+    COMPILE  exaone4.o
+    COMPILE  falcon-h1.o
+    COMPILE  falcon.o
+    COMPILE  flint.o
+    COMPILE  gemma-embedding.o
+    COMPILE  gemma-embedding2.o
+    COMPILE  gemma.o
+    COMPILE  gemma2.o
+    COMPILE  gemma3.o
+    COMPILE  gemma3n.o
+    COMPILE  gemma4-assistant.o
+    COMPILE  gemma4.o
+    COMPILE  ggml-alloc.o
+    COMPILE  ggml-backend-meta.o
+    COMPILE  ggml-backend.o
+    COMPILE  ggml-opt.o
+    COMPILE  ggml-quants.o
+    COMPILE  ggml-threading.o
+    COMPILE  gguf.o
+    COMPILE  glm-dsa.o
+    COMPILE  glm4-moe.o
+    COMPILE  glm4.o
+    COMPILE  glm5-next.o
+    COMPILE  gpt2.o
+    COMPILE  gptneox.o
+    COMPILE  granite-hybrid.o
+    COMPILE  granite-moe.o
+    COMPILE  granite-swa.o
+    COMPILE  granite-switch.o
+    COMPILE  granite.o
+    COMPILE  grok.o
+    COMPILE  grovemoe.o
+    COMPILE  hbm.o
+    COMPILE  hrm-text.o
+    COMPILE  hunyuan-dense.o
+    COMPILE  hunyuan-moe.o
+    COMPILE  hunyuan-vl.o
+    COMPILE  hy-v3.o
+    COMPILE  hy-v4-flash.o
+    COMPILE  hy-v4.o
+    COMPILE  inkling2-loop.o
+    COMPILE  inkling2.o
+    COMPILE  internlm2.o
+    COMPILE  jais.o
+    COMPILE  jais2.o
+    COMPILE  jamba.o
+    COMPILE  jina-bert-v2.o
+    COMPILE  jina-bert-v3.o
+    COMPILE  k2-horizon.o
+    COMPILE  kimi-k3.o
+    COMPILE  kimi-k31.o
+    COMPILE  kimi-linear.o
+    COMPILE  kokoro.o
+    COMPILE  kolibri1.o
+    COMPILE  laguna.o
+    COMPILE  lfm-base.o
+    COMPILE  lfm2.o
+    COMPILE  lfm2moe.o
+    COMPILE  lfm3.o
+    COMPILE  lilicorr.o
+    COMPILE  limite.o
+    COMPILE  llada-moe.o
+    COMPILE  llada.o
+    COMPILE  llama-adapter.o
+    COMPILE  llama-arch.o
+    COMPILE  llama-batch.o
+    COMPILE  llama-chat.o
+    COMPILE  llama-context.o
+    COMPILE  llama-cparams.o
+    COMPILE  llama-embed.o
+    COMPILE  llama-grammar.o
+    COMPILE  llama-graph.o
+    COMPILE  llama-hparams.o
+    COMPILE  llama-impl.o
+    COMPILE  llama-io.o
+    COMPILE  llama-kv-cache-dsa-iswa.o
+    COMPILE  llama-kv-cache-dsa.o
+    COMPILE  llama-kv-cache-dsv4.o
+    COMPILE  llama-kv-cache-iswa.o
+    COMPILE  llama-kv-cache-msa.o
+    COMPILE  llama-kv-cache.o
+    COMPILE  llama-memory-hybrid-idx.o
+    COMPILE  llama-memory-hybrid-iswa.o
+    COMPILE  llama-memory-hybrid.o
+    COMPILE  llama-memory-recurrent.o
+    COMPILE  llama-memory.o
+    COMPILE  llama-mmap.o
+    COMPILE  llama-model-loader.o
+    COMPILE  llama-model-saver.o
+    COMPILE  llama-model.o
+    COMPILE  llama-moe-cache.o
+    COMPILE  llama-quant.o
+    COMPILE  llama-sampler.o
+    COMPILE  llama-vocab.o
+    COMPILE  llama4.o
+    COMPILE  maincoder.o
+    COMPILE  maion-coder.o
+    COMPILE  mamba-base.o
+    COMPILE  mamba.o
+    COMPILE  mamba2.o
+    COMPILE  maple.o
+    COMPILE  mellum.o
+    COMPILE  metis16.o
+    COMPILE  mimo2.o
+    COMPILE  minicpm.o
+    COMPILE  minicpm3.o
+    COMPILE  minimax-01.o
+    COMPILE  minimax-m2.o
+    COMPILE  minimax-m3.o
+    COMPILE  mistral-large4.o
+    COMPILE  mistral3.o
+    COMPILE  mistral4.o
+    COMPILE  modern-bert.o
+    COMPILE  moshi.o
+    COMPILE  mpt.o
+    COMPILE  muse-glimmer.o
+    COMPILE  muse-spark.o
+    COMPILE  nanbeige.o
+    COMPILE  nemotron-h-moe.o
+    COMPILE  nemotron-h.o
+    COMPILE  nemotron.o
+    COMPILE  neo-bert.o
+    COMPILE  nomic-bert-moe.o
+    COMPILE  nomic-bert.o
+    COMPILE  olmo.o
+    COMPILE  olmo2.o
+    COMPILE  olmoe.o
+    COMPILE  openai-moe.o
+    COMPILE  openelm.o
+    COMPILE  ops.o
+    COMPILE  orion.o
+    COMPILE  paddleocr.o
+    COMPILE  pangu-embed.o
+    COMPILE  phi2.o
+    COMPILE  phi3.o
+    COMPILE  phimoe.o
+    COMPILE  plamo.o
+    COMPILE  plamo2.o
+    COMPILE  plamo3.o
+    COMPILE  plm.o
+    COMPILE  pockettts.o
+    COMPILE  quants.o
+    COMPILE  qwen.o
+    COMPILE  qwen2.o
+    COMPILE  qwen2moe.o
+    COMPILE  qwen2vl.o
+    COMPILE  qwen3.o
+    COMPILE  qwen35.o
+    COMPILE  qwen35moe.o
+    COMPILE  qwen3moe.o
+    COMPILE  qwen3next.o
+    COMPILE  qwen3tts.o
+    COMPILE  qwen3vl.o
+    COMPILE  qwen3vlmoe.o
+    COMPILE  qwen4exp.o
+    COMPILE  raon1-mini.o
+    COMPILE  refact.o
+    COMPILE  repack.o
+    COMPILE  ricursive.o
+    COMPILE  rnd1.o
+    COMPILE  rwkv6-base.o
+    COMPILE  rwkv6.o
+    COMPILE  rwkv6qwen2.o
+    COMPILE  rwkv7-base.o
+    COMPILE  rwkv7.o
+    COMPILE  seed-oss.o
+    COMPILE  sensenova-u1.o
+    COMPILE  smallthinker.o
+    COMPILE  smollm3.o
+    COMPILE  spark2-5.o
+    COMPILE  stablelm.o
+    COMPILE  starcoder.o
+    COMPILE  starcoder2.o
+    COMPILE  step35.o
+    COMPILE  t5.o
+    COMPILE  t5encoder.o
+    COMPILE  talkie.o
+    COMPILE  tiled-kernel.o
+    COMPILE  tiled.o
+    COMPILE  tiny-voca.o
+    COMPILE  traits.o
+    COMPILE  unary-ops.o
+    COMPILE  unicode-data.o
+    COMPILE  unicode.o
+    COMPILE  vec.o
+    COMPILE  vllm-decision2.o
+    COMPILE  w_backend_reg.o
+    COMPILE  w_ggml_c.o
+    COMPILE  w_ggml_cpp.o
+    COMPILE  w_ggml_cpu_c.o
+    COMPILE  w_ggml_cpu_cpp.o
+In file included from /home/runner/work/_temp/genode/contrib/libc-4ebc50e55e231fdc56d29f68c6226901ba93620c/include/libc/sys/param.h:141,
+                 from /home/runner/work/_temp/genode/contrib/libc-4ebc50e55e231fdc56d29f68c6226901ba93620c/include/libc/pthread_np.h:36,
+                 from /home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-cpu/ggml-cpu.c:196,
+                 from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/lib/llama/w_ggml_cpu_c.c:2:
+/home/runner/work/_temp/genode/contrib/libc-4ebc50e55e231fdc56d29f68c6226901ba93620c/include/spec/x86_64/libc/machine/param.h:95:9: warning: "CACHE_LINE_SIZE" redefined
+   95 | #define CACHE_LINE_SIZE         (1 << CACHE_LINE_SHIFT)
+      |         ^~~~~~~~~~~~~~~
+In file included from /home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-cpu/ggml-cpu.c:14:
+/home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-cpu/ops.h:17:9: note: this is the location of the previous definition
+   17 | #define CACHE_LINE_SIZE 64
+      |         ^~~~~~~~~~~~~~~
+/home/runner/work/_temp/genode/contrib/libc-4ebc50e55e231fdc56d29f68c6226901ba93620c/include/libc/sys/param.h:305:9: warning: "MIN" redefined
+  305 | #define MIN(a,b) (((a)<(b))?(a):(b))
+      |         ^~~
+In file included from /home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-cpu/ggml-cpu-impl.h:6,
+                 from /home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-cpu/traits.h:3,
+                 from /home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-cpu/ggml-cpu.c:6:
+/home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-impl.h:36:13: note: this is the location of the previous definition
+   36 | #    define MIN(a, b) ((a) < (b) ? (a) : (b))
+      |             ^~~
+/home/runner/work/_temp/genode/contrib/libc-4ebc50e55e231fdc56d29f68c6226901ba93620c/include/libc/sys/param.h:306:9: warning: "MAX" redefined
+  306 | #define MAX(a,b) (((a)>(b))?(a):(b))
+      |         ^~~
+/home/runner/work/_temp/genode/contrib/llama-4b0049e2d86332380c2cc4866c50d2d7a01e1c27/src/lib/llama/ggml/src/ggml-impl.h:40:13: note: this is the location of the previous definition
+   40 | #    define MAX(a, b) ((a) > (b) ? (a) : (b))
+      |             ^~~
+    COMPILE  w_llama_cpp.o
+    COMPILE  w_model_llama.o
+    COMPILE  w_stubs.o
+    COMPILE  w_x86_quants.o
+    COMPILE  w_x86_repack.o
+    COMPILE  wavtokenizer-dec.o
+    COMPILE  xing4-0.o
+    COMPILE  xverse.o
+    COMPILE  zaya1.o
+    COMPILE  zonos3.o
+    MERGE    llama.lib.so
+  [00;33mLibrary[0m ld.abi.so
+  [00;33mLibrary[0m base.lib.a
+  [00;33mLibrary[0m vfs_report.lib.so
+    COMPILE  plugin.o
+    MERGE    vfs_report.lib.so
+  [01;33mProgram[0m app/agents_sidebar/agents_sidebar
+    COMPILE  main.o
+    LINK     agents_sidebar
+  [01;33mProgram[0m app/bottom_dock/bottom_dock
+    COMPILE  main.o
+    LINK     bottom_dock
+  [00;33mLibrary[0m vfs.abi.so
+    CONVERT  symbols.s
+    ASSEMBLE symbols.o
+    MERGE    vfs.abi.so
+  [01;33mProgram[0m app/desktop_builder/desktop_builder
+    CONVERT  binary_emblem.rgba.o
+    CONVERT  binary_wallpaper.rgb.o
+    COMPILE  main.o
+In file included from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene.h:16,
+                 from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:43:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_gfx.h: In function ‘Scene::Rgba Scene::get(const Canvas&, int, int)’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_gfx.h:126:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  126 |         if (x < 0) x = 0; if (y < 0) y = 0; if (x >= c.w) x = c.w - 1; if (y >= c.h) y = c.h - 1;
+      |         ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_gfx.h:126:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  126 |         if (x < 0) x = 0; if (y < 0) y = 0; if (x >= c.w) x = c.w - 1; if (y >= c.h) y = c.h - 1;
+      |                           ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene.h: In function ‘void Scene::draw_rail(Ctx&, const State&, Hits&)’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene.h:651:21: warning: unused variable ‘x’ [-Wunused-variable]
+  651 |         float const x = 1090, y = 12, w = 92, h = 540;
+      |                     ^
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene.h:651:39: warning: unused variable ‘w’ [-Wunused-variable]
+  651 |         float const x = 1090, y = 12, w = 92, h = 540;
+      |                                       ^
+In file included from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene.h:1019:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_windows.h: In function ‘void Scene::folder_glyph(Loc&, float, float, float, bool)’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_windows.h:296:21: warning: variable ‘s_’ set but not used [-Wunused-but-set-variable]
+  296 |                 Ctx s_ = l.sub();
+      |                     ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In lambda function:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:630:49: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  630 |                                                 if (dns_done) return; dns_done = true;
+      |                                                 ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:630:71: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  630 |                                                 if (dns_done) return; dns_done = true;
+      |                                                                       ^~~~~~~~
+In file included from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/png_renderer.h:76,
+                 from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:46:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/vendor/stb/stb_image.h: At global scope:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/vendor/stb/stb_image.h:1074:12: warning: ‘int stbi__mul2shorts_valid(int, int)’ defined but not used [-Wunused-function]
+ 1074 | static int stbi__mul2shorts_valid(int a, int b)
+      |            ^~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/vendor/stb/stb_image.h:1066:12: warning: ‘int stbi__addints_valid(int, int)’ defined but not used [-Wunused-function]
+ 1066 | static int stbi__addints_valid(int a, int b)
+      |            ^~~~~~~~~~~~~~~~~~~
+In member function ‘bool Hermos::Main::_falkon_up()’,
+    inlined from ‘void Hermos::Main::_sync_apps()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5030:19:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1108:83: warning: dangling pointer ‘l’ to an unnamed temporary may be used [-Wdangling-pointer=]
+ 1108 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                                                   ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_apps()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1108:70: note: unnamed temporary defined here
+ 1108 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+In member function ‘bool Hermos::Main::_falkon_up()’,
+    inlined from ‘void Hermos::Main::_sync_apps()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5030:19:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1108:41: warning: dangling pointer ‘l’ to an unnamed temporary may be used [-Wdangling-pointer=]
+ 1108 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                         ^~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_apps()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1108:70: note: unnamed temporary defined here
+ 1108 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+In file included from /home/runner/work/_temp/genode/repos/base/include/base/capability.h:19,
+                 from /home/runner/work/_temp/genode/repos/base/include/dataspace/capability.h:17,
+                 from /home/runner/work/_temp/genode/repos/base/include/dataspace/client.h:17,
+                 from /home/runner/work/_temp/genode/repos/base/include/base/attached_dataspace.h:17,
+                 from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:15:
+In function ‘int Genode::strcmp(const char*, const char*, size_t)’,
+    inlined from ‘bool Hermos::Main::_falkon_up()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1109:25,
+    inlined from ‘void Hermos::Main::_sync_apps()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5030:19:
+/home/runner/work/_temp/genode/repos/base/include/util/string.h:248:24: warning: dangling pointer ‘s1’ to an unnamed temporary may be used [-Wdangling-pointer=]
+  248 |                 for (; *s1 && *s1 == *s2 && len; s1++, s2++, len--) ;
+      |                        ^~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_apps()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1108:70: note: unnamed temporary defined here
+ 1108 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+In function ‘int Genode::strcmp(const char*, const char*, size_t)’,
+    inlined from ‘bool Hermos::Main::_falkon_up()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1109:25,
+    inlined from ‘void Hermos::Main::_sync_apps()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5030:19:
+/home/runner/work/_temp/genode/repos/base/include/util/string.h:248:60: warning: dangling pointer ‘s1’ to an unnamed temporary may be used [-Wdangling-pointer=]
+  248 |                 for (; *s1 && *s1 == *s2 && len; s1++, s2++, len--) ;
+      |                                                  ~~~~~~~~~~^~~~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_apps()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:1108:70: note: unnamed temporary defined here
+ 1108 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+In lambda function,
+    inlined from ‘Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>’ at /home/runner/work/_temp/genode/repos/base/include/util/hid.h:326:68,
+    inlined from ‘Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>’ at /home/runner/work/_temp/genode/repos/base/include/util/hid.h:326:22,
+    inlined from ‘Genode::Node::for_each_sub_node<Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)> >(const Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>&) const::<lambda(Genode::Node::Indent, const Genode::Node::Span&)>’ at /home/runner/work/_temp/genode/repos/base/include/util/hid.h:318:8,
+    inlined from ‘void Genode::Callable<void, ARGS ...>::Fn<FN>::operator()(ARGS&& ...) const [with FN = Genode::Node::for_each_sub_node<Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)> >(const Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>&) const::<lambda(Genode::Node::Indent, const Genode::Node::Span&)>; ARGS = {const Genode::Node::Indent&, const Genode::Span&}]’ at /home/runner/work/_temp/genode/repos/base/include/util/callable.h:91:58:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5531:81: warning: dangling pointer to an unnamed temporary may be used [-Wdangling-pointer=]
+ 5531 |                                                 size_t const sl = Genode::strlen(sid);
+      |                                                                   ~~~~~~~~~~~~~~^~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Genode::Callable<void, ARGS ...>::Fn<FN>::operator()(ARGS&& ...) const [with FN = Genode::Node::for_each_sub_node<Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)> >(const Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>&) const::<lambda(Genode::Node::Indent, const Genode::Node::Span&)>; ARGS = {const Genode::Node::Indent&, const Genode::Span&}]’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5530:87: note: unnamed temporary defined here
+ 5530 |                                                 char const *sid = snap.attribute_value("id", String<16>("")).string();
+      |                                                                   ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+In lambda function,
+    inlined from ‘Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>’ at /home/runner/work/_temp/genode/repos/base/include/util/hid.h:326:68,
+    inlined from ‘Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>’ at /home/runner/work/_temp/genode/repos/base/include/util/hid.h:326:22,
+    inlined from ‘Genode::Node::for_each_sub_node<Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)> >(const Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>&) const::<lambda(Genode::Node::Indent, const Genode::Node::Span&)>’ at /home/runner/work/_temp/genode/repos/base/include/util/hid.h:318:8,
+    inlined from ‘void Genode::Callable<void, ARGS ...>::Fn<FN>::operator()(ARGS&& ...) const [with FN = Genode::Node::for_each_sub_node<Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)> >(const Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>&) const::<lambda(Genode::Node::Indent, const Genode::Node::Span&)>; ARGS = {const Genode::Node::Indent&, const Genode::Span&}]’ at /home/runner/work/_temp/genode/repos/base/include/util/callable.h:91:58:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5533:63: warning: dangling pointer to an unnamed temporary may be used [-Wdangling-pointer=]
+ 5533 |                                                 Genode::memcpy(s.id, sid, cp);
+      |                                                 ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Genode::Callable<void, ARGS ...>::Fn<FN>::operator()(ARGS&& ...) const [with FN = Genode::Node::for_each_sub_node<Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)> >(const Genode::Node::for_each_sub_node<Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)> >(const char*, const Hermos::Main::_handle_theme()::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>::<lambda(const Genode::Node&)>&) const::<lambda(const Genode::Node&)>&) const::<lambda(Genode::Node::Indent, const Genode::Node::Span&)>; ARGS = {const Genode::Node::Indent&, const Genode::Span&}]’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5530:87: note: unnamed temporary defined here
+ 5530 |                                                 char const *sid = snap.attribute_value("id", String<16>("")).string();
+      |                                                                   ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/runner/work/_temp/genode/repos/base/include/util/string.h:19:
+In static member function ‘static void Genode::Output::out_args(Genode::Output&, auto:1&&, auto:2&& ...) [with auto:1 = const char*&; auto:2 = {const char (&)[12]}]’,
+    inlined from ‘static void Genode::Output::out_args(Genode::Output&, auto:1&&, auto:2&& ...) [with auto:1 = const char (&)[34]; auto:2 = {const char*&, const char (&)[12]}]’ at /home/runner/work/_temp/genode/repos/base/include/base/output.h:50:11,
+    inlined from ‘void Genode::Log::output(Type, auto:10&& ...) [with auto:10 = {const char (&)[34], const char*&, const char (&)[12]}]’ at /home/runner/work/_temp/genode/repos/base/include/base/log.h:71:20,
+    inlined from ‘Genode::Log::Log_fn::Log_fn(auto:11&& ...) [with auto:11 = {const char (&)[34], const char*&, const char (&)[12]}]’ at /home/runner/work/_temp/genode/repos/base/include/base/log.h:85:43,
+    inlined from ‘void Genode::log(auto:15&& ...) [with auto:15 = {const char (&)[34], const char*&, const char (&)[12]}]’ at /home/runner/work/_temp/genode/repos/base/include/base/log.h:164:35,
+    inlined from ‘virtual Genode::Root_component<Hermos::Cell_session>::Create_result Hermos::Cell_root::_create_session(const char*)’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h:570:9:
+/home/runner/work/_temp/genode/repos/base/include/base/output.h:49:22: warning: dangling pointer to an unnamed temporary may be used [-Wdangling-pointer=]
+   49 |                 print(output, head);
+      |                 ~~~~~^~~~~~~~~~~~~~
+In file included from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:39:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h: In member function ‘virtual Genode::Root_component<Hermos::Cell_session>::Create_result Hermos::Cell_root::_create_session(const char*)’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h:566:56: note: unnamed temporary defined here
+  566 |                                 char const *l = s.label().string();
+      |                                                 ~~~~~~~^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h:567:64: warning: dangling pointer to an unnamed temporary may be used [-Wdangling-pointer=]
+  567 |                                 size_t const n = Genode::strlen(l), k = Genode::strlen("QGenodeScreen");
+      |                                                  ~~~~~~~~~~~~~~^~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h:566:56: note: unnamed temporary defined here
+  566 |                                 char const *l = s.label().string();
+      |                                                 ~~~~~~~^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h:568:61: warning: dangling pointer to an unnamed temporary may be used [-Wdangling-pointer=]
+  568 |                                 if (n >= k && Genode::strcmp(l + n - k, "QGenodeScreen") == 0) {
+      |                                               ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/include/hermos_ui/cell_session.h:566:56: note: unnamed temporary defined here
+  566 |                                 char const *l = s.label().string();
+      |                                                 ~~~~~~~^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_scene()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5055:83: warning: dangling pointer ‘l’ to an unnamed temporary may be used [-Wdangling-pointer=]
+ 5055 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                                                   ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5055:70: note: unnamed temporary defined here
+ 5055 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5055:41: warning: dangling pointer ‘l’ to an unnamed temporary may be used [-Wdangling-pointer=]
+ 5055 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                         ^~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5055:70: note: unnamed temporary defined here
+ 5055 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+In function ‘int Genode::strcmp(const char*, const char*, size_t)’,
+    inlined from ‘void Hermos::Main::_sync_scene()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5056:25:
+/home/runner/work/_temp/genode/repos/base/include/util/string.h:248:24: warning: dangling pointer ‘s1’ to an unnamed temporary may be used [-Wdangling-pointer=]
+  248 |                 for (; *s1 && *s1 == *s2 && len; s1++, s2++, len--) ;
+      |                        ^~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_scene()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5055:70: note: unnamed temporary defined here
+ 5055 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+In function ‘int Genode::strcmp(const char*, const char*, size_t)’,
+    inlined from ‘void Hermos::Main::_sync_scene()’ at /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5056:25:
+/home/runner/work/_temp/genode/repos/base/include/util/string.h:248:60: warning: dangling pointer ‘s1’ to an unnamed temporary may be used [-Wdangling-pointer=]
+  248 |                 for (; *s1 && *s1 == *s2 && len; s1++, s2++, len--) ;
+      |                                                  ~~~~~~~~~~^~~~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc: In member function ‘void Hermos::Main::_sync_scene()’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/main.cc:5055:70: note: unnamed temporary defined here
+ 5055 |                                         for (char const *l = c->label().string(); *l; ++l)
+      |                                                              ~~~~~~~~^~
+    LINK     desktop_builder
+  [01;33mProgram[0m app/hermes_agent_cpp/hermes_agent_cpp
+    COMPILE  main.o
+    LINK     hermes_agent_cpp
+  [01;33mProgram[0m app/hermes_director/hermes_director
+    COMPILE  main.o
+    LINK     hermes_director
+  [00;33mLibrary[0m timeout.lib.a
+    COMPILE  duration.o
+    COMPILE  timeout.o
+    COMPILE  timer_connection.o
+    COMPILE  timer_connection_time.o
+    MERGE    timeout.lib.a
+  [01;33mProgram[0m app/hermes_worker/hermes_worker
+    COMPILE  main.o
+    LINK     hermes_worker
+  [01;33mProgram[0m app/hermos_files/hermos_files
+    COMPILE  main.o
+In file included from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/font_renderer.h:14,
+                 from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/hermos_files/main.cc:47:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_gfx.h: In function ‘Scene::Rgba Scene::get(const Canvas&, int, int)’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_gfx.h:126:9: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+  126 |         if (x < 0) x = 0; if (y < 0) y = 0; if (x >= c.w) x = c.w - 1; if (y >= c.h) y = c.h - 1;
+      |         ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/scene_gfx.h:126:27: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+  126 |         if (x < 0) x = 0; if (y < 0) y = 0; if (x >= c.w) x = c.w - 1; if (y >= c.h) y = c.h - 1;
+      |                           ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/hermos_files/main.cc: In member function ‘void Hermos_files::ImageViewer::render(Genode::Surface<Genode::Pixel_rgba<unsigned int, Genode::Surface_base::RGB888, 16711680, 16, 65280, 8, 255, 0, 0, 0> >&, const Image&, int, int, int, int)’:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/hermos_files/main.cc:403:35: warning: unused variable ‘ox’ [-Wunused-variable]
+  403 |                         int const ox = x + (w - dw) / 2, oy = y + (h - dh) / 2;
+      |                                   ^~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/hermos_files/main.cc:403:58: warning: unused variable ‘oy’ [-Wunused-variable]
+  403 |                         int const ox = x + (w - dw) / 2, oy = y + (h - dh) / 2;
+      |                                                          ^~
+In file included from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/png_renderer.h:76,
+                 from /home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/hermos_files/main.cc:48:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/vendor/stb/stb_image.h: At global scope:
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/vendor/stb/stb_image.h:1074:12: warning: ‘int stbi__mul2shorts_valid(int, int)’ defined but not used [-Wunused-function]
+ 1074 | static int stbi__mul2shorts_valid(int a, int b)
+      |            ^~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/repos/hermos/src/app/desktop_builder/vendor/stb/stb_image.h:1066:12: warning: ‘int stbi__addints_valid(int, int)’ defined but not used [-Wunused-function]
+ 1066 | static int stbi__addints_valid(int a, int b)
+      |            ^~~~~~~~~~~~~~~~~~~
+    LINK     hermos_files
+  [01;33mProgram[0m app/hermos_hardware/hermos_hardware
+    COMPILE  main.o
+    LINK     hermos_hardware
+  [01;33mProgram[0m app/hermos_installer_executor/hermos_installer_executor
+    COMPILE  main.o
+    LINK     hermos_installer_executor
+  [01;33mProgram[0m app/hermos_installer_ui/hermos_installer_ui
+    CONVERT  binary_default.tff.o
+    COMPILE  main.o
+    LINK     hermos_installer_ui
+  [01;33mProgram[0m app/hermos_shell/hermos_shell
+    CONVERT  binary_default.tff.o
+    CONVERT  binary_emblem.rgba.o
+    CONVERT  binary_wallpaper.rgb.o
+    COMPILE  main.o
+    LINK     hermos_shell
+  [00;33mLibrary[0m curl-minimal.abi.so
+  [01;33mProgram[0m app/mykee_router/mykee_router
+    COMPILE  main.o
+    LINK     mykee_router
+  [01;33mProgram[0m app/page_fetch/page_fetch
+    COMPILE  main.o
+    LINK     page_fetch
+  [01;33mProgram[0m app/search_agent/search_agent
+    COMPILE  main.o
+    LINK     search_agent
+  [01;33mProgram[0m app/shiro_brain/shiro_brain
+    COMPILE  main.o
+    LINK     shiro_brain
+  [01;33mProgram[0m app/theme_engine/theme_engine
+    COMPILE  main.o
+    LINK     theme_engine
+  [01;33mProgram[0m app/w1/w1
+    COMPILE  main.o
+    LINK     w1
+  [01;33mProgram[0m app/web_reader/web_reader
+    COMPILE  main.o
+    LINK     web_reader
+  [01;33mProgram[0m driver/framebuffer/hermos_fb/hermos_fb
+    COMPILE  main.o
+    LINK     hermos_fb
+  [01;33mProgram[0m server/event_to_input/event_to_input
+    COMPILE  main.o
+    LINK     event_to_input
+  [01;33mProgram[0m server/log_tap/log_tap
+    COMPILE  main.o
+    LINK     log_tap
+  [01;33mProgram[0m test/hermes_director_client/hermes_director_client
+    COMPILE  main.o
+    LINK     hermes_director_client
+  [01;33mProgram[0m test/hermos_installer_client/hermos_installer_client
+    COMPILE  main.o
+    LINK     hermos_installer_client
+  [01;33mProgram[0m test/web_fetch_stub/test-web_fetch_stub
+    COMPILE  main.o
+    LINK     test-web_fetch_stub
+make[1]: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
+make: Leaving directory '/home/runner/work/_temp/genode/build/x86_64'
