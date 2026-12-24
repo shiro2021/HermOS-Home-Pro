@@ -158,6 +158,12 @@ DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (rele
    PASS (dist/screens/hermos-genode-26.11-first-boot-qemu-2026-12-23.png). FAIL: platform driver binary
    is pc_platform in 26.11 (no devices -> no network, no storage), mixer needs a Report route (state),
    wifi driver needs libnl.lib.so. Fixed in the next commit.
+   Run 51474334058 (d602990, 2026-12-24): network link up; Falkon downloaded (27 archives, signatures
+   good), deployed by depot_deploy and RUNNING in a HermOS Cell, start page drawn
+   (dist/screens/falkon-on-hermos-26.11-qemu-2026-12-24.png). Open: Cell titled "App" (fixed: titled
+   from the label), a second empty Cell, cookie database (mmap on the File_system config dir fails),
+   page load not tested yet. Audio: pci_audio finds azalia0 [8086:2668] but "No codecs found" with
+   QEMU intel-hda; next test uses ich9-intel-hda (q35's own HD Audio).
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.

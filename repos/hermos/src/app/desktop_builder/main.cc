@@ -4730,6 +4730,11 @@ namespace Hermos {
 				st.win[i]       = { float(_win_x(i)), float(_win_y(i)), float(_cell_w(i)), float(_cell_h(i)) };
 				st.win_open[i]  = _win_open[i];
 				st.win_hosted[i] = _app_kind[i] != APP_NONE || _gui_root.cells().at(i) != nullptr;
+				/* programs started from packages (falkon_runtime -> falkon -> ...) are named by their label */
+				st.win_title[i] = nullptr;
+				if (auto *c = _gui_root.cells().at(i))
+					for (char const *l = c->label().string(); *l; ++l)
+						if (Genode::strcmp(l, "falkon", 6) == 0) { st.win_title[i] = "Falkon"; break; }
 			}
 			for (int oi = 0; oi < NUM_CELLS; ++oi) st.order[oi] = _draw_order[oi];
 		}

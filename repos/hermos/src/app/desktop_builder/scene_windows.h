@@ -523,6 +523,8 @@ static inline void draw_hosted_strip(Ctx &g, int i, WinRect const &r, bool activ
 	char const *title = "App";
 	for (int a = 0; a < st.app_count; ++a)
 		if (st.apps[a].active && st.apps[a].slot == i) { title = st.apps[a].name; break; }
+	if (title[0] == 'A' && title[1] == 'p' && title[2] == 'p' && !title[3] && st.win_title[i])
+		title = st.win_title[i];
 
 	float const ch = minf(r.w, r.h) * 0.135f;
 	float const tx = r.x + (ch > HOSTED_STRIP * 0.5f ? ch - HOSTED_STRIP * 0.5f : 0.0f) + 22.0f;

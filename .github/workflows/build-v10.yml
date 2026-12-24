@@ -404,7 +404,7 @@ jobs:
           timeout $t qemu-system-x86_64 -machine q35 -m 8192 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
-            -audiodev wav,id=snd0,path="$RUNNER_TEMP/log/audio.wav" -device intel-hda -device hda-duplex,audiodev=snd0 \
+            -audiodev wav,id=snd0,path="$RUNNER_TEMP/log/audio.wav" -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
           q=$!
           # progress over time (the serial log has no timestamps): every 30 s, how far the package chain is
