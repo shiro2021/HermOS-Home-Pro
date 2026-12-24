@@ -516,6 +516,21 @@ namespace Hermos {
 				return s;
 			}
 
+			/*
+			 * Qt opens one Gui session per screen ("... -> QGenodeScreen") only to learn
+			 * the screen size; it never draws into it. It gets no Cell (an empty Cell
+			 * next to Falkon in the QEMU test of 2026-12-24), just a screen-sized panorama.
+			 */
+			{
+				char const *l = s.label().string();
+				size_t const n = Genode::strlen(l), k = Genode::strlen("QGenodeScreen");
+				if (n >= k && Genode::strcmp(l + n - k, "QGenodeScreen") == 0) {
+					s.set_content_size(1920, 1080);
+					log("HermOS: screen-info session for '", l, "' (no Cell)");
+					return s;
+				}
+			}
+
 			/* The desktop decides which Cell an app gets and encodes it in the child
 			 * name it starts the app under: term<N>, files<N>, netsurf<N>, app<N>. The Gui server
 			 * honours that number instead of guessing from the connect order. */
