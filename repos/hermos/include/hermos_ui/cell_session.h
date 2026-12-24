@@ -237,6 +237,18 @@ namespace Hermos {
 			int  fb_h() const { return int(_mode.area.h); }
 			Pixel const *fb_pixels() const { return _fb_ds->local_addr<Pixel const>(); }
 
+			/* where the client placed its (first) view in its panorama; popups are drawn relative to it */
+			bool has_view() const
+			{
+				for (View_entry const &v : _views) if (v.used && v.rect.area.count()) return true;
+				return false;
+			}
+			Rect view_rect() const
+			{
+				for (View_entry const &v : _views) if (v.used && v.rect.area.count()) return v.rect;
+				return Rect { };
+			}
+
 			/* tell the hosted app how large its content area is (no-op when unchanged) */
 			void set_content_size(unsigned w, unsigned h) { _info_rom.set_size(w, h); }
 
@@ -376,6 +388,16 @@ namespace Hermos {
 			Cell_session *_slot[MAX_CELLS] { };
 			int _focused { -1 };
 
+			/*
+			 * Further windows of a client that already owns a Cell (Qt menus, completer and
+			 * tooltip popups of Falkon) are drawn on top of that Cell at their position
+			 * relative to the client's main window, instead of taking a Cell of their own
+			 * (QEMU test 2026-12-24: the address-bar completer opened as a second Cell).
+			 */
+			enum { MAX_POPUPS = 8 };
+			struct Popup { Cell_session *s { nullptr }; int cell { -1 }; };
+			Popup _popup[MAX_POPUPS] { };
+
 		public:
 			/* place a session into a Cell; returns its index or -1.  'preferred'
 			 * pins a client to a specific slot (the terminal -> hero cell 0);
@@ -397,8 +419,27 @@ namespace Hermos {
 				return -1;
 			}
 
+			bool attach_popup(Cell_session &s, int cell)
+			{
+				for (Popup &p : _popup)
+					if (!p.s) { p.s = &s; p.cell = cell; return true; }
+				return false;
+			}
+
+			/* call fn(Cell_session &) for each popup of a Cell, oldest first */
+			template <typename FN>
+			void for_each_popup(int cell, FN const &fn) const
+			{
+				for (Popup const &p : _popup)
+					if (p.s && p.cell == cell) fn(*p.s);
+			}
+
 			void detach(Cell_session &s)
 			{
+				for (Popup &p : _popup) if (p.s == &s) p = Popup { };
+				for (int i = 0; i < MAX_CELLS; ++i)
+					if (_slot[i] == &s)
+						for (Popup &p : _popup) if (p.cell == i) p.cell = -1;
 				for (int i = 0; i < MAX_CELLS; ++i)
 					if (_slot[i] == &s) {
 						_slot[i] = nullptr;
@@ -529,6 +570,24 @@ namespace Hermos {
 					log("HermOS: screen-info session for '", l, "' (no Cell)");
 					return s;
 				}
+			}
+
+			/* a further window of a client that owns a Cell: a popup of that Cell */
+			{
+				auto client = [] (Session_label const &l) {
+					/* the label without its last element ("falkon_runtime -> falkon") */
+					char const *str = l.string(); size_t cut = 0;
+					for (size_t i = 0; str[i]; ++i)
+						if (str[i] == ' ' && str[i+1] == '-' && str[i+2] == '>' && str[i+3] == ' ') cut = i;
+					return String<160>(Cstring(str, cut));
+				};
+				String<160> const me = client(s.label());
+				for (int i = 0; i < Cell_manager::MAX_CELLS; ++i)
+					if (Cell_session *o = _cells.at(i))
+						if (me.length() > 1 && client(o->label()) == me && _cells.attach_popup(s, i)) {
+							log("HermOS: popup of Cell ", i, " for '", s.label().string(), "'");
+							return s;
+						}
 			}
 
 			/* The desktop decides which Cell an app gets and encodes it in the child

@@ -400,11 +400,11 @@ jobs:
           # without KVM the Falkon download/extract needs longer than the backdrop test
           [ -n "$HERMOS_PACKAGE_SELFTEST_PKG" ] && [ ! -w /dev/kvm ] && t=1800
           echo "boot test: qemu $accel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-          [ "$HERMOS_FALKON" = 1 ] && t=1320
+          [ "$HERMOS_FALKON" = 1 ] && t=1620
           timeout $t qemu-system-x86_64 -machine q35 -m 8192 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
-            -audiodev wav,id=snd0,path="$RUNNER_TEMP/log/audio.wav" -device ich9-intel-hda -device hda-duplex,audiodev=snd0 \
+            -audiodev wav,id=snd0,path="$RUNNER_TEMP/log/audio.wav" -device ES1370,audiodev=snd0 \
             -cdrom "$iso" -display none -serial file:"$RUNNER_TEMP/log/serial-boot.log" -no-reboot &
           q=$!
           # progress over time (the serial log has no timestamps): every 30 s, how far the package chain is
@@ -417,7 +417,7 @@ jobs:
           for c in sys.argv[2:]:
               s.sendall((c+'\\n').encode()); time.sleep(0.25)
           time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
-          shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && shots="480 840 1000 1060 1120 1250"
+          shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
           for at in $shots; do
             sleep $(( at - ${last:-0} )); last=$at
             if [ "$HERMOS_FALKON" = 1 ] && [ $at = 1060 ]; then

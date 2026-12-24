@@ -2582,6 +2582,55 @@ namespace Hermos {
 				for (; px < xr; ++px) put(px, py, cr);
 			}
 			(void)ct;   /* the top edge meets the title strip directly (content starts at k.t) */
+
+			/* the client's popups (menus, completer) on top, at their place relative to its window */
+			_gui_root.cells().for_each_popup(i, [&] (Cell_session &p) {
+				int dx, dy, dw, dh;
+				if (!_popup_rect(k, *hosted, p, dx, dy, dw, dh)) return;
+				Pixel const *ps = p.fb_pixels();
+				int const pw = p.fb_w(), ph = p.fb_h();
+				for (int py = dy; py < dy + dh; ++py) {
+					if (py < k.t || py >= k.b) continue;
+					Pixel const *row = ps + ((py - dy) * ph / dh) * pw;
+					for (int px = dx; px < dx + dw; ++px) {
+						if (px < k.l || px >= k.r) continue;
+						Pixel const &c = row[(px - dx) * pw / dw];
+						_set(px, py, uint8_t(c.r()), uint8_t(c.g()), uint8_t(c.b()));
+					}
+				}
+			});
+		}
+
+		/* screen rectangle of a popup inside the Cell whose content rectangle is k */
+		bool _popup_rect(Content const &k, Cell_session &main, Cell_session &p,
+		                 int &dx, int &dy, int &dw, int &dh)
+		{
+			if (!p.fb_valid() || !p.has_view() || !main.fb_valid()) return false;
+			int const sw = main.fb_w(), sh = main.fb_h(), kw = k.r - k.l, kh = k.b - k.t;
+			if (sw <= 0 || sh <= 0 || kw <= 0 || kh <= 0) return false;
+			auto const m = main.view_rect();   /* empty when the main window has no view yet */
+			auto const r = p.view_rect();
+			dx = k.l + (r.at.x - m.at.x) * kw / sw;
+			dy = k.t + (r.at.y - m.at.y) * kh / sh;
+			dw = int(r.area.w) * kw / sw;
+			dh = int(r.area.h) * kh / sh;
+			return dw > 0 && dh > 0;
+		}
+
+		/* the Cell's popup under a screen point, with the point in its buffer coordinates */
+		Cell_session *_popup_at(int idx, Cell_session &main, int sx, int sy, int &ax, int &ay)
+		{
+			Cell_session *hit = nullptr;
+			Content const k = _content(idx);
+			_gui_root.cells().for_each_popup(idx, [&] (Cell_session &p) {
+				int dx, dy, dw, dh;
+				if (!_popup_rect(k, main, p, dx, dy, dw, dh)) return;
+				if (sx < dx || sy < dy || sx >= dx + dw || sy >= dy + dh) return;
+				hit = &p;
+				ax = (sx - dx) * p.fb_w() / dw;
+				ay = (sy - dy) * p.fb_h() / dh;
+			});
+			return hit;
 		}
 
 		/* composite every hosted app into its Cell */
@@ -2611,27 +2660,47 @@ namespace Hermos {
 			if (!h || _paused || !h->fb_valid() || _bar_focused) return;
 			int const idx = _gui_root.cells().focused_index();
 
-			ev.handle_absolute_motion([&] (int x, int y) {
-				int const sx = x * (_w - 1) / 32767;
-				int const sy = y * (_h - 1) / 32767;
-				int ax, ay; _cell_point(sx, sy, idx, h, ax, ay);
+			/* pointer events go to a popup when the pointer is over it, keys to the main window */
+			auto pointer_to = [&] (int sx, int sy) {
+				int ax, ay;
+				if (Cell_session *p = _popup_at(idx, *h, sx, sy, ax, ay)) {
+					_pointer_target = p;
+					p->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
+					return;
+				}
+				_pointer_target = h;
+				_cell_point(sx, sy, idx, h, ax, ay);
 				h->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
+			};
+			auto button = [] (Input::Keycode k) {
+				return k == Input::BTN_LEFT || k == Input::BTN_RIGHT || k == Input::BTN_MIDDLE; };
+			auto target = [&] (Input::Keycode k) -> Cell_session & {
+				if (!button(k) || !_pointer_target) return *h;
+				bool popup_alive = false;
+				_gui_root.cells().for_each_popup(idx, [&] (Cell_session &p) {
+					if (&p == _pointer_target) popup_alive = true; });
+				return popup_alive ? *_pointer_target : *h;
+			};
+
+			ev.handle_absolute_motion([&] (int x, int y) {
+				pointer_to(x * (_w - 1) / 32767, y * (_h - 1) / 32767);
 			});
 			ev.handle_press([&] (Input::Keycode key, Input::Codepoint cp) {
-				h->submit_input(Input::Event(Input::Press_char { key, cp }));
+				target(key).submit_input(Input::Event(Input::Press_char { key, cp }));
 			});
 			ev.handle_release([&] (Input::Keycode key) {
-				h->submit_input(Input::Event(Input::Release { key }));
+				target(key).submit_input(Input::Event(Input::Release { key }));
 			});
 			ev.handle_relative_motion([&] (int x, int y) {
 				h->submit_input(Input::Event(Input::Relative_motion { x, y }));
 				/* mice and touchpads move relatively; apps that place a pointer (NetSurf) need
 				 * the desktop pointer's position inside the Cell as well (QEMU input test,
 				 * 2026-12-22: the click on NetSurf's URL field landed nowhere) */
-				int ax, ay; _cell_point(_pointer_x, _pointer_y, idx, h, ax, ay);
-				h->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
+				pointer_to(_pointer_x, _pointer_y);
 			});
 		}
+
+		Cell_session *_pointer_target = nullptr;   /* main window or one of its popups */
 
 		/* map an App_kind to the binary the nested init should spawn */
 		static char const *_app_binary(App_kind k)
