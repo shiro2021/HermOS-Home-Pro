@@ -207,7 +207,7 @@ config
 
 @PACKAGES_START@
 @WEB_START@
-+ start report_rom | ram: 2M
++ start report_rom | caps: 1000 | ram: 16M
   + provides
     + service Report
     + service ROM
