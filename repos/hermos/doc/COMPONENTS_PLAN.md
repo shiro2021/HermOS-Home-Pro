@@ -169,6 +169,11 @@ DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (rele
    back to ich9-intel-hda. QGenodeScreen sessions no longer take a Cell. HD Audio codec: open.
    dde_bsd README: the HDA driver works on real hardware and VirtualBox, in QEMU the ES1370 driver is
    used -> next audio test with QEMU -device ES1370 (after the Falkon page-load run).
+   Run 51557968535 (723dac3): Falkon input PASS (click focused the Cell, Ctrl+L focused the address bar,
+   typing reached it, Enter navigated to https://duckduckgo.com); page content NOT shown 130 s later
+   (placeholder icon, no error in the log; softpipe rendering may be slow). The address-bar completer
+   opened as a second Cell -> 98c0017: further windows of a client are popups on its Cell.
+   Screenshot: dist/screens/falkon-navigation-qemu-2026-12-24.png
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.
