@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 340
     env:
       GENODE_TAG: "26.11"
-      ISO_BRANCH: "iso/V10.16-beta"
+      ISO_BRANCH: "iso/V11"
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_WIFI: "1"
       HERMOS_DRIVERS: "1"
