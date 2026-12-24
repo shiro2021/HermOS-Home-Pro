@@ -174,6 +174,11 @@ DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (rele
    (placeholder icon, no error in the log; softpipe rendering may be slow). The address-bar completer
    opened as a second Cell -> 98c0017: further windows of a client are popups on its Cell.
    Screenshot: dist/screens/falkon-navigation-qemu-2026-12-24.png
+   Run 51587740233 (ES1370): like AC97, the audio driver died right after "probe drivers" ("IPC call
+   to an invalid object") and the network stalled (0 downloads). Both legacy-interrupt cards break
+   the shared interrupt line in QEMU; HD Audio (MSI) does not, but QEMU's codec is not found. Audio
+   stays NOT TESTED in QEMU; the CI test goes back to ich9-intel-hda so Falkon can be tested. Open:
+   pci_audio with a shared legacy interrupt (investigate on 26.11's dde_bsd irq path).
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.
