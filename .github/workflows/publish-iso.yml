@@ -1,0 +1,46 @@
+#
+# Publish an ISO that a build-v10 run already built AND boot-tested, unchanged: it is taken
+# from that run's Actions artifact (hermos-private-iso), so the published file is exactly the
+# one the QEMU boot test ran. Start: write the run id and the release name into
+# .github/publish-iso.env and push to branch ci/publish-iso.
+#
+name: Publish a boot-tested HermOS ISO
+
+on:
+  push:
+    branches: [ ci/publish-iso ]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read what to publish
+        run: cat .github/publish-iso.env >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: hermos-private-iso
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: iso
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          ls -l iso
+          src=$(ls iso/*.iso | head -1)
+          mkdir out
+          cp "$src" "out/$ISO_NAME"
+          (cd out && sha256sum "$ISO_NAME" > SHA256SUMS)
+          [ -f iso/BUILD-INFO.txt ] && cp iso/BUILD-INFO.txt out/
+          echo "built and boot-tested by GitHub Actions run $RUN_ID (QEMU, see ci/v10-log)" >> out/BUILD-INFO.txt
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" \
+            --notes-file .github/publish-iso-notes.md out/*
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
