@@ -714,6 +714,10 @@ static inline void app_icon(Ctx &g, int kind, float cx, float cy, float s, Rgba 
 	        g.ln(cx - 2 * s, cy + 1 * s, cx - 5 * s, cy + 4 * s, 1.6f * s, col);
 	        g.ln(cx + 1 * s, cy + 4 * s, cx + 5 * s, cy + 4 * s, 1.6f * s, col); break;
 	case 2: Icon::arrow_right(g, cx, cy, s, col); break;
+	case 4:   /* web browser: a globe */
+	        g.rr_stroke(cx - 8 * s, cy - 8 * s, 16 * s, 16 * s, 8 * s, 1.6f * s, col);
+	        g.rr_stroke(cx - 3.5f * s, cy - 8 * s, 7 * s, 16 * s, 3.5f * s, 1.4f * s, col);
+	        g.ln(cx - 8 * s, cy, cx + 8 * s, cy, 1.4f * s, col); break;
 	default: Icon::agents(g, cx, cy, s, col); break;
 	}
 }

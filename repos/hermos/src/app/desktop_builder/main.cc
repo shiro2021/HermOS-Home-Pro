@@ -1064,6 +1064,78 @@ namespace Hermos {
 		}
 		Signal_handler<Main> _depot_sigh { _env.ep(), *this, &Main::_handle_depot_state };
 
+		/*
+		 * Falkon, the web browser (step 3 of doc/COMPONENTS_PLAN.md): it is not part of the
+		 * system image. Starting it asks depot_download for cproc's Falkon package (signed,
+		 * from depot.genode.org) and hands falkon_deploy the start request; depot_deploy starts
+		 * it once all archives are in the store, in a Cell of its own.
+		 */
+		Reporter _falkon_install_report { _env, "install", "depot_install",  1024 };
+		Reporter _falkon_deploy_report  { _env, "deploy",  "falkon_deploy",  4096 };
+		bool _falkon_requested = false;
+
+		static constexpr char const *FALKON_PKG = "cproc/pkg/falkon/2026-10-27";
+
+		bool _falkon_enabled() { return _config.node().attribute_value("falkon", false); }
+
+		/* a Cell hosts one of Falkon's windows */
+		bool _falkon_up()
+		{
+			for (int i = 0; i < NUM_CELLS; ++i)
+				if (auto *c = _gui_root.cells().at(i))
+					for (char const *l = c->label().string(); *l; ++l)
+						if (Genode::strcmp(l, "falkon_runtime", 14) == 0) return true;
+			return false;
+		}
+
+		void _start_falkon()
+		{
+			if (!_falkon_enabled() || _falkon_requested) return;
+			_falkon_requested = true;
+			log("HermOS: starting Falkon (", FALKON_PKG, ")");
+
+			_falkon_install_report.enabled(true);
+			(void)_falkon_install_report.generate([&] (Generator &g) {
+				g.attribute("arch", "x86_64");
+				g.node("archive", [&] {
+					g.attribute("path", FALKON_PKG);
+					g.attribute("source", "no"); });
+			});
+
+			/* Falkon's runtime requirements, connected to falkon_runtime's parent routes */
+			_falkon_deploy_report.enabled(true);
+			(void)_falkon_deploy_report.generate([&] (Generator &g) {
+				g.node("start", [&] {
+					g.attribute("name", "falkon");
+					g.attribute("pkg",  FALKON_PKG);
+					g.node("connect", [&] {
+						auto parent = [&] (char const *type, char const *name = nullptr,
+						                   char const *label = nullptr) {
+							g.node(type, [&] {
+								if (name) g.attribute("name", name);
+								g.node("parent", [&] { if (label) g.attribute("label", label); });
+							});
+						};
+						parent("nic");
+						parent("fs", "config");
+						parent("fs", "downloads");
+						parent("gui");
+						parent("report", "shape");
+						parent("report", "clipboard");
+						parent("rom", "clipboard");
+						parent("rom", "mesa_gpu.lib.so",
+						       "cproc/bin/x86_64/mesa-minimal/2026-10-22/mesa_gpu-softpipe.lib.so");
+						parent("gpu");
+						parent("rtc");
+						parent("record");
+						parent("play");
+						parent("capture");
+						parent("rm");
+					});
+				});
+			});
+		}
+
 		Reporter _system_report { _env, "system", "system", 256 };
 		void _reboot()
 		{
@@ -4781,6 +4853,11 @@ namespace Hermos {
 			if (!files_up) add("Files", "Browse files", 0, false, -1);
 			if (!term_up)  add("Terminal", "Open a shell", 1, false, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
+			if (_falkon_enabled()) {
+				if (_falkon_up())             add("Falkon", "Running", 4, true, -1);
+				else if (_falkon_requested)   add("Falkon", "Downloading and starting...", 4, true, -1);
+				else                          add("Browser", "Falkon web browser", 4, false, -1);
+			}
 		}
 
 		void _sync_scene()
@@ -4906,6 +4983,7 @@ namespace Hermos {
 					if (a.kind == 0) _launch_app(APP_FILES);
 					else if (a.kind == 1) _launch_app(APP_TERMINAL);
 					else if (a.kind == 2) _open_installer();
+					else if (a.kind == 4) _start_falkon();
 					_dirty = true; return true;
 				}
 				if (a.active && a.slot >= 0 && m.hit(_shits.app_close[i], x, y)) {
@@ -5723,6 +5801,10 @@ namespace Hermos {
 			_render();
 
 			log("HermOS desktop_builder ready: input connected, Cells interactive");
+
+			/* CI boot test of Falkon (run option --hermos-falkon-selftest yes) */
+			if (_config.node().attribute_value("falkon_autostart", false))
+				_start_falkon();
 
 			/* packages: tell depot_deploy when the store changed */
 			if (_config.node().attribute_value("packages", false)) {

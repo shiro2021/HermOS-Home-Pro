@@ -549,10 +549,14 @@ if {$packages} {
 	set depot_ram    [cmd_arg --hermos-depot-ram 96M]
 	set download_ram [cmd_arg --hermos-download-ram 96M]
 	append desktop_preview " | packages: yes"
+	# Browser entry (Falkon); the CI boot test starts it right away
+	if {$falkon} { append desktop_preview " | falkon: yes" }
+	if {$falkon && $pkg_selftest} { append desktop_preview " | falkon_autostart: yes" }
 	set pkg_desktop_route "\n    + service ROM | label: depot_state | + child report_rom"
 	append pkg_report_policy "\n    + policy | label: falkon_deploy -> depot | report: desktop_builder -> depot_version"
 	set falkon_start ""; set falkon_fs_policy ""
 	if {$falkon} {
+		append pkg_report_policy "\n    + policy | label: falkon_deploy -> deploy | report: desktop_builder -> falkon_deploy"
 		append pkg_report_policy "\n    + policy | label: falkon_deploy -> blueprint | report: falkon_query -> blueprint"
 		append pkg_report_policy "\n    + policy | label: falkon_query -> query | report: falkon_deploy -> query"
 		append pkg_report_policy "\n    + policy | label: falkon_runtime -> config | report: falkon_deploy -> runtime"
@@ -618,7 +622,7 @@ if {$packages} {
   |   + service LOG                         | + parent
   |   + service Timer                       | + parent
   + route
-    + service ROM    | label: deploy    | + parent | label: falkon.deploy
+    + service ROM    | label: deploy    | + child report_rom
     + service ROM    | label: depot     | + child report_rom
     + service ROM    | label: blueprint | + child report_rom
     + service Report                    | + child report_rom
@@ -1190,30 +1194,7 @@ if {$packages} {
 	close $fd
 }
 
-# what falkon_deploy starts (--hermos-falkon yes): Falkon's runtime requirements (doc/falkon/runtime-*)
-# connected to falkon_runtime's parent routes; Mesa's GPU back end is the software one (softpipe)
-if {$falkon} {
-	set fd [open bin/falkon.deploy w]
-	puts $fd {deploy
-+ start falkon | pkg: cproc/pkg/falkon/2026-10-27
-  + connect
-    + nic                   | + parent
-    + fs config             | + parent
-    + fs downloads          | + parent
-    + gui                   | + parent
-    + report shape          | + parent
-    + report clipboard      | + parent
-    + rom clipboard         | + parent
-    + rom mesa_gpu.lib.so   | + parent | label: cproc/bin/x86_64/mesa-minimal/2026-10-22/mesa_gpu-softpipe.lib.so
-    + gpu                   | + parent
-    + rtc                   | + parent
-    + record                | + parent
-    + play                  | + parent
-    + capture               | + parent
-    + rm                    | + parent
--}
-	close $fd
-}
+# what falkon_deploy starts comes from desktop_builder's 'falkon_deploy' report (Browser entry)
 
 #
 # Secrets and trust roots are build inputs, never committed:
@@ -1248,7 +1229,6 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
-	if {$falkon} { lappend boot_modules falkon.deploy }
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list
 	foreach lib {vfs_import.lib.so libarchive.lib.so liblzma.lib.so zlib.lib.so libgcrypt.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so vfs_lxip.lib.so lxip.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
