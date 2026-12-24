@@ -167,6 +167,8 @@ DECISION 2026-12-23 (user): HermOS moves from Genode 26.08 to Genode 26.11 (rele
    Run 51528655378 (AC97): the audio driver failed ("IPC call to an invalid object") and the network
    stalled (fetchurl stuck, DHCP repeating), probably the shared legacy interrupt of AC97 and e1000;
    back to ich9-intel-hda. QGenodeScreen sessions no longer take a Cell. HD Audio codec: open.
+   dde_bsd README: the HDA driver works on real hardware and VirtualBox, in QEMU the ES1370 driver is
+   used -> next audio test with QEMU -device ES1370 (after the Falkon page-load run).
 4. audio (in progress 2026-12-23): --hermos-audio yes: pci_audio (dde_bsd, OpenBSD azalia/AC97) in the
    drivers subsystem (platform policy PCI class AUDIO/HDAUDIO), record_play_mixer at the top level
    (Play/Record for applications, left/right + mic_left/mic_right), Falkon's play/record routed to it.
