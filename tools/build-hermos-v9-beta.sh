@@ -44,8 +44,8 @@ if [[ -e $out ]]; then
 	exit 2
 fi
 
-grep -q '"HermOS V10 Beta (Genode 26.11)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
-	echo "error: the desktop's version string is not 'HermOS V10 Beta'; wrong branch?" >&2
+grep -q '"HermOS V11 (Genode 26.11)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
+	echo "error: the desktop's version string is not 'HermOS V11'; wrong branch?" >&2
 	exit 2
 }
 
