@@ -10,6 +10,7 @@
 #include <base/attached_rom_dataspace.h>
 #include <base/component.h>
 #include <base/log.h>
+#include <util/reconstructible.h>
 #include <os/reporter.h>
 
 #include <w1/facts.h>
@@ -213,15 +214,23 @@ struct Hermos_w1::Main
 		 * engine tells so in its report.
 		 */
 		size_t const RESERVED = 512*1024;
-		size_t const avail    = _env.pd().avail_ram().value;
-		size_t const wanted   = Page::typical_memory(len);
-		size_t const size     = Genode::min(wanted, avail > 2*RESERVED ? avail - 2*RESERVED
-		                                                              : RESERVED/2);
+		size_t       size     = Page::typical_memory(len);
 
-		/* released at the end, nothing of a page outlives its report */
-		Genode::Attached_ram_dataspace ram { _env.ram(), _env.rm(), size };
+		/*
+		 * Genode 26.11 has no Pd_session::avail_ram() any more: ask for what the page
+		 * typically needs and halve it until the quota grants it.
+		 * Released at the end, nothing of a page outlives its report.
+		 */
+		Genode::Constructible<Genode::Attached_ram_dataspace> ram { };
+		while (!ram.constructed()) {
+			try { ram.construct(_env.ram(), _env.rm(), size); }
+			catch (...) {
+				if (size <= RESERVED/2) throw;
+				size = Genode::max(size/2, size_t(RESERVED/2));
+			}
+		}
 
-		W1::Arena arena { ram.local_addr<char>(), size };
+		W1::Arena arena { ram->local_addr<char>(), size };
 
 		_page.construct();
 		_page->parse(arena, { .html    = Str(base, len),
