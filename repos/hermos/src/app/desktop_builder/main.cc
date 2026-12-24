@@ -38,6 +38,7 @@
 #include <hermos_ui/window_geometry.h>
 #include <hermos_ui/cell_session.h>
 #include <hermos_manifest/manifest.h>
+#include <w1/ask.h>
 
 #include "scene.h"
 #include "installer_disk.h"
@@ -1134,6 +1135,142 @@ namespace Hermos {
 					});
 				});
 			});
+		}
+
+		/*
+		 * W1, the web reader (doc/W1.md): when the words in the ask bar contain a web address,
+		 * web_reader fetches the page and W1 reads it in a cell of its own. The answer is plain
+		 * text "<id>\n<working|done|failed>\n<text>". No AI is involved.
+		 */
+		Reporter _web_request_report { _env, "request", "web_request", 4096 };
+		Constructible<Attached_rom_dataspace> _web_answer_rom { };
+		Signal_handler<Main> _web_sigh { _env.ep(), *this, &Main::_handle_web_answer };
+		unsigned _web_id = 0;
+		bool     _web_open = false, _web_working = false;
+		char     _web_text[2100] { };
+		Scene::Rect _web_panel_rect { 0, 0, 0, 0 }, _web_close_rect { 0, 0, 0, 0 };   /* in pixels */
+
+		bool _web_enabled() const { return _config.node().attribute_value("web_reader", false); }
+
+		/* returns false if there is no web address in the prompt */
+		bool _submit_web(char const *prompt)
+		{
+			if (!_web_enabled() || !W1::Ask(prompt).valid) return false;
+
+			++_web_id;
+			log("HermOS web reader: request ", _web_id);
+			_web_open = _web_working = true;
+			_cpy(_web_text, sizeof _web_text, "Web reader\nStarting...");
+			_web_request_report.enabled(true);
+			(void)_web_request_report.generate([&] (Generator &g) {
+				g.attribute("id", _web_id);
+				g.node("ask", [&] { g.append_quoted(prompt, Genode::strlen(prompt)); });
+			});
+			return true;
+		}
+
+		void _handle_web_answer()
+		{
+			_web_answer_rom->update();
+			if (!_web_answer_rom->valid()) return;
+
+			char const *s = _web_answer_rom->local_addr<char const>();
+			size_t const size = _web_answer_rom->size();
+			unsigned id = 0;
+			size_t i = Genode::ascii_to(s, id);
+			if (!i || id != _web_id || !_web_id) return;   /* of an earlier request */
+
+			auto starts = [&] (char const *what) { return Genode::strcmp(s + i + 1, what, Genode::strlen(what)) == 0; };
+			bool const working = starts("working");
+			for (i++; i < size && s[i] && s[i] != '\n'; i++);
+			if (i >= size || !s[i]) return;
+			i++;
+
+			size_t n = 0;
+			if (working) {
+				char const *title = "Web reader\n";
+				for (; title[n]; n++) _web_text[n] = title[n];
+			}
+			for (; i < size && s[i] && n + 1 < sizeof _web_text; i++) _web_text[n++] = s[i];
+			_web_text[n] = 0;
+			if (_web_working && !working) log("HermOS web reader: answer ", id, " shown");
+			_web_working = working;
+			_render();
+		}
+
+		/*
+		 * The answer appears below the ask bar: title, source, text. Lines are wrapped at spaces
+		 * by their real width, as the text can be in any script the font covers.
+		 */
+		void _draw_web_answer(Surface<Pixel> &surface)
+		{
+			_web_panel_rect = _web_close_rect = Scene::Rect { 0, 0, 0, 0 };
+			if (!_web_open) return;
+
+			enum { MAX_LINES = 26, LINE = 256, ROW = 21, PAD = 18 };
+			struct Line { char text[LINE]; int par; };
+			static Line lines[MAX_LINES];
+
+			Scene::Map  const m   = Scene::map_for(_w, _h);
+			Scene::Rect const bar = Scene::search_rect(_sstate);
+			int const pw = _w - 40 < 660 ? _w - 40 : 660;
+			int const px = int(m.X(bar.x + bar.w / 2)) - pw / 2 < 20 ? 20 : int(m.X(bar.x + bar.w / 2)) - pw / 2;
+			int const py = int(m.Y(bar.y + bar.h)) + 14;
+			int const fit = (_h - py - 2 * PAD - 40) / ROW;
+			int const max_lines = fit < 3 ? 3 : fit > MAX_LINES ? int(MAX_LINES) : fit;
+
+			int  n = 0, par = 0;
+			bool more = false;
+			for (char const *p = _web_text; *p; ) {
+				if (n == max_lines) { more = true; break; }
+				Line &l = lines[n];
+				size_t len = 0, space = 0;
+				int const max_w = pw - 2 * PAD - (n == 0 ? 30 : 0);
+				for (;;) {
+					if (!p[len] || p[len] == '\n') break;
+					size_t next = len + 1;                 /* one whole UTF-8 character */
+					while ((p[next] & 0xc0) == 0x80) next++;
+					if (next >= LINE) break;
+					for (size_t k = len; k < next; k++) l.text[k] = p[k];
+					l.text[next] = 0;
+					if (len && _font.text_width(16.0f, l.text) > max_w) break;
+					if (p[len] == ' ') space = len;
+					len = next;
+				}
+				bool const wrapped = p[len] && p[len] != '\n';
+				if (wrapped && space) len = space;
+				l.text[len] = 0;
+				l.par = par;
+				n++;
+				p += len;
+				if (*p == '\n') { p++; par++; } else while (*p == ' ') p++;
+			}
+			while (n && !lines[n - 1].text[0]) n--;
+			if (more && n) _cpy(lines[n - 1].text, LINE, "...");
+
+			int const ph = 2 * PAD + n * ROW;
+			_fill_rrect_glass(px, py, pw, ph, 12, 18, 20, 24, 240);
+			_stroke_rrect(px, py, pw, ph, 12, _accent_r, _accent_g, _accent_b);
+			_draw_text(surface, px + pw - 28, py + 10, _white(), "x");
+
+			for (int k = 0; k < n; ++k)
+				_draw_text(surface, px + PAD, py + PAD + k * ROW,
+				           lines[k].par == 0 ? _solar() : lines[k].par == 1 && !_web_working ? _muted() : _white(),
+				           lines[k].text);
+
+			_web_panel_rect = Scene::Rect { float(px), float(py), float(pw), float(ph) };
+			_web_close_rect = Scene::Rect { float(px + pw - 40), float(py), 40.0f, 36.0f };
+		}
+
+		/* returns true when the click belongs to the answer panel */
+		bool _web_click(int x, int y)
+		{
+			auto inside = [&] (Scene::Rect const &r) {
+				return float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h; };
+			if (!_web_open || !inside(_web_panel_rect)) return false;
+			if (inside(_web_close_rect)) _web_open = false;
+			_dirty = true;
+			return true;
 		}
 
 		Reporter _system_report { _env, "system", "system", 256 };
@@ -3379,6 +3516,12 @@ namespace Hermos {
 		void _submit_prompt()
 		{
 			if (_prompt_len == 0) return;
+			if (_submit_web(_prompt)) {   /* a web address: W1 reads the page, the prompt stays out of the log */
+				_prompt_len = 0;
+				_prompt[0] = 0;
+				_dirty = true;
+				return;
+			}
 			log("HermOS submitting prompt (", (unsigned)_prompt_len, " chars): '",
 			    _excerpt(static_cast<char const *>(_prompt), _prompt_len), "'");
 			_ai_waiting = true;
@@ -4295,6 +4438,7 @@ namespace Hermos {
 		{
 			if (_installer_mode) { _installer_click(x, y); return; }
 			if (_scene_ready) {
+				if (_web_click(x, y)) return;
 				if (_scene_click(x, y)) return;
 				_click_cells(x, y);
 				return;
@@ -4852,6 +4996,8 @@ namespace Hermos {
 			}
 			if (!files_up) add("Files", "Browse files", 0, false, -1);
 			if (!term_up)  add("Terminal", "Open a shell", 1, false, -1);
+			if (_web_enabled())
+				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
 			if (_falkon_enabled()) {
 				if (_falkon_up())             add("Falkon", "Running", 4, true, -1);
@@ -4942,6 +5088,7 @@ namespace Hermos {
 
 			Surface<Pixel> surface(_px, Area(unsigned(_w), unsigned(_h)));
 			if (_installer_mode) draw_installer(surface);
+			else                 _draw_web_answer(surface);
 			_draw_ai_response(surface);
 			if (_px != scanout) { Genode::memcpy(scanout, _px, size_t(_w) * size_t(_h) * 4); _px = scanout; }
 			_clean_valid = (_back_px != nullptr);   /* the back buffer is now the frame without cursor */
@@ -4984,6 +5131,11 @@ namespace Hermos {
 					else if (a.kind == 1) _launch_app(APP_TERMINAL);
 					else if (a.kind == 2) _open_installer();
 					else if (a.kind == 4) _start_falkon();
+					else if (a.kind == 5) {   /* W1: continue in the ask bar */
+						_cpy(_prompt, sizeof _prompt, "https://");
+						_prompt_len = 8;
+						_bar_focused = true;
+					}
 					_dirty = true; return true;
 				}
 				if (a.active && a.slot >= 0 && m.hit(_shits.app_close[i], x, y)) {
@@ -5521,6 +5673,8 @@ namespace Hermos {
 					}
 					if (key == Input::BTN_LEFT) {
 						_click(_pointer_x, _pointer_y);
+					} else if (key == Input::KEY_ESC && _web_open && _bar_focused) {
+						_web_open = false; _dirty = true;
 					} else if (_key_edit && _sstate.sys_page == 8) {
 						shortcut_consumed = true;   /* the key never reaches an app */
 						if (key == Input::KEY_ENTER) {
@@ -5740,6 +5894,16 @@ namespace Hermos {
 				log("HermOS desktop_builder: ai_command ROM unavailable");
 			}
 
+			if (_web_enabled()) {
+				try {
+					_web_answer_rom.construct(_env, "web_answer");
+					_web_answer_rom->sigh(_web_sigh);
+					log("HermOS desktop_builder: web reader connected");
+				} catch (...) {
+					log("HermOS desktop_builder: web_answer ROM unavailable");
+				}
+			}
+
 			/* Theme bridge: consume the theme_engine's report as a ROM */
 			try {
 				_theme_state.construct(_env, "theme_state");
@@ -5801,6 +5965,10 @@ namespace Hermos {
 			_render();
 
 			log("HermOS desktop_builder ready: input connected, Cells interactive");
+
+			/* test of the web reader without input devices (run/web_reader_desktop.run) */
+			if (_config.node().has_attribute("web_selftest"))
+				(void)_submit_web(_config.node().attribute_value("web_selftest", Genode::String<255>()).string());
 
 			/* CI boot test of Falkon (run option --hermos-falkon-selftest yes) */
 			if (_config.node().attribute_value("falkon_autostart", false))

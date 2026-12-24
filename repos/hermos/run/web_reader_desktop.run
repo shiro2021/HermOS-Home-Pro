@@ -1,0 +1,171 @@
+#
+# \brief  HermOS desktop showing an answer of W1, without network (the download is a stand-in)
+#
+# hermos_fb needs a graphics mode set by the boot loader (UEFI, or gfxpayload in grub.cfg).
+#
+
+build { core init timer lib/ld server/report_rom app/w1 app/web_reader test/web_fetch_stub
+        app/desktop_builder app/theme_engine app/bottom_dock app/agents_sidebar
+        server/event_to_input driver/framebuffer/hermos_fb driver/rtc lib/vfs }
+
+create_boot_directory
+
+install_config {
+config
++ parent-provides
+  + service LOG
+  + service PD
+  + service CPU
+  + service ROM
+  + service RM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
+
++ default-route
+  + any-service
+    + parent
+    + any-child
+
++ default | caps: 200 | ram: 4M
+
++ start timer
+  + provides
+    + service Timer
+
++ start web_rom | ram: 16M
+  + binary report_rom
+  + provides
+    + service ROM
+    + service Report
+  + config
+    + policy | label: web_reader -> request         | report: desktop_builder -> web_request
+    + policy | label: desktop_builder -> web_answer | report: web_reader -> answer
+    + policy | label: driver -> fetch               | report: web_reader -> fetch
+    + policy | label: web_reader -> status          | report: driver -> status
+    + policy | label: web_cell -> page              | report: driver -> page
+    + policy | label: web_cell -> config            | report: web_reader -> cell
+    + policy | label: web_reader -> card            | report: web_cell -> w1 -> card
+    + policy | label: driver -> answer              | report: web_reader -> answer
+    + policy | label: desktop_builder -> dock_state  | report: bottom_dock -> dock_state
+    + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state
+    + policy | label: desktop_builder -> network_state | report: none
+    + policy | label: desktop_builder -> ahci_ports | report: none
+    + policy | label: desktop_builder -> nvme_controller | report: none
+    + policy | label: desktop_builder -> ai_command | report: none
+    + policy | label: theme_engine -> screen_state   | report: desktop_builder -> screen_state
+
++ start web_reader
+  + route
+    + service ROM | label: request | + child web_rom
+    + service ROM | label: status  | + child web_rom
+    + service ROM | label: card    | + child web_rom
+    + service Report | + child web_rom
+    + service Timer  | + child timer
+    + any-service    | + parent
+
++ start web_cell | caps: 500 | ram: 72M
+  + binary init
+  + route
+    + service ROM | label: config     | + child web_rom
+    + service ROM | label: page       | + child web_rom
+    + service Report                  | + child web_rom
+    + any-service                     | + parent
+
++ start driver | ram: 16M
+  + binary test-web_fetch_stub
+  + config | passive: yes
+    + step | page: page.html | url: https://shop.example/insulation
+  + route
+    + service ROM | label: fetch  | + child web_rom
+    + service ROM | label: answer | + child web_rom
+    + service Report              | + child web_rom
+    + any-service                 | + parent
+
++ start hermos_fb | ram: 8M
+  + provides | + service Framebuffer
+
++ start event_to_input | caps: 160 | ram: 4M
+  + provides
+    + service Event
+    + service Input
+
++ start pc_rtc | caps: 100 | ram: 2M
+  + provides | + service Rtc
+
++ start bottom_dock | caps: 200 | ram: 8M
+  + config
+    + dock | height: 100 | trigger: 2
+  + route
+    + service Input  | + child event_to_input
+    + service Report | + child web_rom
+    + any-service    | + parent
+
++ start desktop_builder | caps: 1000 | ram: 160M
+  + provides | + service Gui
+  + config | web_reader: yes | web_selftest: shop.example/insulation Was kostet Holzfaser?
+    + vfs
+      + dir dev
+        + log
+        + null
+      + dir assets
+        + rom Roboto-Regular.ttf
+        + rom Inter-Regular.ttf
+        + rom Inter-Medium.ttf
+        + rom Inter-SemiBold.ttf
+        + rom compass.png
+        + rom hydro_thumb.png
+        + rom hydro_big.png
+        + rom icon_search.png
+        + rom icon_folder.png
+        + rom icon_mic.png
+        + rom icon_user.png
+        + rom icon_terminal.png
+        + rom icon_close.png
+        + rom icon_minimize.png
+        + rom icon_pause.png
+        + rom wallpaper.png
+        + rom logo.png
+        + rom icon_leaf.png
+      + dir apps
+        + rom registry
+      + dir install
+        + rom hermos-system.img
+  + route
+    + service Framebuffer | + child hermos_fb
+    + service Input       | + child event_to_input
+    + service ROM | label: web_answer  | + child web_rom
+    + service ROM | label: dock_state  | + child web_rom
+    + service ROM | label: network_state | + child web_rom
+    + service ROM | label: ahci_ports | + child web_rom
+    + service ROM | label: nvme_controller | + child web_rom
+    + service ROM | label: ai_command | + child web_rom
+    + service ROM | label: theme_state | + child web_rom
+    + service Report      | + child web_rom
+    + service Timer       | + child timer
+    + service Rtc         | + child pc_rtc
+    + any-service         | + parent
+-
+}
+
+# the same assets as in hermos_monolith.run
+set assets [repository_contains run/web_reader.run]/src/app/desktop_builder/assets
+foreach f {Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png
+           hydro_thumb.png hydro_big.png wallpaper.png logo.png icon_close.png icon_minimize.png
+           icon_pause.png icon_leaf.png} { copy_file $assets/$f [run_dir]/genode/$f }
+foreach i {search folder mic user terminal} { copy_file $assets/$i.png [run_dir]/genode/icon_$i.png }
+copy_file $assets/apps.registry [run_dir]/genode/registry
+copy_file $assets/files_menu.xml [run_dir]/genode/files_menu
+copy_file $assets/../../theme_engine/theme.hid [run_dir]/genode/theme.hid
+exec sh -c "printf 'HERMOS-NO-INSTALLER-PAYLOAD' > [run_dir]/genode/hermos-system.img"
+
+copy_file [repository_contains run/w1_sample.html]/run/w1_sample.html [run_dir]/genode/page.html
+
+build_boot_image [build_artifacts]
+
+append qemu_args " -m 1024 -vga std "
+
+run_genode_until {answer 1 shown.*\n} 300
+
+# the serial log does not show the screen: keep QEMU running for a look at it
+if {[info exists ::env(HERMOS_KEEP_SCREEN)]} { run_genode_until forever 1000 [output_spawn_id] }

@@ -88,6 +88,12 @@ set audio          [expr {[cmd_arg --hermos-audio no] eq "yes"}]
 set audio_selftest [expr {$audio && [cmd_arg --hermos-audio-selftest no] eq "yes"}]
 if {$audio}          { lappend hermos_build driver/audio/pci server/record_play_mixer }
 if {$audio_selftest} { lappend hermos_build app/waveform_player server/dynamic_rom }
+# W1, the web reader (--hermos-web-reader yes|no, default yes, doc/W1.md): page_fetch downloads one page,
+# web_reader has it read by a W1 cell without network and hands the answer to the desktop.
+set web_reader [expr {[cmd_arg --hermos-web-reader yes] eq "yes"}]
+if {$web_reader} {
+	lappend hermos_build app/w1 app/web_reader app/page_fetch lib/vfs_lwip lib/vfs_jitterentropy
+}
 if {$netsurf} {
 	lappend hermos_build app/netsurf lib/vfs_lwip lib/vfs_jitterentropy lib/libpng lib/jpeg lib/freetype lib/expat lib/libiconv lib/libm
 }
@@ -166,6 +172,7 @@ config
     + policy | label_prefix: mykee_router | domain: ai
 @BROWSER_NIC@
 @NETSURF_NIC@
+@WEB_NIC@
     + policy | label_prefix: drivers | domain: uplink
     + domain uplink
       + nat | domain: downlink | tcp-ports: 8192 | udp-ports: 8192 | icmp-ids: 8192
@@ -199,6 +206,7 @@ config
   + route | + any-service | + parent
 
 @PACKAGES_START@
+@WEB_START@
 + start report_rom | ram: 2M
   + provides
     + service Report
@@ -237,7 +245,7 @@ config
     + service Framebuffer | + child hermos_fb
     + service Input       | + child event_to_input
     + service Report | label: mykee_key   | + child secret_rom
-    + service Report | label: wifi_config | + child secret_rom
+    + service Report | label: wifi_config | + child secret_rom@WEB_DESKTOP_ROUTE@
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
     + service ROM | label: theme_state | + child report_rom
@@ -769,6 +777,78 @@ if {$audio} {
 	}
 }
 
+# W1, the web reader. web_rom carries the pages, questions, and answers; unlike the main report_rom it
+# is not verbose, so nothing of it reaches the log.
+set web_start ""; set web_nic ""; set web_desktop_route ""
+if {$web_reader} {
+	append desktop_preview " | web_reader: yes"
+	set web_nic "    + policy | label_prefix: page_fetch | domain: downlink"
+	set web_desktop_route "\n    + service Report | label: web_request | + child web_rom\n    + service ROM    | label: web_answer  | + child web_rom"
+	set web_start {
++ start web_rom | caps: 200 | ram: 16M
+  + binary report_rom
+  + provides
+    + service Report
+    + service ROM
+  + config | verbose: no
+    + policy | label: web_reader -> request         | report: desktop_builder -> web_request
+    + policy | label: desktop_builder -> web_answer | report: web_reader -> answer
+    + policy | label: page_fetch -> web_request     | report: web_reader -> fetch
+    + policy | label: web_reader -> status          | report: page_fetch -> status
+    + policy | label: web_cell -> page              | report: page_fetch -> page
+    + policy | label: web_cell -> config            | report: web_reader -> cell
+    + policy | label: web_reader -> card            | report: web_cell -> w1 -> card
+  + route
+    + any-service | + parent
+
++ start web_reader | caps: 150 | ram: 6M
+  + route
+    + service ROM | label: request | + child web_rom
+    + service ROM | label: status  | + child web_rom
+    + service ROM | label: card    | + child web_rom
+    + service Report | + child web_rom
+    + service Timer  | + child timer
+    + any-service    | + parent
+
+# hosts one W1 cell per page; the cell reaches that page and nothing else
++ start web_cell | caps: 500 | ram: 72M
+  + binary init
+  + route
+    + service ROM | label: config | + child web_rom
+    + service ROM | label: page   | + child web_rom
+    + service Report | + child web_rom
+    + any-service    | + parent
+
+# the only part with network access; it sees neither files, keys, nor the desktop
++ start page_fetch | caps: 1500 | ram: 64M
+  + route
+    + service ROM | label: web_request | + child web_rom
+    + service ROM | label_suffix: .lib.so | + parent
+    + service Report | + child web_rom
+    + service Timer  | + child timer
+    + service Nic    | + child nic_router
+    + service Rtc    | + child pc_rtc
+    + any-service    | + parent
+  + config
+    + libc | stdout: /dev/log | stderr: /dev/log | socket: /socket | rng: /dev/random | pipe: /pipe | rtc: /dev/rtc
+    + vfs
+      + dir dev
+        + log
+        + null
+        + rtc
+        + jitterentropy | name: random
+      + dir socket
+        + lwip | dhcp: yes
+      + dir pipe
+        + pipe
+      + dir etc
+        + dir ssl
+          + rom | name: ca-bundle.crt | binary: no
+      + dir web
+        + rom | name: request | label: web_request | binary: no
+}
+}
+
 #
 # Genode 26.11 HID has no '#' comments. The configs below keep their '#' comments
 # for readability; they are removed when a config is written. (Turning them into
@@ -783,6 +863,7 @@ proc hid_comments { text } {
 
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
+                                 @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \
                                  @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
@@ -1236,6 +1317,14 @@ if {$packages} {
 	if {![file exists bin/libarchive.lib.so]} { puts stderr "Error: libarchive.lib.so was not built"; exit 1 }
 }
 
+if {$web_reader} {
+	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so zlib.lib.so} {
+		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
+	}
+	foreach f {w1 web_reader page_fetch} {
+		if {![file exists bin/$f]} { puts stderr "Error: $f was not built"; exit 1 }
+	}
+}
 if {$netsurf} {
 	lappend boot_modules netsurf_res.tar
 	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so libpng.lib.so jpeg.lib.so freetype.lib.so expat.lib.so libiconv.lib.so libm.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so zlib.lib.so} {

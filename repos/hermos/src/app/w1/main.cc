@@ -84,6 +84,9 @@ struct Hermos_w1::Main
 		bool const content = config.attribute_value("content", false);
 		bool const links   = config.attribute_value("links",   false);
 
+		/* stop after this much text, a whole block is never cut */
+		size_t const max_content = config.attribute_value("max_content", ~0ul);
+
 		unsigned const num_facts = (page.state == W1::State::OK)
 			? W1::Fact_finder::find(page, W1::Query(question),
 			                                 _facts, max_facts) : 0;
@@ -94,8 +97,11 @@ struct Hermos_w1::Main
 		for (unsigned i = 0; i < num_facts; i++)
 			size += 2*(_facts[i].text.n + _facts[i].heading.n + _facts[i].columns.n);
 		if (content)
-			for (unsigned i = 0; i < page.num_blocks; i++)
-				if (page.blocks[i].content) size += 2*page.blocks[i].len() + 128;
+			for (unsigned i = 0, n = 0; i < page.num_blocks && n < max_content; i++)
+				if (page.blocks[i].content) {
+					n    += unsigned(page.blocks[i].len());
+					size += 2*page.blocks[i].len() + 128;
+				}
 		if (links)
 			for (unsigned i = 0; i < page.num_links; i++)
 				size += 2*(page.links[i].url.n
@@ -106,6 +112,10 @@ struct Hermos_w1::Main
 			                    Genode::Expanding_reporter::Initial_buffer_size { size });
 
 		_reporter->generate([&] (Genode::Generator &g) {
+
+			/* tells the reader of the card which request it belongs to */
+			if (config.has_attribute("id"))
+				g.attribute("id", config.attribute_value("id", 0ul));
 
 			g.attribute("state",  W1::state_name(page.state));
 			g.attribute("sha256", hash.hex);
@@ -144,9 +154,11 @@ struct Hermos_w1::Main
 
 			if (content)
 				g.node("content", [&] {
-					for (unsigned i = 0; i < page.num_blocks; i++) {
+					size_t written = 0;
+					for (unsigned i = 0; i < page.num_blocks && written < max_content; i++) {
 						Block const &b = page.blocks[i];
 						if (!b.content) continue;
+						written += b.len();
 						g.node(Block::kind_name(b.kind), [&] {
 							if (b.level) g.attribute("level", (unsigned)b.level);
 							_range(g, b.source);

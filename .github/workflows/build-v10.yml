@@ -420,6 +420,13 @@ jobs:
           shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
           for at in $shots; do
             sleep $(( at - ${last:-0} )); last=$at
+            if [ "$HERMOS_FALKON" = 1 ] && [ $at = 840 ]; then
+              # W1 test: click into the ask bar, type an address with a question, pointer back to the
+              # centre; the answer panel is on the screenshots from 1000 s on
+              mon "mouse_move -220 -190" "mouse_button 1" "mouse_button 0" "mouse_move 220 190"
+              keys=""; for c in e x a m p l e dot c o m spc w h a t spc c a n spc i spc u s e spc t h i s spc d o m a i n spc f o r ret; do keys="$keys $c"; done
+              set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
+            fi
             if [ "$HERMOS_FALKON" = 1 ] && [ $at = 1060 ]; then
               # Falkon page-load test: pointer from the screen centre into the Falkon Cell
               # (bottom left), click to focus it
@@ -449,6 +456,8 @@ jobs:
             echo "Falkon start (serial log):" | tee -a "$S"
             grep -n "falkon_\|falkon ->\|Cell .* hosting" "$L" | grep -v "DBG\|fetchurl\|report_rom\]   " | head -80 | tee -a "$S"
           fi
+          echo "W1 web reader (page_fetch, web_reader, web_cell):" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          grep -n "web reader\|web_reader\]\|page_fetch\]\|web_cell" "$RUNNER_TEMP/log/serial-boot.log" | head -40 | tee -a "$RUNNER_TEMP/log/STATUS.txt" || true
           if [ "$HERMOS_AUDIO_SELFTEST" = 1 ]; then
             S="$RUNNER_TEMP/log/STATUS.txt"
             echo "Audio self-test (440 Hz tone recorded from QEMU's HD Audio device):" | tee -a "$S"
