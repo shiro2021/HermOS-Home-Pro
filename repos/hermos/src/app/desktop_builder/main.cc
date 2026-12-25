@@ -2972,7 +2972,7 @@ namespace Hermos {
 			case APP_NETSURF:
 				return "+ manifest\n name: NetSurf\n kind: system\n + caps\n  vfs: /netsurf,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 192M\n  cpu: 50";
 			case APP_W1_BROWSER:   /* the browser has no network; its page_fetch child has */
-				return "+ manifest\n name: W1 Browser\n kind: system\n + caps\n  vfs: none\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
+				return "+ manifest\n name: W1 Browser\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
 			case APP_TESTNIT:
 				return "+ manifest\n name: TestNit\n kind: system\n + caps\n  vfs: /apps/testnit,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 16M\n  cpu: 25";
 			default:
