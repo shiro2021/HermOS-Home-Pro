@@ -1314,6 +1314,7 @@ namespace Hermos {
 
 		/* AI engine bridge: ui_intent report -> Rust agent, ai_command ROM <- agent */
 		Reporter _ui_intent { _env, "ui_intent", "ui_intent", 4096 };
+		unsigned _prompt_id = 0;
 		Reporter _screen_state { _env, "screen_state", "screen_state", 256 };
 		Constructible<Attached_rom_dataspace> _ai_command { };
 		Signal_handler<Main> _ai_sigh { _env.ep(), *this, &Main::_handle_ai_command };
@@ -3713,7 +3714,8 @@ namespace Hermos {
 			    _excerpt(static_cast<char const *>(_prompt), _prompt_len), "'");
 			_ai_waiting = true;
 			(void)_ui_intent.generate([&] (Generator &g) {
-				g.attribute("prompt", _prompt);
+				g.attribute("id", ++_prompt_id);   /* the same question asked twice is a new one */
+				g.attribute("prompt", _prompt);    /* last: hermes_agent takes the rest of the line */
 			});
 			_prompt_len = 0;
 			_prompt[0] = 0;
@@ -3728,7 +3730,7 @@ namespace Hermos {
 			if (!_ai_response.string()[0]) return;   /* no text -> nothing to draw */
 
 			/* break the reply into lines of at most 58 characters: at a line break, else at the last space */
-			enum { MAX_LINES = 11, LINE = 64 };
+			enum { MAX_LINES = 16, LINE = 64 };
 			char lines[MAX_LINES][LINE];
 			int  n_lines = 0;
 			{
@@ -5900,8 +5902,8 @@ namespace Hermos {
 					}
 					if (key == Input::BTN_LEFT) {
 						_click(_pointer_x, _pointer_y);
-					} else if (key == Input::KEY_ESC && _web_open && _bar_focused) {
-						_web_open = false; _dirty = true;
+					} else if (key == Input::KEY_ESC && _bar_focused && (_web_open || _ai_response.length() > 1)) {
+						_web_open = false; _ai_response = Genode::String<2048>(); _dirty = true;
 					} else if (_key_edit && _sstate.sys_page == 8) {
 						shortcut_consumed = true;   /* the key never reaches an app */
 						if (key == Input::KEY_ENTER) {

@@ -1,0 +1,151 @@
+# question | words the answer must contain (;), or - for: not from the knowledge base
+what is hermos | operating system
+whats hermos | genode
+what is a cell | sandbox
+What are cells? | sandbox
+how can i close a cell | meta+k
+close cell | meta+k
+my app is frozen what now | kill mode
+what is w1 | web engine
+what is the w1 cell | web engine
+what does the w1 component do? | w1
+Tell me about page_fetch | downloads one web page
+what is page fetch | downloads one web page
+which component downloads web pages? | page_fetch
+what does report_rom do | passes messages
+what is the nic router | network router
+what does nic_router do | network router
+what is secret_rom for | secrets
+who can access the internet | page_fetch;mykee_router
+which components have network access? | page_fetch
+which cells can use the internet | page_fetch
+list all components | desktop_builder;w1_browser
+which components does hermos have | desktop_builder
+show me all cells of hermos | desktop_builder
+which drivers are there | nvme;wifi
+what is desktop_builder | draws the whole screen
+what draws the desktop | desktop_builder
+what is shiro_brain | small local ai model
+what does the brain component do | local ai model
+is there a browser | w1 browser
+do you have a web browser? | w1 browser
+how do i browse the web | w1 browser
+does falkon work | does not draw
+what is netsurf | netsurf
+can i use google | duckduckgo
+can you search the internet | duckduckgo
+does wifi work | system > network
+does wi-fi work? | system > network
+how do i connect to wlan | passphrase
+wich wifi cards are suported | intel
+i have no internet | cable
+is hermos linux | neither
+is it based on linux | neither
+can i install linux programs with apt | no apt
+can i run windows programs | do not run
+how do i install apps | signed genode package
+how to install hermos | install hermos
+will the installation delete my data | whole disk
+can i keep windows | windows
+how big does my disk need to be | 16 gb
+how much ram do i need | 16 gb
+how do i update hermos | keep your files
+can i update over the internet | do not exist yet
+does it run on my laptop | n97
+does hermos run on real hardware | n97
+which genode version | 26.11
+which kernel does hermos use | nova
+what is nova | microhypervisor
+where are my files | hermos-data
+are my files saved after restart | /home
+how do i start the terminal | bash
+open terminal | bash
+how do i open files | data partition
+what are the shortcuts | meta+a
+keyboard shortcuts | meta+a
+hide the panel on the right | meta+a
+how do i make a cell bigger | maximize
+maximise a cell | title bar
+put two cells next to each other | meta
+who are you | shiro
+what can you do | cells
+do you send my questions to the internet | claude
+are you an offline ai | component without network
+where do i put my claude key | system > security
+what is mykee | router
+who decides you or me | you decide
+what is not working yet | bluetooth
+is there bluetooth | bluetooth
+what is genode | framework
+what is the search agent | prototype
+what is hermes | agent
+what is hermes_agent | takes your question
+how do components talk to each other | report
+how does the web reader work | page_fetch
+what happens when w1 reads a page | destroyed
+which component runs javascript | w1_script
+what is acpica | restarts
+what handles the keyboard | keyboard
+how do i write my own component | target.mk
+what is a hid file | text format
+what is the dirigent | conductor
+waht is a cel | sandbox
+what is the bowser | w1 browser
+how do i conect to wifi | passphrase
+what is the capital of france | -
+write a poem about the sea | -
+how do i cook pasta | -
+what is 12 times 14 | -
+who won the football match yesterday | -
+translate good morning to german | -
+what is the weather in hamburg | -
+how old is the universe | -
+write an email to my boss about the holidays | -
+what is the best programming language | -
+how do i fix my car | -
+what is quantum physics | -
+tell me a joke | -
+what is the meaning of life | -
+how do i open a bank account | -
+what is a cell in biology | -
+what is the memory of an elephant | -
+what is the price of bitcoin | -
+hermos vs linux whats the difference | neither
+which operating system is this | hermos
+i want to go online | network
+how can i make the taskbar disappear | meta+b
+where can i see the hardware of my computer | system cell
+how do i change the wallpaper | theme.hid
+does hermos have a file manager | files
+can i use hermos next to windows | windows
+what does mykee_router do | api key
+tell me what web_reader is | reading of a web page
+what is the job of the mixer | sound
+who stores my wifi password | secret_rom
+which part of hermos downloads websites | page_fetch
+what is the platform driver | device
+is my data encrypted | not encrypted
+how do i read an article from a website | ask bar
+what happens to the cell after reading a page | destroyed
+is the terminal connected to the internet | no network
+can the ai delete my files | no rights
+how do i get a claude key into hermos | system > security
+what is depot_download | packages
+what is quickjs | w1_script
+which components belong to the ai | shiro_brain
+how much memory does shiro_brain have | shiro_brain
+what kind of driver is ahci | sata
+kill mode | meta+k
+how do i turn off my computer | power button
+does hermos have sound | sound
+what is new | w1
+recommend a good book | -
+how do i learn to swim | -
+what is the biggest city in germany | -
+fix my python script | -
+what is a browser cookie recipe | -
+how do i open a jar | -
+calculate the area of a circle | -
+what is the best laptop to buy | -
+why is the sky blue | -
+how do i close a deal with a client | -

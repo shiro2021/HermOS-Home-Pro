@@ -26,6 +26,7 @@
 #include <time.h>
 
 /* C++ */
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -130,7 +131,12 @@ namespace {
 	{
 		std::string k = read_file("/ai/mykee.key");
 		trim(k);
-		/* the desktop's report: <mykee_key key="..."/> (a key has no quotes or XML characters) */
+		/* the desktop's report: "mykee_key | key: ..." since Genode 26.11, before <mykee_key key="..."/> */
+		size_t const h = k.find("| key: ");
+		if (h != std::string::npos) {
+			k = k.substr(h + 7);
+			k.erase(std::min(k.find_first_of(" \t\r\n|"), k.size()));
+		}
 		size_t const a = k.find("key=\"");
 		if (!k.empty() && k[0] == '<') {
 			if (a == std::string::npos) return std::string();
@@ -295,8 +301,12 @@ namespace {
 	                        std::string const &key, bool rng_ok)
 	{
 		if (routes.empty())
-			return "Shiro runs on the installed HermOS: this live session has no AI model. "
-			       "Install HermOS (Agents > Install HermOS) to talk to Shiro.";
+			return "This live session has no AI model, so I can only answer questions about HermOS. "
+			       "Type \"help\" to see what I know.";
+
+		/* a question about HermOS that needs a model able to stick to the given facts (see hermes_agent_cpp):
+		 * the local one is not, so without the cloud the agent offers its closest topics instead */
+		bool const facts_only = prompt.compare(0, 19, "Facts about HermOS:") == 0;
 
 		bool has_local = false;
 		for (auto const &r : routes) if (r.url.compare(0, 8, "local://") == 0) has_local = true;
@@ -307,17 +317,20 @@ namespace {
 				printf("MyKee: skipping '%s' (%s)\n", r.name.c_str(), key.empty() ? "no key" : "no entropy");
 				continue;
 			}
+			if (local && facts_only) continue;
 			printf("MyKee: routing to '%s'\n", r.name.c_str());
 			std::string const out = local ? local_call(prompt) : route_call(r, prompt, key);
-			if (!out.empty()) return out;
+			if (!out.empty()) return local ? out + "\n\n(Answer of the small local AI. It can be wrong.)" : out;
 			printf("MyKee: route '%s' failed, advancing\n", r.name.c_str());
 		}
+		if (facts_only) return "@suggest";
 		if (has_local)
 			return "Shiro did not answer in time. It may still be starting (loading its model takes a "
 			       "moment after boot); please ask again in a minute.";
 		if (key.empty())
-			return "Shiro needs your Claude key on this system: System > Security > Claude key "
-			       "(and an internet connection: System > Network).";
+			return "I can answer questions about HermOS by myself. For anything else, this system has no AI model: "
+			       "enter a Claude key in System > Security > Claude key (this needs the internet), or install HermOS, "
+			       "which brings the local AI.";
 		return "Shiro could not reach Claude: " + (g_last_error.empty() ? std::string("unknown error") : g_last_error) + ".";
 	}
 
@@ -354,8 +367,9 @@ void Libc::Component::construct(Libc::Env &env)
 					size_t const nl = req.find('\n');
 					std::string const seq = nl == std::string::npos ? std::string("0") : req.substr(0, nl);
 					write_file("/mykee/mykee_response", seq + "\n" +
-					           "Shiro runs on the installed HermOS: this live session has no AI model. "
-					           "Install HermOS (Agents > Install HermOS) to talk to Shiro.");
+					           (req.find("\nFacts about HermOS:") != std::string::npos ? "@suggest" :
+					            "This live session has no AI model, so I can only answer questions about HermOS. "
+					            "Type \"help\" to see what I know."));
 				}
 				struct timespec const ts = { 0, 200 * 1000 * 1000 };
 				nanosleep(&ts, nullptr);

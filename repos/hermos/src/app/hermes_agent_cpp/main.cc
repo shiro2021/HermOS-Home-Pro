@@ -4,8 +4,9 @@
  * A standard Genode *libc* component.  IPC all goes through the VFS/libc:
  *
  *   * `ui_intent` (the user prompt) arrives as a ROM at `/ui/ui_intent`;
- *   * Shiro Local Brain (BM25 retrieval over the HermOS docs) adds context to it;
- *   * the augmented prompt goes to the MyKee router as `/mykee/mykee_request`
+ *   * a question about HermOS is answered from the built-in knowledge (knowledge.h), at once
+ *     and without a model;
+ *   * any other prompt goes to the MyKee router as `/mykee/mykee_request`
  *     ("<seq>\n<prompt>") and its answer returns as `/mykee/mykee_response`
  *     ("<seq>\n<answer>"). The TLS client and the API key live ONLY in the router;
  *     this agent also serves the status page on :80 and never sees the key;
@@ -32,7 +33,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-#include "shiro_rag.h"
+#include "knowledge.h"
 #include <hermos_forge/forge.h>
 
 namespace {
@@ -71,18 +72,6 @@ namespace {
 		s = s.substr(b, e - b + 1);
 	}
 
-	std::string extract_prompt(std::string const &xml)
-	{
-		size_t const p = xml.find("prompt=\"");
-		if (p != std::string::npos) {
-			size_t const start = p + 8;
-			size_t const end   = xml.find('"', start);
-			if (end != std::string::npos)
-				return xml.substr(start, end - start);
-		}
-		return xml;
-	}
-
 	/*
 	 * Text for the log: control characters replaced, length limited. Prompts are private and
 	 * replies are untrusted, so the log only gets a short, printable excerpt and the length.
@@ -98,47 +87,41 @@ namespace {
 		return out;
 	}
 
-	/* ---- Shiro Local Brain: BM25 index over the HermOS docs ---- */
-	shiro_rag::Index g_index;
-	bool             g_indexed = false;
+	/* ---- Shiro's knowledge about HermOS (knowledge.h) ---- */
+	Shiro_knowledge::Base g_knowledge;
 
-	void build_index()
+	void load_knowledge()
 	{
-		std::string const corpus = read_file("/corpus/shiro_corpus.txt");
-		if (corpus.empty()) { printf("Shiro: no corpus at /corpus/shiro_corpus.txt\n"); return; }
-		/* the corpus is a knowledge base: one fact per paragraph, each indexed whole */
-		size_t pos = 0;
-		while (pos < corpus.size()) {
-			size_t e = corpus.find("\n\n", pos);
-			if (e == std::string::npos) e = corpus.size();
-			std::string const para = corpus.substr(pos, e - pos);
-			if (para.find_first_not_of(" \t\r\n") != std::string::npos) g_index.add(para);
-			pos = e + 2;
-		}
-		g_indexed = true;
-		printf("Shiro: indexed corpus (%zu chunks)\n", g_index.size());
+		g_knowledge.load(read_file("/corpus/shiro_corpus.txt"));
+		printf("Shiro: %u topics known\n", (unsigned)g_knowledge.size());
 	}
 
-	/* the retrieved chunks are context for the model; the request report holds 8 KiB */
-	std::string augment_prompt(std::string const &prompt)
+	/* what to do with a question */
+	struct Plan
 	{
-		enum { MAX_REQ = 6000 };
-		if (!g_indexed) return prompt;
-		auto hits = g_index.search(prompt, 3);
-		/* a fact that shares almost nothing with the question is noise (scores of real matches start near 3.6) */
-		hits.erase(std::remove_if(hits.begin(), hits.end(), [](std::pair<size_t, double> const &h) { return h.second < 3.0; }), hits.end());
-		if (hits.empty()) return prompt;
+		std::string answer;      /* known: no model is asked */
+		std::string request;     /* otherwise: for the router */
+		std::string fallback;    /* the answer if the router returns "@suggest" */
+	};
 
-		std::string ctx = "Context (from the HermOS docs):\n";
-		for (auto const &h : hits) {
-			std::string const c = g_index.chunk(h.first);
-			if (ctx.size() + c.size() + prompt.size() + 80 > (size_t)MAX_REQ) break;
-			ctx += "- "; ctx += c; ctx += "\n";
+	Plan plan(std::string const &question)
+	{
+		using namespace Shiro_knowledge;
+		Plan p { };
+		std::vector<Match> const found = g_knowledge.search(question, 3);
+		if (!found.empty() && Base::sure(found[0])) {
+			p.answer = g_knowledge.entry(found[0].entry).answer;
+			return p;
 		}
-		if (ctx.size() == std::string("Context (from the HermOS docs):\n").size()) return prompt;
-		ctx += "\nUsing the context above, answer the user's question: ";
-		ctx += prompt;
-		return ctx;
+		if (!g_knowledge.about_hermos(question, found)) { p.request = question; return p; }
+
+		/* The router recognises the first line: the local model never gets such a request, as it
+		 * is too small to stick to the facts, and claimed that the disk is encrypted. */
+		p.request  = "Facts about HermOS:\n" + g_knowledge.facts(found)
+		           + "\nQuestion: " + question
+		           + "\nAnswer briefly and only from these facts. If they do not contain the answer, say so.";
+		p.fallback = g_knowledge.suggestions(found);
+		return p;
 	}
 
 /* ---- minimal HTTP server (serves the HermOS Server status page) ---- */
@@ -217,8 +200,8 @@ void Libc::Component::construct(Libc::Env &env)
 		setvbuf(stderr, nullptr, _IONBF, 0);
 		printf("HermOS hermes_agent_cpp: waiting for ui_intent...\n");
 
-		Genode::log("hermes: index");
-		build_index();
+		Genode::log("hermes: knowledge");
+		load_knowledge();
 		Genode::log("hermes: httpd");
 		httpd_init();
 		Genode::log("hermes: loop");
@@ -227,6 +210,7 @@ void Libc::Component::construct(Libc::Env &env)
 		unsigned    last_seq = 0;            /* counts up for the life of the agent: a number is never reused */
 		unsigned    seq = 0;                 /* the request being answered, 0 = none */
 		unsigned    waited_ms = 0;
+		std::string fallback;
 
 		for (;;) {
 
@@ -239,13 +223,23 @@ void Libc::Component::construct(Libc::Env &env)
 				last_intent = xml;
 
 				Genode::log("hermes: new intent (", (unsigned)xml.size(), " bytes)");
-				std::string const prompt = extract_prompt(xml);
+				std::string const prompt = Shiro_knowledge::last_attribute(xml, "prompt");
 				printf("HermOS: prompt received (%u bytes): [%s]\n", (unsigned)prompt.size(), log_safe(prompt).c_str());
 
-				std::string const aug = augment_prompt(prompt);
-				seq = ++last_seq; waited_ms = 0;
-				printf("Shiro: request %u (%u bytes)\n", seq, (unsigned)aug.size());
-				write_file("/mykee/mykee_request", std::to_string(seq) + "\n" + aug);
+				seq = 0;          /* a new question replaces the one being answered */
+				if (!prompt.empty()) {
+					Plan const p = plan(prompt);
+					if (!p.answer.empty()) {
+						printf("Shiro: answered from the built-in knowledge (%u bytes)\n", (unsigned)p.answer.size());
+						write_file("/ai/ai_command", p.answer);
+					} else {
+						seq = ++last_seq; waited_ms = 0;
+						fallback = p.fallback;
+						printf("Shiro: request %u (%u bytes%s)\n", seq, (unsigned)p.request.size(),
+						       fallback.empty() ? "" : ", about HermOS");
+						write_file("/mykee/mykee_request", std::to_string(seq) + "\n" + p.request);
+					}
+				}
 			}
 
 			if (seq) {
@@ -255,6 +249,7 @@ void Libc::Component::construct(Libc::Env &env)
 				size_t const nl = resp.find('\n');
 				if (nl != std::string::npos && resp.compare(0, nl, std::to_string(seq)) == 0) {
 					std::string ai = resp.substr(nl + 1);
+					if (ai == "@suggest") ai = fallback;
 					/* a reply that proposes a component is checked by fixed rules (the Forge) before the user sees it */
 					if (ai.find("<file path=\"") != std::string::npos) {
 						Hermos::Forge::Result const fr = Hermos::Forge::check(ai);

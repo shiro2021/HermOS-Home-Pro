@@ -10,7 +10,7 @@ name: Build HermOS V10 Beta ISO
 
 on:
   push:
-    branches: [ ci/build-v10, ci/test-netsurf, ci/test-falkon, ci/test-w1-browser ]
+    branches: [ ci/build-v10, ci/test-netsurf, ci/test-falkon, ci/test-w1-browser, ci/test-shiro ]
   workflow_dispatch:
 
 permissions:
@@ -72,7 +72,7 @@ jobs:
           git -C "$m" init -q -b ci/v10-log
           git -C "$m" -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -q --allow-empty -m "V10 build run $GITHUB_RUN_ID started" 
           git -C "$m" add -A && git -C "$m" -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -q --amend -m "V10 build run $GITHUB_RUN_ID started"
-          git -C "$m" push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/v10-log
+          [ "$GITHUB_REF_NAME" = ci/test-shiro ] || git -C "$m" push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/v10-log
 
       - name: Host packages
         run: |
@@ -513,6 +513,42 @@ jobs:
             ls -la "$RUNNER_TEMP"/log/screen-*.ppm 2>/dev/null | tee -a "$S"
           fi
 
+      - name: Shiro test (boots the installed system and asks questions in the ask bar)
+        if: success() && (github.ref_name == 'ci/build-v10' || github.ref_name == 'ci/test-shiro')
+        continue-on-error: true
+        run: |
+          # The live ISO has no local model, so this boots the image that the installer writes. 11 GB: the
+          # installed system reserves about 9.2 GB. The disk is a snapshot, the image stays unchanged.
+          img=$(ls release/V10-beta/HermOS-V10-beta*system.img | head -1)
+          S="$RUNNER_TEMP/log/STATUS.txt"; L="$RUNNER_TEMP/log/serial-shiro.log"; M="$RUNNER_TEMP/shiro.sock"
+          [ -w /dev/kvm ] || { echo "Shiro test: SKIPPED, no KVM" | tee -a "$S"; exit 0; }
+          timeout 420 qemu-system-x86_64 -machine q35 -m 11000 -smp 2 -accel kvm -cpu host \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -nic user,model=e1000 -monitor unix:"$M",server,nowait \
+            -drive file="$img",format=raw,if=none,id=d,snapshot=on -device ahci,id=a -device ide-hd,drive=d,bus=a.0 \
+            -display none -serial file:"$L" -no-reboot &
+          q=$!
+          mon() { python3 -c "import socket,sys,time
+          s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1])
+          for c in sys.argv[2:]:
+              s.sendall((c+'\\n').encode()); time.sleep(0.25)
+          time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
+          ask() { set -- $(echo "$1" | sed 's/./& /g; s/_ /shift-minus /g; s/  */ /g; s/~/spc/g'); a=""; for k in "$@"; do a="$a|sendkey $k"; done
+                  IFS='|'; set -- ${a#|}; unset IFS; mon "$@" "sendkey ret"; }
+          sleep 45; mon "mouse_move 2 0" "mouse_move -2 0"
+          for i in $(seq 1 24); do grep -q "Shiro Brain: model ready" "$L" && break; sleep 5; done
+          mon "mouse_move -220 -190" "mouse_button 1" "mouse_button 0"
+          ask "what~is~page_fetch"; sleep 5; mon "screendump $RUNNER_TEMP/log/shiro-1.ppm"
+          ask "list~all~components"; sleep 5; mon "screendump $RUNNER_TEMP/log/shiro-2.ppm"
+          ask "which~part~of~hermos~downloads~websites"; sleep 8; mon "screendump $RUNNER_TEMP/log/shiro-3.ppm"
+          ask "why~is~the~sky~blue"
+          for i in $(seq 1 24); do grep -q "Shiro Brain: answer" "$L" && break; sleep 5; done
+          sleep 4; mon "screendump $RUNNER_TEMP/log/shiro-4.ppm" "quit"; wait $q || true
+          echo "Shiro test (installed system):" | tee -a "$S"
+          grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response" "$L" | cut -c1-200 | head -40 | tee -a "$S"
+          [ "$(grep -c 'answered from the built-in knowledge' "$L")" -ge 2 ] && grep -q "Shiro Brain: answer" "$L" \
+            && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
+
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
         if: success() && env.HERMOS_PRIVATE == '1'
         uses: actions/upload-artifact@v4
@@ -574,7 +610,7 @@ jobs:
           df -h / >> "$RUNNER_TEMP/log/STATUS.txt" || true
           cd "$RUNNER_TEMP/log"
           for f in $(find . -name "*.log"); do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 4000000 ] && tail -c 4000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
-          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-falkon ] && lb=ci/test-falkon-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log
+          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-falkon ] && lb=ci/test-falkon-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log; [ "$GITHUB_REF_NAME" = ci/test-shiro ] && lb=ci/test-shiro-log
           git init -q -b $lb
           git config user.name  "HermOS CI"
           git config user.email "ci@users.noreply.github.com"
