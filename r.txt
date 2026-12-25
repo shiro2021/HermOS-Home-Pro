@@ -1,0 +1,308 @@
+=== https://excalidraw.com/ (6930 bytes, 1 scripts)
+small (stack 960K): rc 0, 4143 bytes, stack overflows: 0
+ran 5, missing 1, skipped 0, network blocked 0, errors 1, failed 0 (), 65 ms
+4143 bytes out
+k400 (stack 960K): rc 0, 4143 bytes, stack overflows: 0
+ran 5, missing 1, skipped 0, network blocked 0, errors 1, failed 0 (), 65 ms
+4143 bytes out
+big (stack 65536K): rc 0, 4143 bytes, stack overflows: 0
+ran 5, missing 1, skipped 0, network blocked 0, errors 1, failed 0 (), 64 ms
+4143 bytes out
+same page with small and big stack: yes
+=== https://www.npmjs.com/package/react (5164 bytes, 0 scripts)
+small (stack 960K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+k400 (stack 960K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+big (stack 65536K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+same page with small and big stack: yes
+=== https://angular.dev/ (102482 bytes, 1 scripts)
+small (stack 960K): rc 0, 98551 bytes, stack overflows: 0
+ran 4, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 75 ms
+98551 bytes out
+k400 (stack 960K): rc 0, 98551 bytes, stack overflows: 0
+ran 4, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 78 ms
+98551 bytes out
+big (stack 65536K): rc 0, 98551 bytes, stack overflows: 0
+ran 4, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 76 ms
+98551 bytes out
+same page with small and big stack: yes
+=== https://react.dev/ (252513 bytes, 10 scripts)
+small (stack 960K): rc 0, 7334 bytes, stack overflows: 0
+ran 13, missing 3, skipped 0, network blocked 0, errors 0, failed 0 (), 288 ms
+7334 bytes out
+k400 (stack 960K): rc 0, 7334 bytes, stack overflows: 0
+ran 13, missing 3, skipped 0, network blocked 0, errors 0, failed 0 (), 291 ms
+7334 bytes out
+big (stack 65536K): rc 0, 7334 bytes, stack overflows: 0
+ran 13, missing 3, skipped 0, network blocked 0, errors 0, failed 0 (), 291 ms
+7334 bytes out
+same page with small and big stack: yes
+=== https://bsky.app/profile/bsky.app (50412 bytes, 3 scripts)
+small (stack 960K): rc 0, 6800 bytes, stack overflows: 0
+ran 3, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 1907 ms
+6800 bytes out
+k400 (stack 960K): rc 0, 6800 bytes, stack overflows: 0
+ran 3, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 1899 ms
+6800 bytes out
+big (stack 65536K): rc 0, 6800 bytes, stack overflows: 0
+ran 3, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 1899 ms
+6800 bytes out
+same page with small and big stack: yes
+=== https://www.reddit.com/r/genode/ (190240 bytes, 0 scripts)
+small (stack 960K): rc 0, 190285 bytes, stack overflows: 0
+ran 0, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 10 ms
+190285 bytes out
+k400 (stack 960K): rc 0, 190285 bytes, stack overflows: 0
+ran 0, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 11 ms
+190285 bytes out
+big (stack 65536K): rc 0, 190285 bytes, stack overflows: 0
+ran 0, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 11 ms
+190285 bytes out
+same page with small and big stack: yes
+=== https://twitter.com/genodelabs (5078 bytes, 0 scripts)
+small (stack 960K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+k400 (stack 960K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+big (stack 65536K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+same page with small and big stack: yes
+=== https://www.youtube.com/watch?v=dQw4w9WgXcQ (1497875 bytes, 7 scripts)
+small (stack 960K): rc 0, 42310 bytes, stack overflows: 0
+ran 43, missing 1, skipped 0, network blocked 2, errors 4, failed 0 (), 1028 ms
+42310 bytes out
+k400 (stack 960K): rc 0, 42310 bytes, stack overflows: 0
+ran 43, missing 1, skipped 0, network blocked 2, errors 4, failed 0 (), 1029 ms
+42310 bytes out
+big (stack 65536K): rc 0, 42310 bytes, stack overflows: 0
+ran 43, missing 1, skipped 0, network blocked 2, errors 4, failed 0 (), 1026 ms
+42310 bytes out
+same page with small and big stack: yes
+=== https://svelte.dev/ (91656 bytes, 0 scripts)
+small (stack 960K): rc 0, 66547 bytes, stack overflows: 0
+ran 7, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 17 ms
+66547 bytes out
+k400 (stack 960K): rc 0, 66547 bytes, stack overflows: 0
+ran 7, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 17 ms
+66547 bytes out
+big (stack 65536K): rc 0, 66547 bytes, stack overflows: 0
+ran 7, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 18 ms
+66547 bytes out
+same page with small and big stack: yes
+=== https://www.notion.so/ (314691 bytes, 32 scripts)
+small (stack 960K): rc 0, 294569 bytes, stack overflows: 0
+ran 37, missing 16, skipped 0, network blocked 0, errors 0, failed 0 (), 232 ms
+294569 bytes out
+k400 (stack 960K): rc 0, 294569 bytes, stack overflows: 0
+ran 37, missing 16, skipped 0, network blocked 0, errors 0, failed 0 (), 231 ms
+294569 bytes out
+big (stack 65536K): rc 0, 294569 bytes, stack overflows: 0
+ran 37, missing 16, skipped 0, network blocked 0, errors 0, failed 0 (), 234 ms
+294569 bytes out
+same page with small and big stack: yes
+=== https://app.diagrams.net/ (4134 bytes, 2 scripts)
+small (stack 960K): rc 0, 3740 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 1, failed 0 (), 6 ms
+3740 bytes out
+k400 (stack 960K): rc 0, 3740 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 1, failed 0 (), 6 ms
+3740 bytes out
+big (stack 65536K): rc 0, 3740 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 1, failed 0 (), 6 ms
+3740 bytes out
+same page with small and big stack: yes
+=== https://github.com/genodelabs/genode (214860 bytes, 6 scripts)
+small (stack 960K): rc 0, 186943 bytes, stack overflows: 0
+ran 1, missing 0, skipped 5, network blocked 0, errors 0, failed 0 (), 44 ms
+186943 bytes out
+k400 (stack 960K): rc 0, 186943 bytes, stack overflows: 0
+ran 1, missing 0, skipped 5, network blocked 0, errors 0, failed 0 (), 44 ms
+186943 bytes out
+big (stack 65536K): rc 0, 186943 bytes, stack overflows: 0
+ran 1, missing 0, skipped 5, network blocked 0, errors 0, failed 0 (), 44 ms
+186943 bytes out
+same page with small and big stack: yes
+=== https://www.google.com/maps (210135 bytes, 1 scripts)
+small (stack 960K): rc 0, 35144 bytes, stack overflows: 0
+ran 12, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 182 ms
+35144 bytes out
+k400 (stack 960K): rc 0, 35144 bytes, stack overflows: 0
+ran 12, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 181 ms
+35144 bytes out
+big (stack 65536K): rc 0, 35144 bytes, stack overflows: 0
+ran 12, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 177 ms
+35144 bytes out
+same page with small and big stack: yes
+=== https://codeberg.org/genodelabs/genode (34 bytes, 0 scripts)
+small (stack 960K): rc 0, 88 bytes, stack overflows: 0
+ran 0, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+88 bytes out
+k400 (stack 960K): rc 0, 88 bytes, stack overflows: 0
+ran 0, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+88 bytes out
+big (stack 65536K): rc 0, 88 bytes, stack overflows: 0
+ran 0, missing 0, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+88 bytes out
+same page with small and big stack: yes
+=== https://www.speedtest.net/ (205873 bytes, 3 scripts)
+small (stack 960K): rc 0, 206785 bytes, stack overflows: 0
+ran 8, missing 0, skipped 1, network blocked 1, errors 1, failed 0 (), 153 ms
+206785 bytes out
+k400 (stack 960K): rc 0, 206785 bytes, stack overflows: 0
+ran 8, missing 0, skipped 1, network blocked 1, errors 1, failed 0 (), 158 ms
+206785 bytes out
+big (stack 65536K): rc 0, 206785 bytes, stack overflows: 0
+ran 8, missing 0, skipped 1, network blocked 1, errors 1, failed 0 (), 154 ms
+206785 bytes out
+same page with small and big stack: yes
+=== https://web.dev/ (133562 bytes, 0 scripts)
+small (stack 960K): rc 0, 110493 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 31 ms
+110493 bytes out
+k400 (stack 960K): rc 0, 110493 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 32 ms
+110493 bytes out
+big (stack 65536K): rc 0, 110493 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 32 ms
+110493 bytes out
+same page with small and big stack: yes
+=== https://developer.mozilla.org/en-US/docs/Web/JavaScript (206444 bytes, 5 scripts)
+small (stack 960K): rc 0, 188499 bytes, stack overflows: 0
+ran 1, missing 0, skipped 4, network blocked 0, errors 1, failed 0 (), 44 ms
+188499 bytes out
+k400 (stack 960K): rc 0, 188499 bytes, stack overflows: 0
+ran 1, missing 0, skipped 4, network blocked 0, errors 1, failed 0 (), 43 ms
+188499 bytes out
+big (stack 65536K): rc 0, 188499 bytes, stack overflows: 0
+ran 1, missing 0, skipped 4, network blocked 0, errors 1, failed 0 (), 43 ms
+188499 bytes out
+same page with small and big stack: yes
+=== https://www.wolframalpha.com/ (188222 bytes, 16 scripts)
+small (stack 960K): rc 0, 175159 bytes, stack overflows: 0
+ran 18, missing 1, skipped 0, network blocked 1, errors 0, failed 0 (), 295 ms
+175159 bytes out
+k400 (stack 960K): rc 0, 175159 bytes, stack overflows: 0
+ran 18, missing 1, skipped 0, network blocked 1, errors 0, failed 0 (), 295 ms
+175159 bytes out
+big (stack 65536K): rc 0, 175159 bytes, stack overflows: 0
+ran 18, missing 1, skipped 0, network blocked 1, errors 0, failed 0 (), 293 ms
+175159 bytes out
+same page with small and big stack: yes
+=== https://www.windy.com/ (7803 bytes, 2 scripts)
+small (stack 960K): rc 0, 6367 bytes, stack overflows: 0
+ran 1, missing 0, skipped 2, network blocked 3, errors 0, failed 0 (), 42 ms
+6367 bytes out
+k400 (stack 960K): rc 0, 6367 bytes, stack overflows: 0
+ran 1, missing 0, skipped 2, network blocked 3, errors 0, failed 0 (), 40 ms
+6367 bytes out
+big (stack 65536K): rc 0, 6367 bytes, stack overflows: 0
+ran 1, missing 0, skipped 2, network blocked 3, errors 0, failed 0 (), 38 ms
+6367 bytes out
+same page with small and big stack: yes
+=== https://lichess.org/ (5047 bytes, 0 scripts)
+small (stack 960K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+k400 (stack 960K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+big (stack 65536K): rc 0, 2156 bytes, stack overflows: 0
+ran 1, missing 1, skipped 0, network blocked 0, errors 0, failed 0 (), 4 ms
+2156 bytes out
+same page with small and big stack: yes
+=== https://www.wolframalpha.com (188222 bytes, 16 scripts)
+small (stack 960K): rc 0, 175159 bytes, stack overflows: 0
+ran 18, missing 1, skipped 0, network blocked 1, errors 0, failed 0 (), 293 ms
+175159 bytes out
+k400 (stack 960K): rc 0, 175159 bytes, stack overflows: 0
+ran 18, missing 1, skipped 0, network blocked 1, errors 0, failed 0 (), 295 ms
+175159 bytes out
+big (stack 65536K): rc 0, 175159 bytes, stack overflows: 0
+ran 18, missing 1, skipped 0, network blocked 1, errors 0, failed 0 (), 296 ms
+175159 bytes out
+same page with small and big stack: yes
+=== https://react.dev (252513 bytes, 10 scripts)
+small (stack 960K): rc 0, 7334 bytes, stack overflows: 0
+ran 13, missing 3, skipped 0, network blocked 0, errors 0, failed 0 (), 288 ms
+7334 bytes out
+k400 (stack 960K): rc 0, 7334 bytes, stack overflows: 0
+ran 13, missing 3, skipped 0, network blocked 0, errors 0, failed 0 (), 288 ms
+7334 bytes out
+big (stack 65536K): rc 0, 7334 bytes, stack overflows: 0
+ran 13, missing 3, skipped 0, network blocked 0, errors 0, failed 0 (), 292 ms
+7334 bytes out
+same page with small and big stack: yes
+=== https://vuejs.org (83785 bytes, 3 scripts)
+small (stack 960K): rc 0, 64720 bytes, stack overflows: 0
+ran 7, missing 0, skipped 1, network blocked 1, errors 0, failed 0 (), 22 ms
+64720 bytes out
+k400 (stack 960K): rc 0, 64719 bytes, stack overflows: 0
+ran 7, missing 0, skipped 1, network blocked 1, errors 0, failed 0 (), 22 ms
+64719 bytes out
+big (stack 65536K): rc 0, 64720 bytes, stack overflows: 0
+ran 7, missing 0, skipped 1, network blocked 1, errors 0, failed 0 (), 22 ms
+64720 bytes out
+same page with small and big stack: NO
+=== https://angular.dev (102482 bytes, 1 scripts)
+small (stack 960K): rc 0, 98551 bytes, stack overflows: 0
+ran 4, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 74 ms
+98551 bytes out
+k400 (stack 960K): rc 0, 98551 bytes, stack overflows: 0
+ran 4, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 74 ms
+98551 bytes out
+big (stack 65536K): rc 0, 98551 bytes, stack overflows: 0
+ran 4, missing 0, skipped 0, network blocked 0, errors 1, failed 0 (), 80 ms
+98551 bytes out
+same page with small and big stack: yes
+=== https://www.spiegel.de (1842707 bytes, 6 scripts)
+small (stack 960K): rc 0, 1399211 bytes, stack overflows: 0
+ran 16, missing 0, skipped 0, network blocked 4, errors 2, failed 0 (), 384 ms
+1399211 bytes out
+k400 (stack 960K): rc 0, 1399211 bytes, stack overflows: 0
+ran 16, missing 0, skipped 0, network blocked 4, errors 2, failed 0 (), 381 ms
+1399211 bytes out
+big (stack 65536K): rc 0, 1399211 bytes, stack overflows: 0
+ran 16, missing 0, skipped 0, network blocked 4, errors 2, failed 0 (), 386 ms
+1399211 bytes out
+same page with small and big stack: yes
+=== https://www.bahn.de (56232 bytes, 7 scripts)
+small (stack 960K): rc 0, 56675 bytes, stack overflows: 0
+ran 4, missing 0, skipped 4, network blocked 3, errors 1, failed 0 (), 369 ms
+56675 bytes out
+k400 (stack 960K): rc 0, 56675 bytes, stack overflows: 0
+ran 4, missing 0, skipped 4, network blocked 3, errors 1, failed 0 (), 369 ms
+56675 bytes out
+big (stack 65536K): rc 0, 56675 bytes, stack overflows: 0
+ran 4, missing 0, skipped 4, network blocked 3, errors 1, failed 0 (), 370 ms
+56675 bytes out
+same page with small and big stack: yes
+=== https://github.com (532139 bytes, 5 scripts)
+small (stack 960K): rc 0, 379475 bytes, stack overflows: 0
+ran 1, missing 0, skipped 3, network blocked 0, errors 1, failed 0 (), 74 ms
+379475 bytes out
+k400 (stack 960K): rc 0, 379475 bytes, stack overflows: 0
+ran 1, missing 0, skipped 3, network blocked 0, errors 1, failed 0 (), 72 ms
+379475 bytes out
+big (stack 65536K): rc 0, 379475 bytes, stack overflows: 0
+ran 1, missing 0, skipped 3, network blocked 0, errors 1, failed 0 (), 71 ms
+379475 bytes out
+same page with small and big stack: yes
+=== https://www.youtube.com (915859 bytes, 6 scripts)
+small (stack 960K): rc 0, 33486 bytes, stack overflows: 0
+ran 36, missing 0, skipped 0, network blocked 0, errors 3, failed 0 (), 267 ms
+33486 bytes out
+k400 (stack 960K): rc 0, 33486 bytes, stack overflows: 0
+ran 36, missing 0, skipped 0, network blocked 0, errors 3, failed 0 (), 271 ms
+33486 bytes out
+big (stack 65536K): rc 0, 33486 bytes, stack overflows: 0
+ran 36, missing 0, skipped 0, network blocked 0, errors 3, failed 0 (), 270 ms
+33486 bytes out
+same page with small and big stack: yes
