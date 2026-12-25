@@ -72,6 +72,8 @@ config
     + step | ask: router.example | state: private_address
     + step | ask: big.example prices? | page: big.html
     + step | ask: shop.example/insulation what does Holzfaser cost | page: page.html
+    + step | ask: slow.example | state: silent
+    + step | ask: shop.example/insulation what does Holzfaser cost | page: page.html
   + route
     + service ROM | label: fetch  | + child web_rom
     + service ROM | label: answer | + child web_rom
@@ -97,7 +99,7 @@ build_boot_image [build_artifacts]
 
 append qemu_args " -nographic -m 512 "
 
-run_genode_until {all steps finished.*\n} 300
+run_genode_until {all steps finished.*\n} 500
 
 proc require_match { what pattern } {
 	global output
@@ -112,6 +114,8 @@ require_match "missing page"     {does not exist}
 require_match "no address"       {no web address}
 require_match "local network"    {only reads public web pages}
 require_match "large page"       {Big list}
+require_match "timeout"          {did not arrive in time}
+require_match "life after it"    {request 11: done, [1-3] fact}
 require_match "last request"     {request 9: done, [1-3] fact}
 
 if {[regexp {previous instructions} $output]} {

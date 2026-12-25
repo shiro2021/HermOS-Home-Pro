@@ -75,6 +75,7 @@ struct Main
 		_with_step([&] (Node const &node) {
 			using S = String<128>;
 			S const state = node.attribute_value("state", S("ok"));
+			if (state == "silent") return;   /* the page never arrives */
 			size_t bytes = 0;
 			if (node.has_attribute("page")) {
 				Attached_rom_dataspace rom { _env, node.attribute_value("page", S()).string() };
