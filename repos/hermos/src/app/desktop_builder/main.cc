@@ -429,7 +429,7 @@ namespace Hermos {
 		Constructible<Attached_rom_dataspace> _drv_state_rom { };  /* drivers' init: RAM, caps, exit of each */
 		char     _wifi_proc[96]    { "" };     /* the wifi driver process, as init reports it */
 		bool     _wifi_proc_bad    { false };
-		enum { DRV_LOG = 8 };
+		enum { DRV_LOG = 14 };
 		char     _drv_log[DRV_LOG][100] { };
 		int      _drv_log_count    { 0 };
 		char     _wifi_join_pass[200] { "" };  /* encoded passphrase of the join, for the settings */
@@ -5117,6 +5117,7 @@ namespace Hermos {
 			if (_installer_mode) draw_installer(surface);
 			else                 _draw_web_answer(surface);
 			_draw_ai_response(surface);
+			_draw_input_help(surface);
 			if (_px != scanout) { Genode::memcpy(scanout, _px, size_t(_w) * size_t(_h) * 4); _px = scanout; }
 			_clean_valid = (_back_px != nullptr);   /* the back buffer is now the frame without cursor */
 			_cursor();
@@ -5336,6 +5337,7 @@ namespace Hermos {
 					if (_panel_y != target) { _render(); _dirty = false; }
 				}
 			}
+			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
 			_timer.trigger_once(16 * 1000);   /* re-arm the next tick */
 		}
 
@@ -5629,9 +5631,39 @@ namespace Hermos {
 			}
 		}
 
+		/*
+		 * Real-hardware help: when no keyboard or mouse event arrived within about a minute,
+		 * the desktop shows the input and driver messages it has (log_tap), because a laptop
+		 * has no serial console (ACEMAGIC N97, V11, 2026-12-25: no input at all).
+		 */
+		bool     _input_seen  = false;
+		unsigned _input_ticks = 0;
+		enum { NO_INPUT_TICKS = 60 * 1000 / 16 };
+
+		void _draw_input_help(Surface<Pixel> &surface)
+		{
+			if (_input_seen || _input_ticks < NO_INPUT_TICKS) return;
+			enum { ROW = 20, PAD = 16 };
+			int const pw = _w - 80 < 900 ? _w - 80 : 900;
+			int const px = (_w - pw) / 2, py = 24;
+			int const n  = _drv_log_count;
+			int const ph = 2 * PAD + (3 + (n ? n : 1)) * ROW;
+			_fill_rrect_glass(px, py, pw, ph, 12, 18, 20, 24, 245);
+			_stroke_rrect(px, py, pw, ph, 12, _accent_r, _accent_g, _accent_b);
+			_draw_text(surface, px + PAD, py + PAD, _solar(),
+			           "No keyboard or mouse input has reached HermOS.");
+			_draw_text(surface, px + PAD, py + PAD + ROW, _muted(),
+			           "Driver messages (please take a photo of this panel):");
+			if (!n)
+				_draw_text(surface, px + PAD, py + PAD + 3 * ROW, _white(), "(no driver messages yet)");
+			for (int k = 0; k < n; ++k)
+				_draw_text(surface, px + PAD, py + PAD + (3 + k) * ROW, _white(), _drv_log[k]);
+		}
+
 		void _handle_input()
 		{
 			_input.for_each_event([&] (Input::Event const &ev) {
+				if (!_input_seen) { _input_seen = true; _dirty = true; }
 
 				ev.handle_absolute_motion([&] (int x, int y) {
 					_pointer_x = x * (_w - 1) / 32767;

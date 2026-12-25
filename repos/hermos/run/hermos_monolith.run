@@ -691,7 +691,7 @@ $falkon_start"
 }
 set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""; set log_tap_start ""
 if {$wifi} {
-	set log_tap_start "# the Wi-Fi driver's messages for System > Network (no serial console on a laptop)
+	set log_tap_start "# the drivers' messages (Wi-Fi for System > Network, input for the no-input help panel; no serial console on a laptop)
 + start log_tap | caps: 100 | ram: 2M
   + provides | + service LOG
   + route
@@ -703,7 +703,7 @@ if {$wifi} {
 if {$wifi} {
 	set hermos_config [string map {"+ start drivers | caps: 3200 | ram: 164M" "+ start drivers | caps: 4400 | ram: 340M"} $hermos_config]
 	append desktop_preview " | wifi: yes"
-	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | label_prefix: wifi | + child log_tap"
+	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | + child log_tap"
 	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log\n    + policy | label: desktop_builder -> drivers_state | report: drivers -> state"
 	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom\n    + service ROM | label: driver_log | + child report_rom\n    + service ROM | label: drivers_state | + child report_rom"
 }

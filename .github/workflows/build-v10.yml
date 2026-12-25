@@ -10,7 +10,7 @@ name: Build HermOS V10 Beta ISO
 
 on:
   push:
-    branches: [ ci/build-v10, ci/test-netsurf ]
+    branches: [ ci/build-v10, ci/test-netsurf, ci/test-falkon ]
   workflow_dispatch:
 
 permissions:
@@ -33,11 +33,13 @@ jobs:
       HERMOS_PACKAGES: "1"
       # Falkon step (doc/COMPONENTS_PLAN.md 3): fetch cproc/pkg/falkon in the boot test, measure it
       # ci/test-netsurf: the same image, but the boot test exercises NetSurf instead of Falkon/W1
-      HERMOS_PACKAGE_SELFTEST: ${{ github.ref_name == 'ci/test-netsurf' && '0' || '1' }}
+      # ci/build-v10 builds the release image: no self-tests in it (a test tone and a Falkon download
+      # at every boot were in the first V11 ISO). ci/test-falkon / ci/test-netsurf build test images.
+      HERMOS_PACKAGE_SELFTEST: ${{ github.ref_name == 'ci/test-falkon' && '1' || '0' }}
       HERMOS_PACKAGE_SELFTEST_PKG: "cproc/pkg/falkon/2026-10-27"
       HERMOS_FALKON: "1"
       HERMOS_AUDIO: "1"
-      HERMOS_AUDIO_SELFTEST: "1"
+      HERMOS_AUDIO_SELFTEST: ${{ github.ref_name == 'ci/test-falkon' && '1' || '0' }}
       HERMOS_NETSURF: "1"
       HERMOS_NETSURF_CELL: "1"
       HERMOS_NETSURF_SELFTEST: ${{ github.ref_name == 'ci/test-netsurf' && '1' || '0' }}
@@ -390,7 +392,7 @@ jobs:
         run: |
           sudo apt-get install -y -q qemu-system-x86 ovmf
           iso=$(ls release/V10-beta/HermOS-V10-beta*.iso | head -1)
-          t=240; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900
+          t=300; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900
           M="$RUNNER_TEMP/qmon.sock"
           # KVM when the runner offers it (GitHub's Linux runners do, after a udev rule): the Falkon
           # download/extract test moves ~330 MB, too slow under TCG
@@ -418,7 +420,7 @@ jobs:
           for c in sys.argv[2:]:
               s.sendall((c+'\\n').encode()); time.sleep(0.25)
           time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
-          shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
+          shots="90 240"; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
           for at in $shots; do
             sleep $(( at - ${last:-0} )); last=$at
             if [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && [ $at = 840 ]; then
@@ -549,7 +551,7 @@ jobs:
           df -h / >> "$RUNNER_TEMP/log/STATUS.txt" || true
           cd "$RUNNER_TEMP/log"
           for f in $(find . -name "*.log"); do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 4000000 ] && tail -c 4000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
-          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log
+          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-falkon ] && lb=ci/test-falkon-log
           git init -q -b $lb
           git config user.name  "HermOS CI"
           git config user.email "ci@users.noreply.github.com"

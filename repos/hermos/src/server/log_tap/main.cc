@@ -59,7 +59,10 @@ struct Log_tap::Main
 		static char const *words[] = {
 			"rtw", "rtl", "iwl", "ath", "firmware", "Firmware", "rror", "arning", "fail", "Fail",
 			"unknown", "probe", "pci", "PCI", "trace", "stop", "nitcall", "irq", "IRQ", "dma", "DMA",
-			"wlan", "mac80211", "phy", "not supported", "denied", "missing" };
+			"wlan", "mac80211", "phy", "not supported", "denied", "missing",
+			/* input (real hardware without serial console) */
+			"ps2", "PS/2", "keyboard", "Keyboard", "mouse", "Mouse", "touchpad", "i8042",
+			"usb", "USB", "hid", "HID", "xhci", "XHCI", "input", "acpi", "ACPI", "device" };
 		for (char const *w : words) if (_contains(s, w)) return true;
 		return false;
 	}
@@ -74,7 +77,11 @@ struct Log_tap::Main
 		_recent_next = (_recent_next + 1) % RECENT;
 		if (_recent_count < RECENT) ++_recent_count;
 
-		if (_important(text)) {
+		/* everything from the input path counts, whatever the wording */
+		bool const input_label = _contains(label, "ps2") || _contains(label, "usb")
+		                      || _contains(label, "acpi") || _contains(label, "event_filter")
+		                      || _contains(label, "platform");
+		if (input_label || _important(text)) {
 			_keep[_keep_next] = l;
 			_keep_next = (_keep_next + 1) % KEEP;
 			if (_keep_count < KEEP) ++_keep_count;
