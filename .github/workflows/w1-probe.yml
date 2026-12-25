@@ -1,0 +1,33 @@
+name: W1 probe (host, no Genode)
+on:
+  push:
+    branches: [ "ci/w1-probe" ]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe pages with W1 on the host
+        run: |
+          set +e
+          out=$RUNNER_TEMP/log; mkdir -p $out
+          g++ -std=gnu++20 -O2 -Irepos/hermos/include repos/hermos/src/test/w1_host/distill.cc -o /tmp/distill || exit 1
+          ua="Mozilla/5.0 (compatible; HermOS-W1/0.4; page reader)"
+          i=0
+          while read -r url; do
+            [ -z "$url" ] && continue
+            i=$((i+1))
+            code=$(curl -sL -m 30 -A "$ua" -H "Accept: text/html,application/xhtml+xml;q=0.9,text/*;q=0.5" \
+                   -o /tmp/p$i.html -w "%{http_code} %{url_effective} %{size_download}" "$url")
+            { echo "=== $url"; echo "http: $code"; /tmp/distill /tmp/p$i.html "$url" | head -60; echo; } >> $out/probe.txt
+          done < .github/w1-probe-urls.txt
+          cat $out/probe.txt | head -400
+      - name: Push log
+        if: always()
+        run: |
+          cd $RUNNER_TEMP/log && git init -q -b ci/w1-probe-log && git add -A && \
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "probe ${GITHUB_RUN_ID}" && \
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/w1-probe-log
