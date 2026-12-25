@@ -36,7 +36,7 @@
 #include <malloc/malloc.h>
 #elif defined(__linux__) || defined(__GLIBC__)
 #include <malloc.h>
-#elif defined(__FreeBSD__)
+#elif defined(__FreeBSD__) && !defined(HERMOS_GENODE)
 #include <malloc_np.h>
 #endif
 
