@@ -24,7 +24,7 @@ jobs:
                    -o /tmp/p$i.html -w "%{http_code} %{url_effective} %{size_download}" "$url")
             { echo "=== $url"; echo "http: $code"; /tmp/distill /tmp/p$i.html "$url" | head -60; echo; } >> $out/probe.txt
           done < .github/w1-probe-urls.txt
-          cat $out/probe.txt | head -400
+          mkdir -p $out/pages; cp /tmp/p*.html $out/pages/; cat $out/probe.txt | head -400
       - name: Push log
         if: always()
         run: |
