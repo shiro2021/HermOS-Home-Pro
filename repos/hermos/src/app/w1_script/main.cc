@@ -176,7 +176,7 @@ struct W1_script::Main
 
 
 /* QuickJS recurses deeply (parser, regular expressions, nested calls) */
-Genode::size_t Libc::Component::stack_size() { return 8*1024*1024; }
+Genode::size_t Libc::Component::stack_size() { return 960*1024; }   /* a Genode stack is at most 1 MiB */
 
 
 void Libc::Component::construct(Libc::Env &env)

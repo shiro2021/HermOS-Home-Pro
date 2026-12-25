@@ -153,7 +153,7 @@ namespace W1_script {
 				_rt = JS_NewRuntime2(&Mem::functions, nullptr);
 				if (!_rt) return;
 				JS_SetMemoryLimit(_rt, memory_limit);
-				JS_SetMaxStackSize(_rt, 2*1024*1024);   /* the component's stack is larger */
+				JS_SetMaxStackSize(_rt, 640*1024);   /* below the component's stack: deep recursion ends as a JavaScript error */
 				JS_SetInterruptHandler(_rt, _check, this);
 				_ctx = JS_NewContext(_rt);
 			}
