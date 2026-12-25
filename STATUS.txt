@@ -1,0 +1,8 @@
+run 51729069559 attempt 1, commit 7f695b81a7b85aca8b299f6680946b97a9646ef8, started 2026-12-25T05:07:06Z
+host packages
+genode debb0cca6056ded5703cd6896def888bf5a67a21 Thu Nov 26 14:07:50 2026 +0100
+tool chain 25.05
+no prebuilt tool chain 25.05: building it (log: toolchain.log)
+finished 2026-12-25T05:55:00Z, job status: cancelled
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   46G  100G  32% /
