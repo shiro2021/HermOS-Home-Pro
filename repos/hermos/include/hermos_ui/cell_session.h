@@ -406,7 +406,7 @@ namespace Hermos {
 			{
 				if (preferred >= 0 && preferred < MAX_CELLS && !_slot[preferred]) {
 					_slot[preferred] = &s;
-					if (_focused < 0) _focused = preferred;
+					_focused = preferred;   /* the window the desktop just opened takes the keys */
 					return preferred;
 				}
 				int const start = 0;

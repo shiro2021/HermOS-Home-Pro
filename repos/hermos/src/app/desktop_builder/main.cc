@@ -3030,6 +3030,13 @@ namespace Hermos {
 				_geom[slot] = { x, y, _appcell.w, _appcell.h };
 				_bring_to_front(slot);
 			}
+			/* a browser wants room: it opens maximized (the maximize control restores it) */
+			if (kind == APP_W1_BROWSER) {
+				_pre_max[slot] = _geom[slot];
+				_geom[slot]    = _work_area();
+				_maxed[slot]   = true;
+				_bring_to_front(slot);
+			}
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
 			_emit_apps_config();
 			_dirty = true;
@@ -5165,14 +5172,15 @@ namespace Hermos {
 			}
 			/* a launcher row only for what is not running yet: a running app is listed once,
 			 * under Active (V10 bare-metal test: Terminal and Files appeared in both lists) */
-			bool files_up = false, term_up = false;
+			bool files_up = false, term_up = false, w1b_up = false;
 			for (int i = 0; i < MAX_APPS; ++i) {
+				if (_app_kind[i] == APP_W1_BROWSER) w1b_up = true;
 				if (_app_kind[i] == APP_FILES)    files_up = true;
 				if (_app_kind[i] == APP_TERMINAL) term_up  = true;
 			}
 			if (!files_up) add("Files", "Browse files", 0, false, -1);
 			if (!term_up)  add("Terminal", "Open a shell", 1, false, -1);
-			if (_web_enabled() && _w1_browser_enabled())
+			if (_web_enabled() && _w1_browser_enabled() && !w1b_up)
 				add("W1 Browser", "Web pages as text, no scripts", 6, false, -1);
 			if (_web_enabled())
 				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);

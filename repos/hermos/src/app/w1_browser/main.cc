@@ -730,4 +730,8 @@ struct W1_browser::Main
 };
 
 
-void Component::construct(Genode::Env &env) { static W1_browser::Main main(env); }
+void Component::construct(Genode::Env &env)
+{
+	env.exec_static_constructors();   /* stb_truetype's arena */
+	static W1_browser::Main main(env);
+}

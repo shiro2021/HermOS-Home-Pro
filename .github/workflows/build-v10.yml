@@ -451,6 +451,9 @@ jobs:
               keys="ctrl-a"; for c in n e v e r s s l dot c o m ret; do keys="$keys $c"; done
               set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
             fi
+            if [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && [ $at = 240 ]; then
+              mon "mouse_move 2 0" "mouse_move -2 0"   # some input, so the no-input help panel stays closed
+            fi
             if [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && [ $at = 420 ]; then
               # W1 browser: Ctrl+L, search words, Enter (search goes to DuckDuckGo's page without scripts)
               keys="ctrl-l"; for c in g e n o d e spc s c u l p t spc o s ret; do keys="$keys $c"; done
