@@ -149,7 +149,7 @@ config
     + service IO_PORT | + parent
     + any-service | + parent
 
-+ start drivers | caps: 3200 | ram: 164M | managing_system: yes
++ start drivers | caps: 3600 | ram: 170M | managing_system: yes
   + binary init
   + provides | + service Block
   + route
@@ -606,7 +606,7 @@ if {$wifi} {
 "
 }
 if {$wifi} {
-	set hermos_config [string map {"+ start drivers | caps: 3200 | ram: 164M" "+ start drivers | caps: 4400 | ram: 340M"} $hermos_config]
+	set hermos_config [string map {"+ start drivers | caps: 3600 | ram: 170M" "+ start drivers | caps: 4800 | ram: 346M"} $hermos_config]
 	append desktop_preview " | wifi: yes"
 	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | + child log_tap"
 	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log\n    + policy | label: desktop_builder -> drivers_state | report: drivers -> state"
@@ -992,17 +992,29 @@ config
     + service Timer               | + parent
     + service Report              | + parent
 
-+ start usb | caps: 200 | ram: 16M
+# Genode 26.11 split the USB driver in two (release notes 26.11, "Microkernelized USB"): 'usb' serves
+# the Usb sessions of usb_hid and usb_net, and 'usb_host' drives the controller as a client of 'usb'.
+# With pc_usb_host alone there is no Usb service: no USB keyboard, mouse, or network adapter.
++ start usb_host | caps: 200 | ram: 16M
   + binary pc_usb_host
-  + provides | + service Usb
   + config | bios_handoff: no
+  + route
+    + service Usb_host | + child usb
+    + service Dma      | + child platform | label: usb
+    + service Platform | + child platform | label: usb
+    + any-service      | + parent
+
++ start usb | caps: 300 | ram: 4M
+  + provides
+  | + service Usb
+  | + service Usb_host
+  + config
   | + report | devices: yes
   | + policy | label_prefix: usb_hid | + device | class: 0x3@USB_NET_POLICY@
   + route
     + service Report | label: devices | + child report_rom
-    + any-service
-      + parent
-      + any-child
+    + service Dma    | + child platform | label: usb
+    + any-service    | + parent
 
 + start usb_hid | caps: 180 | ram: 10M
   + route

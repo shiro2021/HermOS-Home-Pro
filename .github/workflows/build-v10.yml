@@ -503,6 +503,7 @@ jobs:
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
             -drive file="$img",format=raw,if=none,id=d,snapshot=on -device ahci,id=a -device ide-hd,drive=d,bus=a.0 \
+            -device qemu-xhci,id=xhci -device usb-kbd,bus=xhci.0 -device usb-mouse,bus=xhci.0 \
             -display none -serial file:"$L" -no-reboot &
           q=$!
           mon() { python3 -c "import socket,sys,time
@@ -514,6 +515,11 @@ jobs:
                   IFS='|'; set -- ${a#|}; unset IFS; mon "$@" "sendkey ret"; }
           sleep 45; mon "mouse_move 2 0" "mouse_move -2 0"
           for i in $(seq 1 24); do grep -q "Shiro Brain: model ready" "$L" && break; sleep 5; done
+          # the questions are typed on a USB keyboard, as on a real computer (without USB devices in
+          # QEMU, V11 went out with a dead USB stack); QEMU sends keys to the USB one once it is in use
+          { echo "input devices in QEMU:"; mon "screendump $RUNNER_TEMP/log/shiro-0.ppm"; python3 -c "import socket,sys,time
+          s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(b'info mice\ninfo usb\n'); time.sleep(1); print(s.recv(8192).decode(errors='replace'))" "$M"
+            grep -nE "usb_hid|usb_host|usb\]|category: (keyboard|mouse|input|pointer)|bus: usb" "$L" | cut -c1-220 | head -30; } 2>&1 | tee -a "$S"
           mon "mouse_move -220 -190" "mouse_button 1" "mouse_button 0"
           ask "what~is~page_fetch"; sleep 5; mon "screendump $RUNNER_TEMP/log/shiro-1.ppm"
           ask "list~all~components"; sleep 5; mon "screendump $RUNNER_TEMP/log/shiro-2.ppm"
@@ -526,7 +532,7 @@ jobs:
           echo "Shiro test (installed system):" | tee -a "$S"
           grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response|web_reader\] request|requests resources" "$L" | cut -c1-200 | head -40 | tee -a "$S"
           [ "$(grep -c 'answered from the built-in knowledge' "$L")" -ge 2 ] && grep -q "Shiro Brain: answer" "$L" && grep -q "web_reader\] request 1: done" "$L" \
-            && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
+            && grep -q "bus: usb" "$L" && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
 
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
         if: success() && env.HERMOS_PRIVATE == '1'
