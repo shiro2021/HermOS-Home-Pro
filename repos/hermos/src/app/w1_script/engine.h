@@ -182,7 +182,9 @@ namespace W1_script {
 				JS_SetPropertyStr(_ctx, global, "__w1_eval", JS_NewCFunction(_ctx, _eval, "__w1_eval", 2));
 				JS_SetPropertyStr(_ctx, global, "__w1_jobs", JS_NewCFunction(_ctx, _jobs, "__w1_jobs", 0));
 				JSValue console = JS_NewObject(_ctx);
-				for (char const *m : { "log", "warn", "error", "info", "debug", "trace", "group", "groupEnd", "table", "time", "timeEnd" })
+				static char const * const console_methods[] = {
+					"log", "warn", "error", "info", "debug", "trace", "group", "groupEnd", "table", "time", "timeEnd" };
+				for (char const *m : console_methods)
 					JS_SetPropertyStr(_ctx, console, m, JS_NewCFunction(_ctx, _log, m, 0));
 				JS_SetPropertyStr(_ctx, global, "console", console);
 
