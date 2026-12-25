@@ -8,7 +8,7 @@ bad = []
 nodes = start_nodes(f"{repo}/run/hermos_monolith.run")
 for n in sorted((set(nodes) | app_dirs(repo)) - set(COMPONENTS)): bad.append(f"component '{n}' is not described in components.py")
 # who may use the network, according to the run script
-nic = {n for n, (_, block) in nodes.items() if re.search(r"service Nic\s*\| \+ child nic_router", block) and n not in ("apps", "app2")}
+nic = {n for n, (_, block) in nodes.items() if re.search(r"service Nic\s*\| \+ child nic_router", block) and n not in ("apps", "app2", "depot_download")}
 for n in sorted(nic ^ (set(NETWORK) - {"nic_router", "netsurf"})): bad.append(f"NETWORK in components.py and the run script disagree about '{n}'")
 seen = {}
 for q, a in entries(repo):

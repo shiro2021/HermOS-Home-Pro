@@ -30,7 +30,9 @@ what does the brain component do | local ai model
 is there a browser | w1 browser
 do you have a web browser? | w1 browser
 how do i browse the web | w1 browser
-does falkon work | does not draw
+does falkon work | no longer part
+can i watch youtube | video decoding
+play a youtube video | video decoding
 what is netsurf | netsurf
 can i use google | duckduckgo
 can you search the internet | duckduckgo
@@ -43,12 +45,12 @@ is hermos linux | neither
 is it based on linux | neither
 can i install linux programs with apt | no apt
 can i run windows programs | do not run
-how do i install apps | signed genode package
+how do i install apps | app store
 how to install hermos | install hermos
 will the installation delete my data | whole disk
 can i keep windows | windows
 how big does my disk need to be | 16 gb
-how much ram do i need | 16 gb
+how much ram do i need | 8 gb
 how do i update hermos | keep your files
 can i update over the internet | do not exist yet
 does it run on my laptop | n97

@@ -58,10 +58,10 @@ def entries(repo):
     # answers over all components, always complete
     image = set(COMPONENTS) - NOT_IN_IMAGE
     drivers = {n for n in ("acpi acpica pci_decode platform usb usb_hid ps2 event_filter nic usb_net wifi audio ahci nvme hermos_hardware hermos_fb pc_rtc".split())}
-    web = {n for n in ("w1 w1_browser w1_script web_reader page_fetch web_cell web_rom netsurf falkon_runtime".split())}
+    web = {n for n in ("w1 w1_browser w1_script web_reader page_fetch web_cell web_rom netsurf".split())}
     ai = {"hermes_agent", "mykee_router", "shiro_brain"}
     desktop = {"desktop_builder", "theme_engine", "bottom_dock", "event_to_input", "apps", "hermos_files"}
-    system = {"nic_router", "report_rom", "secret_rom", "timer", "log_tap", "mixer", "depot_download"}
+    system = {"nic_router", "report_rom", "secret_rom", "timer", "log_tap", "mixer"}
     out.append(("Which components does HermOS have? | list all components | list of components | which cells are there | "
                 "name the components | what components are running | all cells | what is a component",
                 f"Desktop: {list_text(desktop)}.\nWeb: {list_text(web)}.\nAI: {list_text(ai)}.\nSystem: {list_text(system)}.\n"
@@ -76,7 +76,7 @@ def entries(repo):
                 "1. desktop_builder hands your question to hermes_agent.\n2. hermes_agent answers from the built-in knowledge if it can.\n"
                 "3. Otherwise mykee_router asks Claude, if there is a key, or shiro_brain, the local model.\n4. The answer goes back to the desktop."))
     out.append(("Which components belong to the web reader? | web components | components for the web | cells of the web browser | which components belong to the web",
-                f"{list_text(web)}. Only page_fetch, netsurf and falkon_runtime have network access."))
+                f"{list_text(web)}. Only page_fetch and netsurf have network access."))
 
     # each wording belongs to one entry, the first one
     seen, unique = set(), []

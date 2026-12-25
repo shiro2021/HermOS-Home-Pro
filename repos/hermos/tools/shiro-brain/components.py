@@ -32,15 +32,10 @@ COMPONENTS = {
  "w1_script": ("which component runs javascript | javascript cell | quickjs", "It runs the scripts of a web page that needs JavaScript, in a cell without network, files or screen. Then W1 reads the result. This is a first version."),
  "search_agent": ("search agent component", "It is the prototype that lets several W1 cells read pages and compares their answers."),
  "netsurf": ("netsurf component", "It is the NetSurf web browser in a cell of its own."),
- "falkon_runtime": ("falkon component", "It is the cell in which the Falkon browser runs."),
- "falkon_deploy": ("falkon deploy", "It prepares the start of Falkon: it combines the downloaded package with the rights HermOS grants to it."),
- "falkon_query": ("falkon query", "It looks up which files the Falkon package consists of."),
- "falkon_rom": ("falkon rom", "It hands the downloaded program files to Falkon."),
- "falkon_fs": ("falkon file system", "It is the private storage of Falkon in memory. It is empty again after a restart."),
  "browser_rom": ("hermos browser files", "It holds the program files of the earlier HermOS Browser, which is not part of this image."),
  "app2": ("hermos browser | old hermos browser", "It is the cell of the earlier HermOS Browser, which is not part of this image."),
  # packages
- "depot_download": ("package download | which component downloads packages", "It downloads Genode packages such as Falkon and checks their signatures."),
+ "depot_download": ("package download | which component downloads packages", "It downloads Genode packages and checks their signatures."),
  "depot_fs": ("package storage", "It stores downloaded packages in memory. They are downloaded again after a restart."),
  # apps
  "apps": ("app sandbox | where do apps run", "It is the sandbox for the programs you start, such as Files, Terminal and the W1 Browser. The desktop decides what runs in it."),
@@ -77,10 +72,11 @@ COMPONENTS = {
 
 # components with a way to the internet: name -> what for; checked against the run script by kb_test.py
 NETWORK = {
- "page_fetch": "web pages", "mykee_router": "Claude", "depot_download": "packages",
- "falkon_runtime": "Falkon", "netsurf": "NetSurf", "nic_router": "the router itself",
+ "page_fetch": "web pages", "mykee_router": "Claude", 
+ "netsurf": "NetSurf", "nic_router": "the router itself",
 }
 
 # in the source, but not in the image
 NOT_IN_IMAGE = { "hermos_shell", "hermos_installer_ui", "hermos_installer_executor", "hermes_director", "hermes_worker",
-                 "agents_sidebar", "search_agent", "browser_rom", "app2", "audio_test_tone", "waveform_player" }
+                 "agents_sidebar", "search_agent", "browser_rom", "app2", "audio_test_tone", "waveform_player",
+                 "depot_download", "depot_fs" }

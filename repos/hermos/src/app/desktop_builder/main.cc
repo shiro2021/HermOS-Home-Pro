@@ -1044,127 +1044,6 @@ namespace Hermos {
 
 		/* ask the platform driver to reset the machine (ACPI reset register) */
 		/*
-		 * Package store version for depot_deploy (step 3 of doc/COMPONENTS_PLAN.md): every change
-		 * of depot_download's state bumps the version, so depot_deploy queries the blueprints of
-		 * its packages again once archives arrived (the way Sculpt's manager reports 'depot').
-		 */
-		Constructible<Attached_rom_dataspace> _depot_state_rom { };
-		Reporter _depot_version_report { _env, "depot", "depot_version", 128 };
-		unsigned _depot_version = 0;
-		void _report_depot_version()
-		{
-			_depot_version_report.enabled(true);
-			(void)_depot_version_report.generate([&] (Generator &g) {
-				g.attribute("version", _depot_version); });
-		}
-		void _handle_depot_state()
-		{
-			if (_depot_state_rom.constructed()) _depot_state_rom->update();
-			++_depot_version;
-			_report_depot_version();
-			_retry_failed_downloads();
-		}
-
-		/*
-		 * A download can break off (network hiccup: "Operation was aborted by an application
-		 * callback", QEMU test 2026-12-24). When depot_download is done and archives failed,
-		 * ask again (a changed install request makes it fetch what is still missing), a few times.
-		 */
-		unsigned _download_retries = 0;
-		void _retry_failed_downloads()
-		{
-			if (!_falkon_requested || !_depot_state_rom.constructed() || _download_retries >= 5) return;
-			Node const state = _depot_state_rom->node();
-			if (state.attribute_value("progress", false)) return;
-			unsigned failed = 0;
-			state.for_each_sub_node("archive", [&] (Node const &a) {
-				if (a.attribute_value("state", String<16>()) == "failed") ++failed; });
-			if (!failed) return;
-			++_download_retries;
-			log("HermOS: ", failed, " archive(s) failed to download, retry ", _download_retries, " of 5");
-			_report_falkon_install();
-		}
-		Signal_handler<Main> _depot_sigh { _env.ep(), *this, &Main::_handle_depot_state };
-
-		/*
-		 * Falkon, the web browser (step 3 of doc/COMPONENTS_PLAN.md): it is not part of the
-		 * system image. Starting it asks depot_download for cproc's Falkon package (signed,
-		 * from depot.genode.org) and hands falkon_deploy the start request; depot_deploy starts
-		 * it once all archives are in the store, in a Cell of its own.
-		 */
-		Reporter _falkon_install_report { _env, "install", "depot_install",  1024 };
-		Reporter _falkon_deploy_report  { _env, "deploy",  "falkon_deploy",  4096 };
-		bool _falkon_requested = false;
-
-		static constexpr char const *FALKON_PKG = "cproc/pkg/falkon/2026-10-27";
-
-		bool _falkon_enabled() { return _config.node().attribute_value("falkon", false); }
-
-		/* a Cell hosts one of Falkon's windows */
-		bool _falkon_up()
-		{
-			for (int i = 0; i < NUM_CELLS; ++i)
-				if (auto *c = _gui_root.cells().at(i))
-					for (char const *l = c->label().string(); *l; ++l)
-						if (Genode::strcmp(l, "falkon_runtime", 14) == 0) return true;
-			return false;
-		}
-
-		void _report_falkon_install()
-		{
-			_falkon_install_report.enabled(true);
-			(void)_falkon_install_report.generate([&] (Generator &g) {
-				g.attribute("arch", "x86_64");
-				if (_download_retries) g.attribute("retry", _download_retries);
-				g.node("archive", [&] {
-					g.attribute("path", FALKON_PKG);
-					g.attribute("source", "no"); });
-			});
-		}
-
-		void _start_falkon()
-		{
-			if (!_falkon_enabled() || _falkon_requested) return;
-			_falkon_requested = true;
-			log("HermOS: starting Falkon (", FALKON_PKG, ")");
-
-			_report_falkon_install();
-
-			/* Falkon's runtime requirements, connected to falkon_runtime's parent routes */
-			_falkon_deploy_report.enabled(true);
-			(void)_falkon_deploy_report.generate([&] (Generator &g) {
-				g.node("start", [&] {
-					g.attribute("name", "falkon");
-					g.attribute("pkg",  FALKON_PKG);
-					g.node("connect", [&] {
-						auto parent = [&] (char const *type, char const *name = nullptr,
-						                   char const *label = nullptr) {
-							g.node(type, [&] {
-								if (name) g.attribute("name", name);
-								g.node("parent", [&] { if (label) g.attribute("label", label); });
-							});
-						};
-						parent("nic");
-						parent("fs", "config");
-						parent("fs", "downloads");
-						parent("gui");
-						parent("report", "shape");
-						parent("report", "clipboard");
-						parent("rom", "clipboard");
-						parent("rom", "mesa_gpu.lib.so",
-						       "cproc/bin/x86_64/mesa-minimal/2026-10-22/mesa_gpu-softpipe.lib.so");
-						parent("gpu");
-						parent("rtc");
-						parent("record");
-						parent("play");
-						parent("capture");
-						parent("rm");
-					});
-				});
-			});
-		}
-
-		/*
 		 * W1, the web reader (doc/W1.md): when the words in the ask bar contain a web address,
 		 * web_reader fetches the page and W1 reads it in a cell of its own. The answer is plain
 		 * text "<id>\n<working|done|failed>\n<text>". No AI is involved.
@@ -5193,11 +5072,6 @@ namespace Hermos {
 			if (_web_enabled())
 				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
-			if (_falkon_enabled()) {
-				if (_falkon_up())             add("Falkon", "Running", 4, true, -1);
-				else if (_falkon_requested)   add("Falkon", "Downloading and starting...", 4, true, -1);
-				else                          add("Browser", "Falkon web browser", 4, false, -1);
-			}
 		}
 
 		void _sync_scene()
@@ -5216,11 +5090,6 @@ namespace Hermos {
 				st.win[i]       = { float(_win_x(i)), float(_win_y(i)), float(_cell_w(i)), float(_cell_h(i)) };
 				st.win_open[i]  = _win_open[i];
 				st.win_hosted[i] = _app_kind[i] != APP_NONE || _gui_root.cells().at(i) != nullptr;
-				/* programs started from packages (falkon_runtime -> falkon -> ...) are named by their label */
-				st.win_title[i] = nullptr;
-				if (auto *c = _gui_root.cells().at(i))
-					for (char const *l = c->label().string(); *l; ++l)
-						if (Genode::strcmp(l, "falkon", 6) == 0) { st.win_title[i] = "Falkon"; break; }
 			}
 			for (int oi = 0; oi < NUM_CELLS; ++oi) st.order[oi] = _draw_order[oi];
 		}
@@ -5325,7 +5194,6 @@ namespace Hermos {
 					if (a.kind == 0) _launch_app(APP_FILES);
 					else if (a.kind == 1) _launch_app(APP_TERMINAL);
 					else if (a.kind == 2) _open_installer();
-					else if (a.kind == 4) _start_falkon();
 					else if (a.kind == 6) _launch_app(APP_W1_BROWSER);
 					else if (a.kind == 5) {   /* W1: continue in the ask bar */
 						_cpy(_prompt, sizeof _prompt, "https://");
@@ -6198,19 +6066,6 @@ namespace Hermos {
 			/* test of the web reader without input devices (run/web_reader_desktop.run) */
 			if (_config.node().has_attribute("web_selftest"))
 				(void)_submit_web(_config.node().attribute_value("web_selftest", Genode::String<255>()).string());
-
-			/* CI boot test of Falkon (run option --hermos-falkon-selftest yes) */
-			if (_config.node().attribute_value("falkon_autostart", false))
-				_start_falkon();
-
-			/* packages: tell depot_deploy when the store changed */
-			if (_config.node().attribute_value("packages", false)) {
-				try {
-					_depot_state_rom.construct(_env, "depot_state");
-					_depot_state_rom->sigh(_depot_sigh);
-				} catch (...) { }
-				_report_depot_version();
-			}
 
 			/* CI boot test of the W1 browser (run option --hermos-w1-browser-selftest yes) */
 			if (_w1_browser_enabled() && _config.node().attribute_value("w1_browser_selftest", false)) {

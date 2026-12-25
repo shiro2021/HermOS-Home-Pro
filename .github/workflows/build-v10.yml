@@ -10,7 +10,7 @@ name: Build HermOS V10 Beta ISO
 
 on:
   push:
-    branches: [ ci/build-v10, ci/test-netsurf, ci/test-falkon, ci/test-w1-browser, ci/test-shiro ]
+    branches: [ ci/build-v10, ci/test-netsurf, ci/test-w1-browser, ci/test-shiro ]
   workflow_dispatch:
 
 permissions:
@@ -30,23 +30,20 @@ jobs:
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_WIFI: "1"
       HERMOS_DRIVERS: "1"
-      HERMOS_PACKAGES: "1"
-      # Falkon step (doc/COMPONENTS_PLAN.md 3): fetch cproc/pkg/falkon in the boot test, measure it
-      # ci/test-netsurf: the same image, but the boot test exercises NetSurf instead of Falkon/W1
-      # ci/build-v10 builds the release image: no self-tests in it (a test tone and a Falkon download
-      # at every boot were in the first V11 ISO). ci/test-falkon / ci/test-netsurf build test images.
-      HERMOS_PACKAGE_SELFTEST: ${{ github.ref_name == 'ci/test-falkon' && '1' || '0' }}
-      HERMOS_PACKAGE_SELFTEST_PKG: "cproc/pkg/falkon/2026-10-27"
-      HERMOS_FALKON: "1"
+      HERMOS_PACKAGES: "0"
+      # ci/build-v10 builds the release image: no self-tests in it (a test tone and a package download
+      # at every boot were in the first V11 ISO). ci/test-netsurf and ci/test-w1-browser build test images.
+      # Set HERMOS_PACKAGES and HERMOS_PACKAGE_SELFTEST to 1 to test signed package downloads.
+      HERMOS_PACKAGE_SELFTEST: "0"
       HERMOS_AUDIO: "1"
-      HERMOS_AUDIO_SELFTEST: ${{ github.ref_name == 'ci/test-falkon' && '1' || '0' }}
+      HERMOS_AUDIO_SELFTEST: "0"
       HERMOS_NETSURF: "1"
       HERMOS_NETSURF_CELL: "1"
       HERMOS_NETSURF_SELFTEST: ${{ github.ref_name == 'ci/test-netsurf' && '1' || '0' }}
       HERMOS_W1_BROWSER_SELFTEST: ${{ github.ref_name == 'ci/test-w1-browser' && '1' || '0' }}
       # private test build: no release, no iso/ branch; the ISO goes to a 5-day Actions artifact
       HERMOS_PRIVATE: "1"
-      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update --hermos-depot-ram 1400M --hermos-download-ram 256M"
+      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
     steps:
       - name: Free disk space
         run: |
@@ -400,16 +397,15 @@ jobs:
           iso=$(ls release/V10-beta/HermOS-V10-beta*.iso | head -1)
           t=300; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900; [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && t=780
           M="$RUNNER_TEMP/qmon.sock"
-          # KVM when the runner offers it (GitHub's Linux runners do, after a udev rule): the Falkon
-          # download/extract test moves ~330 MB, too slow under TCG
+          # KVM when the runner offers it (GitHub's Linux runners do, after a udev rule): the desktop
+          # is slow under TCG
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
           ls -la /dev/kvm 2>&1 | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           accel="-cpu max"; [ -w /dev/kvm ] && accel="-accel kvm -cpu host"
-          # without KVM the Falkon download/extract needs longer than the backdrop test
+          # without KVM the package download needs longer
           [ -n "$HERMOS_PACKAGE_SELFTEST_PKG" ] && [ ! -w /dev/kvm ] && t=1800
           echo "boot test: qemu $accel" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
-          [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=1620
           timeout $t qemu-system-x86_64 -machine q35 -m 8192 -smp 2 $accel \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
@@ -426,26 +422,9 @@ jobs:
           for c in sys.argv[2:]:
               s.sendall((c+'\\n').encode()); time.sleep(0.25)
           time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
-          shots="90 240"; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && shots="480 540 600 840"; [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && shots="240 360 420 540 600 660 720"; [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
+          shots="90 240"; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && shots="480 540 600 840"; [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && shots="240 360 420 540 600 660 720"
           for at in $shots; do
             sleep $(( at - ${last:-0} )); last=$at
-            if [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && [ $at = 840 ]; then
-              # W1 test: click into the ask bar, type an address with a question, pointer back to the
-              # centre; the answer panel is on the screenshots from 1000 s on
-              mon "mouse_move -220 -190" "mouse_button 1" "mouse_button 0" "mouse_move 220 190"
-              keys=""; for c in e x a m p l e dot c o m spc w h a t spc c a n spc i spc u s e spc t h i s spc d o m a i n spc f o r ret; do keys="$keys $c"; done
-              set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
-            fi
-            if [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && [ $at = 1060 ]; then
-              # Falkon page-load test: pointer from the screen centre into the Falkon Cell
-              # (bottom left), click to focus it
-              mon "mouse_move -250 84" "mouse_move -250 84" "mouse_button 1" "mouse_button 0"
-            fi
-            if [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && [ $at = 1120 ]; then
-              # Ctrl+L focuses Falkon's address bar; type example.com, Enter
-              keys="ctrl-l"; for c in e x a m p l e dot c o m ret; do keys="$keys $c"; done
-              set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
-            fi
             if [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && [ $at = 540 ]; then
               # input test: pointer from the screen centre onto NetSurf's URL field, click, type a URL
               mon "mouse_move 275 48" "mouse_move 275 48" "mouse_button 1" "mouse_button 0"
@@ -477,8 +456,6 @@ jobs:
             L="$RUNNER_TEMP/log/serial-boot.log"; S="$RUNNER_TEMP/log/STATUS.txt"
             echo "package self-test (depot_download state reports):" | tee -a "$S"
             grep -n "depot_download\|archive | path\|state: \|installation complete\|fetchurl\|verify" "$L" | grep -v DBG | tail -40 | tee -a "$S"
-            echo "Falkon start (serial log):" | tee -a "$S"
-            grep -n "falkon_\|falkon ->\|Cell .* hosting" "$L" | grep -v "DBG\|fetchurl\|report_rom\]   " | head -80 | tee -a "$S"
           fi
           echo "W1 browser (apps -> app/wbreader/wbfetch/wbcell):" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           grep -n "w1_browser\|wbreader\|wbfetch\|wbcell\|W1 browser" "$RUNNER_TEMP/log/serial-boot.log" | head -60 | tee -a "$RUNNER_TEMP/log/STATUS.txt" || true
@@ -517,12 +494,12 @@ jobs:
         if: success() && (github.ref_name == 'ci/build-v10' || github.ref_name == 'ci/test-shiro')
         continue-on-error: true
         run: |
-          # The live ISO has no local model, so this boots the image that the installer writes. 11 GB: the
-          # installed system reserves about 9.2 GB. The disk is a snapshot, the image stays unchanged.
+          # The live ISO has no local model, so this boots the image that the installer writes, on a
+          # computer with 8 GB. The disk is a snapshot, the image stays unchanged.
           img=$(ls release/V10-beta/HermOS-V10-beta*system.img | head -1)
           S="$RUNNER_TEMP/log/STATUS.txt"; L="$RUNNER_TEMP/log/serial-shiro.log"; M="$RUNNER_TEMP/shiro.sock"
           [ -w /dev/kvm ] || { echo "Shiro test: SKIPPED, no KVM" | tee -a "$S"; exit 0; }
-          timeout 420 qemu-system-x86_64 -machine q35 -m 11000 -smp 2 -accel kvm -cpu host \
+          timeout 420 qemu-system-x86_64 -machine q35 -m 8192 -smp 2 -accel kvm -cpu host \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
             -drive file="$img",format=raw,if=none,id=d,snapshot=on -device ahci,id=a -device ide-hd,drive=d,bus=a.0 \
@@ -533,7 +510,7 @@ jobs:
           for c in sys.argv[2:]:
               s.sendall((c+'\\n').encode()); time.sleep(0.25)
           time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
-          ask() { set -- $(echo "$1" | sed 's/./& /g; s/_ /shift-minus /g; s/  */ /g; s/~/spc/g'); a=""; for k in "$@"; do a="$a|sendkey $k"; done
+          ask() { set -- $(echo "$1" | sed 's/./& /g; s/_ /shift-minus /g; s/  */ /g; s/~/spc/g; s/[.]/dot/g'); a=""; for k in "$@"; do a="$a|sendkey $k"; done
                   IFS='|'; set -- ${a#|}; unset IFS; mon "$@" "sendkey ret"; }
           sleep 45; mon "mouse_move 2 0" "mouse_move -2 0"
           for i in $(seq 1 24); do grep -q "Shiro Brain: model ready" "$L" && break; sleep 5; done
@@ -541,12 +518,14 @@ jobs:
           ask "what~is~page_fetch"; sleep 5; mon "screendump $RUNNER_TEMP/log/shiro-1.ppm"
           ask "list~all~components"; sleep 5; mon "screendump $RUNNER_TEMP/log/shiro-2.ppm"
           ask "which~part~of~hermos~downloads~websites"; sleep 8; mon "screendump $RUNNER_TEMP/log/shiro-3.ppm"
+          ask "example.com~what~can~i~use~this~domain~for"; sleep 15; mon "screendump $RUNNER_TEMP/log/shiro-web.ppm" "sendkey esc"
+          mon "mouse_button 1" "mouse_button 0"
           ask "why~is~the~sky~blue"
           for i in $(seq 1 24); do grep -q "Shiro Brain: answer" "$L" && break; sleep 5; done
           sleep 4; mon "screendump $RUNNER_TEMP/log/shiro-4.ppm" "quit"; wait $q || true
           echo "Shiro test (installed system):" | tee -a "$S"
-          grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response" "$L" | cut -c1-200 | head -40 | tee -a "$S"
-          [ "$(grep -c 'answered from the built-in knowledge' "$L")" -ge 2 ] && grep -q "Shiro Brain: answer" "$L" \
+          grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response|web_reader\] request|requests resources" "$L" | cut -c1-200 | head -40 | tee -a "$S"
+          [ "$(grep -c 'answered from the built-in knowledge' "$L")" -ge 2 ] && grep -q "Shiro Brain: answer" "$L" && grep -q "web_reader\] request 1: done" "$L" \
             && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
 
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
@@ -610,7 +589,7 @@ jobs:
           df -h / >> "$RUNNER_TEMP/log/STATUS.txt" || true
           cd "$RUNNER_TEMP/log"
           for f in $(find . -name "*.log"); do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 4000000 ] && tail -c 4000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
-          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-falkon ] && lb=ci/test-falkon-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log; [ "$GITHUB_REF_NAME" = ci/test-shiro ] && lb=ci/test-shiro-log
+          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log; [ "$GITHUB_REF_NAME" = ci/test-shiro ] && lb=ci/test-shiro-log
           git init -q -b $lb
           git config user.name  "HermOS CI"
           git config user.email "ci@users.noreply.github.com"

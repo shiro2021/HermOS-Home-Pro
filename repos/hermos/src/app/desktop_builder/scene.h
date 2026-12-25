@@ -225,7 +225,7 @@ struct State
 	bool  win_open[6]   { true, true, true, true, true, true };
 	WinRect win[6];                        /* pixel rects (already in canvas space) */
 	bool  win_hosted[6] { };               /* an app owns the content area       */
-	char const *win_title[6] { };          /* title of a hosted program that is no app entry (Falkon) */
+	char const *win_title[6] { };          /* title of a hosted program that is no app entry */
 	bool  search_focus  { false };
 	int   rail_active   { 0 };             /* Agents */
 	/* rail tiles with a real target: Agents (pane), System (System Cell), Files (hermos_files).

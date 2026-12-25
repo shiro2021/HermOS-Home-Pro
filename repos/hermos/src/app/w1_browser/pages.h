@@ -79,7 +79,7 @@ namespace W1b {
 		if (url && *url) w.block(CAPTION, url);
 		if (text && *text) w.block(PARA, text);
 		if (offer_search_hint)
-			w.block(PARA, "Pages that need JavaScript can be opened in NetSurf or Falkon from the dock "
+			w.block(PARA, "Pages that need JavaScript can be opened in NetSurf from the dock "
 			              "or the Agents panel.");
 		w.link_block(ITEM, "Start page", "w1:start");
 		doc.finish();

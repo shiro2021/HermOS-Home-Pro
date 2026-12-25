@@ -441,7 +441,7 @@ struct Web_reader::Main
 		if (state == "needs_js" && _scripts_allowed && !_rendered) { _start_scripts(); return; }
 		if (state == "needs_js" && _rendered) {
 			_fail("Even with its scripts, this page shows no text: its scripts need the network, "
-			      "which W1 does not give them. Open it in NetSurf or Falkon.", state);
+			      "which W1 does not give them. NetSurf may show more of it.", state);
 			return;
 		}
 

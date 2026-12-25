@@ -1,7 +1,7 @@
 #
 # \brief  Search agent asks six shops for a price, each read by a cell of its own
 #
-# There is no network. The pages stand in for what NetSurf (plain) and Falkon
+# There is no network. The pages stand in for what NetSurf (plain) and a full browser
 # (rendered) would deliver. 'shop_c_rendered.html' was produced by Chromium.
 #
 

@@ -65,9 +65,6 @@ set hardware_cell [expr {[cmd_arg --hermos-hardware-cell no] eq "yes"}]
 # uses a built-in list of one small genodelabs package, checked by CI's boot test).
 set packages     [expr {[cmd_arg --hermos-packages no] eq "yes"}]
 set pkg_selftest [expr {[cmd_arg --hermos-package-selftest no] eq "yes"}]
-# Falkon start test (--hermos-falkon yes): needs the package subsystem and the falkon pkg in the store
-set falkon [expr {$packages && [cmd_arg --hermos-falkon no] eq "yes"}]
-if {$falkon} { lappend hermos_build app/depot_deploy server/fs_rom }
 if {$packages} {
 	lappend hermos_build app/depot_download_manager app/depot_query app/fetchurl app/extract \
 	                     app/verify app/fs_tool server/chroot server/vfs lib/vfs_lxip lib/vfs_import lib/libarchive lib/liblzma
@@ -82,7 +79,7 @@ set netsurf [expr {[cmd_arg --hermos-netsurf no] eq "yes"}]
 
 # audio (--hermos-audio yes, doc/COMPONENTS_PLAN.md step 4): OpenBSD's HD Audio/AC97 driver (dde_bsd
 # pci_audio) in the drivers subsystem plays and records through the record_play_mixer at the top level,
-# which serves Play/Record sessions to applications (Falkon, players). --hermos-audio-selftest yes plays
+# which serves Play/Record sessions to applications (players). --hermos-audio-selftest yes plays
 # a 440 Hz tone (waveform_player) so the QEMU test can record it.
 set audio          [expr {[cmd_arg --hermos-audio no] eq "yes"}]
 set audio_selftest [expr {$audio && [cmd_arg --hermos-audio-selftest no] eq "yes"}]
@@ -549,119 +546,18 @@ if {$ai_cloud_route eq ""} {
 
 set packages_start ""; set pkg_report_policy ""; set pkg_desktop_route ""
 if {$packages} {
-	set pkg_report_policy "\n    + policy | label: depot_download -> manager -> install | report: desktop_builder -> depot_install\n    + policy | label: desktop_builder -> depot_state | report: depot_download -> state"
+	set pkg_report_policy "\n    + policy | label: depot_download -> manager -> install | report: desktop_builder -> depot_install"
 	set dl_users {genodelabs cproc}
 	set depot_dirs ""
 	foreach u $dl_users {
 		set dl [string trim [exec cat [genode_dir]/repos/gems/sculpt/depot/$u/download]]
 		append depot_dirs "    |     + dir $u\n    |       + inline download | : $dl\n    |       + rom pubkey | label: depot_$u.pub | binary: no\n"
 	}
-	# with Falkon the install request always comes from desktop_builder (Browser entry, download retries)
-	set install_route [expr {($pkg_selftest && !$falkon) ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
-	# RAM of the package store (in RAM in the live session) and of the download chain: the Falkon test
-	# (~330 MB of archives, plus their packed copies while extracting) needs much more than a backdrop
+	# without the self-test, a component yet to be written (an app catalogue) reports what to install
+	set install_route [expr {$pkg_selftest ? "+ parent | label: depot_selftest.install" : "+ child report_rom"}]
+	# RAM of the package store (in RAM in the live session) and of the download chain
 	set depot_ram    [cmd_arg --hermos-depot-ram 96M]
 	set download_ram [cmd_arg --hermos-download-ram 96M]
-	append desktop_preview " | packages: yes"
-	# Browser entry (Falkon); the CI boot test starts it right away
-	if {$falkon} { append desktop_preview " | falkon: yes" }
-	if {$falkon && $pkg_selftest} { append desktop_preview " | falkon_autostart: yes" }
-	set pkg_desktop_route "\n    + service ROM | label: depot_state | + child report_rom"
-	append pkg_report_policy "\n    + policy | label: falkon_deploy -> depot | report: desktop_builder -> depot_version"
-	set falkon_start ""; set falkon_fs_policy ""
-	if {$falkon} {
-		append pkg_report_policy "\n    + policy | label: falkon_deploy -> deploy | report: desktop_builder -> falkon_deploy"
-		append pkg_report_policy "\n    + policy | label: falkon_deploy -> blueprint | report: falkon_query -> blueprint"
-		append pkg_report_policy "\n    + policy | label: falkon_query -> query | report: falkon_deploy -> query"
-		append pkg_report_policy "\n    + policy | label: falkon_runtime -> config | report: falkon_deploy -> runtime"
-		append pkg_report_policy "\n    + policy | label_suffix: clipboard | report: falkon_runtime -> falkon -> clipboard"
-		set falkon_fs_policy "\n    + policy | label_prefix: falkon_query -> depot -> | root: /depot\n    + policy | label_prefix: falkon_rom -> | root: /depot"
-		set falkon_start "
-# Falkon (step 3): the downloaded cproc/pkg/falkon started the Sculpt way: depot_query reads the pkg's
-# blueprint from the store, depot_deploy turns it into a start node, fs_rom serves its ROMs from the store
-# (fs_rom copies each ROM into RAM: QtWebEngine alone is 148 MB, so falkon_rom needs 1500M)
-+ start falkon_query | caps: 200 | ram: 8M
-  + binary depot_query
-  + config | query: rom
-    + vfs | + dir depot | + fs | label: depot -> /
-  + route
-    + service ROM | label: query  | + child report_rom
-    + service File_system         | + child depot_fs
-    + service Report              | + child report_rom
-    + any-service | + parent
-
-+ start falkon_rom | caps: 1000 | ram: 1500M
-  + binary fs_rom
-  + provides | + service ROM
-  + route
-    + service File_system | + child depot_fs
-    + any-service | + parent
-
-+ start falkon_fs | ram: 64M
-  + binary vfs
-  + provides | + service File_system
-  + config
-    + vfs
-      + dir config    | + ram
-      + dir downloads | + ram
-    + policy | label_prefix: falkon_runtime -> falkon -> config ->    | root: /config    | writeable: yes
-    + policy | label_prefix: falkon_runtime -> falkon -> downloads -> | root: /downloads | writeable: yes
-  + route | + any-service | + parent
-
-+ start falkon_deploy | caps: 200 | ram: 8M
-  + binary depot_deploy
-  + config | arch: x86_64
-  | + static
-  |   + parent-provides
-  |     + service ROM
-  |     + service CPU
-  |     + service PD
-  |     + service RM
-  |     + service LOG
-  |     + service Timer
-  |     + service Rtc
-  |     + service Gui
-  |     + service Nic
-  |     + service File_system
-  |     + service Report
-  |     + service Gpu
-  |     + service Play
-  |     + service Record
-  |     + service Capture
-  | + common_routes
-  |   + service ROM | label_last: ld.lib.so | + parent
-  |   + service ROM | label_last: init      | + parent
-  |   + service CPU                         | + parent
-  |   + service PD                          | + parent
-  |   + service LOG                         | + parent
-  |   + service Timer                       | + parent
-  + route
-    + service ROM    | label: deploy    | + child report_rom
-    + service ROM    | label: depot     | + child report_rom
-    + service ROM    | label: blueprint | + child report_rom
-    + service Report                    | + child report_rom
-    + any-service | + parent
-
-+ start falkon_runtime | caps: 12000 | ram: 2300M
-  + binary init
-  + route
-    + service ROM | label_last: ld.lib.so | + parent
-    + service ROM | label_last: init      | + parent
-    + service ROM | label: config         | + child report_rom
-    + service ROM | label_last: clipboard | + child report_rom
-    + service ROM                         | + child falkon_rom
-    + service Report                      | + child report_rom
-    + service Timer                       | + child timer
-    + service Rtc                         | + child pc_rtc
-    + service Gui                         | + child desktop_builder
-    + service Nic                         | + child nic_router
-    + service File_system                 | + child falkon_fs
-    + any-service | + parent
-"
-		if {$audio} {
-			set falkon_start [string map [list "    + service File_system                 | + child falkon_fs\n" "    + service File_system                 | + child falkon_fs\n    + service Play                        | + child mixer\n    + service Record                      | + child mixer\n"] $falkon_start]
-		}
-	}
 	set packages_start "# packages: signed downloads from depot.genode.org (doc/COMPONENTS_PLAN.md)
 + start depot_fs | caps: 1000 | ram: $depot_ram
   + binary vfs
@@ -674,7 +570,7 @@ if {$packages} {
     | | + ram
     | + import
     |   + dir depot
-$depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes$falkon_fs_policy
+$depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /depot  | writeable: yes
     + policy | label_prefix: depot_download -> public -> | root: /public | writeable: yes
   + route
     + service ROM | label_prefix: depot_ | + parent
@@ -691,8 +587,7 @@ $depot_dirs    + policy | label_prefix: depot_download -> depot ->  | root: /dep
     + service Timer                | + child timer
     + any-service
       + parent
-      + any-child
-$falkon_start"
+      + any-child"
 }
 set wifi_drivers_route ""; set wifi_report_policy ""; set wifi_desktop_route ""; set log_tap_start ""
 if {$wifi} {
@@ -726,7 +621,6 @@ if {$netsurf} {
 	set netsurf_nic      "    + policy | label_prefix: apps -> netsurf | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }
-if {$falkon} { append netsurf_nic "\n    + policy | label_prefix: falkon_runtime | domain: downlink" }
 # the W1 browser's page_fetch children (apps -> wbfetch<N>) are the only part of it with network access
 if {$w1_browser} {
 	append netsurf_nic "\n    + policy | label_prefix: apps -> wbfetch | domain: downlink"
@@ -1285,14 +1179,11 @@ if {$packages} {
 	foreach u {genodelabs cproc} { exec cp [genode_dir]/repos/gems/sculpt/depot/$u/pubkey bin/depot_$u.pub }
 	exec cp [genode_dir]/repos/gems/recipes/raw/depot_download/depot_download.config bin/depot_download.config
 	set fd [open bin/depot_selftest.install w]
-	# the package to fetch: --hermos-package-selftest-pkg <user/pkg/name/version> (Falkon test:
-	# cproc/pkg/falkon/2026-10-27, ~330 MB); default: a small backdrop package
+	# the package to fetch: --hermos-package-selftest-pkg <user/pkg/name/version>; default: a small backdrop package
 	set selftest_pkg [cmd_arg --hermos-package-selftest-pkg genodelabs/pkg/sticks_blue_backdrop/2026-12-10]
 	puts $fd "install | arch: x86_64\n+ archive | path: $selftest_pkg | source: no\n+ index   | path: genodelabs/index/26.10\n-"
 	close $fd
 }
-
-# what falkon_deploy starts comes from desktop_builder's 'falkon_deploy' report (Browser entry)
 
 #
 # Secrets and trust roots are build inputs, never committed:
