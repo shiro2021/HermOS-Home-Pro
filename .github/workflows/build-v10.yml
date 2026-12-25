@@ -594,6 +594,21 @@ jobs:
           git ls-remote --exit-code "$url" "refs/heads/$target" >/dev/null
           echo "pushed $target" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
+      - name: Keep debug files of crashed components (for addr2line)
+        if: always()
+        continue-on-error: true
+        run: |
+          # a crash in the boot test names its component: keep its debug files and those of its libraries
+          d="$RUNNER_TEMP/log/debug"; B="$GENODE/build/x86_64"
+          if grep -q "illegal .* pd='[^']*w1_script\|-> js' thread" "$RUNNER_TEMP/log/serial-boot.log" 2>/dev/null; then
+            mkdir -p "$d"
+            for f in w1_script ld.lib.so libc.lib.so libm.lib.so stdcxx.lib.so vfs.lib.so; do
+              src=$(find "$B/debug" "$B/bin" -maxdepth 1 -name "$f.debug" 2>/dev/null | head -1)
+              [ -n "$src" ] || src=$(find "$B" -path "*debug*" -name "$f*" -type f 2>/dev/null | head -1)
+              [ -n "$src" ] && cp "$src" "$d/" && echo "kept $src" >> "$RUNNER_TEMP/log/STATUS.txt"
+            done
+            ls -la "$B/debug" 2>/dev/null | head -5 >> "$RUNNER_TEMP/log/STATUS.txt"
+          fi
       - name: Push the logs to ci/v10-log
         if: always()
         run: |

@@ -659,6 +659,7 @@ struct Web_reader::Main
 			g.attribute("ram", "150M");
 			g.node("binary", [&] { g.attribute("name", "w1_script"); });
 			g.node("config", [&] {
+				g.attribute("ld_verbose", true);   /* load addresses in the log, to find crashes */
 				g.attribute("id",         _id);
 				g.attribute("time_ms",    8000);
 				g.attribute("memory_mb",  112);
