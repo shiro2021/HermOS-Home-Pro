@@ -53,7 +53,7 @@ namespace W1_script {
 			char const *end = s + size;
 			if (size < 7 || memcmp(s, "W1JS 1\n", 7) != 0) return;
 			s += 7;
-			while (s < end) {
+			while (s < end && *s) {   /* a ROM is padded with zeros up to a full page */
 				char kind[8] { }; size_t k = 0;
 				while (s < end && *s != ' ' && k + 1 < sizeof(kind)) kind[k++] = *s++;
 				if (s >= end || *s != ' ') return;
