@@ -5574,10 +5574,12 @@ namespace Hermos {
 						String<16> const id = slot.attribute_value("id", String<16>(""));
 						int const i = _cell_index(id.string());
 						if (i < 0 || i >= NUM_CELLS) return;
-						_geom[i].x = (int)slot.attribute_value("x", 0UL);
-						_geom[i].y = (int)slot.attribute_value("y", 0UL);
-						_geom[i].w = (int)slot.attribute_value("w", 0UL);
-						_geom[i].h = (int)slot.attribute_value("h", 0UL);
+						/* a maximized Cell stays maximized; the theme slot is where it is restored to */
+						Cell_geom &g = _maxed[i] ? _pre_max[i] : _geom[i];
+						g.x = (int)slot.attribute_value("x", 0UL);
+						g.y = (int)slot.attribute_value("y", 0UL);
+						g.w = (int)slot.attribute_value("w", 0UL);
+						g.h = (int)slot.attribute_value("h", 0UL);
 						_chamfer[i] = (int)slot.attribute_value("chamfer", 15UL);
 					});
 				});
