@@ -175,6 +175,10 @@ struct W1_script::Main
 };
 
 
+/* QuickJS recurses deeply (parser, regular expressions, nested calls) */
+Genode::size_t Libc::Component::stack_size() { return 8*1024*1024; }
+
+
 void Libc::Component::construct(Libc::Env &env)
 {
 	static W1_script::Main main(env);

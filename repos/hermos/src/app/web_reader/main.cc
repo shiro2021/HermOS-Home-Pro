@@ -220,10 +220,12 @@ struct Web_reader::Main
 		_report_answer("working", t);
 	}
 
+	bool _in_timeout = false;   /* a timeout must not be discarded from its own handler */
+
 	void _finish(char const *state, Text const &text)
 	{
 		_stage = Stage::IDLE;
-		_timeout.discard();
+		if (!_in_timeout) _timeout.discard();
 		/*
 		 * The browser reads the card while it is shown: its cell lives until the next
 		 * request replaces it (that cell still reaches its page and nothing else).
@@ -243,6 +245,13 @@ struct Web_reader::Main
 	}
 
 	void _handle_timeout(Duration)
+	{
+		_in_timeout = true;
+		_handle_timeout_stage();
+		_in_timeout = false;
+	}
+
+	void _handle_timeout_stage()
 	{
 		if (_stage == Stage::FETCHING) _fail("The page did not arrive in time.", "timeout");
 		if (_stage == Stage::READING)  _fail("W1 did not finish reading the page.", "read timeout");
