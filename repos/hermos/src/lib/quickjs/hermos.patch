@@ -1,5 +1,5 @@
 --- /tmp/quickjs.c.orig	2026-12-25 13:31:38.184471640 +0100
-+++ quickjs.c	2026-12-25 14:25:59.762945352 +0100
++++ quickjs.c	2026-12-25 15:26:10.234070093 +0100
 @@ -36,7 +36,7 @@
  #include <malloc/malloc.h>
  #elif defined(__linux__) || defined(__GLIBC__)
@@ -27,3 +27,13 @@
      return 0;
  #elif defined(__linux__) || defined(__GLIBC__)
      return malloc_usable_size((void *)ptr);
+@@ -2576,7 +2576,9 @@
+         js_free_rt(rt, e);
+     }
+     init_list_head(&rt->job_list);
++#ifdef CONFIG_ATOMICS
+     js_atomics_free_waiters(rt);
++#endif
+ 
+     /* don't remove the weak objects to avoid create new jobs with
+        FinalizationRegistry */

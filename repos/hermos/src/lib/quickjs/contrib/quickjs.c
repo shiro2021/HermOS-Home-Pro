@@ -2576,7 +2576,9 @@ void JS_FreeRuntime(JSRuntime *rt)
         js_free_rt(rt, e);
     }
     init_list_head(&rt->job_list);
+#ifdef CONFIG_ATOMICS
     js_atomics_free_waiters(rt);
+#endif
 
     /* don't remove the weak objects to avoid create new jobs with
        FinalizationRegistry */
