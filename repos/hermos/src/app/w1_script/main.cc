@@ -129,6 +129,7 @@ struct W1_script::Main
 
 	Main(Genode::Env &env) : _env(env)
 	{
+		Genode::log("w1_script: started, bundle of ", _bundle.size(), " bytes");
 		Genode::Node const &config = _config.node();
 		_id = config.attribute_value("id", 0ul);
 		unsigned const time_ms    = config.attribute_value("time_ms",    6000u);
@@ -142,13 +143,17 @@ struct W1_script::Main
 			return;
 		}
 
+		Genode::log("w1_script: page of ", (unsigned long)b.page_len, " bytes, ", b.num_scripts, " scripts");
 		Libc::with_libc([&] {
+			Genode::log("w1_script: in libc");
 			char *url = (char *)malloc(b.url_len + 1);
+			Genode::log("w1_script: malloc ok");
 			memcpy(url, b.url, b.url_len); url[b.url_len] = 0;
 
 			_deadline = _timer.elapsed_ms() + time_ms;
 			Engine engine(size_t(memory_mb) << 20, _interrupt, this);
 			if (!engine.valid()) { _report("failed", Result { }, 0); return; }
+			Genode::log("w1_script: engine ready, running");
 
 			Result const r = engine.run(_binary_dom_js_start, size_t(_binary_dom_js_end - _binary_dom_js_start),
 			                            b.page, b.page_len, url, b.scripts, b.num_scripts, virtual_ms);
