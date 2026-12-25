@@ -1,0 +1,19 @@
+run 51826973634
+total 1181004
+-rw-r--r-- 1 runner runner       417 Dec 25 18:55 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 566112256 Dec 25 18:56 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 642828288 Dec 25 18:56 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 25 18:56 SHA256SUMS
+-rw-r--r-- 1 runner runner     15911 Dec 25 18:56 build-installer-iso.log
+-rw-r--r-- 1 runner runner    378506 Dec 25 18:56 build-system-image.log
+9b0aa24fc90ee9408e238f518b5021c58701585d498f47ea5ba5b779f3833c1b  iso/HermOS-V10-beta.iso
+desktop messages after 40 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+[init -> hermes_agent] Shiro: 139 topics known
+mouse changed (552, 326, 788, 543) typing changed (264, 274, 1504, 1014)
