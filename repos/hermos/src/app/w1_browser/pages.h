@@ -45,8 +45,11 @@ namespace W1b {
 		w.block(HEADING, "W1 Browser", 1);
 		w.block(PARA, "Type a web address or search words into the bar above and press Enter.");
 		w.block(PARA, "W1 shows the text of a page: headings, paragraphs, lists, tables, and links. "
-		              "It runs no scripts and loads no images, trackers, or advertisements. "
+		              "It loads no images, trackers, or advertisements. "
 		              "Text that the page hides from people is removed.");
+		w.block(PARA, "Pages that are empty without JavaScript get their scripts run in a cell of their "
+		              "own, without network access. What the scripts build is shown; what they would "
+		              "load from the network is not.");
 		w.block(PARA, "Every page is downloaded by a component that only has the network, and read by "
 		              "a W1 cell that only has that one page. The browser itself never sees the page, "
 		              "only the text that W1 made of it.");
@@ -62,7 +65,7 @@ namespace W1b {
 		w.block(ROW, "F5 | Load again");
 		w.block(ROW, "Up, Down, Page Up, Page Down, Space | Scroll");
 		w.block(HEADING, "Limits", 2);
-		w.block(PARA, "Pages that only work with JavaScript, logins, forms, and images are not supported. "
+		w.block(PARA, "Scripts that need the network, logins, forms, images, and video are not supported. "
 		              "Search goes to DuckDuckGo (its page without scripts).");
 		doc.finish();
 	}

@@ -8,14 +8,26 @@
  * 3. turns the card of W1 into the text shown to the user, and
  * 4. destroys the cell.
  *
- * It has neither network access nor does it ever see the page itself.
+ * It has neither network access nor does it ever see the page itself, with
+ * one exception for the W1 browser: when W1 finds that a page needs
+ * JavaScript and the request allows scripts, the reader
+ *
+ * 5. lets page_fetch download the page's scripts,
+ * 6. hands page and scripts to a script cell (w1_script) that runs them
+ *    without network, and
+ * 7. creates a W1 cell that reads the page as the scripts left it.
+ *
+ * For that, it copies the page and the scripts into one bundle. It does not
+ * interpret them.
  *
  * ROM    request  "request | id: N" with the user's words as quoted "ask" node,
  *                  "browse: yes" asks for the whole page and its links (W1 browser):
  *                  the reader of the card then shows the page itself
  *        status   "<id>\n<state>\n<url>\n<charset>\n<detail>\n<bytes>\n"
  *        card     report of W1
+ *        page, js_result  (only with scripts) the downloaded file, result of the script cell
  * Report fetch    "<id>\n<url>\n"
+ *        bundle   (only with scripts) page and scripts for the script cell
  *        cell     config of the init that hosts the W1 cell
  *        answer   "<id>\n<working|done|failed>\n<text>"
  */
@@ -26,9 +38,12 @@
 #include <base/log.h>
 #include <os/reporter.h>
 #include <report_session/connection.h>
+#include <base/attached_ram_dataspace.h>
 #include <timer_session/connection.h>
+#include <util/reconstructible.h>
 
 #include <w1/ask.h>
+#include <w1/url.h>
 
 namespace Web_reader {
 	using namespace Genode;
@@ -132,11 +147,31 @@ struct Web_reader::Main
 
 	Timer::Connection _timer { _env };
 
-	enum class Stage { IDLE, FETCHING, READING } _stage = Stage::IDLE;
+	enum class Stage { IDLE, FETCHING, READING, SCRIPT_FETCHING, SCRIPTING } _stage = Stage::IDLE;
 
 	Id _id = 0;
 
 	bool _browse = false;   /* whole page and links for the W1 browser, no question */
+
+	/*
+	 * Scripts (W1 browser only): page and scripts go into one bundle for the
+	 * script cell; the W1 cell then reads the page the scripts made
+	 */
+	static constexpr size_t   MAX_BUNDLE = 8*1024*1024, MAX_SCRIPT = 1536*1024;
+	static constexpr unsigned MAX_SCRIPTS = 16;
+	static constexpr uint64_t SCRIPT_TIMEOUT_SEC = 90;
+
+	bool _scripts_allowed = false;   /* the request says so */
+	bool _rendered        = false;   /* the W1 cell reads the page after its scripts */
+
+	Constructible<Attached_rom_dataspace> _page_rom  { };
+	Constructible<Attached_rom_dataspace> _js_result { };
+	Constructible<Attached_ram_dataspace> _bundle_ram { };
+	Constructible<Raw_report>             _bundle    { };
+	size_t   _bundle_len = 0;
+	Line     _scripts[MAX_SCRIPTS] { };
+	unsigned _num_scripts = 0, _next_script = 0, _scripts_fetched = 0;
+	unsigned _scripts_ran = 0, _network_blocked = 0;
 
 	Constructible<W1::Ask> _ask { };
 
@@ -147,6 +182,7 @@ struct Web_reader::Main
 	Signal_handler<Main> _request_handler { _env.ep(), *this, &Main::_handle_request };
 	Signal_handler<Main> _status_handler  { _env.ep(), *this, &Main::_handle_status };
 	Signal_handler<Main> _card_handler    { _env.ep(), *this, &Main::_handle_card };
+	Signal_handler<Main> _js_handler      { _env.ep(), *this, &Main::_handle_js_result };
 
 	Timer::One_shot_timeout<Main> _timeout { _timer, *this, &Main::_handle_timeout };
 
@@ -210,9 +246,11 @@ struct Web_reader::Main
 	{
 		if (_stage == Stage::FETCHING) _fail("The page did not arrive in time.", "timeout");
 		if (_stage == Stage::READING)  _fail("W1 did not finish reading the page.", "read timeout");
+		if (_stage == Stage::SCRIPT_FETCHING) _fail("The page's scripts did not arrive in time.", "script timeout");
+		if (_stage == Stage::SCRIPTING) _fail("The page's scripts did not finish in time.", "script timeout");
 	}
 
-	static constexpr char const *PARENT_SERVICES[] = { "ROM", "PD", "RM", "CPU", "LOG", "Report" };
+	static constexpr char const *PARENT_SERVICES[] = { "ROM", "PD", "RM", "CPU", "LOG", "Report", "Timer" };
 
 	void _with_cell_config(auto const &fn)
 	{
@@ -229,6 +267,7 @@ struct Web_reader::Main
 	void _create_cell()
 	{
 		_with_cell_config([&] (Generator &g) {
+			if (_rendered) _js_start(g);
 			g.node("start", [&] {
 				g.attribute("name", "w1");
 				g.attribute("version", _id);
@@ -237,7 +276,10 @@ struct Web_reader::Main
 				g.node("config", [&] {
 					g.attribute("id",          _id);
 					g.attribute("url",         _url);
-					if (_charset.length() > 1) g.attribute("charset", _charset);
+					if (_rendered) {
+						g.attribute("rendered", true);   /* the scripts ran already */
+						g.attribute("charset",  "utf-8");
+					} else if (_charset.length() > 1) g.attribute("charset", _charset);
 					g.attribute("content",     true);
 					if (_browse) {
 						g.attribute("max_facts",   0);
@@ -253,7 +295,7 @@ struct Web_reader::Main
 					g.node("service", [&] {
 						g.attribute("name", "ROM");
 						g.attribute("label", "page");
-						g.node("parent", [&] { g.attribute("label", "page"); }); });
+						g.node("parent", [&] { g.attribute("label", _rendered ? "rendered" : "page"); }); });
 					for (char const *s : PARENT_SERVICES)
 						g.node("service", [&] {
 							g.attribute("name", s);
@@ -273,6 +315,10 @@ struct Web_reader::Main
 		if (!id || id == _id) return;
 		_id = id;
 		_browse = node.attribute_value("browse", false);
+		_scripts_allowed = _browse && node.attribute_value("scripts", false);
+		_rendered = false;
+		_bundle.destruct();
+		_bundle_ram.destruct();
 
 		String<W1::Ask::MAX> words { };
 		node.with_optional_sub_node("ask", [&] (Node const &n) {
@@ -315,6 +361,7 @@ struct Web_reader::Main
 	void _handle_status()
 	{
 		_status.update();
+		if (_stage == Stage::SCRIPT_FETCHING && _status.valid()) { _handle_script_status(); return; }
 		if (_stage != Stage::FETCHING || !_status.valid()) return;
 
 		if (_status_line<Name>(0) != Name(_id)) return;
@@ -382,6 +429,13 @@ struct Web_reader::Main
 
 		State const state = card.attribute_value("state", State());
 
+		if (state == "needs_js" && _scripts_allowed && !_rendered) { _start_scripts(); return; }
+		if (state == "needs_js" && _rendered) {
+			_fail("Even with its scripts, this page shows no text: its scripts need the network, "
+			      "which W1 does not give them. Open it in NetSurf or Falkon.", state);
+			return;
+		}
+
 		struct { char const *state, *text; } const reasons[] = {
 			{ "needs_js", "This page is empty without JavaScript. Open it in the browser." },
 			{ "login",    "This page wants a login. Open it in the browser." },
@@ -400,7 +454,12 @@ struct Web_reader::Main
 
 		/* the W1 browser draws the card itself */
 		if (_browse) {
-			log("request ", _id, ": done, page for the browser");
+			log("request ", _id, ": done, page for the browser", _rendered ? ", after its scripts" : "");
+			if (_rendered) {
+				t.append("\n");
+				t.append(String<96>("scripts: ", _scripts_ran, " ran, ", _network_blocked,
+				                    " network uses blocked").string());
+			}
 			_finish("done", t);
 			return;
 		}
@@ -445,6 +504,210 @@ struct Web_reader::Main
 
 		log("request ", _id, ": done, ", facts, " facts, cell destroyed");
 		_finish("done", t);
+	}
+
+	/*************
+	 ** Scripts **
+	 *************/
+
+	void _append(char const *s, size_t n)
+	{
+		if (!_bundle_ram.constructed() || n > MAX_BUNDLE - _bundle_len) return;
+		memcpy(_bundle_ram->local_addr<char>() + _bundle_len, s, n);
+		_bundle_len += n;
+	}
+
+	void _record(char const *kind, char const *data, size_t n)
+	{
+		String<32> const head { kind, " ", n, "\n" };
+		_append(head.string(), head.length() - 1);
+		_append(data, n);
+		_append("\n", 1);
+	}
+
+	bool _room_for(size_t n) const { return n + 64 <= MAX_BUNDLE - _bundle_len; }
+
+	static bool _ieq(char const *a, char const *b, size_t n)
+	{
+		for (size_t i = 0; i < n; i++) if (W1::lower(W1::u8(a[i])) != W1::u8(b[i])) return false;
+		return true;
+	}
+
+	/**
+	 * Collect the addresses of the page's external classic scripts
+	 */
+	void _scan_scripts(char const *html, size_t n)
+	{
+		_num_scripts = 0;
+		static char url_mem[4096];
+		for (size_t i = 0; i + 8 < n && _num_scripts < MAX_SCRIPTS; i++) {
+			if (html[i] != '<' || !_ieq(html + i + 1, "script", 6)) continue;
+			size_t j = i + 7;
+			if (j < n && html[j] != ' ' && html[j] != '\t' && html[j] != '\n' && html[j] != '\r' && html[j] != '>') continue;
+
+			W1::Str src { }, type { };
+			bool nomodule = false;
+			while (j < n && html[j] != '>') {
+				while (j < n && W1::space(W1::u8(html[j]))) j++;
+				size_t const k0 = j;
+				while (j < n && !W1::space(W1::u8(html[j])) && html[j] != '=' && html[j] != '>') j++;
+				W1::Str const key { html + k0, j - k0 };
+				W1::Str val { };
+				if (j < n && html[j] == '=') {
+					j++;
+					char const q = (j < n && (html[j] == '"' || html[j] == '\'')) ? html[j++] : 0;
+					size_t const v0 = j;
+					while (j < n && (q ? html[j] != q : (!W1::space(W1::u8(html[j])) && html[j] != '>'))) j++;
+					val = W1::Str(html + v0, j - v0);
+					if (q && j < n) j++;
+				}
+				if (key.n == 3 && _ieq(key.p, "src", 3))      src  = val;
+				if (key.n == 4 && _ieq(key.p, "type", 4))     type = val;
+				if (key.n == 8 && _ieq(key.p, "nomodule", 8)) nomodule = true;
+				if (j == k0) j++;
+			}
+			(void)nomodule;
+			bool const classic = !type.n || _ieq(type.p, "text/javascript", min(type.n, size_t(15)))
+			                  || _ieq(type.p, "application/javascript", min(type.n, size_t(22)));
+			if (!src.n || !classic) continue;
+
+			W1::Arena arena(url_mem, sizeof(url_mem));
+			W1::Text out; out.init(arena, sizeof(url_mem) - 64);
+			W1::Str const abs = W1::resolve_url(out, W1::Str(_url.string(), _url.length() - 1), src);
+			if (abs.n && abs.n < Line::capacity() - 1)
+				_scripts[_num_scripts++] = Line(Cstring(abs.p, abs.n));
+		}
+	}
+
+	void _start_scripts()
+	{
+		try {
+			if (!_page_rom.constructed())  _page_rom.construct(_env, "page");
+			if (!_js_result.constructed()) { _js_result.construct(_env, "js_result"); _js_result->sigh(_js_handler); }
+			_bundle_ram.construct(_env.ram(), _env.rm(), MAX_BUNDLE);
+		} catch (...) {
+			_fail("This page needs JavaScript, and there is no room to run it.", "no script cell");
+			return;
+		}
+		_page_rom->update();
+		if (!_page_rom->valid() || _page_rom->size() < _bytes) {
+			_fail("This page needs JavaScript, and its page went missing.", "no page");
+			return;
+		}
+		_bundle_len = 0;
+		_append("W1JS 1\n", 7);
+		_record("url",  _url.string(), _url.length() - 1);
+		_record("page", _page_rom->local_addr<char const>(), _bytes);
+
+		_scan_scripts(_page_rom->local_addr<char const>(), _bytes);
+		_next_script = _scripts_fetched = 0;
+
+		log("request ", _id, ": the page needs JavaScript, ", _num_scripts, " scripts to fetch");
+		_destroy_cell();
+		_stage = Stage::SCRIPT_FETCHING;
+		_timeout.schedule(Microseconds { SCRIPT_TIMEOUT_SEC*1000*1000 });
+		_working("Loading the scripts of ", _host(_url.string()));
+		_fetch_next_script();
+	}
+
+	Name _script_fetch_id() const { return Name(_id, "-", _next_script); }
+
+	void _fetch_next_script()
+	{
+		if (_next_script >= _num_scripts) { _run_scripts(); return; }
+		String<2048 + 64> const out { _script_fetch_id(), "\n", _scripts[_next_script], "\n" };
+		_fetch.submit(out.string(), out.length() - 1);
+	}
+
+	void _handle_script_status()
+	{
+		if (_status_line<Name>(0) != _script_fetch_id()) return;
+
+		State const state = _status_line<State>(1);
+		size_t bytes = 0;
+		ascii_to(_status_line<Name>(5).string(), bytes);
+
+		if (state == "ok" && bytes && bytes <= MAX_SCRIPT && _room_for(bytes + _scripts[_next_script].length())) {
+			_page_rom->update();
+			if (_page_rom->valid() && _page_rom->size() >= bytes) {
+				Line const &u = _scripts[_next_script];
+				_record("src", u.string(), u.length() - 1);
+				_record("js",  _page_rom->local_addr<char const>(), bytes);
+				_scripts_fetched++;
+			}
+		}
+		_next_script++;
+		_fetch_next_script();
+	}
+
+	/* the script cell: stays while W1 reads its page (its reports would go away with it) */
+	void _js_start(Generator &g)
+	{
+		g.node("start", [&] {
+			g.attribute("name", "js");
+			g.attribute("version", _id);
+			g.attribute("caps", 250);
+			g.attribute("ram", "150M");
+			g.node("binary", [&] { g.attribute("name", "w1_script"); });
+			g.node("config", [&] {
+				g.attribute("id",         _id);
+				g.attribute("time_ms",    8000);
+				g.attribute("memory_mb",  112);
+				g.attribute("virtual_ms", 5000);
+			});
+			g.node("route", [&] {
+				g.node("service", [&] {
+					g.attribute("name", "ROM");
+					g.attribute("label", "bundle");
+					g.node("parent", [&] { g.attribute("label", "bundle"); }); });
+				for (char const *s : PARENT_SERVICES)
+					g.node("service", [&] {
+						g.attribute("name", s);
+						g.node("parent", [&] { }); });
+			});
+		});
+	}
+
+	void _run_scripts()
+	{
+		log("request ", _id, ": running the page's scripts (", _scripts_fetched, " of ", _num_scripts,
+		    " fetched) in a cell without network");
+		_stage = Stage::SCRIPTING;
+		_working("Running the scripts of ", _host(_url.string()));
+
+		_bundle.construct(_env, "bundle", _bundle_len);
+		_bundle->submit(_bundle_ram->local_addr<char const>(), _bundle_len);
+
+		_with_cell_config([&] (Generator &g) { _js_start(g); });
+	}
+
+	void _handle_js_result()
+	{
+		_js_result->update();
+		if (_stage != Stage::SCRIPTING || !_js_result->valid()) return;
+
+		Node const &r = _js_result->node();
+		if (!r.has_type("result") || r.attribute_value("id", 0ul) != _id) return;
+
+		State const state = r.attribute_value("state", State());
+		size_t const bytes = r.attribute_value("bytes", 0ul);
+		_scripts_ran     = r.attribute_value("ran", 0u);
+		_network_blocked = r.attribute_value("blocked", 0u);
+
+		log("request ", _id, ": scripts ", state, ", ", _scripts_ran, " ran, ", bytes, " bytes");
+
+		if (!bytes) { _fail("The page's scripts could not run.", "script failed"); return; }
+
+		/* the bundle is no longer needed: the W1 cell reads what the scripts made */
+		_bundle.destruct();
+		_bundle_ram.destruct();
+
+		_rendered = true;
+		_bytes    = bytes;
+		_stage    = Stage::READING;
+		_timeout.schedule(Microseconds { READ_TIMEOUT_SEC*1000*1000 });
+		_working("Reading ", _host(_url.string()));
+		_create_cell();
 	}
 
 	Main(Env &env) : _env(env)

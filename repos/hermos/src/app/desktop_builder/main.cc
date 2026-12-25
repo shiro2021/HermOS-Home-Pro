@@ -3468,17 +3468,23 @@ namespace Hermos {
 					policy(cell,   "page",    fetch,  "page");
 					policy(cell,   "config",  reader, "cell");
 					policy(reader, "card",    Name(cell, " -> w1"), "card");
+					/* scripts: the page goes to the reader, page and scripts to the script cell */
+					policy(reader, "page",      fetch,  "page");
+					policy(cell,   "bundle",    reader, "bundle");
+					policy(reader, "js_result", Name(cell, " -> js"), "result");
+					policy(cell,   "rendered",  Name(cell, " -> js"), "rendered");
 				});
 				g.node("route", [&] { parent_rest(); });
 			});
 
 			g.node("start", [&] {
 				g.attribute("name", reader);
-				g.attribute("caps", 150);
-				g.attribute("ram", "6M");
+				g.attribute("caps", 200);
+				g.attribute("ram", "24M");   /* page and scripts for the script cell */
 				g.node("binary", [&] { g.attribute("name", "web_reader"); });
 				g.node("route", [&] {
 					route_rom("request"); route_rom("status"); route_rom("card");
+					route_rom("page"); route_rom("js_result");
 					route_report(); parent_rest();
 				});
 			});
@@ -3486,11 +3492,11 @@ namespace Hermos {
 			/* hosts one W1 cell per page */
 			g.node("start", [&] {
 				g.attribute("name", cell);
-				g.attribute("caps", 500);
-				g.attribute("ram", "96M");
+				g.attribute("caps", 800);
+				g.attribute("ram", "240M");   /* W1, and the script cell when a page needs it */
 				g.node("binary", [&] { g.attribute("name", "init"); });
 				g.node("route", [&] {
-					route_rom("config"); route_rom("page");
+					route_rom("config"); route_rom("page"); route_rom("bundle"); route_rom("rendered");
 					route_report(); parent_rest();
 				});
 			});

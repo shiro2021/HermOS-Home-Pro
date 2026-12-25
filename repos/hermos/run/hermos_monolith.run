@@ -98,7 +98,7 @@ if {$web_reader} {
 # Each window runs its own page_fetch, web_reader, W1 cell, and report_rom inside "apps" (doc/W1.md).
 set w1_browser [expr {$web_reader && [cmd_arg --hermos-w1-browser yes] eq "yes"}]
 set w1_browser_selftest [expr {$w1_browser && [cmd_arg --hermos-w1-browser-selftest no] eq "yes"}]
-if {$w1_browser} { lappend hermos_build app/w1_browser }
+if {$w1_browser} { lappend hermos_build app/w1_browser app/w1_script lib/quickjs }
 if {$netsurf} {
 	lappend hermos_build app/netsurf lib/vfs_lwip lib/vfs_jitterentropy lib/libpng lib/jpeg lib/freetype lib/expat lib/libiconv lib/libm
 }
@@ -731,8 +731,8 @@ if {$falkon} { append netsurf_nic "\n    + policy | label_prefix: falkon_runtime
 if {$w1_browser} {
 	append netsurf_nic "\n    + policy | label_prefix: apps -> wbfetch | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
-	set apps_caps [expr {$apps_caps + 3000}]
-	set apps_ram  "[expr {[string trimright $apps_ram M] + 320}]M"
+	set apps_caps [expr {$apps_caps + 3500}]
+	set apps_ram  "[expr {[string trimright $apps_ram M] + 480}]M"
 }
 # the audio driver's quota (200 caps, 8M) on top of whatever the drivers subsystem has
 if {$audio} {
@@ -1339,7 +1339,7 @@ if {$web_reader} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
 	set w1_files {w1 web_reader page_fetch}
-	if {$w1_browser} { lappend w1_files w1_browser report_rom init }
+	if {$w1_browser} { lappend w1_files w1_browser w1_script report_rom init }
 	foreach f $w1_files {
 		if {![file exists bin/$f]} { puts stderr "Error: $f was not built"; exit 1 }
 	}

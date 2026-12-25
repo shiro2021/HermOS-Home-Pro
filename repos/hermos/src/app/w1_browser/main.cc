@@ -93,6 +93,7 @@ struct W1_browser::Main
 	unsigned      _hist_len = 0, _hist_pos = 0;   /* _history[_hist_pos - 1] is shown */
 	String<160>   _status  { };
 	String<64>    _status_right { };
+	String<64>    _scripts_note { };   /* for the page being loaded */
 	int           _scroll  = 0;
 
 	/* address field */
@@ -244,10 +245,12 @@ struct W1_browser::Main
 		_loading = true;
 		_url = url;
 		_status = String<160>("Connecting...");
+		_scripts_note = String<64>();
 		_set_address(url.string());
 		_request.generate([&] (Generator &g) {
 			g.attribute("id", _req_id);
 			g.attribute("browse", true);
+			g.attribute("scripts", true);   /* run in a cell without network, if W1 finds them needed */
 			g.node("ask", [&] { g.append_quoted(url.string(), url.length() - 1); });
 		});
 		_timer.trigger_periodic(50*1000);
@@ -342,7 +345,7 @@ struct W1_browser::Main
 	void _handle_answer()
 	{
 		_answer.update();
-		if (!_answer.valid() || !_loading) return;
+		if (!_answer.valid()) return;
 
 		unsigned long id = 0;
 		ascii_to(_answer.local_addr<char const>(), id);
@@ -351,6 +354,13 @@ struct W1_browser::Main
 		String<16>  const state = _answer_line<String<16>>(1);
 		String<400> const text  = _answer_line<String<400>>(2);
 		String<400> const why   = _answer_line<String<400>>(3);
+
+		/* the page's scripts ran (in a cell without network) */
+		if (state == "done" && strcmp(why.string(), "scripts:", 8) == 0) {
+			_scripts_note = String<64>("W1  ·  page scripts ran without network");
+			if (!_loading) { _status_right = _scripts_note; _render(); }
+		}
+		if (!_loading) return;
 
 		if (state == "working") { _status = String<160>(text); _render(); return; }
 
@@ -442,7 +452,8 @@ struct W1_browser::Main
 			W1b::Page_writer { _doc }.block(W1b::PARA, "There is no text on this page.");
 
 		unsigned long const hidden = _doc.hidden_bytes + _doc.disguised;
-		_status_right = hidden ? String<64>("W1  ·  no scripts  ·  ", hidden, " hidden bytes removed")
+		_status_right = _scripts_note.length() > 1 ? _scripts_note
+		              : hidden ? String<64>("W1  ·  no scripts  ·  ", hidden, " hidden bytes removed")
 		                       : String<64>("W1  ·  no scripts");
 
 		_loading = false;

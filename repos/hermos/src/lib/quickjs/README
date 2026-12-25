@@ -1,0 +1,10 @@
+QuickJS by Fabrice Bellard and Charlie Gordon (MIT license, see contrib/LICENSE)
+for the W1 script cell (src/app/w1_script).
+
+Source: https://github.com/bellard/quickjs
+        commit 6daaa0f12ac4614ffe81376f6f86cc962d4693e7 (VERSION 2026-06-04)
+
+contrib/ holds the engine files unchanged except for hermos.patch: with
+HERMOS_GENODE defined, no SharedArrayBuffer atomics (no pthreads needed) and
+no malloc_usable_size (the W1 script cell brings its own allocator).
+Intl and Temporal are not built.

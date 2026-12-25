@@ -113,7 +113,10 @@ namespace Page_fetch {
 	static inline bool text_type(std::string const &type)
 	{
 		auto starts = [&] (char const *s) { return !strncasecmp(type.c_str(), s, strlen(s)); };
-		return type.empty() || starts("text/") || starts("application/xhtml") || starts("application/xml");
+		/* scripts too: the W1 browser runs them in a cell without network */
+		return type.empty() || starts("text/") || starts("application/xhtml") || starts("application/xml")
+		    || starts("application/javascript") || starts("application/x-javascript")
+		    || starts("application/ecmascript") || starts("application/json");
 	}
 
 	static inline Result fetch(std::string const &url, char const *ca_file, bool allow_private = false)
