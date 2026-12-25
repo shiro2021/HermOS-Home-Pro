@@ -94,6 +94,11 @@ set web_reader [expr {[cmd_arg --hermos-web-reader yes] eq "yes"}]
 if {$web_reader} {
 	lappend hermos_build app/w1 app/web_reader app/page_fetch lib/vfs_lwip lib/vfs_jitterentropy
 }
+# W1 browser (--hermos-w1-browser yes|no, default: with the web reader): a browser window around W1.
+# Each window runs its own page_fetch, web_reader, W1 cell, and report_rom inside "apps" (doc/W1.md).
+set w1_browser [expr {$web_reader && [cmd_arg --hermos-w1-browser yes] eq "yes"}]
+set w1_browser_selftest [expr {$w1_browser && [cmd_arg --hermos-w1-browser-selftest no] eq "yes"}]
+if {$w1_browser} { lappend hermos_build app/w1_browser }
 if {$netsurf} {
 	lappend hermos_build app/netsurf lib/vfs_lwip lib/vfs_jitterentropy lib/libpng lib/jpeg lib/freetype lib/expat lib/libiconv lib/libm
 }
@@ -722,6 +727,13 @@ if {$netsurf} {
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }
 if {$falkon} { append netsurf_nic "\n    + policy | label_prefix: falkon_runtime | domain: downlink" }
+# the W1 browser's page_fetch children (apps -> wbfetch<N>) are the only part of it with network access
+if {$w1_browser} {
+	append netsurf_nic "\n    + policy | label_prefix: apps -> wbfetch | domain: downlink"
+	set netsurf_apps_nic "    + service Nic | + child nic_router"
+	set apps_caps [expr {$apps_caps + 3000}]
+	set apps_ram  "[expr {[string trimright $apps_ram M] + 320}]M"
+}
 # the audio driver's quota (200 caps, 8M) on top of whatever the drivers subsystem has
 if {$audio} {
 	regexp {\+ start drivers \| caps: ([0-9]+) \| ram: ([0-9]+)M} $hermos_config -> dcaps dram
@@ -783,6 +795,10 @@ if {$audio} {
 set web_start ""; set web_nic ""; set web_desktop_route ""
 if {$web_reader} {
 	append desktop_preview " | web_reader: yes"
+	if {$w1_browser} { append desktop_preview " | w1_browser: yes" }
+	if {$w1_browser_selftest} {
+		append desktop_preview " | w1_browser_selftest: yes | w1_browser_start: [cmd_arg --hermos-w1-browser-start https://en.wikipedia.org/wiki/Genode]"
+	}
 	set web_nic "    + policy | label_prefix: page_fetch | domain: downlink"
 	set web_desktop_route "\n    + service Report | label: web_request | + child web_rom\n    + service ROM    | label: web_answer  | + child web_rom"
 	set web_start {
@@ -1322,7 +1338,9 @@ if {$web_reader} {
 	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so zlib.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
-	foreach f {w1 web_reader page_fetch} {
+	set w1_files {w1 web_reader page_fetch}
+	if {$w1_browser} { lappend w1_files w1_browser report_rom init }
+	foreach f $w1_files {
 		if {![file exists bin/$f]} { puts stderr "Error: $f was not built"; exit 1 }
 	}
 }

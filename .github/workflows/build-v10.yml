@@ -10,7 +10,7 @@ name: Build HermOS V10 Beta ISO
 
 on:
   push:
-    branches: [ ci/build-v10, ci/test-netsurf, ci/test-falkon ]
+    branches: [ ci/build-v10, ci/test-netsurf, ci/test-falkon, ci/test-w1-browser ]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,7 @@ jobs:
       HERMOS_NETSURF: "1"
       HERMOS_NETSURF_CELL: "1"
       HERMOS_NETSURF_SELFTEST: ${{ github.ref_name == 'ci/test-netsurf' && '1' || '0' }}
+      HERMOS_W1_BROWSER_SELFTEST: ${{ github.ref_name == 'ci/test-w1-browser' && '1' || '0' }}
       # private test build: no release, no iso/ branch; the ISO goes to a 5-day Actions artifact
       HERMOS_PRIVATE: "1"
       HERMOS_RUN_OPT_EXTRA: "--depot-auto-update --hermos-depot-ram 1400M --hermos-download-ram 256M"
@@ -392,7 +393,7 @@ jobs:
         run: |
           sudo apt-get install -y -q qemu-system-x86 ovmf
           iso=$(ls release/V10-beta/HermOS-V10-beta*.iso | head -1)
-          t=300; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900
+          t=300; [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && t=900; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && t=900; [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && t=780
           M="$RUNNER_TEMP/qmon.sock"
           # KVM when the runner offers it (GitHub's Linux runners do, after a udev rule): the Falkon
           # download/extract test moves ~330 MB, too slow under TCG
@@ -420,7 +421,7 @@ jobs:
           for c in sys.argv[2:]:
               s.sendall((c+'\\n').encode()); time.sleep(0.25)
           time.sleep(2)" "$M" "$@" 2>/dev/null || true; }
-          shots="90 240"; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && shots="480 540 600 840"; [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
+          shots="90 240"; [ "$HERMOS_NETSURF_SELFTEST" = 1 ] && shots="480 540 600 840"; [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && shots="240 360 420 540 600 660 720"; [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && shots="480 840 1000 1060 1120 1250 1400 1560"
           for at in $shots; do
             sleep $(( at - ${last:-0} )); last=$at
             if [ "$HERMOS_FALKON" = 1 ] && [ "$HERMOS_PACKAGE_SELFTEST" = 1 ] && [ $at = 840 ]; then
@@ -448,6 +449,18 @@ jobs:
               keys="ctrl-a"; for c in n e v e r s s l dot c o m ret; do keys="$keys $c"; done
               set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
             fi
+            if [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && [ $at = 420 ]; then
+              # W1 browser: Ctrl+L, search words, Enter (search goes to DuckDuckGo's page without scripts)
+              keys="ctrl-l"; for c in g e n o d e spc s c u l p t spc o s ret; do keys="$keys $c"; done
+              set -- ; for k in $keys; do set -- "$@" "sendkey $k"; done; mon "$@"
+            fi
+            if [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && [ $at = 600 ]; then
+              # back to the Wikipedia page (Alt+Left), then scroll down a page
+              mon "sendkey alt-left"
+            fi
+            if [ "$HERMOS_W1_BROWSER_SELFTEST" = 1 ] && [ $at = 660 ]; then
+              mon "sendkey pgdn" "sendkey pgdn"
+            fi
             mon "screendump $RUNNER_TEMP/log/screen-$at.ppm"
           done
           wait $q || true
@@ -459,6 +472,8 @@ jobs:
             echo "Falkon start (serial log):" | tee -a "$S"
             grep -n "falkon_\|falkon ->\|Cell .* hosting" "$L" | grep -v "DBG\|fetchurl\|report_rom\]   " | head -80 | tee -a "$S"
           fi
+          echo "W1 browser (apps -> app/wbreader/wbfetch/wbcell):" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          grep -n "w1_browser\|wbreader\|wbfetch\|wbcell\|W1 browser" "$RUNNER_TEMP/log/serial-boot.log" | head -60 | tee -a "$RUNNER_TEMP/log/STATUS.txt" || true
           echo "W1 web reader (page_fetch, web_reader, web_cell):" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           grep -n "web reader\|web_reader\]\|page_fetch\]\|web_cell" "$RUNNER_TEMP/log/serial-boot.log" | head -40 | tee -a "$RUNNER_TEMP/log/STATUS.txt" || true
           if [ "$HERMOS_AUDIO_SELFTEST" = 1 ]; then
@@ -551,7 +566,7 @@ jobs:
           df -h / >> "$RUNNER_TEMP/log/STATUS.txt" || true
           cd "$RUNNER_TEMP/log"
           for f in $(find . -name "*.log"); do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 4000000 ] && tail -c 4000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
-          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-falkon ] && lb=ci/test-falkon-log
+          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-falkon ] && lb=ci/test-falkon-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log
           git init -q -b $lb
           git config user.name  "HermOS CI"
           git config user.email "ci@users.noreply.github.com"

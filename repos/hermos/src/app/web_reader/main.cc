@@ -10,7 +10,9 @@
  *
  * It has neither network access nor does it ever see the page itself.
  *
- * ROM    request  "request | id: N" with the user's words as quoted "ask" node
+ * ROM    request  "request | id: N" with the user's words as quoted "ask" node,
+ *                  "browse: yes" asks for the whole page and its links (W1 browser):
+ *                  the reader of the card then shows the page itself
  *        status   "<id>\n<state>\n<url>\n<charset>\n<detail>\n<bytes>\n"
  *        card     report of W1
  * Report fetch    "<id>\n<url>\n"
@@ -134,6 +136,8 @@ struct Web_reader::Main
 
 	Id _id = 0;
 
+	bool _browse = false;   /* whole page and links for the W1 browser, no question */
+
 	Constructible<W1::Ask> _ask { };
 
 	Line   _url     { };   /* after redirects */
@@ -184,7 +188,11 @@ struct Web_reader::Main
 	{
 		_stage = Stage::IDLE;
 		_timeout.discard();
-		_destroy_cell();
+		/*
+		 * The browser reads the card while it is shown: its cell lives until the next
+		 * request replaces it (that cell still reaches its page and nothing else).
+		 */
+		if (!_browse || strcmp(state, "done") != 0) _destroy_cell();
 		_report_answer(state, text);
 	}
 
@@ -225,15 +233,21 @@ struct Web_reader::Main
 				g.attribute("name", "w1");
 				g.attribute("version", _id);
 				g.attribute("caps", 150);
-				g.attribute("ram", String<32>(16 + (_bytes >> 20)*12, "M"));
+				g.attribute("ram", String<32>((_browse ? 24 : 16) + (_bytes >> 20)*(_browse ? 16 : 12), "M"));
 				g.node("config", [&] {
 					g.attribute("id",          _id);
 					g.attribute("url",         _url);
-					g.attribute("question",    (char const *)_ask->question);
 					if (_charset.length() > 1) g.attribute("charset", _charset);
-					g.attribute("max_facts",   3);
 					g.attribute("content",     true);
-					g.attribute("max_content", 1500);
+					if (_browse) {
+						g.attribute("max_facts",   0);
+						g.attribute("links",       true);
+						g.attribute("max_content", 600000);
+					} else {
+						g.attribute("question",    (char const *)_ask->question);
+						g.attribute("max_facts",   3);
+						g.attribute("max_content", 1500);
+					}
 				});
 				g.node("route", [&] {
 					g.node("service", [&] {
@@ -258,6 +272,7 @@ struct Web_reader::Main
 		Id const id = node.attribute_value("id", 0ul);
 		if (!id || id == _id) return;
 		_id = id;
+		_browse = node.attribute_value("browse", false);
 
 		String<W1::Ask::MAX> words { };
 		node.with_optional_sub_node("ask", [&] (Node const &n) {
@@ -382,6 +397,13 @@ struct Web_reader::Main
 		Text t { };
 		_with_text(card, "title", [&] (char const *s) { t.excerpt(s, 160); });
 		if (!t.len) t.append(_host(_url.string()).string());
+
+		/* the W1 browser draws the card itself */
+		if (_browse) {
+			log("request ", _id, ": done, page for the browser");
+			_finish("done", t);
+			return;
+		}
 		t.append("\n");
 		t.append(_host(_url.string()).string());
 		_with_text(card, "published", [&] (char const *s) {

@@ -86,7 +86,7 @@ namespace Hermos {
 	};
 
 	/* app kinds for the dynamic Cell launcher (spawned via the nested init) */
-	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF };
+	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF, APP_W1_BROWSER };
 	static constexpr int MAX_APPS = 6;
 
 	/*
@@ -1178,6 +1178,7 @@ namespace Hermos {
 		Scene::Rect _web_panel_rect { 0, 0, 0, 0 }, _web_close_rect { 0, 0, 0, 0 };   /* in pixels */
 
 		bool _web_enabled() const { return _config.node().attribute_value("web_reader", false); }
+		bool _w1_browser_enabled() const { return _config.node().attribute_value("w1_browser", false); }
 
 		/* returns false if there is no web address in the prompt */
 		bool _submit_web(char const *prompt)
@@ -2927,6 +2928,10 @@ namespace Hermos {
 			ev.handle_release([&] (Input::Keycode key) {
 				target(key).submit_input(Input::Event(Input::Release { key }));
 			});
+			ev.handle_wheel([&] (int x, int y) {
+				Cell_session &t = _pointer_target ? target(Input::BTN_LEFT) : *h;
+				t.submit_input(Input::Event(Input::Wheel { x, y }));
+			});
 			ev.handle_relative_motion([&] (int x, int y) {
 				h->submit_input(Input::Event(Input::Relative_motion { x, y }));
 				/* mice and touchpads move relatively; apps that place a pointer (NetSurf) need
@@ -2945,6 +2950,7 @@ namespace Hermos {
 			case APP_TERMINAL: return "terminal";
 			case APP_FILES:    return "hermos_files";
 			case APP_NETSURF:  return "netsurf";
+			case APP_W1_BROWSER: return "w1_browser";
 			case APP_TESTNIT:  return "testnit";
 			default:           return "testnit";
 			}
@@ -2965,6 +2971,8 @@ namespace Hermos {
 				return "+ manifest\n name: Terminal\n kind: system\n + caps\n  vfs: /apps/terminal,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 32M\n  cpu: 25";
 			case APP_NETSURF:
 				return "+ manifest\n name: NetSurf\n kind: system\n + caps\n  vfs: /netsurf,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 192M\n  cpu: 50";
+			case APP_W1_BROWSER:   /* the browser has no network; its page_fetch child has */
+				return "+ manifest\n name: W1 Browser\n kind: system\n + caps\n  vfs: none\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
 			case APP_TESTNIT:
 				return "+ manifest\n name: TestNit\n kind: system\n + caps\n  vfs: /apps/testnit,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 16M\n  cpu: 25";
 			default:
@@ -3070,6 +3078,7 @@ namespace Hermos {
 			if (Genode::strcmp(stack, "files")    == 0) return APP_FILES;
 			if (Genode::strcmp(stack, "testnit")  == 0) return APP_TESTNIT;
 			if (Genode::strcmp(stack, "netsurf")  == 0) return APP_NETSURF;
+			if (Genode::strcmp(stack, "w1browser") == 0) return APP_W1_BROWSER;
 			return APP_NONE;
 		}
 
@@ -3401,6 +3410,143 @@ namespace Hermos {
 			});
 		}
 
+		/*
+		 * W1 browser (doc/W1.md): five children per window. Only page_fetch reaches the network,
+		 * only the W1 cell sees the page, and the browser (app<N>, the one with the Gui session,
+		 * so the Gui server places it in Cell N) sees W1's card of the page, nothing else.
+		 * Their reports stay in their own report_rom. Closing the window removes all five.
+		 */
+		void _emit_w1_browser_stack(Generator &g, int i)
+		{
+			using Name = Genode::String<24>;
+			Name const app { "app", i }, rom { "wbrom", i }, reader { "wbreader", i },
+			           cell { "wbcell", i }, fetch { "wbfetch", i };
+
+			auto route_rom = [&] (char const *label) {
+				g.node("service", [&] {
+					g.attribute("name", "ROM"); g.attribute("label", label);
+					g.node("child", [&] { g.attribute("name", rom); });
+				});
+			};
+			auto route_report = [&] {
+				g.node("service", [&] {
+					g.attribute("name", "Report");
+					g.node("child", [&] { g.attribute("name", rom); });
+				});
+			};
+			auto parent_rest = [&] { g.node("any-service", [&] { g.node("parent"); }); };
+			auto policy = [&] (Name const &client, char const *rom_label, Name const &writer, char const *report) {
+				g.node("policy", [&] {
+					g.attribute("label",  Genode::String<64>(client, " -> ", rom_label));
+					g.attribute("report", Genode::String<64>(writer, " -> ", report));
+				});
+			};
+
+			g.node("start", [&] {
+				g.attribute("name", rom);
+				g.attribute("caps", 150);
+				g.attribute("ram", "24M");
+				g.node("binary", [&] { g.attribute("name", "report_rom"); });
+				g.node("provides", [&] {
+					g.node("service", [&] { g.attribute("name", "Report"); });
+					g.node("service", [&] { g.attribute("name", "ROM"); });
+				});
+				g.node("config", [&] {
+					g.attribute("verbose", "no");   /* neither addresses nor pages reach the log */
+					policy(reader, "request", app,    "request");
+					policy(app,    "answer",  reader, "answer");
+					policy(app,    "card",    Name(cell, " -> w1"), "card");
+					policy(fetch,  "web_request", reader, "fetch");
+					policy(reader, "status",  fetch,  "status");
+					policy(cell,   "page",    fetch,  "page");
+					policy(cell,   "config",  reader, "cell");
+					policy(reader, "card",    Name(cell, " -> w1"), "card");
+				});
+				g.node("route", [&] { parent_rest(); });
+			});
+
+			g.node("start", [&] {
+				g.attribute("name", reader);
+				g.attribute("caps", 150);
+				g.attribute("ram", "6M");
+				g.node("binary", [&] { g.attribute("name", "web_reader"); });
+				g.node("route", [&] {
+					route_rom("request"); route_rom("status"); route_rom("card");
+					route_report(); parent_rest();
+				});
+			});
+
+			/* hosts one W1 cell per page */
+			g.node("start", [&] {
+				g.attribute("name", cell);
+				g.attribute("caps", 500);
+				g.attribute("ram", "96M");
+				g.node("binary", [&] { g.attribute("name", "init"); });
+				g.node("route", [&] {
+					route_rom("config"); route_rom("page");
+					route_report(); parent_rest();
+				});
+			});
+
+			/* the only child with network access: no files, keys, or GUI */
+			g.node("start", [&] {
+				g.attribute("name", fetch);
+				g.attribute("caps", 1500);
+				g.attribute("ram", "64M");
+				g.node("binary", [&] { g.attribute("name", "page_fetch"); });
+				g.node("config", [&] {
+					g.node("libc", [&] {
+						g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log");
+						g.attribute("socket", "/socket");  g.attribute("rng", "/dev/random");
+						g.attribute("pipe",   "/pipe");    g.attribute("rtc", "/dev/rtc");
+					});
+					g.node("vfs", [&] {
+						g.node("dir", [&] {
+							g.attribute("name", "dev");
+							g.node("log"); g.node("null"); g.node("rtc");
+							g.node("jitterentropy", [&] { g.attribute("name", "random"); });
+						});
+						g.node("dir", [&] { g.attribute("name", "socket");
+							g.node("lwip", [&] { g.attribute("dhcp", "yes"); }); });
+						g.node("dir", [&] { g.attribute("name", "pipe"); g.node("pipe"); });
+						g.node("dir", [&] {
+							g.attribute("name", "etc");
+							g.node("dir", [&] {
+								g.attribute("name", "ssl");
+								g.node("rom", [&] { g.attribute("name", "ca-bundle.crt"); g.attribute("binary", "no"); });
+							});
+						});
+						g.node("dir", [&] {
+							g.attribute("name", "web");
+							g.node("rom", [&] {
+								g.attribute("name", "request"); g.attribute("label", "web_request");
+								g.attribute("binary", "no");
+							});
+						});
+					});
+				});
+				g.node("route", [&] {
+					route_rom("web_request"); route_report();
+					g.node("service", [&] { g.attribute("name", "Nic"); g.node("parent"); });
+					parent_rest();
+				});
+			});
+
+			g.node("start", [&] {
+				g.attribute("name", app);
+				g.attribute("caps", 300);
+				g.attribute("ram", "48M");
+				g.node("binary", [&] { g.attribute("name", "w1_browser"); });
+				Genode::String<256> const start = _config.node().attribute_value("w1_browser_start", Genode::String<256>());
+				g.node("config", [&] { if (start.length() > 1) g.attribute("start", start); });
+				g.node("route", [&] {
+					route_rom("answer"); route_rom("card"); route_report();
+					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
+					parent_rest();
+				});
+			});
+		}
+
 		/* emit the nested "apps" init config (one <start> per running app) */
 		/* the persistent data partition is served only while some app can use it */
 		bool _data_mounted() const
@@ -3497,6 +3643,7 @@ namespace Hermos {
 					if (_app_kind[i] == APP_TERMINAL) { _emit_terminal_stack(g, i); continue; }
 					if (_app_kind[i] == APP_FILES)    { _emit_files_stack(g, i);    continue; }
 					if (_app_kind[i] == APP_NETSURF)  { _emit_netsurf_stack(g, i);  continue; }
+					if (_app_kind[i] == APP_W1_BROWSER) { _emit_w1_browser_stack(g, i); continue; }
 					g.node("start", [&] {
 						Genode::String<8> const name { "app", i };
 						g.attribute("name", name.string());
@@ -5011,8 +5158,10 @@ namespace Hermos {
 				if (_app_kind[i] == APP_NONE) continue;
 				bool const up = _gui_root.cells().at(i) != nullptr;
 				char const *const nm = _app_kind[i] == APP_TERMINAL ? "Terminal"
-				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf" : "Files";
-				add(nm, up ? "Running" : "Starting...", _app_kind[i] == APP_TERMINAL ? 1 : 0, true, i);
+				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf"
+				                     : _app_kind[i] == APP_W1_BROWSER ? "W1 Browser" : "Files";
+				add(nm, up ? "Running" : "Starting...", _app_kind[i] == APP_TERMINAL ? 1
+				                                        : _app_kind[i] == APP_W1_BROWSER ? 6 : 0, true, i);
 			}
 			/* a launcher row only for what is not running yet: a running app is listed once,
 			 * under Active (V10 bare-metal test: Terminal and Files appeared in both lists) */
@@ -5023,6 +5172,8 @@ namespace Hermos {
 			}
 			if (!files_up) add("Files", "Browse files", 0, false, -1);
 			if (!term_up)  add("Terminal", "Open a shell", 1, false, -1);
+			if (_web_enabled() && _w1_browser_enabled())
+				add("W1 Browser", "Web pages as text, no scripts", 6, false, -1);
 			if (_web_enabled())
 				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
@@ -5159,6 +5310,7 @@ namespace Hermos {
 					else if (a.kind == 1) _launch_app(APP_TERMINAL);
 					else if (a.kind == 2) _open_installer();
 					else if (a.kind == 4) _start_falkon();
+					else if (a.kind == 6) _launch_app(APP_W1_BROWSER);
 					else if (a.kind == 5) {   /* W1: continue in the ask bar */
 						_cpy(_prompt, sizeof _prompt, "https://");
 						_prompt_len = 8;
@@ -6040,6 +6192,12 @@ namespace Hermos {
 					_depot_state_rom->sigh(_depot_sigh);
 				} catch (...) { }
 				_report_depot_version();
+			}
+
+			/* CI boot test of the W1 browser (run option --hermos-w1-browser-selftest yes) */
+			if (_w1_browser_enabled() && _config.node().attribute_value("w1_browser_selftest", false)) {
+				log("HermOS W1 browser self-test: opening the W1 browser");
+				_launch_app(APP_W1_BROWSER);
 			}
 
 			/* CI boot test of the NetSurf Cell (run option --hermos-netsurf-selftest yes) */

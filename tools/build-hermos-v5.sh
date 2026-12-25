@@ -39,6 +39,7 @@ model_opt=""
 [[ ${HERMOS_FALKON:-0} == 1 ]] && brain_opt="$brain_opt --hermos-falkon yes"
 [[ ${HERMOS_NETSURF_CELL:-0} == 1 ]] && brain_opt="$brain_opt --hermos-netsurf yes"
 [[ ${HERMOS_NETSURF_SELFTEST:-0} == 1 ]] && brain_opt="$brain_opt --hermos-netsurf-selftest yes"
+[[ ${HERMOS_W1_BROWSER_SELFTEST:-0} == 1 ]] && brain_opt="$brain_opt --hermos-w1-browser-selftest yes"
 # extra run-tool options, e.g. --depot-auto-update (CI builds missing depot archives itself)
 [[ -n ${HERMOS_RUN_OPT_EXTRA:-} ]] && brain_opt="$brain_opt $HERMOS_RUN_OPT_EXTRA"
 run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")

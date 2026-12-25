@@ -163,6 +163,8 @@ struct Hermos_w1::Main
 						g.node(Block::kind_name(b.kind), [&] {
 							if (b.level) g.attribute("level", (unsigned)b.level);
 							_range(g, b.source);
+							/* position in the decoded text: links name theirs, so a reader can place them */
+							g.attribute("t", (unsigned long)b.text_begin);
 							Str const s = page.text.str(b.text_begin, b.text_end);
 							g.append_quoted(s.p, s.n);
 						});
@@ -175,6 +177,8 @@ struct Hermos_w1::Main
 						W1::Link const &l = page.links[i];
 						g.node("link", [&] {
 							_attr(g, "url", l.url);
+							g.attribute("t0", (unsigned long)l.text_begin);
+							g.attribute("t1", (unsigned long)l.text_end);
 							Str const s = page.text.str(l.text_begin, l.text_end);
 							g.append_quoted(s.p, s.n);
 						});
