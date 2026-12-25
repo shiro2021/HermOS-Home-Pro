@@ -1,33 +1,163 @@
-# HermOS Home Pro
+# HermOS
 
-HermOS is a Genode/NOVA-based operating system directed by the Hermes agent.
-This is the **Home Pro** edition (consumer desktop), and the single repository for all HermOS work.
+**A More Human Computer**
 
-Current release line: **V9 Beta** — see [`dist/RELEASE_NOTES_V9_BETA.md`](dist/RELEASE_NOTES_V9_BETA.md).
+HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-## Layout
+> **HermOS V11.03 is an early version for testing.** Please don't use it as your only system yet.
+
+**Download:** [Releases](https://github.com/shiro2021/HermOS-Home-Pro/releases)
+
+- [How HermOS works](#how-hermos-works)
+- [Try it from a USB stick](#try-it-from-a-usb-stick)
+- [Use it](#use-it)
+- [Install it](#install-it)
+- [What doesn't work yet](#what-doesnt-work-yet)
+- [Test it and report](#test-it-and-report)
+- [For developers](#for-developers)
+
+## How HermOS works
+
+### Everything lives in its own room
+
+On most computers, a program can reach far more than it needs: your files, the network, other programs. HermOS turns this around. Every part runs in its own closed room, a **Cell**, and gets only what it needs for its job.
+
+- The keyboard driver can't reach the internet.
+- The part that reads a web page has no network, no files and no screen.
+- If one Cell crashes, the others keep running.
+
+There are no pop-ups asking for permission. A Cell that was never given the network has no way to reach it.
+
+### The layers
+
+```
+  You
+   |
+  Desktop         ask bar, Agents panel, Cells
+   |
+  Shiro           answers and suggests, cannot change the system
+   |
+  Programs        W1 Browser, web reader, Files, Terminal, NetSurf
+   |
+  Services        network router, reports, sound mixer
+   |
+  Drivers         USB, disk, network, Wi-Fi, sound: each one on its own
+   |
+  Genode 26.11    gives every part its rights and its share of memory
+   |
+  NOVA            the kernel: very small, it only separates and connects
+   |
+  Your computer
+```
+
+[Genode](https://genode.org) and NOVA are open source. The desktop, the W1 web engine and Shiro's knowledge are HermOS's own.
+
+### What happens when you read a web page
+
+Type `example.com what can i use this domain for` into the ask bar:
+
+1. **page_fetch** downloads the page. It has the network, but doesn't understand the page.
+2. **W1**, HermOS's own web engine, reads it in a new Cell. It understands the page, but has no network.
+3. You see the sentences that answer your question, **word for word from the page**.
+4. The Cell is destroyed.
+
+So a harmful page is stuck in a room without a door, and that room is gone as soon as the answer is there.
+
+### What happens when you ask Shiro
+
+1. **Is it about HermOS?** Shiro answers from built-in knowledge, offline and at once. No AI model is involved. If your question is unclear, Shiro offers the closest topics instead of guessing.
+2. **Anything else?** On the installed system, a small AI on your own computer answers. It can be wrong, and HermOS says so below the answer. The live USB does not include this AI.
+3. **With your own Claude key**, entered in System > Security, such questions go to Claude over the internet. Without a key, they never leave your computer.
+
+## Try it from a USB stick
+
+**You need**
+
+- a 64-bit PC with UEFI and at least 4 GB of memory
+- an empty USB stick
+- a USB mouse, because many touchpads have no driver yet
+
+**Steps**
+
+1. Download the ISO file from the [releases page](https://github.com/shiro2021/HermOS-Home-Pro/releases).
+2. Write it to the USB stick, for example with balenaEtcher. **This erases the stick.**
+3. In the firmware settings of the computer, choose UEFI start and turn off Secure Boot. In legacy BIOS mode the screen stays black.
+4. Plug in the USB mouse and start the computer from the stick.
+
+HermOS now runs from the stick. **It changes nothing on your disk** unless you start the installer and confirm its plan. When you switch the computer off, everything you did in the live system is gone.
+
+## Use it
+
+**The ask bar** is in the middle of the screen. Click it, type, press Enter:
+
+| Type this | What happens |
+|---|---|
+| `help` | shows what Shiro can do |
+| `what is a cell` | Shiro explains it |
+| `list all components` | shows what HermOS is made of |
+| `example.com what can i use this domain for` | reads the page and answers from it |
+
+**The Agents panel** on the right starts Files, Terminal and the W1 Browser with their play buttons.
+
+**The left dock** appears when you move the mouse to the left edge. NetSurf is there too, a second browser for simple pages with images.
+
+**The System Cell** shows your hardware, storage, network and more.
+
+**Internet:** plug in a network cable, or open System > Network, click your Wi-Fi and type its password.
+
+**The W1 Browser** shows web pages as clean text with links. Type an address, or words to search for.
+
+| Keys | Action |
+|---|---|
+| Meta + K | close the front Cell at once, even if it hangs |
+| Meta + D | hide or show all Cells |
+| Meta + A | Agents panel |
+| Meta + L | left dock |
+| Meta + B | bottom bar |
+| Meta + arrow keys | snap a Cell to half of the screen |
+| Ctrl + L, Alt + Left, F5 | W1 Browser: address, back, reload |
+
+Meta is the key with the Windows logo.
+
+## Install it
+
+**The installer has not been tested with V11.03.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
+
+1. **Back up your data.**
+2. Start **Install HermOS**.
+3. Choose the disk, and then the whole disk, free space, or one partition to replace. **The whole disk means everything on it is erased.**
+4. Read the plan. Nothing is written before you confirm it.
+
+Your files are not encrypted, and there is no login. Anyone with access to the computer can read them.
+
+## What doesn't work yet
+
+- **Web:** YouTube, online banking, webmail and other sites that need forms, logins or a lot of JavaScript. The W1 Browser shows no images.
+- **Input:** many laptop touchpads. Some built-in keyboards may not work.
+- **Programs:** Linux and Windows programs don't run on HermOS.
+- **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration.
+- **System:** updates over the internet, sleep, and switching off from the menu. To switch off, hold the power button.
+- **Not confirmed on real computers with V11:** Wi-Fi and sound. Both have drivers.
+
+## Test it and report
+
+These photos help the most:
+
+1. the desktop after the start
+2. System > Hardware
+3. System > Network
+4. the panel with driver messages, which appears by itself if no input arrives for a while
+
+Please add the model of the computer, and whether the USB mouse, the built-in keyboard, the touchpad and the network worked. You can report it under [Issues](https://github.com/shiro2021/HermOS-Home-Pro/issues).
+
+## For developers
 
 | Path | Contents |
 |---|---|
-| `repos/hermos/` | HermOS components — `desktop_builder`, `theme_engine`, `hermos_files`, `agents_sidebar`, `hermes_agent`, `shiro_brain`, `mykee_router`, support libs, llama.cpp port |
-| `tools/` | Build, release, QEMU automation, Shiro Brain training and evaluation |
-| `docs/` | Design documents, concept art, server design (`docs/server/`) |
-| `dist/` | Release README and release notes (ISO files are on the Releases page, not in git) |
+| `repos/hermos/src/` | the HermOS components: desktop, Shiro, W1, web reader, W1 Browser, installer |
+| `repos/hermos/run/` | Genode run scripts, `hermos_monolith.run` builds the whole system |
+| `repos/hermos/doc/` | design documents, for example `W1.md` and `SECURITY.md` |
+| `tools/` | build and release scripts |
+| `.github/workflows/build-v10.yml` | the complete build and the boot tests in QEMU |
 
-## Build a release
-
-    HERMOS_GENODE_DIR=<Genode 26.08 tree> HERMOS_BRAIN_MODEL=<shiro-mini.gguf> tools/build-hermos-v9-beta.sh
-
-## Releases
-
-Bootable ISO images: https://github.com/shiro2021/HermOS-Home-Pro/releases
-
-## Branches and history
-
-- `main` — default branch, newest release line.
-- `V9-beta` — V9 Beta release branch.
-- `archive/*` tags — earlier lines (V5Beta, V6Beta, V7, V7Beta, V8, HermOS4) and the former HermOS-Server
-  repository (`archive/hermos-server`). Nothing was deleted from history.
-
-Former repositories, now contained here: HermOS-V4beta (in V8), hermos5 (V5Beta bundle, in V8),
-HermOS-Private (identical to the first import), HermOS-Server (`archive/hermos-server`).
+Development happens on the branch `V11`. The workflow file shows every build step, from the Genode sources and tool chain to the finished ISO. Each release says which run built and tested it.

@@ -37,6 +37,7 @@ jobs:
           src=$(ls iso/*.iso | head -1)
           mkdir out
           cp "$src" "out/$ISO_NAME"
+          cp README.md out/README.md
           (cd out && sha256sum "$ISO_NAME" > SHA256SUMS)
           [ -f iso/BUILD-INFO.txt ] && grep -vi model iso/BUILD-INFO.txt > out/BUILD-INFO.txt || true
           echo "built and boot-tested by GitHub Actions run $RUN_ID (QEMU, see ci/v10-log)" >> out/BUILD-INFO.txt
