@@ -1,0 +1,32 @@
+name: Script engine stack probe (host)
+on:
+  push:
+    branches: [ "ci/stack-probe" ]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          H=$PWD/repos/hermos; Q=$H/src/lib/quickjs/contrib; O=/tmp/out; mkdir -p $O; export W1_DOM=$H/src/app/w1_script/dom.js
+          for f in quickjs cutils dtoa libregexp libunicode; do gcc -O2 -w -fwrapv -D_GNU_SOURCE -DCONFIG_VERSION='"2026-06-04"' -I$Q -c $Q/$f.c -o /tmp/$f.o; done 2>> $O/build.txt
+          mk() { sed "s/JS_SetMaxStackSize(_rt, 640\*1024)/JS_SetMaxStackSize(_rt, $2)/" $H/src/app/w1_script/engine.h > /tmp/e.h; cp /tmp/e.h $H/src/app/w1_script/engine.h
+            g++ -std=gnu++20 -O2 -w -I$Q $H/src/test/w1_script_host/run.cc /tmp/quickjs.o /tmp/cutils.o /tmp/dtoa.o /tmp/libregexp.o /tmp/libunicode.o -lm -lpthread -ldl -o /tmp/js$1 2>> $O/build.txt; git checkout -q $H/src/app/w1_script/engine.h; }
+          mk small "640*1024"; mk big "24*1024*1024"; mk k400 "400*1024"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          i=0; for url in $(cat .github/w1-probe-urls.txt | grep '^http') https://www.wolframalpha.com https://react.dev https://vuejs.org https://angular.dev https://www.spiegel.de https://www.bahn.de https://github.com https://www.youtube.com; do
+            i=$((i+1)); p=/tmp/p$i.html; curl -sL -m 25 --compressed -A "$UA" "$url" -o $p || continue
+            a=""; n=0; for s in $(/tmp/jsbig $p "$url" /dev/null 2>/dev/null | sed -n '/^external scripts:/,/^$/p' | grep '^http' | head -32); do n=$((n+1)); curl -sL -m 20 --compressed -A "$UA" "$s" -o /tmp/s$i.$n.js && a="$a $s=/tmp/s$i.$n.js"; done
+            echo "=== $url ($(stat -c %s $p) bytes, $n scripts)" >> $O/r.txt
+            for v in small k400 big; do
+              l=$([ $v = big ] && echo 65536 || echo 960)
+              ( ulimit -s $l; timeout 60 /tmp/js$v $p "$url" /tmp/r$i.$v.html $a > /tmp/o 2>&1; rc=$?
+                echo "$v (stack ${l}K): rc $rc, $(stat -c %s /tmp/r$i.$v.html 2>/dev/null) bytes, stack overflows: $(grep -ci 'stack overflow' /tmp/o)"; grep -v "^external\|^http\|^$" /tmp/o | cut -c1-250 | head -6 ) >> $O/r.txt
+            done
+            echo "same page with small and big stack: $(cmp -s /tmp/r$i.small.html /tmp/r$i.big.html && echo yes || echo NO)" >> $O/r.txt
+          done
+          cd $O && git init -q -b ci/stack-probe-log && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "stack probe" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/stack-probe-log
