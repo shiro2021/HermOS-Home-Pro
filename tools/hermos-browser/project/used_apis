@@ -1,5 +1,0 @@
-cproc/api/libc
-cproc/api/stdcxx
-cproc/api/qt6_base
-cproc/api/qt6_webengine
-hermos/api/qt6_component
