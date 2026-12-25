@@ -175,6 +175,18 @@ namespace {
 			ctx = llama_init_from_model(model, cp);
 			if (!ctx) return false;
 
+			/*
+			 * One pool of threads for the whole life of the component. Without it, llama.cpp creates
+			 * new threads for every token, and libc spreads threads over the CPUs in the order of their
+			 * creation. The threads wait for each other in busy loops, so two of them on one CPU cost a
+			 * whole time slice at each of the many barriers. The run script gives each its own CPU.
+			 */
+			if (n_threads > 1) {
+				ggml_threadpool_params tp = ggml_threadpool_params_default(n_threads);
+				if (ggml_threadpool *pool = ggml_threadpool_new(&tp))
+					llama_attach_threadpool(ctx, pool, pool);
+			}
+
 			llama_sampler_chain_params sp = llama_sampler_chain_default_params();
 			sp.no_perf = true;
 			smpl = llama_sampler_chain_init(sp);

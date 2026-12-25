@@ -477,6 +477,8 @@ if {$brain_model ne ""} {
     + any-service | + parent
   + config
     + libc | stdout: /dev/log | stderr: /dev/log | pipe: /pipe
+      + pthread | placement: manual
+@BRAIN_THREADS@
     + vfs
       + dir dev
         + log
@@ -490,7 +492,10 @@ if {$brain_model ne ""} {
         + rom | name: request | label: brain_request | binary: no
         + report | name: response | label: brain_response | buffer: 16384
 "
-	set brain_child [string map [list @BRAIN_EXTRA_VFS@ [string trimright $brain_extra_vfs "\n"]] $brain_child_text]
+	# the main thread runs on CPU 0, so thread N of the pool gets CPU N+1 (see shiro_brain/main.cc)
+	set brain_threads ""
+	for {set i 0} {$i < 7} {incr i} { append brain_threads "        + thread | id: $i | cpu: [expr {$i + 1}]\n" }
+	set brain_child [string map [list @BRAIN_THREADS@ [string trimright $brain_threads "\n"] @BRAIN_EXTRA_VFS@ [string trimright $brain_extra_vfs "\n"]] $brain_child_text]
 }
 
 #
