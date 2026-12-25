@@ -63,7 +63,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/log"
           echo "run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}, commit ${GITHUB_SHA}, started $(date -u +%FT%TZ)" > "$RUNNER_TEMP/log/STATUS.txt"
           # a test image of the W1 browser on the cached branch: .github/w1-browser-test (removed for releases)
-          if [ -f .github/w1-browser-test ]; then echo "HERMOS_W1_BROWSER_SELFTEST=1" >> "$GITHUB_ENV"; echo "W1 browser test image" >> "$RUNNER_TEMP/log/STATUS.txt"; fi
+          if [ -f .github/w1-browser-test ]; then
+            echo "HERMOS_W1_BROWSER_SELFTEST=1" >> "$GITHUB_ENV"; echo "W1 browser test image" >> "$RUNNER_TEMP/log/STATUS.txt"
+            u=$(grep -m1 '^https://' .github/w1-browser-test); [ -n "$u" ] && echo "HERMOS_W1_BROWSER_START=$u" >> "$GITHUB_ENV"
+          fi
           # an early marker, so a watcher sees the run has started
           m="$RUNNER_TEMP/marker"; mkdir -p "$m"; cp "$RUNNER_TEMP/log/STATUS.txt" "$m/"; echo running >> "$m/STATUS.txt"
           git -C "$m" init -q -b ci/v10-log
