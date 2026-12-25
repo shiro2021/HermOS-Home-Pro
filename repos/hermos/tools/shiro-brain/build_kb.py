@@ -57,7 +57,7 @@ def entries(repo):
 
     # answers over all components, always complete
     image = set(COMPONENTS) - NOT_IN_IMAGE
-    drivers = {n for n in ("acpi acpica pci_decode platform usb usb_hid ps2 event_filter nic usb_net wifi audio ahci nvme hermos_hardware hermos_fb pc_rtc".split())}
+    drivers = {n for n in ("acpi acpica pci_decode platform usb usb_host usb_hid ps2 event_filter nic usb_net wifi audio ahci nvme hermos_hardware hermos_fb pc_rtc".split())}
     web = {n for n in ("w1 w1_browser w1_script web_reader page_fetch web_cell web_rom netsurf".split())}
     ai = {"hermes_agent", "mykee_router", "shiro_brain"}
     desktop = {"desktop_builder", "theme_engine", "bottom_dock", "event_to_input", "apps", "hermos_files"}
