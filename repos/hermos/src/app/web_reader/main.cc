@@ -663,6 +663,16 @@ struct Web_reader::Main
 				g.attribute("time_ms",    8000);
 				g.attribute("memory_mb",  112);
 				g.attribute("virtual_ms", 5000);
+				/*
+				 * Without a 'libc' node, Genode's libc takes 0 as the size of the application's
+				 * stack (Config::from_node), and the cell faults at 0xfffffffffffffff8 before its
+				 * first line. The size is what w1_script asks for: at most 1 MiB, see there.
+				 */
+				g.node("vfs", [&] { g.node("dir", [&] { g.attribute("name", "dev");
+					g.node("log", [&] { }); g.node("null", [&] { }); }); });
+				g.node("libc", [&] {
+					g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log");
+					g.node("stack", [&] { g.attribute("size", "960K"); }); });
 			});
 			g.node("route", [&] {
 				g.node("service", [&] {
