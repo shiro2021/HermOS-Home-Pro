@@ -499,7 +499,7 @@ jobs:
           img=$(ls release/V10-beta/HermOS-V10-beta*system.img | head -1)
           S="$RUNNER_TEMP/log/STATUS.txt"; L="$RUNNER_TEMP/log/serial-shiro.log"; M="$RUNNER_TEMP/shiro.sock"
           [ -w /dev/kvm ] || { echo "Shiro test: SKIPPED, no KVM" | tee -a "$S"; exit 0; }
-          timeout 420 qemu-system-x86_64 -machine q35 -m 8192 -smp 2 -accel kvm -cpu host \
+          timeout 420 qemu-system-x86_64 -machine q35,i8042=off -m 8192 -smp 2 -accel kvm -cpu host \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -nic user,model=e1000 -monitor unix:"$M",server,nowait \
             -drive file="$img",format=raw,if=none,id=d,snapshot=on -device ahci,id=a -device ide-hd,drive=d,bus=a.0 \
@@ -516,7 +516,7 @@ jobs:
           sleep 45; mon "mouse_move 2 0" "mouse_move -2 0"
           for i in $(seq 1 24); do grep -q "Shiro Brain: model ready" "$L" && break; sleep 5; done
           # the questions are typed on a USB keyboard, as on a real computer (without USB devices in
-          # QEMU, V11 went out with a dead USB stack); QEMU sends keys to the USB one once it is in use
+          # QEMU, V11 went out with a dead USB stack); i8042=off: no PS/2 keyboard to fall back to
           { echo "input devices in QEMU:"; mon "screendump $RUNNER_TEMP/log/shiro-0.ppm"; python3 -c "import socket,sys,time
           s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(b'info mice\ninfo usb\n'); time.sleep(1); print(s.recv(8192).decode(errors='replace'))" "$M"
             grep -nE "usb_hid|usb_host|usb\]|category: (keyboard|mouse|input|pointer)|bus: usb" "$L" | cut -c1-220 | head -30; } 2>&1 | tee -a "$S"
@@ -530,6 +530,12 @@ jobs:
           for i in $(seq 1 24); do grep -q "Shiro Brain: answer" "$L" && break; sleep 5; done
           sleep 4; mon "screendump $RUNNER_TEMP/log/shiro-4.ppm" "quit"; wait $q || true
           echo "Shiro test (installed system):" | tee -a "$S"
+          # a component that stops at the start (V11.02: "usb: stop because parent denied Usb_host-session")
+          for f in "$RUNNER_TEMP/log/serial-boot.log" "$L"; do
+            if grep -aE "stop because|no route to service" "$f" | grep -av "report_rom\]" | sort -u | head -20 | grep . | tee -a "$S"; then
+              echo "component start check: FAIL ($(basename "$f"))" | tee -a "$S"
+            else echo "component start check: PASS ($(basename "$f"))" | tee -a "$S"; fi
+          done
           grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response|web_reader\] request|requests resources" "$L" | cut -c1-200 | head -40 | tee -a "$S"
           [ "$(grep -c 'answered from the built-in knowledge' "$L")" -ge 2 ] && grep -q "Shiro Brain: answer" "$L" && grep -q "web_reader\] request 1: done" "$L" \
             && grep -q "bus: usb" "$L" && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
