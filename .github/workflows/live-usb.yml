@@ -1,0 +1,42 @@
+#
+# Boot the live ISO of a finished build in QEMU with a USB keyboard and mouse and no PS/2: the pointer
+# must move and typing must reach the ask bar. Write the run id into tools/live-usb-test/RUN_ID and
+# push to branch ci/live-usb. The result goes to a branch of its own, ci/live-usb-<run id>-<this run>.
+#
+name: Live ISO with USB input only
+on:
+  push:
+    branches: [ "ci/live-usb" ]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "RUN_ID=$(cat tools/live-usb-test/RUN_ID)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: hermos-private-iso
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: iso
+      - name: Boot and test
+        run: |
+          set +e
+          sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil >/dev/null 2>&1; sudo chmod 666 /dev/kvm
+          O=/tmp/out; mkdir -p $O; iso=$(ls iso/*.iso | head -1); { echo "run $RUN_ID"; ls -l iso; sha256sum "$iso"; } > $O/r.txt
+          timeout 700 python3 tools/live-usb-test/test.py "$iso" /tmp/live 300 >> $O/r.txt 2>&1
+          grep -aE "stop because|no route to|state: running|answered from|topics known" /tmp/live.log | grep -av "important\|recent" | sort -u | cut -c1-200 >> $O/r.txt
+          cp /tmp/live.log $O/
+          python3 - <<'P' >> $O/r.txt 2>&1
+          from PIL import Image, ImageChops
+          a = [Image.open('/tmp/live-%d.ppm' % i).convert('RGB') for i in range(3)]
+          print('mouse changed', ImageChops.difference(a[0], a[1]).getbbox(), 'typing changed', ImageChops.difference(a[1], a[2]).getbbox())
+          for i in range(3): a[i].save('/tmp/out/%d.png' % i)
+          P
+          cat $O/r.txt
+          b="ci/live-usb-$RUN_ID-$GITHUB_RUN_ID"
+          cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "live USB test of run $RUN_ID" && git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
