@@ -6,6 +6,8 @@ HermOS is an operating system of its own. It is not Linux and not Windows. You s
 
 > **HermOS V11.03 is an early version for testing.** Please don't use it as your only system yet.
 
+![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
+
 **Download:** [Releases](https://github.com/shiro2021/HermOS-Home-Pro/releases)
 
 - [How HermOS works](#how-hermos-works)
