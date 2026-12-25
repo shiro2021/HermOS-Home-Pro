@@ -1,0 +1,1632 @@
+Files g26.08/repos/base/board/pbxa9/devices and g26.11/repos/base/board/pbxa9/devices differ
+Only in g26.08/repos/base/board/pc: devices
+Files g26.08/repos/base/include/base/affinity.h and g26.11/repos/base/include/base/affinity.h differ
+Files g26.08/repos/base/include/base/attached_rom_dataspace.h and g26.11/repos/base/include/base/attached_rom_dataspace.h differ
+Files g26.08/repos/base/include/base/node.h and g26.11/repos/base/include/base/node.h differ
+Files g26.08/repos/base/include/util/geometry.h and g26.11/repos/base/include/util/geometry.h differ
+Files g26.08/repos/base/include/util/hid.h and g26.11/repos/base/include/util/hid.h differ
+Files g26.08/repos/base/include/util/list_model.h and g26.11/repos/base/include/util/list_model.h differ
+Files g26.08/repos/base/include/util/local_clock.h and g26.11/repos/base/include/util/local_clock.h differ
+Files g26.08/repos/base/include/util/string.h and g26.11/repos/base/include/util/string.h differ
+Only in g26.08/repos/base/include/util: xml_generator.h
+Only in g26.08/repos/base/include/util: xml_node.h
+Files g26.08/repos/base/lib/mk/base-common.inc and g26.11/repos/base/lib/mk/base-common.inc differ
+Files g26.08/repos/base/lib/symbols/ld and g26.11/repos/base/lib/symbols/ld differ
+Files g26.08/repos/base/ports/grub2.hash and g26.11/repos/base/ports/grub2.hash differ
+Files g26.08/repos/base/ports/grub2.port and g26.11/repos/base/ports/grub2.port differ
+Files g26.08/repos/base/recipes/api/base/hash and g26.11/repos/base/recipes/api/base/hash differ
+Files g26.08/repos/base/recipes/pkg/test-alarm/hash and g26.11/repos/base/recipes/pkg/test-alarm/hash differ
+Files g26.08/repos/base/recipes/pkg/test-callable/hash and g26.11/repos/base/recipes/pkg/test-callable/hash differ
+Files g26.08/repos/base/recipes/pkg/test-ds_ownership/hash and g26.11/repos/base/recipes/pkg/test-ds_ownership/hash differ
+Files g26.08/repos/base/recipes/pkg/test-entrypoint/hash and g26.11/repos/base/recipes/pkg/test-entrypoint/hash differ
+Files g26.08/repos/base/recipes/pkg/test-hid/hash and g26.11/repos/base/recipes/pkg/test-hid/hash differ
+Only in g26.11/repos/base/recipes/pkg: test-list_model
+Files g26.08/repos/base/recipes/pkg/test-log/hash and g26.11/repos/base/recipes/pkg/test-log/hash differ
+Files g26.08/repos/base/recipes/pkg/test-mmio/hash and g26.11/repos/base/recipes/pkg/test-mmio/hash differ
+Files g26.08/repos/base/recipes/pkg/test-new_delete/hash and g26.11/repos/base/recipes/pkg/test-new_delete/hash differ
+Files g26.08/repos/base/recipes/pkg/test-reconstructible/hash and g26.11/repos/base/recipes/pkg/test-reconstructible/hash differ
+Files g26.08/repos/base/recipes/pkg/test-registry/hash and g26.11/repos/base/recipes/pkg/test-registry/hash differ
+Files g26.08/repos/base/recipes/pkg/test-rm_fault/hash and g26.11/repos/base/recipes/pkg/test-rm_fault/hash differ
+Files g26.08/repos/base/recipes/pkg/test-rm_fault_no_nox/hash and g26.11/repos/base/recipes/pkg/test-rm_fault_no_nox/hash differ
+Files g26.08/repos/base/recipes/pkg/test-rm_nested/hash and g26.11/repos/base/recipes/pkg/test-rm_nested/hash differ
+Files g26.08/repos/base/recipes/pkg/test-rm_stress/hash and g26.11/repos/base/recipes/pkg/test-rm_stress/hash differ
+Files g26.08/repos/base/recipes/pkg/test-sanitizer/hash and g26.11/repos/base/recipes/pkg/test-sanitizer/hash differ
+Files g26.08/repos/base/recipes/pkg/test-sealed_ram/hash and g26.11/repos/base/recipes/pkg/test-sealed_ram/hash differ
+Files g26.08/repos/base/recipes/pkg/test-stack_smash/hash and g26.11/repos/base/recipes/pkg/test-stack_smash/hash differ
+Files g26.08/repos/base/recipes/pkg/test-synced_interface/hash and g26.11/repos/base/recipes/pkg/test-synced_interface/hash differ
+Files g26.08/repos/base/recipes/pkg/test-timer/hash and g26.11/repos/base/recipes/pkg/test-timer/hash differ
+Files g26.08/repos/base/recipes/pkg/test-tls/hash and g26.11/repos/base/recipes/pkg/test-tls/hash differ
+Files g26.08/repos/base/recipes/pkg/test-token/hash and g26.11/repos/base/recipes/pkg/test-token/hash differ
+Only in g26.08/repos/base/recipes/pkg: test-xml_generator
+Only in g26.08/repos/base/recipes/pkg: test-xml_node
+Files g26.08/repos/base/recipes/src/test-alarm/hash and g26.11/repos/base/recipes/src/test-alarm/hash differ
+Files g26.08/repos/base/recipes/src/test-callable/hash and g26.11/repos/base/recipes/src/test-callable/hash differ
+Files g26.08/repos/base/recipes/src/test-ds_ownership/hash and g26.11/repos/base/recipes/src/test-ds_ownership/hash differ
+Files g26.08/repos/base/recipes/src/test-entrypoint/hash and g26.11/repos/base/recipes/src/test-entrypoint/hash differ
+Files g26.08/repos/base/recipes/src/test-hid/hash and g26.11/repos/base/recipes/src/test-hid/hash differ
+Only in g26.11/repos/base/recipes/src: test-list_model
+Files g26.08/repos/base/recipes/src/test-log/hash and g26.11/repos/base/recipes/src/test-log/hash differ
+Files g26.08/repos/base/recipes/src/test-mmio/hash and g26.11/repos/base/recipes/src/test-mmio/hash differ
+Files g26.08/repos/base/recipes/src/test-new_delete/hash and g26.11/repos/base/recipes/src/test-new_delete/hash differ
+Files g26.08/repos/base/recipes/src/test-reconstructible/hash and g26.11/repos/base/recipes/src/test-reconstructible/hash differ
+Files g26.08/repos/base/recipes/src/test-registry/hash and g26.11/repos/base/recipes/src/test-registry/hash differ
+Files g26.08/repos/base/recipes/src/test-rm_fault/hash and g26.11/repos/base/recipes/src/test-rm_fault/hash differ
+Files g26.08/repos/base/recipes/src/test-rm_nested/hash and g26.11/repos/base/recipes/src/test-rm_nested/hash differ
+Files g26.08/repos/base/recipes/src/test-rm_stress/hash and g26.11/repos/base/recipes/src/test-rm_stress/hash differ
+Files g26.08/repos/base/recipes/src/test-sanitizer/hash and g26.11/repos/base/recipes/src/test-sanitizer/hash differ
+Files g26.08/repos/base/recipes/src/test-sealed_ram/hash and g26.11/repos/base/recipes/src/test-sealed_ram/hash differ
+Files g26.08/repos/base/recipes/src/test-segfault/hash and g26.11/repos/base/recipes/src/test-segfault/hash differ
+Files g26.08/repos/base/recipes/src/test-stack_smash/hash and g26.11/repos/base/recipes/src/test-stack_smash/hash differ
+Files g26.08/repos/base/recipes/src/test-synced_interface/hash and g26.11/repos/base/recipes/src/test-synced_interface/hash differ
+Files g26.08/repos/base/recipes/src/test-timer/hash and g26.11/repos/base/recipes/src/test-timer/hash differ
+Files g26.08/repos/base/recipes/src/test-tls/hash and g26.11/repos/base/recipes/src/test-tls/hash differ
+Files g26.08/repos/base/recipes/src/test-token/hash and g26.11/repos/base/recipes/src/test-token/hash differ
+Only in g26.08/repos/base/recipes/src: test-xml_generator
+Only in g26.08/repos/base/recipes/src: test-xml_node
+Files g26.08/repos/base/src/core/cpu_thread_component.cc and g26.11/repos/base/src/core/cpu_thread_component.cc differ
+Files g26.08/repos/base/src/core/include/trace/subject_registry.h and g26.11/repos/base/src/core/include/trace/subject_registry.h differ
+Files g26.08/repos/base/src/core/main.cc and g26.11/repos/base/src/core/main.cc differ
+Files g26.08/repos/base/src/include/base/internal/elf.h and g26.11/repos/base/src/include/base/internal/elf.h differ
+Files g26.08/repos/base/src/lib/base/elf_binary.cc and g26.11/repos/base/src/lib/base/elf_binary.cc differ
+Files g26.08/repos/base/src/lib/base/hid.cc and g26.11/repos/base/src/lib/base/hid.cc differ
+Only in g26.08/repos/base/src/lib/base: node.cc
+Only in g26.08/repos/base/src/lib/base: xml_generator.cc
+Files g26.08/repos/base/src/lib/ldso/include/config.h and g26.11/repos/base/src/lib/ldso/include/config.h differ
+Files g26.08/repos/base/src/lib/ldso/main.cc and g26.11/repos/base/src/lib/ldso/main.cc differ
+Files g26.08/repos/base/src/lib/timeout/timeout.cc and g26.11/repos/base/src/lib/timeout/timeout.cc differ
+Files g26.08/repos/base/src/test/callable/main.cc and g26.11/repos/base/src/test/callable/main.cc differ
+Files g26.08/repos/base/src/test/hid/main.cc and g26.11/repos/base/src/test/hid/main.cc differ
+Only in g26.11/repos/base/src/test: list_model
+Files g26.08/repos/base/src/test/thread/main.cc and g26.11/repos/base/src/test/thread/main.cc differ
+Files g26.08/repos/base/src/test/timer_rate/main.cc and g26.11/repos/base/src/test/timer_rate/main.cc differ
+Only in g26.08/repos/base/src/test: xml_generator
+Only in g26.08/repos/base/src/test: xml_node
+Files g26.08/repos/base/src/timer/hpet/component.cc and g26.11/repos/base/src/timer/hpet/component.cc differ
+Files g26.08/repos/base-fiasco/lib/mk/base-fiasco-common.mk and g26.11/repos/base-fiasco/lib/mk/base-fiasco-common.mk differ
+Files g26.08/repos/base-fiasco/lib/mk/base-fiasco.mk and g26.11/repos/base-fiasco/lib/mk/base-fiasco.mk differ
+Files g26.08/repos/base-fiasco/recipes/src/base-fiasco/hash and g26.11/repos/base-fiasco/recipes/src/base-fiasco/hash differ
+Files g26.08/repos/base-foc/lib/mk/base-foc-common.inc and g26.11/repos/base-foc/lib/mk/base-foc-common.inc differ
+Files g26.08/repos/base-foc/lib/mk/base-foc.inc and g26.11/repos/base-foc/lib/mk/base-foc.inc differ
+Files g26.08/repos/base-foc/recipes/src/base-foc-imx6q_sabrelite/hash and g26.11/repos/base-foc/recipes/src/base-foc-imx6q_sabrelite/hash differ
+Files g26.08/repos/base-foc/recipes/src/base-foc-imx7d_sabre/hash and g26.11/repos/base-foc/recipes/src/base-foc-imx7d_sabre/hash differ
+Files g26.08/repos/base-foc/recipes/src/base-foc-pbxa9/hash and g26.11/repos/base-foc/recipes/src/base-foc-pbxa9/hash differ
+Files g26.08/repos/base-foc/recipes/src/base-foc-pc/hash and g26.11/repos/base-foc/recipes/src/base-foc-pc/hash differ
+Files g26.08/repos/base-foc/recipes/src/base-foc-rpi3/hash and g26.11/repos/base-foc/recipes/src/base-foc-rpi3/hash differ
+Only in g26.11/repos/base-hw/lib/mk: base-hw-common.inc
+Only in g26.08/repos/base-hw/lib/mk: base-hw-common.mk
+Files g26.08/repos/base-hw/lib/mk/base-hw.inc and g26.11/repos/base-hw/lib/mk/base-hw.inc differ
+Only in g26.11/repos/base-hw/lib/mk/spec/arm: base-hw-common.mk
+Files g26.08/repos/base-hw/lib/mk/spec/arm/base-hw.mk and g26.11/repos/base-hw/lib/mk/spec/arm/base-hw.mk differ
+Only in g26.11/repos/base-hw/lib/mk/spec/arm_64: base-hw-common.mk
+Files g26.08/repos/base-hw/lib/mk/spec/arm_64/base-hw.mk and g26.11/repos/base-hw/lib/mk/spec/arm_64/base-hw.mk differ
+Only in g26.11/repos/base-hw/lib/mk/spec/riscv: base-hw-common.mk
+Only in g26.11/repos/base-hw/lib/mk/spec/x86_64: base-hw-common.mk
+Files g26.08/repos/base-hw/recipes/src/base-hw-pbxa9/hash and g26.11/repos/base-hw/recipes/src/base-hw-pbxa9/hash differ
+Files g26.08/repos/base-hw/recipes/src/base-hw-pc/hash and g26.11/repos/base-hw/recipes/src/base-hw-pc/hash differ
+Files g26.08/repos/base-hw/recipes/src/base-hw-virt_qemu_arm_v7a/hash and g26.11/repos/base-hw/recipes/src/base-hw-virt_qemu_arm_v7a/hash differ
+Files g26.08/repos/base-hw/recipes/src/base-hw-virt_qemu_arm_v8a/hash and g26.11/repos/base-hw/recipes/src/base-hw-virt_qemu_arm_v8a/hash differ
+Files g26.08/repos/base-hw/recipes/src/base-hw_content.inc and g26.11/repos/base-hw/recipes/src/base-hw_content.inc differ
+Files g26.08/repos/base-hw/src/bootstrap/spec/x86_64/multiboot2.h and g26.11/repos/base-hw/src/bootstrap/spec/x86_64/multiboot2.h differ
+Files g26.08/repos/base-hw/src/bootstrap/spec/x86_64/platform.cc and g26.11/repos/base-hw/src/bootstrap/spec/x86_64/platform.cc differ
+Files g26.08/repos/base-hw/src/core/kernel/cpu.cc and g26.11/repos/base-hw/src/core/kernel/cpu.cc differ
+Files g26.08/repos/base-hw/src/core/kernel/cpu_context.h and g26.11/repos/base-hw/src/core/kernel/cpu_context.h differ
+Files g26.08/repos/base-hw/src/core/kernel/thread.cc and g26.11/repos/base-hw/src/core/kernel/thread.cc differ
+Files g26.08/repos/base-hw/src/core/kernel/timer.cc and g26.11/repos/base-hw/src/core/kernel/timer.cc differ
+Files g26.08/repos/base-hw/src/core/kernel/timer.h and g26.11/repos/base-hw/src/core/kernel/timer.h differ
+Files g26.08/repos/base-hw/src/core/kernel/vcpu_thread_on.cc and g26.11/repos/base-hw/src/core/kernel/vcpu_thread_on.cc differ
+Files g26.08/repos/base-hw/src/core/pager.cc and g26.11/repos/base-hw/src/core/pager.cc differ
+Files g26.08/repos/base-hw/src/core/pager.h and g26.11/repos/base-hw/src/core/pager.h differ
+Files g26.08/repos/base-hw/src/core/platform.cc and g26.11/repos/base-hw/src/core/platform.cc differ
+Files g26.08/repos/base-hw/src/core/platform.h and g26.11/repos/base-hw/src/core/platform.h differ
+Files g26.08/repos/base-hw/src/core/platform_thread.cc and g26.11/repos/base-hw/src/core/platform_thread.cc differ
+Files g26.08/repos/base-hw/src/core/platform_thread.h and g26.11/repos/base-hw/src/core/platform_thread.h differ
+Files g26.08/repos/base-hw/src/core/spec/arm_v8/pd_session_support.cc and g26.11/repos/base-hw/src/core/spec/arm_v8/pd_session_support.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/board.h and g26.11/repos/base-hw/src/core/spec/x86_64/board.h differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/cpu.cc and g26.11/repos/base-hw/src/core/spec/x86_64/cpu.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/cpu.h and g26.11/repos/base-hw/src/core/spec/x86_64/cpu.h differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/kernel/cpu.cc and g26.11/repos/base-hw/src/core/spec/x86_64/kernel/cpu.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc and g26.11/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/kernel/vcpu.cc and g26.11/repos/base-hw/src/core/spec/x86_64/kernel/vcpu.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/kernel/vmx.cc and g26.11/repos/base-hw/src/core/spec/x86_64/kernel/vmx.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/pd_session_support.cc and g26.11/repos/base-hw/src/core/spec/x86_64/pd_session_support.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/pic.cc and g26.11/repos/base-hw/src/core/spec/x86_64/pic.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/pic.h and g26.11/repos/base-hw/src/core/spec/x86_64/pic.h differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/platform_support.cc and g26.11/repos/base-hw/src/core/spec/x86_64/platform_support.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/timer.cc and g26.11/repos/base-hw/src/core/spec/x86_64/timer.cc differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/virt_interface.h and g26.11/repos/base-hw/src/core/spec/x86_64/virt_interface.h differ
+Files g26.08/repos/base-hw/src/core/spec/x86_64/vmx.h and g26.11/repos/base-hw/src/core/spec/x86_64/vmx.h differ
+Files g26.08/repos/base-hw/src/core/vm_session_component.h and g26.11/repos/base-hw/src/core/vm_session_component.h differ
+Files g26.08/repos/base-hw/src/include/hw/spec/arm/psci.h and g26.11/repos/base-hw/src/include/hw/spec/arm/psci.h differ
+Files g26.08/repos/base-hw/src/include/hw/spec/arm/psci_call.h and g26.11/repos/base-hw/src/include/hw/spec/arm/psci_call.h differ
+Files g26.08/repos/base-hw/src/include/hw/spec/arm_64/psci_call.h and g26.11/repos/base-hw/src/include/hw/spec/arm_64/psci_call.h differ
+Files g26.08/repos/base-hw/src/include/hw/spec/x86_64/acpi.h and g26.11/repos/base-hw/src/include/hw/spec/x86_64/acpi.h differ
+Files g26.08/repos/base-hw/src/include/hw/spec/x86_64/cpu.h and g26.11/repos/base-hw/src/include/hw/spec/x86_64/cpu.h differ
+Files g26.08/repos/base-linux/lib/mk/base-linux-common.mk and g26.11/repos/base-linux/lib/mk/base-linux-common.mk differ
+Files g26.08/repos/base-linux/lib/mk/spec/arm/base-linux.mk and g26.11/repos/base-linux/lib/mk/spec/arm/base-linux.mk differ
+Files g26.08/repos/base-linux/lib/mk/spec/x86/base-linux.mk and g26.11/repos/base-linux/lib/mk/spec/x86/base-linux.mk differ
+Files g26.08/repos/base-linux/recipes/api/base-linux/hash and g26.11/repos/base-linux/recipes/api/base-linux/hash differ
+Files g26.08/repos/base-linux/recipes/src/base-linux/hash and g26.11/repos/base-linux/recipes/src/base-linux/hash differ
+Files g26.08/repos/base-linux/run/lx_fs.run and g26.11/repos/base-linux/run/lx_fs.run differ
+Files g26.08/repos/base-linux/run/lx_fs_notify.run and g26.11/repos/base-linux/run/lx_fs_notify.run differ
+Files g26.08/repos/base-linux/src/core/include/region_map_component.h and g26.11/repos/base-linux/src/core/include/region_map_component.h differ
+Files g26.08/repos/base-linux/src/lib/lx_hybrid/lx_hybrid.cc and g26.11/repos/base-linux/src/lib/lx_hybrid/lx_hybrid.cc differ
+Files g26.08/repos/base-nova/lib/mk/base-nova-common.mk and g26.11/repos/base-nova/lib/mk/base-nova-common.mk differ
+Files g26.08/repos/base-nova/lib/mk/base-nova.mk and g26.11/repos/base-nova/lib/mk/base-nova.mk differ
+Files g26.08/repos/base-nova/recipes/api/base-nova/hash and g26.11/repos/base-nova/recipes/api/base-nova/hash differ
+Files g26.08/repos/base-nova/recipes/src/base-nova/hash and g26.11/repos/base-nova/recipes/src/base-nova/hash differ
+Files g26.08/repos/base-nova/src/core/platform.cc and g26.11/repos/base-nova/src/core/platform.cc differ
+Files g26.08/repos/base-okl4/lib/mk/base-okl4-common.mk and g26.11/repos/base-okl4/lib/mk/base-okl4-common.mk differ
+Files g26.08/repos/base-okl4/lib/mk/base-okl4.mk and g26.11/repos/base-okl4/lib/mk/base-okl4.mk differ
+Files g26.08/repos/base-okl4/recipes/src/base-okl4/hash and g26.11/repos/base-okl4/recipes/src/base-okl4/hash differ
+Files g26.08/repos/base-pistachio/lib/mk/base-pistachio-common.mk and g26.11/repos/base-pistachio/lib/mk/base-pistachio-common.mk differ
+Files g26.08/repos/base-pistachio/lib/mk/base-pistachio.mk and g26.11/repos/base-pistachio/lib/mk/base-pistachio.mk differ
+Files g26.08/repos/base-pistachio/recipes/src/base-pistachio/hash and g26.11/repos/base-pistachio/recipes/src/base-pistachio/hash differ
+Files g26.08/repos/base-sel4/lib/mk/base-sel4-common.inc and g26.11/repos/base-sel4/lib/mk/base-sel4-common.inc differ
+Only in g26.08/repos/base-sel4/lib/mk: base-sel4-common.mk
+Files g26.08/repos/base-sel4/lib/mk/base-sel4.inc and g26.11/repos/base-sel4/lib/mk/base-sel4.inc differ
+Only in g26.11/repos/base-sel4/lib/mk/spec/arm: base-sel4-common.mk
+Files g26.08/repos/base-sel4/lib/mk/spec/arm/base-sel4.mk and g26.11/repos/base-sel4/lib/mk/spec/arm/base-sel4.mk differ
+Only in g26.11/repos/base-sel4/lib/mk/spec/arm_v8a: base-sel4-common.mk
+Files g26.08/repos/base-sel4/lib/mk/spec/arm_v8a/base-sel4.mk and g26.11/repos/base-sel4/lib/mk/spec/arm_v8a/base-sel4.mk differ
+Files g26.08/repos/base-sel4/recipes/src/base-sel4-imx6q_sabrelite/hash and g26.11/repos/base-sel4/recipes/src/base-sel4-imx6q_sabrelite/hash differ
+Files g26.08/repos/base-sel4/recipes/src/base-sel4-imx8q_evk/hash and g26.11/repos/base-sel4/recipes/src/base-sel4-imx8q_evk/hash differ
+Files g26.08/repos/base-sel4/recipes/src/base-sel4-x86/hash and g26.11/repos/base-sel4/recipes/src/base-sel4-x86/hash differ
+Files g26.08/repos/base-sel4/src/core/platform.cc and g26.11/repos/base-sel4/src/core/platform.cc differ
+Files g26.08/repos/base-sel4/src/core/rpc_cap_factory.cc and g26.11/repos/base-sel4/src/core/rpc_cap_factory.cc differ
+Files g26.08/repos/dde_bsd/recipes/pkg/bsd_audio/hash and g26.11/repos/dde_bsd/recipes/pkg/bsd_audio/hash differ
+Files g26.08/repos/dde_bsd/recipes/src/bsd_audio/hash and g26.11/repos/dde_bsd/recipes/src/bsd_audio/hash differ
+Files g26.08/repos/dde_bsd/run/bsd_audio_play.run and g26.11/repos/dde_bsd/run/bsd_audio_play.run differ
+Files g26.08/repos/dde_bsd/run/bsd_audio_record.run and g26.11/repos/dde_bsd/run/bsd_audio_record.run differ
+Files g26.08/repos/dde_ipxe/recipes/pkg/ipxe_nic/hash and g26.11/repos/dde_ipxe/recipes/pkg/ipxe_nic/hash differ
+Files g26.08/repos/dde_ipxe/recipes/src/ipxe_nic/hash and g26.11/repos/dde_ipxe/recipes/src/ipxe_nic/hash differ
+Only in g26.08/repos/dde_linux/include/wifi: firmware.h
+Files g26.08/repos/dde_linux/lib/import/import-libnl.mk and g26.11/repos/dde_linux/lib/import/import-libnl.mk differ
+Files g26.08/repos/dde_linux/lib/import/import-lx_emul_common.inc and g26.11/repos/dde_linux/lib/import/import-lx_emul_common.inc differ
+Files g26.08/repos/dde_linux/lib/mk/spec/64bit/libnl.mk and g26.11/repos/dde_linux/lib/mk/spec/64bit/libnl.mk differ
+Files g26.08/repos/dde_linux/lib/mk/spec/64bit/wpa_driver_nl80211.mk and g26.11/repos/dde_linux/lib/mk/spec/64bit/wpa_driver_nl80211.mk differ
+Files g26.08/repos/dde_linux/lib/mk/spec/64bit/wpa_supplicant.mk and g26.11/repos/dde_linux/lib/mk/spec/64bit/wpa_supplicant.mk differ
+Files g26.08/repos/dde_linux/lib/mk/wifi.inc and g26.11/repos/dde_linux/lib/mk/wifi.inc differ
+Only in g26.11/repos/dde_linux/lib/symbols: libnl
+Files g26.08/repos/dde_linux/lib/symbols/wifi and g26.11/repos/dde_linux/lib/symbols/wifi differ
+Only in g26.11/repos/dde_linux/lib/symbols: wpa_driver_nl80211
+Only in g26.11/repos/dde_linux/lib/symbols: wpa_supplicant
+Only in g26.08/repos/dde_linux/patches: i915_min_alignment.patch
+Only in g26.11/repos/dde_linux/patches: xe_dumb_ggtt.patch
+Only in g26.11/repos/dde_linux/patches: xe_generated.patch
+Only in g26.11/repos/dde_linux/patches: xe_vmap_contiguous.patch
+Only in g26.11/repos/dde_linux/patches: xe_vtd.patch
+Files g26.08/repos/dde_linux/ports/linux-firmware.hash and g26.11/repos/dde_linux/ports/linux-firmware.hash differ
+Files g26.08/repos/dde_linux/ports/linux-firmware.port and g26.11/repos/dde_linux/ports/linux-firmware.port differ
+Files g26.08/repos/dde_linux/ports/linux.hash and g26.11/repos/dde_linux/ports/linux.hash differ
+Files g26.08/repos/dde_linux/ports/linux.port and g26.11/repos/dde_linux/ports/linux.port differ
+Files g26.08/repos/dde_linux/recipes/api/virt_linux/content.mk and g26.11/repos/dde_linux/recipes/api/virt_linux/content.mk differ
+Files g26.08/repos/dde_linux/recipes/api/virt_linux/hash and g26.11/repos/dde_linux/recipes/api/virt_linux/hash differ
+Only in g26.11/repos/dde_linux/recipes/pkg: usb_audio
+Files g26.08/repos/dde_linux/recipes/pkg/wireguard/hash and g26.11/repos/dde_linux/recipes/pkg/wireguard/hash differ
+Files g26.08/repos/dde_linux/recipes/raw/test-wg_reconnect/dynamic.config and g26.11/repos/dde_linux/recipes/raw/test-wg_reconnect/dynamic.config differ
+Files g26.08/repos/dde_linux/recipes/raw/test-wg_reconnect/hash and g26.11/repos/dde_linux/recipes/raw/test-wg_reconnect/hash differ
+Only in g26.11/repos/dde_linux/recipes/src: usb_audio
+Files g26.08/repos/dde_linux/recipes/src/usb_hid/hash and g26.11/repos/dde_linux/recipes/src/usb_hid/hash differ
+Files g26.08/repos/dde_linux/recipes/src/usb_net/hash and g26.11/repos/dde_linux/recipes/src/usb_net/hash differ
+Files g26.08/repos/dde_linux/recipes/src/usb_serial/hash and g26.11/repos/dde_linux/recipes/src/usb_serial/hash differ
+Files g26.08/repos/dde_linux/recipes/src/vfs_lxip/hash and g26.11/repos/dde_linux/recipes/src/vfs_lxip/hash differ
+Files g26.08/repos/dde_linux/recipes/src/wireguard/hash and g26.11/repos/dde_linux/recipes/src/wireguard/hash differ
+Files g26.08/repos/dde_linux/run/nic_router_uplinks.run and g26.11/repos/dde_linux/run/nic_router_uplinks.run differ
+Files g26.08/repos/dde_linux/run/sockopt_libc.inc and g26.11/repos/dde_linux/run/sockopt_libc.inc differ
+Only in g26.11/repos/dde_linux/run: usb_audio.run
+Files g26.08/repos/dde_linux/run/usb_hid_raw.run and g26.11/repos/dde_linux/run/usb_hid_raw.run differ
+Files g26.08/repos/dde_linux/run/usb_hid_reconnect.run and g26.11/repos/dde_linux/run/usb_hid_reconnect.run differ
+Files g26.08/repos/dde_linux/run/usb_host_client_restart.run and g26.11/repos/dde_linux/run/usb_host_client_restart.run differ
+Files g26.08/repos/dde_linux/run/usb_net.run and g26.11/repos/dde_linux/run/usb_net.run differ
+Only in g26.11/repos/dde_linux/run: usb_policy_change.run
+Files g26.08/repos/dde_linux/run/usb_serial.run and g26.11/repos/dde_linux/run/usb_serial.run differ
+Files g26.08/repos/dde_linux/run/usb_serial_bash.run and g26.11/repos/dde_linux/run/usb_serial_bash.run differ
+Files g26.08/repos/dde_linux/run/wg_fetchurl.run and g26.11/repos/dde_linux/run/wg_fetchurl.run differ
+Files g26.08/repos/dde_linux/run/wg_reconfig.run and g26.11/repos/dde_linux/run/wg_reconfig.run differ
+Files g26.08/repos/dde_linux/run/wg_reconnect.run and g26.11/repos/dde_linux/run/wg_reconnect.run differ
+Files g26.08/repos/dde_linux/src/app/wireguard/main.cc and g26.11/repos/dde_linux/src/app/wireguard/main.cc differ
+Only in g26.11/repos/dde_linux/src/driver: usb_audio
+Files g26.08/repos/dde_linux/src/driver/wifi/README and g26.11/repos/dde_linux/src/driver/wifi/README differ
+Files g26.08/repos/dde_linux/src/driver/wifi/main.cc and g26.11/repos/dde_linux/src/driver/wifi/main.cc differ
+Files g26.08/repos/dde_linux/src/driver/wifi/manager.h and g26.11/repos/dde_linux/src/driver/wifi/manager.h differ
+Files g26.08/repos/dde_linux/src/driver/wifi/target.mk and g26.11/repos/dde_linux/src/driver/wifi/target.mk differ
+Only in g26.11/repos/dde_linux/src/include/lx_emul: external_memory.h
+Only in g26.11/repos/dde_linux/src/include/lx_emul: firmware.h
+Files g26.08/repos/dde_linux/src/include/lx_emul/shadow/arch/x86/include/asm/memory_model.h and g26.11/repos/dde_linux/src/include/lx_emul/shadow/arch/x86/include/asm/memory_model.h differ
+Files g26.08/repos/dde_linux/src/include/lx_emul/usb.h and g26.11/repos/dde_linux/src/include/lx_emul/usb.h differ
+Files g26.08/repos/dde_linux/src/include/lx_kit/device.h and g26.11/repos/dde_linux/src/include/lx_kit/device.h differ
+Files g26.08/repos/dde_linux/src/include/lx_kit/env.h and g26.11/repos/dde_linux/src/include/lx_kit/env.h differ
+Only in g26.11/repos/dde_linux/src/include/lx_kit: firmware.h
+Files g26.08/repos/dde_linux/src/include/lx_kit/map.h and g26.11/repos/dde_linux/src/include/lx_kit/map.h differ
+Files g26.08/repos/dde_linux/src/include/lx_kit/memory.h and g26.11/repos/dde_linux/src/include/lx_kit/memory.h differ
+Files g26.08/repos/dde_linux/src/include/virt_linux/spec/arm_v8/lx_emul/initcall_order.h and g26.11/repos/dde_linux/src/include/virt_linux/spec/arm_v8/lx_emul/initcall_order.h differ
+Files g26.08/repos/dde_linux/src/include/virt_linux/spec/x86_64/lx_emul/initcall_order.h and g26.11/repos/dde_linux/src/include/virt_linux/spec/x86_64/lx_emul/initcall_order.h differ
+Files g26.08/repos/dde_linux/src/lib/libnl/lxcc_emul.cc and g26.11/repos/dde_linux/src/lib/libnl/lxcc_emul.cc differ
+Files g26.08/repos/dde_linux/src/lib/libnl/socket.cc and g26.11/repos/dde_linux/src/lib/libnl/socket.cc differ
+Only in g26.11/repos/dde_linux/src/lib/libnl: symbol.map
+Files g26.08/repos/dde_linux/src/lib/lx_emul/alloc.cc and g26.11/repos/dde_linux/src/lib/lx_emul/alloc.cc differ
+Only in g26.11/repos/dde_linux/src/lib/lx_emul: external_memory.cc
+Files g26.08/repos/dde_linux/src/lib/lx_emul/irqchip.c and g26.11/repos/dde_linux/src/lib/lx_emul/irqchip.c differ
+Files g26.08/repos/dde_linux/src/lib/lx_emul/page_virt.cc and g26.11/repos/dde_linux/src/lib/lx_emul/page_virt.cc differ
+Files g26.08/repos/dde_linux/src/lib/lx_emul/pci_bus.c and g26.11/repos/dde_linux/src/lib/lx_emul/pci_bus.c differ
+Files g26.08/repos/dde_linux/src/lib/lx_emul/shadow/kernel/irq_work.c and g26.11/repos/dde_linux/src/lib/lx_emul/shadow/kernel/irq_work.c differ
+Files g26.08/repos/dde_linux/src/lib/lx_emul/usb.c and g26.11/repos/dde_linux/src/lib/lx_emul/usb.c differ
+Files g26.08/repos/dde_linux/src/lib/lx_emul/virt/shadow/drivers/usb/core/hcd.c and g26.11/repos/dde_linux/src/lib/lx_emul/virt/shadow/drivers/usb/core/hcd.c differ
+Files g26.08/repos/dde_linux/src/lib/lx_emul/virt/usb_client.c and g26.11/repos/dde_linux/src/lib/lx_emul/virt/usb_client.c differ
+Files g26.08/repos/dde_linux/src/lib/lx_kit/device.cc and g26.11/repos/dde_linux/src/lib/lx_kit/device.cc differ
+Only in g26.11/repos/dde_linux/src/lib/lx_kit: firmware.cc
+Files g26.08/repos/dde_linux/src/lib/lx_kit/memory.cc and g26.11/repos/dde_linux/src/lib/lx_kit/memory.cc differ
+Files g26.08/repos/dde_linux/src/lib/lx_kit/memory_dma.cc and g26.11/repos/dde_linux/src/lib/lx_kit/memory_dma.cc differ
+Files g26.08/repos/dde_linux/src/lib/lx_kit/memory_non_dma.cc and g26.11/repos/dde_linux/src/lib/lx_kit/memory_non_dma.cc differ
+Only in g26.08/repos/dde_linux/src/lib/wifi: firmware.cc
+Files g26.08/repos/dde_linux/src/lib/wifi/symbol.map and g26.11/repos/dde_linux/src/lib/wifi/symbol.map differ
+Files g26.08/repos/dde_linux/src/lib/wifi/wlan.cc and g26.11/repos/dde_linux/src/lib/wifi/wlan.cc differ
+Files g26.08/repos/dde_linux/src/lib/wpa_driver_nl80211/symbol.map and g26.11/repos/dde_linux/src/lib/wpa_driver_nl80211/symbol.map differ
+Files g26.08/repos/dde_linux/src/lib/wpa_supplicant/symbol.map and g26.11/repos/dde_linux/src/lib/wpa_supplicant/symbol.map differ
+Files g26.08/repos/dde_linux/src/virt_linux/target.inc and g26.11/repos/dde_linux/src/virt_linux/target.inc differ
+Files g26.08/repos/dde_rump/recipes/pkg/ext2_fs/hash and g26.11/repos/dde_rump/recipes/pkg/ext2_fs/hash differ
+Files g26.08/repos/dde_rump/recipes/src/vfs_rump/hash and g26.11/repos/dde_rump/recipes/src/vfs_rump/hash differ
+Files g26.08/repos/dde_rump/run/rump_ext2.run and g26.11/repos/dde_rump/run/rump_ext2.run differ
+Files g26.08/repos/dde_rump/run/rump_fat.run and g26.11/repos/dde_rump/run/rump_fat.run differ
+Files g26.08/repos/dde_rump/src/lib/vfs/rump/vfs_rump.cc and g26.11/repos/dde_rump/src/lib/vfs/rump/vfs_rump.cc differ
+Files g26.08/repos/demo/recipes/src/demo/hash and g26.11/repos/demo/recipes/src/demo/hash differ
+Files g26.08/repos/demo/src/app/scout/doc.cc and g26.11/repos/demo/src/app/scout/doc.cc differ
+Files g26.08/repos/demo/src/lib/launchpad/launchpad.cc and g26.11/repos/demo/src/lib/launchpad/launchpad.cc differ
+Files g26.08/repos/gems/lib/mk/aes_cbc_4k.mk and g26.11/repos/gems/lib/mk/aes_cbc_4k.mk differ
+Files g26.08/repos/gems/lib/mk/tresor.mk and g26.11/repos/gems/lib/mk/tresor.mk differ
+Files g26.08/repos/gems/lib/mk/vfs_tresor_trust_anchor.mk and g26.11/repos/gems/lib/mk/vfs_tresor_trust_anchor.mk differ
+Files g26.08/repos/gems/recipes/api/aes_cbc_4k/hash and g26.11/repos/gems/recipes/api/aes_cbc_4k/hash differ
+Files g26.08/repos/gems/recipes/api/tresor/hash and g26.11/repos/gems/recipes/api/tresor/hash differ
+Files g26.08/repos/gems/recipes/api/tresor/used_apis and g26.11/repos/gems/recipes/api/tresor/used_apis differ
+Files g26.08/repos/gems/recipes/pkg/backdrop/hash and g26.11/repos/gems/recipes/pkg/backdrop/hash differ
+Files g26.08/repos/gems/recipes/pkg/cpu_load_display/hash and g26.11/repos/gems/recipes/pkg/cpu_load_display/hash differ
+Files g26.08/repos/gems/recipes/pkg/dbg_download/hash and g26.11/repos/gems/recipes/pkg/dbg_download/hash differ
+Files g26.08/repos/gems/recipes/pkg/dbg_download/runtime and g26.11/repos/gems/recipes/pkg/dbg_download/runtime differ
+Files g26.08/repos/gems/recipes/pkg/depot_download/archives and g26.11/repos/gems/recipes/pkg/depot_download/archives differ
+Files g26.08/repos/gems/recipes/pkg/depot_download/hash and g26.11/repos/gems/recipes/pkg/depot_download/hash differ
+Files g26.08/repos/gems/recipes/pkg/drivers_nic-pc/archives and g26.11/repos/gems/recipes/pkg/drivers_nic-pc/archives differ
+Files g26.08/repos/gems/recipes/pkg/drivers_nic-pc/hash and g26.11/repos/gems/recipes/pkg/drivers_nic-pc/hash differ
+Files g26.08/repos/gems/recipes/pkg/file_vault/archives and g26.11/repos/gems/recipes/pkg/file_vault/archives differ
+Files g26.08/repos/gems/recipes/pkg/file_vault/hash and g26.11/repos/gems/recipes/pkg/file_vault/hash differ
+Files g26.08/repos/gems/recipes/pkg/file_vault/runtime and g26.11/repos/gems/recipes/pkg/file_vault/runtime differ
+Files g26.08/repos/gems/recipes/pkg/font/hash and g26.11/repos/gems/recipes/pkg/font/hash differ
+Files g26.08/repos/gems/recipes/pkg/goa/archives and g26.11/repos/gems/recipes/pkg/goa/archives differ
+Files g26.08/repos/gems/recipes/pkg/goa/hash and g26.11/repos/gems/recipes/pkg/goa/hash differ
+Files g26.08/repos/gems/recipes/pkg/goa-linux/hash and g26.11/repos/gems/recipes/pkg/goa-linux/hash differ
+Files g26.08/repos/gems/recipes/pkg/motif_decorator/hash and g26.11/repos/gems/recipes/pkg/motif_decorator/hash differ
+Files g26.08/repos/gems/recipes/pkg/motif_wm/hash and g26.11/repos/gems/recipes/pkg/motif_wm/hash differ
+Files g26.08/repos/gems/recipes/pkg/nano3d/hash and g26.11/repos/gems/recipes/pkg/nano3d/hash differ
+Files g26.08/repos/gems/recipes/pkg/osci/hash and g26.11/repos/gems/recipes/pkg/osci/hash differ
+Files g26.08/repos/gems/recipes/pkg/rom_osci/hash and g26.11/repos/gems/recipes/pkg/rom_osci/hash differ
+Files g26.08/repos/gems/recipes/pkg/screenshot_trigger/hash and g26.11/repos/gems/recipes/pkg/screenshot_trigger/hash differ
+Files g26.08/repos/gems/recipes/pkg/sculpt/README and g26.11/repos/gems/recipes/pkg/sculpt/README differ
+Files g26.08/repos/gems/recipes/pkg/sculpt/archives and g26.11/repos/gems/recipes/pkg/sculpt/archives differ
+Files g26.08/repos/gems/recipes/pkg/sculpt/hash and g26.11/repos/gems/recipes/pkg/sculpt/hash differ
+Files g26.08/repos/gems/recipes/pkg/sculpt_distribution/archives and g26.11/repos/gems/recipes/pkg/sculpt_distribution/archives differ
+Files g26.08/repos/gems/recipes/pkg/sculpt_distribution/hash and g26.11/repos/gems/recipes/pkg/sculpt_distribution/hash differ
+Files g26.08/repos/gems/recipes/pkg/sculpt_distribution-pc/archives and g26.11/repos/gems/recipes/pkg/sculpt_distribution-pc/archives differ
+Files g26.08/repos/gems/recipes/pkg/sculpt_distribution-pc/hash and g26.11/repos/gems/recipes/pkg/sculpt_distribution-pc/hash differ
+Files g26.08/repos/gems/recipes/pkg/sculpt_drivers-pc/archives and g26.11/repos/gems/recipes/pkg/sculpt_drivers-pc/archives differ
+Files g26.08/repos/gems/recipes/pkg/sculpt_drivers-pc/hash and g26.11/repos/gems/recipes/pkg/sculpt_drivers-pc/hash differ
+Files g26.08/repos/gems/recipes/pkg/sticks_blue_backdrop/hash and g26.11/repos/gems/recipes/pkg/sticks_blue_backdrop/hash differ
+Files g26.08/repos/gems/recipes/pkg/terminal/hash and g26.11/repos/gems/recipes/pkg/terminal/hash differ
+Files g26.08/repos/gems/recipes/pkg/terminal/runtime and g26.11/repos/gems/recipes/pkg/terminal/runtime differ
+Files g26.08/repos/gems/recipes/pkg/test-depot_extract/hash and g26.11/repos/gems/recipes/pkg/test-depot_extract/hash differ
+Files g26.08/repos/gems/recipes/pkg/test-depot_query_index/hash and g26.11/repos/gems/recipes/pkg/test-depot_query_index/hash differ
+Files g26.08/repos/gems/recipes/pkg/test-file_vault/hash and g26.11/repos/gems/recipes/pkg/test-file_vault/hash differ
+Files g26.08/repos/gems/recipes/pkg/test-file_vault_no_entropy/hash and g26.11/repos/gems/recipes/pkg/test-file_vault_no_entropy/hash differ
+Files g26.08/repos/gems/recipes/pkg/test-fs_tool/hash and g26.11/repos/gems/recipes/pkg/test-fs_tool/hash differ
+Files g26.08/repos/gems/recipes/pkg/test-libc_vfs_audit/hash and g26.11/repos/gems/recipes/pkg/test-libc_vfs_audit/hash differ
+Files g26.08/repos/gems/recipes/pkg/test-libc_vfs_audit/runtime and g26.11/repos/gems/recipes/pkg/test-libc_vfs_audit/runtime differ
+Files g26.08/repos/gems/recipes/pkg/themed_decorator/hash and g26.11/repos/gems/recipes/pkg/themed_decorator/hash differ
+Files g26.08/repos/gems/recipes/pkg/themed_wm/hash and g26.11/repos/gems/recipes/pkg/themed_wm/hash differ
+Files g26.08/repos/gems/recipes/pkg/touch_keyboard/hash and g26.11/repos/gems/recipes/pkg/touch_keyboard/hash differ
+Files g26.08/repos/gems/recipes/pkg/trace_fs/hash and g26.11/repos/gems/recipes/pkg/trace_fs/hash differ
+Files g26.08/repos/gems/recipes/pkg/trace_recorder/hash and g26.11/repos/gems/recipes/pkg/trace_recorder/hash differ
+Files g26.08/repos/gems/recipes/pkg/window_layouter/hash and g26.11/repos/gems/recipes/pkg/window_layouter/hash differ
+Files g26.08/repos/gems/recipes/pkg/wm/hash and g26.11/repos/gems/recipes/pkg/wm/hash differ
+Files g26.08/repos/gems/recipes/raw/drivers_nic-pc/drivers.config and g26.11/repos/gems/recipes/raw/drivers_nic-pc/drivers.config differ
+Files g26.08/repos/gems/recipes/raw/drivers_nic-pc/hash and g26.11/repos/gems/recipes/raw/drivers_nic-pc/hash differ
+Files g26.08/repos/gems/recipes/raw/hid/hash and g26.11/repos/gems/recipes/raw/hid/hash differ
+Files g26.08/repos/gems/recipes/src/backdrop/hash and g26.11/repos/gems/recipes/src/backdrop/hash differ
+Files g26.08/repos/gems/recipes/src/cpu_load_display/hash and g26.11/repos/gems/recipes/src/cpu_load_display/hash differ
+Files g26.08/repos/gems/recipes/src/dbg_download/hash and g26.11/repos/gems/recipes/src/dbg_download/hash differ
+Files g26.08/repos/gems/recipes/src/decorator/hash and g26.11/repos/gems/recipes/src/decorator/hash differ
+Files g26.08/repos/gems/recipes/src/depot_deploy/hash and g26.11/repos/gems/recipes/src/depot_deploy/hash differ
+Files g26.08/repos/gems/recipes/src/depot_download_manager/hash and g26.11/repos/gems/recipes/src/depot_download_manager/hash differ
+Files g26.08/repos/gems/recipes/src/depot_query/hash and g26.11/repos/gems/recipes/src/depot_query/hash differ
+Files g26.08/repos/gems/recipes/src/depot_remove/hash and g26.11/repos/gems/recipes/src/depot_remove/hash differ
+Files g26.08/repos/gems/recipes/src/dialog/hash and g26.11/repos/gems/recipes/src/dialog/hash differ
+Files g26.08/repos/gems/recipes/src/file_terminal/hash and g26.11/repos/gems/recipes/src/file_terminal/hash differ
+Files g26.08/repos/gems/recipes/src/file_vault/hash and g26.11/repos/gems/recipes/src/file_vault/hash differ
+Files g26.08/repos/gems/recipes/src/file_vault_gui/hash and g26.11/repos/gems/recipes/src/file_vault_gui/hash differ
+Files g26.08/repos/gems/recipes/src/fs_query/hash and g26.11/repos/gems/recipes/src/fs_query/hash differ
+Files g26.08/repos/gems/recipes/src/fs_tool/hash and g26.11/repos/gems/recipes/src/fs_tool/hash differ
+Files g26.08/repos/gems/recipes/src/gpt_write/hash and g26.11/repos/gems/recipes/src/gpt_write/hash differ
+Files g26.08/repos/gems/recipes/src/gui_fader/hash and g26.11/repos/gems/recipes/src/gui_fader/hash differ
+Files g26.08/repos/gems/recipes/src/menu_view/hash and g26.11/repos/gems/recipes/src/menu_view/hash differ
+Only in g26.08/repos/gems/recipes/src: mixer_gui_qt
+Only in g26.08/repos/gems/recipes/src: mixer_gui_qt6
+Files g26.08/repos/gems/recipes/src/nano3d/hash and g26.11/repos/gems/recipes/src/nano3d/hash differ
+Files g26.08/repos/gems/recipes/src/osci/hash and g26.11/repos/gems/recipes/src/osci/hash differ
+Files g26.08/repos/gems/recipes/src/rom_osci/hash and g26.11/repos/gems/recipes/src/rom_osci/hash differ
+Files g26.08/repos/gems/recipes/src/screenshot_trigger/hash and g26.11/repos/gems/recipes/src/screenshot_trigger/hash differ
+Files g26.08/repos/gems/recipes/src/sculpt_manager/hash and g26.11/repos/gems/recipes/src/sculpt_manager/hash differ
+Files g26.08/repos/gems/recipes/src/tcp_terminal/hash and g26.11/repos/gems/recipes/src/tcp_terminal/hash differ
+Files g26.08/repos/gems/recipes/src/terminal/hash and g26.11/repos/gems/recipes/src/terminal/hash differ
+Files g26.08/repos/gems/recipes/src/test-tiled_wm/hash and g26.11/repos/gems/recipes/src/test-tiled_wm/hash differ
+Files g26.08/repos/gems/recipes/src/test-tiled_wm/used_apis and g26.11/repos/gems/recipes/src/test-tiled_wm/used_apis differ
+Files g26.08/repos/gems/recipes/src/test-tiled_wm_qt6/hash and g26.11/repos/gems/recipes/src/test-tiled_wm_qt6/hash differ
+Files g26.08/repos/gems/recipes/src/test-tiled_wm_qt6/used_apis and g26.11/repos/gems/recipes/src/test-tiled_wm_qt6/used_apis differ
+Files g26.08/repos/gems/recipes/src/text_area/hash and g26.11/repos/gems/recipes/src/text_area/hash differ
+Files g26.08/repos/gems/recipes/src/themed_decorator/hash and g26.11/repos/gems/recipes/src/themed_decorator/hash differ
+Files g26.08/repos/gems/recipes/src/touch_keyboard/hash and g26.11/repos/gems/recipes/src/touch_keyboard/hash differ
+Files g26.08/repos/gems/recipes/src/trace_recorder/hash and g26.11/repos/gems/recipes/src/trace_recorder/hash differ
+Files g26.08/repos/gems/recipes/src/trace_recorder_policy/hash and g26.11/repos/gems/recipes/src/trace_recorder_policy/hash differ
+Files g26.08/repos/gems/recipes/src/tresor/hash and g26.11/repos/gems/recipes/src/tresor/hash differ
+Files g26.08/repos/gems/recipes/src/tresor/used_apis and g26.11/repos/gems/recipes/src/tresor/used_apis differ
+Files g26.08/repos/gems/recipes/src/vfs_audit/hash and g26.11/repos/gems/recipes/src/vfs_audit/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_gpu/hash and g26.11/repos/gems/recipes/src/vfs_gpu/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_import/hash and g26.11/repos/gems/recipes/src/vfs_import/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_oss/hash and g26.11/repos/gems/recipes/src/vfs_oss/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_pipe/hash and g26.11/repos/gems/recipes/src/vfs_pipe/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_ram_log/hash and g26.11/repos/gems/recipes/src/vfs_ram_log/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_trace/hash and g26.11/repos/gems/recipes/src/vfs_trace/hash differ
+Files g26.08/repos/gems/recipes/src/vfs_ttf/hash and g26.11/repos/gems/recipes/src/vfs_ttf/hash differ
+Files g26.08/repos/gems/recipes/src/window_layouter/hash and g26.11/repos/gems/recipes/src/window_layouter/hash differ
+Files g26.08/repos/gems/recipes/src/wm/hash and g26.11/repos/gems/recipes/src/wm/hash differ
+Files g26.08/repos/gems/run/aes_cbc_4k.run and g26.11/repos/gems/run/aes_cbc_4k.run differ
+Files g26.08/repos/gems/run/cpu_load_display.run and g26.11/repos/gems/run/cpu_load_display.run differ
+Files g26.08/repos/gems/run/decorator.run and g26.11/repos/gems/run/decorator.run differ
+Files g26.08/repos/gems/run/decorator_stress.run and g26.11/repos/gems/run/decorator_stress.run differ
+Files g26.08/repos/gems/run/depot_autopilot.run and g26.11/repos/gems/run/depot_autopilot.run differ
+Files g26.08/repos/gems/run/depot_deploy.run and g26.11/repos/gems/run/depot_deploy.run differ
+Files g26.08/repos/gems/run/depot_download.run and g26.11/repos/gems/run/depot_download.run differ
+Files g26.08/repos/gems/run/dialog.run and g26.11/repos/gems/run/dialog.run differ
+Files g26.08/repos/gems/run/file_vault.run and g26.11/repos/gems/run/file_vault.run differ
+Files g26.08/repos/gems/run/file_vault_client.run and g26.11/repos/gems/run/file_vault_client.run differ
+Files g26.08/repos/gems/run/file_vault_gui.run and g26.11/repos/gems/run/file_vault_gui.run differ
+Files g26.08/repos/gems/run/fs_query.run and g26.11/repos/gems/run/fs_query.run differ
+Files g26.08/repos/gems/run/gui_fader.run and g26.11/repos/gems/run/gui_fader.run differ
+Files g26.08/repos/gems/run/menu_view.run and g26.11/repos/gems/run/menu_view.run differ
+Only in g26.08/repos/gems/run: mixer_gui_qt6_test.run
+Only in g26.08/repos/gems/run: mixer_gui_qt_test.run
+Files g26.08/repos/gems/run/nano3d.run and g26.11/repos/gems/run/nano3d.run differ
+Files g26.08/repos/gems/run/screenshot_trigger.run and g26.11/repos/gems/run/screenshot_trigger.run differ
+Files g26.08/repos/gems/run/sculpt/index and g26.11/repos/gems/run/sculpt/index differ
+Files g26.08/repos/gems/run/sculpt.run and g26.11/repos/gems/run/sculpt.run differ
+Files g26.08/repos/gems/run/sculpt_image.run and g26.11/repos/gems/run/sculpt_image.run differ
+Files g26.08/repos/gems/run/tcp_terminal.run and g26.11/repos/gems/run/tcp_terminal.run differ
+Files g26.08/repos/gems/run/terminal_echo.run and g26.11/repos/gems/run/terminal_echo.run differ
+Files g26.08/repos/gems/run/terminal_log.run and g26.11/repos/gems/run/terminal_log.run differ
+Files g26.08/repos/gems/run/text_area.run and g26.11/repos/gems/run/text_area.run differ
+Files g26.08/repos/gems/run/text_painter.run and g26.11/repos/gems/run/text_painter.run differ
+Files g26.08/repos/gems/run/tiled_wm.run and g26.11/repos/gems/run/tiled_wm.run differ
+Files g26.08/repos/gems/run/tiled_wm_qt6.run and g26.11/repos/gems/run/tiled_wm_qt6.run differ
+Files g26.08/repos/gems/run/tresor_tester.run and g26.11/repos/gems/run/tresor_tester.run differ
+Files g26.08/repos/gems/run/tresor_utils.run and g26.11/repos/gems/run/tresor_utils.run differ
+Files g26.08/repos/gems/run/vfs_import.run and g26.11/repos/gems/run/vfs_import.run differ
+Files g26.08/repos/gems/run/vfs_tresor.run and g26.11/repos/gems/run/vfs_tresor.run differ
+Files g26.08/repos/gems/run/waveform_player.run and g26.11/repos/gems/run/waveform_player.run differ
+Files g26.08/repos/gems/run/wm.run and g26.11/repos/gems/run/wm.run differ
+Files g26.08/repos/gems/sculpt/default-pc.sculpt and g26.11/repos/gems/sculpt/default-pc.sculpt differ
+Files g26.08/repos/gems/sculpt/deploy/falkon_web_browser and g26.11/repos/gems/sculpt/deploy/falkon_web_browser differ
+Only in g26.11/repos/gems/sculpt/deploy: goa_sdk
+Files g26.08/repos/gems/sculpt/deploy/webcam and g26.11/repos/gems/sculpt/deploy/webcam differ
+Files g26.08/repos/gems/sculpt/depot/cproc/pubkey and g26.11/repos/gems/sculpt/depot/cproc/pubkey differ
+Files g26.08/repos/gems/sculpt/fb/default and g26.11/repos/gems/sculpt/fb/default differ
+Files g26.08/repos/gems/sculpt/leitzentrale/default and g26.11/repos/gems/sculpt/leitzentrale/default differ
+Files g26.08/repos/gems/sculpt/leitzentrale/phone and g26.11/repos/gems/sculpt/leitzentrale/phone differ
+Files g26.08/repos/gems/sculpt/log_view/default and g26.11/repos/gems/sculpt/log_view/default differ
+Files g26.08/repos/gems/sculpt/option/board-pc and g26.11/repos/gems/sculpt/option/board-pc differ
+Files g26.08/repos/gems/sculpt/option/download_debug_info and g26.11/repos/gems/sculpt/option/download_debug_info differ
+Files g26.08/repos/gems/sculpt/option/log_view and g26.11/repos/gems/sculpt/option/log_view differ
+Files g26.08/repos/gems/sculpt/option/mixer and g26.11/repos/gems/sculpt/option/mixer differ
+Files g26.08/repos/gems/sculpt/option/sculpt and g26.11/repos/gems/sculpt/option/sculpt differ
+Files g26.08/repos/gems/sculpt/option/touchpad and g26.11/repos/gems/sculpt/option/touchpad differ
+Files g26.08/repos/gems/sculpt/platform/pc and g26.11/repos/gems/sculpt/platform/pc differ
+Only in g26.11/repos/gems/sculpt: pointer
+Files g26.08/repos/gems/sculpt/report/default and g26.11/repos/gems/sculpt/report/default differ
+Files g26.08/repos/gems/sculpt/runtime_view/default and g26.11/repos/gems/sculpt/runtime_view/default differ
+Files g26.08/repos/gems/sculpt/runtime_view/phone and g26.11/repos/gems/sculpt/runtime_view/phone differ
+Files g26.08/repos/gems/sculpt/usb/default and g26.11/repos/gems/sculpt/usb/default differ
+Files g26.08/repos/gems/sculpt/usb/webcam and g26.11/repos/gems/sculpt/usb/webcam differ
+Files g26.08/repos/gems/src/app/backdrop/main.cc and g26.11/repos/gems/src/app/backdrop/main.cc differ
+Files g26.08/repos/gems/src/app/dbg_download/main.cc and g26.11/repos/gems/src/app/dbg_download/main.cc differ
+Files g26.08/repos/gems/src/app/depot_deploy/child.h and g26.11/repos/gems/src/app/depot_deploy/child.h differ
+Files g26.08/repos/gems/src/app/depot_deploy/children.h and g26.11/repos/gems/src/app/depot_deploy/children.h differ
+Files g26.08/repos/gems/src/app/depot_deploy/main.cc and g26.11/repos/gems/src/app/depot_deploy/main.cc differ
+Files g26.08/repos/gems/src/app/depot_deploy/option.h and g26.11/repos/gems/src/app/depot_deploy/option.h differ
+Files g26.08/repos/gems/src/app/depot_deploy/option.hsd and g26.11/repos/gems/src/app/depot_deploy/option.hsd differ
+Files g26.08/repos/gems/src/app/depot_deploy/resource.h and g26.11/repos/gems/src/app/depot_deploy/resource.h differ
+Files g26.08/repos/gems/src/app/depot_download_manager/gen_extract.cc and g26.11/repos/gems/src/app/depot_download_manager/gen_extract.cc differ
+Files g26.08/repos/gems/src/app/depot_download_manager/gen_fetchurl.cc and g26.11/repos/gems/src/app/depot_download_manager/gen_fetchurl.cc differ
+Files g26.08/repos/gems/src/app/depot_download_manager/gen_verify.cc and g26.11/repos/gems/src/app/depot_download_manager/gen_verify.cc differ
+Files g26.08/repos/gems/src/app/depot_query/main.cc and g26.11/repos/gems/src/app/depot_query/main.cc differ
+Files g26.08/repos/gems/src/app/depot_remove/main.cc and g26.11/repos/gems/src/app/depot_remove/main.cc differ
+Files g26.08/repos/gems/src/app/file_vault/sandbox.h and g26.11/repos/gems/src/app/file_vault/sandbox.h differ
+Files g26.08/repos/gems/src/app/file_vault/sync_to_tresor_vfs_init/main.cc and g26.11/repos/gems/src/app/file_vault/sync_to_tresor_vfs_init/main.cc differ
+Files g26.08/repos/gems/src/app/file_vault/truncate_file/main.cc and g26.11/repos/gems/src/app/file_vault/truncate_file/main.cc differ
+Files g26.08/repos/gems/src/app/fs_query/main.cc and g26.11/repos/gems/src/app/fs_query/main.cc differ
+Files g26.08/repos/gems/src/app/fs_tool/main.cc and g26.11/repos/gems/src/app/fs_tool/main.cc differ
+Files g26.08/repos/gems/src/app/menu_view/button_widget.h and g26.11/repos/gems/src/app/menu_view/button_widget.h differ
+Files g26.08/repos/gems/src/app/menu_view/dialog.h and g26.11/repos/gems/src/app/menu_view/dialog.h differ
+Files g26.08/repos/gems/src/app/menu_view/main.cc and g26.11/repos/gems/src/app/menu_view/main.cc differ
+Files g26.08/repos/gems/src/app/menu_view/root_widget.h and g26.11/repos/gems/src/app/menu_view/root_widget.h differ
+Files g26.08/repos/gems/src/app/menu_view/style/label/invisible/style and g26.11/repos/gems/src/app/menu_view/style/label/invisible/style differ
+Only in g26.08/repos/gems/src/app: mixer_gui_qt
+Only in g26.08/repos/gems/src/app: mixer_gui_qt6
+Files g26.08/repos/gems/src/app/phone_manager/main.cc and g26.11/repos/gems/src/app/phone_manager/main.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/graph.cc and g26.11/repos/gems/src/app/sculpt_manager/graph.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/graph.h and g26.11/repos/gems/src/app/sculpt_manager/graph.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/main.cc and g26.11/repos/gems/src/app/sculpt_manager/main.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/component.h and g26.11/repos/gems/src/app/sculpt_manager/model/component.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/connection.h and g26.11/repos/gems/src/app/sculpt_manager/model/connection.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/fb_config.h and g26.11/repos/gems/src/app/sculpt_manager/model/fb_config.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/runtime_config.h and g26.11/repos/gems/src/app/sculpt_manager/model/runtime_config.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/service.h and g26.11/repos/gems/src/app/sculpt_manager/model/service.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/settings.h and g26.11/repos/gems/src/app/sculpt_manager/model/settings.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/model/storage_device.h and g26.11/repos/gems/src/app/sculpt_manager/model/storage_device.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/runtime/e2fs.cc and g26.11/repos/gems/src/app/sculpt_manager/runtime/e2fs.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/runtime/inspect_view.cc and g26.11/repos/gems/src/app/sculpt_manager/runtime/inspect_view.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/runtime/prepare.cc and g26.11/repos/gems/src/app/sculpt_manager/runtime/prepare.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/runtime/update.cc and g26.11/repos/gems/src/app/sculpt_manager/runtime/update.cc differ
+Files g26.08/repos/gems/src/app/sculpt_manager/vfs.h and g26.11/repos/gems/src/app/sculpt_manager/vfs.h differ
+Files g26.08/repos/gems/src/app/sculpt_manager/view/software_presets_widget.h and g26.11/repos/gems/src/app/sculpt_manager/view/software_presets_widget.h differ
+Files g26.08/repos/gems/src/app/text_area/main.cc and g26.11/repos/gems/src/app/text_area/main.cc differ
+Files g26.08/repos/gems/src/app/themed_decorator/theme/metadata and g26.11/repos/gems/src/app/themed_decorator/theme/metadata differ
+Files g26.08/repos/gems/src/app/touch_keyboard/touch_keyboard_widget.h and g26.11/repos/gems/src/app/touch_keyboard/touch_keyboard_widget.h differ
+Files g26.08/repos/gems/src/app/trace_recorder/ctf/backend.cc and g26.11/repos/gems/src/app/trace_recorder/ctf/backend.cc differ
+Files g26.08/repos/gems/src/app/trace_recorder/ctf/backend.h and g26.11/repos/gems/src/app/trace_recorder/ctf/backend.h differ
+Files g26.08/repos/gems/src/app/trace_recorder/monitor.cc and g26.11/repos/gems/src/app/trace_recorder/monitor.cc differ
+Files g26.08/repos/gems/src/app/trace_recorder/pcapng/backend.cc and g26.11/repos/gems/src/app/trace_recorder/pcapng/backend.cc differ
+Files g26.08/repos/gems/src/app/window_layouter/assign.h and g26.11/repos/gems/src/app/window_layouter/assign.h differ
+Files g26.08/repos/gems/src/app/window_layouter/main.cc and g26.11/repos/gems/src/app/window_layouter/main.cc differ
+Files g26.08/repos/gems/src/app/window_layouter/panorama.h and g26.11/repos/gems/src/app/window_layouter/panorama.h differ
+Files g26.08/repos/gems/src/app/window_layouter/target_list.h and g26.11/repos/gems/src/app/window_layouter/target_list.h differ
+Files g26.08/repos/gems/src/lib/dialog/sandboxed_runtime.cc and g26.11/repos/gems/src/lib/dialog/sandboxed_runtime.cc differ
+Files g26.08/repos/gems/src/lib/tresor/include/tresor/file.h and g26.11/repos/gems/src/lib/tresor/include/tresor/file.h differ
+Files g26.08/repos/gems/src/lib/vfs/audit/vfs_audit.cc and g26.11/repos/gems/src/lib/vfs/audit/vfs_audit.cc differ
+Files g26.08/repos/gems/src/lib/vfs/gpu/vfs.cc and g26.11/repos/gems/src/lib/vfs/gpu/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/import/plugin.cc and g26.11/repos/gems/src/lib/vfs/import/plugin.cc differ
+Files g26.08/repos/gems/src/lib/vfs/oss/vfs.cc and g26.11/repos/gems/src/lib/vfs/oss/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/pipe/README and g26.11/repos/gems/src/lib/vfs/pipe/README differ
+Files g26.08/repos/gems/src/lib/vfs/pipe/plugin.cc and g26.11/repos/gems/src/lib/vfs/pipe/plugin.cc differ
+Files g26.08/repos/gems/src/lib/vfs/ram_log/vfs.cc and g26.11/repos/gems/src/lib/vfs/ram_log/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/trace/README and g26.11/repos/gems/src/lib/vfs/trace/README differ
+Files g26.08/repos/gems/src/lib/vfs/trace/directory_dictionary.h and g26.11/repos/gems/src/lib/vfs/trace/directory_dictionary.h differ
+Files g26.08/repos/gems/src/lib/vfs/trace/vfs.cc and g26.11/repos/gems/src/lib/vfs/trace/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/tresor/vfs.cc and g26.11/repos/gems/src/lib/vfs/tresor/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/tresor_crypto/vfs.cc and g26.11/repos/gems/src/lib/vfs/tresor_crypto/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/tresor_trust_anchor/vfs.cc and g26.11/repos/gems/src/lib/vfs/tresor_trust_anchor/vfs.cc differ
+Files g26.08/repos/gems/src/lib/vfs/ttf/glyphs_file_system.h and g26.11/repos/gems/src/lib/vfs/ttf/glyphs_file_system.h differ
+Files g26.08/repos/gems/src/lib/vfs/ttf/vfs.cc and g26.11/repos/gems/src/lib/vfs/ttf/vfs.cc differ
+Files g26.08/repos/gems/src/server/file_terminal/README and g26.11/repos/gems/src/server/file_terminal/README differ
+Files g26.08/repos/gems/src/server/file_terminal/main.cc and g26.11/repos/gems/src/server/file_terminal/main.cc differ
+Files g26.08/repos/gems/src/server/terminal/README and g26.11/repos/gems/src/server/terminal/README differ
+Files g26.08/repos/gems/src/server/terminal/color_palette.h and g26.11/repos/gems/src/server/terminal/color_palette.h differ
+Files g26.08/repos/gems/src/test/aes_cbc_4k/target.mk and g26.11/repos/gems/src/test/aes_cbc_4k/target.mk differ
+Files g26.08/repos/gems/src/test/tiled_wm/target.inc and g26.11/repos/gems/src/test/tiled_wm/target.inc differ
+Files g26.08/repos/gems/src/test/tiled_wm_qt6/target.inc and g26.11/repos/gems/src/test/tiled_wm_qt6/target.inc differ
+Files g26.08/repos/libports/include/libc/args.h and g26.11/repos/libports/include/libc/args.h differ
+Files g26.08/repos/libports/include/libc/component.h and g26.11/repos/libports/include/libc/component.h differ
+Only in g26.11/repos/libports/include: xml
+Only in g26.11/repos/libports/lib/import: import-curl-minimal.mk
+Only in g26.08/repos/libports/lib/import: import-curl.mk
+Only in g26.08/repos/libports/lib/import: import-fatfs_block.mk
+Only in g26.11/repos/libports/lib/import: import-libcrypto-minimal.mk
+Only in g26.08/repos/libports/lib/import: import-libcrypto.mk
+Files g26.08/repos/libports/lib/import/import-libdrm.mk and g26.11/repos/libports/lib/import/import-libdrm.mk differ
+Only in g26.08/repos/libports/lib/import: import-libssh.mk
+Only in g26.11/repos/libports/lib/import: import-libssl-minimal.mk
+Only in g26.08/repos/libports/lib/import: import-libssl.mk
+Only in g26.11/repos/libports/lib/import: import-mesa-minimal.mk
+Only in g26.08/repos/libports/lib/import: import-mesa.mk
+Only in g26.11/repos/libports/lib/import: import-mesa_api-minimal.mk
+Only in g26.08/repos/libports/lib/import: import-mesa_api.mk
+Only in g26.08/repos/libports/lib/import: import-openssl.mk
+Files g26.08/repos/libports/lib/import/import-qt5_cmake.mk and g26.11/repos/libports/lib/import/import-qt5_cmake.mk differ
+Files g26.08/repos/libports/lib/import/import-qt5_qmake.mk and g26.11/repos/libports/lib/import/import-qt5_qmake.mk differ
+Files g26.08/repos/libports/lib/import/import-qt6_cmake.mk and g26.11/repos/libports/lib/import/import-qt6_cmake.mk differ
+Files g26.08/repos/libports/lib/import/import-qt6_qmake.mk and g26.11/repos/libports/lib/import/import-qt6_qmake.mk differ
+Only in g26.11/repos/libports/lib/mk: curl-minimal.inc
+Only in g26.08/repos/libports/lib/mk: curl.inc
+Only in g26.11/repos/libports/lib/mk: egl-minimal.mk
+Only in g26.08/repos/libports/lib/mk: egl.mk
+Only in g26.08/repos/libports/lib/mk: fatfs_block.mk
+Only in g26.11/repos/libports/lib/mk: glapi-minimal.mk
+Only in g26.08/repos/libports/lib/mk: glapi.mk
+Files g26.08/repos/libports/lib/mk/libc.mk and g26.11/repos/libports/lib/mk/libc.mk differ
+Only in g26.11/repos/libports/lib/mk: libcrypto-minimal.inc
+Only in g26.08/repos/libports/lib/mk: libcrypto.inc
+Only in g26.08/repos/libports/lib/mk: libssh.mk
+Only in g26.11/repos/libports/lib/mk: libssl-minimal.mk
+Only in g26.08/repos/libports/lib/mk: libssl.mk
+Files g26.08/repos/libports/lib/mk/mesa-common.inc and g26.11/repos/libports/lib/mk/mesa-common.inc differ
+Only in g26.11/repos/libports/lib/mk: mesa-minimal.inc
+Only in g26.11/repos/libports/lib/mk: mesa-minimal.mk
+Only in g26.08/repos/libports/lib/mk: mesa.inc
+Only in g26.08/repos/libports/lib/mk: mesa.mk
+Only in g26.11/repos/libports/lib/mk: mesa_api-minimal.mk
+Only in g26.08/repos/libports/lib/mk: mesa_api.mk
+Files g26.08/repos/libports/lib/mk/mesa_gpu-softpipe.mk and g26.11/repos/libports/lib/mk/mesa_gpu-softpipe.mk differ
+Only in g26.11/repos/libports/lib/mk/spec/32bit: curl-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/32bit: curl.mk
+Only in g26.11/repos/libports/lib/mk/spec/64bit: curl-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/64bit: curl.mk
+Only in g26.11/repos/libports/lib/mk/spec/arm: libcrypto-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/arm: libcrypto.mk
+Only in g26.11/repos/libports/lib/mk/spec/arm_64: libcrypto-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/arm_64: libcrypto.mk
+Files g26.08/repos/libports/lib/mk/spec/arm_v8/libdrm.mk and g26.11/repos/libports/lib/mk/spec/arm_v8/libdrm.mk differ
+Only in g26.11/repos/libports/lib/mk/spec/arm_v8: mesa-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/arm_v8: mesa.mk
+Files g26.08/repos/libports/lib/mk/spec/arm_v8/mesa_gpu-etnaviv.mk and g26.11/repos/libports/lib/mk/spec/arm_v8/mesa_gpu-etnaviv.mk differ
+Files g26.08/repos/libports/lib/mk/spec/arm_v8/mesa_gpu-lima.mk and g26.11/repos/libports/lib/mk/spec/arm_v8/mesa_gpu-lima.mk differ
+Files g26.08/repos/libports/lib/mk/spec/x86/mesa_gpu-iris.mk and g26.11/repos/libports/lib/mk/spec/x86/mesa_gpu-iris.mk differ
+Only in g26.11/repos/libports/lib/mk/spec/x86_32: libcrypto-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/x86_32: libcrypto.mk
+Only in g26.11/repos/libports/lib/mk/spec/x86_64: libcrypto-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/x86_64: libcrypto.mk
+Only in g26.11/repos/libports/lib/mk/spec/x86_64: mesa-minimal.mk
+Only in g26.08/repos/libports/lib/mk/spec/x86_64: mesa.mk
+Only in g26.08/repos/libports/lib/mk: vfs_fatfs.mk
+Only in g26.11/repos/libports/lib/mk: xml.mk
+Only in g26.08/repos/libports/lib/symbols: curl
+Only in g26.11/repos/libports/lib/symbols: curl-minimal
+Only in g26.08/repos/libports/lib/symbols: egl
+Only in g26.11/repos/libports/lib/symbols: egl-minimal
+Files g26.08/repos/libports/lib/symbols/libc and g26.11/repos/libports/lib/symbols/libc differ
+Only in g26.08/repos/libports/lib/symbols: libcrypto
+Only in g26.11/repos/libports/lib/symbols: libcrypto-minimal
+Only in g26.08/repos/libports/lib/symbols: libssh
+Only in g26.08/repos/libports/lib/symbols: libssl
+Only in g26.11/repos/libports/lib/symbols: libssl-minimal
+Only in g26.08/repos/libports/lib/symbols: mesa
+Only in g26.11/repos/libports/lib/symbols: mesa-minimal
+Files g26.08/repos/libports/lib/symbols/stdcxx and g26.11/repos/libports/lib/symbols/stdcxx differ
+Files g26.08/repos/libports/ports/acpica.hash and g26.11/repos/libports/ports/acpica.hash differ
+Files g26.08/repos/libports/ports/acpica.port and g26.11/repos/libports/ports/acpica.port differ
+Only in g26.11/repos/libports/ports: curl-minimal.hash
+Only in g26.11/repos/libports/ports: curl-minimal.port
+Only in g26.08/repos/libports/ports: curl.hash
+Only in g26.08/repos/libports/ports: curl.port
+Only in g26.08/repos/libports/ports: fatfs.hash
+Only in g26.08/repos/libports/ports: fatfs.port
+Files g26.08/repos/libports/ports/gmp.hash and g26.11/repos/libports/ports/gmp.hash differ
+Files g26.08/repos/libports/ports/gmp.port and g26.11/repos/libports/ports/gmp.port differ
+Files g26.08/repos/libports/ports/libc.hash and g26.11/repos/libports/ports/libc.hash differ
+Files g26.08/repos/libports/ports/libc.port and g26.11/repos/libports/ports/libc.port differ
+Files g26.08/repos/libports/ports/libiconv.hash and g26.11/repos/libports/ports/libiconv.hash differ
+Files g26.08/repos/libports/ports/libiconv.port and g26.11/repos/libports/ports/libiconv.port differ
+Only in g26.08/repos/libports/ports: libssh.hash
+Only in g26.08/repos/libports/ports: libssh.port
+Only in g26.11/repos/libports/ports: mesa-minimal.hash
+Only in g26.11/repos/libports/ports: mesa-minimal.port
+Only in g26.08/repos/libports/ports: mesa.hash
+Only in g26.08/repos/libports/ports: mesa.port
+Files g26.08/repos/libports/ports/ncurses.hash and g26.11/repos/libports/ports/ncurses.hash differ
+Files g26.08/repos/libports/ports/ncurses.port and g26.11/repos/libports/ports/ncurses.port differ
+Only in g26.11/repos/libports/ports: openssl-minimal.hash
+Only in g26.11/repos/libports/ports: openssl-minimal.port
+Only in g26.08/repos/libports/ports: openssl.hash
+Only in g26.08/repos/libports/ports: openssl.port
+Files g26.08/repos/libports/ports/qt5.hash and g26.11/repos/libports/ports/qt5.hash differ
+Files g26.08/repos/libports/ports/qt5.port and g26.11/repos/libports/ports/qt5.port differ
+Files g26.08/repos/libports/ports/qt6_api.hash and g26.11/repos/libports/ports/qt6_api.hash differ
+Files g26.08/repos/libports/ports/qt6_api.port and g26.11/repos/libports/ports/qt6_api.port differ
+Files g26.08/repos/libports/ports/qt6_base.hash and g26.11/repos/libports/ports/qt6_base.hash differ
+Files g26.08/repos/libports/ports/qt6_base.port and g26.11/repos/libports/ports/qt6_base.port differ
+Files g26.08/repos/libports/ports/zlib.hash and g26.11/repos/libports/ports/zlib.hash differ
+Files g26.08/repos/libports/ports/zlib.port and g26.11/repos/libports/ports/zlib.port differ
+Only in g26.08/repos/libports/recipes/api: curl
+Only in g26.11/repos/libports/recipes/api: curl-minimal
+Files g26.08/repos/libports/recipes/api/expat/content.mk and g26.11/repos/libports/recipes/api/expat/content.mk differ
+Files g26.08/repos/libports/recipes/api/expat/hash and g26.11/repos/libports/recipes/api/expat/hash differ
+Only in g26.08/repos/libports/recipes/api: fatfs
+Files g26.08/repos/libports/recipes/api/jpeg/content.mk and g26.11/repos/libports/recipes/api/jpeg/content.mk differ
+Files g26.08/repos/libports/recipes/api/jpeg/hash and g26.11/repos/libports/recipes/api/jpeg/hash differ
+Files g26.08/repos/libports/recipes/api/libc/hash and g26.11/repos/libports/recipes/api/libc/hash differ
+Files g26.08/repos/libports/recipes/api/libdrm/content.mk and g26.11/repos/libports/recipes/api/libdrm/content.mk differ
+Files g26.08/repos/libports/recipes/api/libdrm/hash and g26.11/repos/libports/recipes/api/libdrm/hash differ
+Files g26.08/repos/libports/recipes/api/libiconv/content.mk and g26.11/repos/libports/recipes/api/libiconv/content.mk differ
+Files g26.08/repos/libports/recipes/api/libiconv/hash and g26.11/repos/libports/recipes/api/libiconv/hash differ
+Files g26.08/repos/libports/recipes/api/libpng/content.mk and g26.11/repos/libports/recipes/api/libpng/content.mk differ
+Files g26.08/repos/libports/recipes/api/libpng/hash and g26.11/repos/libports/recipes/api/libpng/hash differ
+Only in g26.08/repos/libports/recipes/api: libssh
+Only in g26.08/repos/libports/recipes/api: mesa
+Only in g26.11/repos/libports/recipes/api: mesa-minimal
+Only in g26.08/repos/libports/recipes/api: openssl
+Only in g26.11/repos/libports/recipes/api: openssl-minimal
+Files g26.08/repos/libports/recipes/api/qt5_base/hash and g26.11/repos/libports/recipes/api/qt5_base/hash differ
+Files g26.08/repos/libports/recipes/api/qt6_base/hash and g26.11/repos/libports/recipes/api/qt6_base/hash differ
+Files g26.08/repos/libports/recipes/api/stdcxx/hash and g26.11/repos/libports/recipes/api/stdcxx/hash differ
+Only in g26.11/repos/libports/recipes/api: xml
+Files g26.08/repos/libports/recipes/pkg/acpica/hash and g26.11/repos/libports/recipes/pkg/acpica/hash differ
+Files g26.08/repos/libports/recipes/pkg/gcov/hash and g26.11/repos/libports/recipes/pkg/gcov/hash differ
+Files g26.08/repos/libports/recipes/pkg/gcov/runtime and g26.11/repos/libports/recipes/pkg/gcov/runtime differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gears/archives and g26.11/repos/libports/recipes/pkg/mesa_gears/archives differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gears/hash and g26.11/repos/libports/recipes/pkg/mesa_gears/hash differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gears/runtime and g26.11/repos/libports/recipes/pkg/mesa_gears/runtime differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-cpu/archives and g26.11/repos/libports/recipes/pkg/mesa_gpu-cpu/archives differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-cpu/hash and g26.11/repos/libports/recipes/pkg/mesa_gpu-cpu/hash differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-etnaviv/archives and g26.11/repos/libports/recipes/pkg/mesa_gpu-etnaviv/archives differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-etnaviv/hash and g26.11/repos/libports/recipes/pkg/mesa_gpu-etnaviv/hash differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-intel/archives and g26.11/repos/libports/recipes/pkg/mesa_gpu-intel/archives differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-intel/hash and g26.11/repos/libports/recipes/pkg/mesa_gpu-intel/hash differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-lima/archives and g26.11/repos/libports/recipes/pkg/mesa_gpu-lima/archives differ
+Files g26.08/repos/libports/recipes/pkg/mesa_gpu-lima/hash and g26.11/repos/libports/recipes/pkg/mesa_gpu-lima/hash differ
+Files g26.08/repos/libports/recipes/pkg/pdf_view/hash and g26.11/repos/libports/recipes/pkg/pdf_view/hash differ
+Files g26.08/repos/libports/recipes/pkg/pdf_view/runtime and g26.11/repos/libports/recipes/pkg/pdf_view/runtime differ
+Files g26.08/repos/libports/recipes/pkg/qt5_textedit/archives and g26.11/repos/libports/recipes/pkg/qt5_textedit/archives differ
+Files g26.08/repos/libports/recipes/pkg/qt5_textedit/hash and g26.11/repos/libports/recipes/pkg/qt5_textedit/hash differ
+Files g26.08/repos/libports/recipes/pkg/qt5_textedit/runtime and g26.11/repos/libports/recipes/pkg/qt5_textedit/runtime differ
+Files g26.08/repos/libports/recipes/pkg/qt6_textedit/archives and g26.11/repos/libports/recipes/pkg/qt6_textedit/archives differ
+Files g26.08/repos/libports/recipes/pkg/qt6_textedit/hash and g26.11/repos/libports/recipes/pkg/qt6_textedit/hash differ
+Files g26.08/repos/libports/recipes/pkg/qt6_textedit/runtime and g26.11/repos/libports/recipes/pkg/qt6_textedit/runtime differ
+Files g26.08/repos/libports/recipes/pkg/sntp_dummy_rtc/hash and g26.11/repos/libports/recipes/pkg/sntp_dummy_rtc/hash differ
+Files g26.08/repos/libports/recipes/pkg/stdin2out/hash and g26.11/repos/libports/recipes/pkg/stdin2out/hash differ
+Files g26.08/repos/libports/recipes/pkg/system_clock-dummy/hash and g26.11/repos/libports/recipes/pkg/system_clock-dummy/hash differ
+Files g26.08/repos/libports/recipes/pkg/system_clock-pc/hash and g26.11/repos/libports/recipes/pkg/system_clock-pc/hash differ
+Files g26.08/repos/libports/recipes/pkg/system_rtc-linux/hash and g26.11/repos/libports/recipes/pkg/system_rtc-linux/hash differ
+Files g26.08/repos/libports/recipes/pkg/system_rtc-pc/hash and g26.11/repos/libports/recipes/pkg/system_rtc-pc/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-expat/hash and g26.11/repos/libports/recipes/pkg/test-expat/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-expat/runtime and g26.11/repos/libports/recipes/pkg/test-expat/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-ldso/hash and g26.11/repos/libports/recipes/pkg/test-ldso/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-ldso/runtime and g26.11/repos/libports/recipes/pkg/test-ldso/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc/hash and g26.11/repos/libports/recipes/pkg/test-libc/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc/runtime and g26.11/repos/libports/recipes/pkg/test-libc/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_alarm/hash and g26.11/repos/libports/recipes/pkg/test-libc_alarm/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_alarm/runtime and g26.11/repos/libports/recipes/pkg/test-libc_alarm/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_lwip/hash and g26.11/repos/libports/recipes/pkg/test-libc_connect_lwip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_lwip/runtime and g26.11/repos/libports/recipes/pkg/test-libc_connect_lwip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_lxip/hash and g26.11/repos/libports/recipes/pkg/test-libc_connect_lxip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_lxip/runtime and g26.11/repos/libports/recipes/pkg/test-libc_connect_lxip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lwip/hash and g26.11/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lwip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lwip/runtime and g26.11/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lwip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lxip/hash and g26.11/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lxip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lxip/runtime and g26.11/repos/libports/recipes/pkg/test-libc_connect_vfs_server_lxip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_deferred_unlink/hash and g26.11/repos/libports/recipes/pkg/test-libc_deferred_unlink/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_deferred_unlink/runtime and g26.11/repos/libports/recipes/pkg/test-libc_deferred_unlink/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_execve/hash and g26.11/repos/libports/recipes/pkg/test-libc_execve/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_execve/runtime and g26.11/repos/libports/recipes/pkg/test-libc_execve/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_fifo_pipe/hash and g26.11/repos/libports/recipes/pkg/test-libc_fifo_pipe/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_fifo_pipe/runtime and g26.11/repos/libports/recipes/pkg/test-libc_fifo_pipe/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_fork/hash and g26.11/repos/libports/recipes/pkg/test-libc_fork/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_fork/runtime and g26.11/repos/libports/recipes/pkg/test-libc_fork/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_getenv/hash and g26.11/repos/libports/recipes/pkg/test-libc_getenv/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_getenv/runtime and g26.11/repos/libports/recipes/pkg/test-libc_getenv/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_kqueue/hash and g26.11/repos/libports/recipes/pkg/test-libc_kqueue/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_kqueue/runtime and g26.11/repos/libports/recipes/pkg/test-libc_kqueue/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_pipe/hash and g26.11/repos/libports/recipes/pkg/test-libc_pipe/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_pipe/runtime and g26.11/repos/libports/recipes/pkg/test-libc_pipe/runtime differ
+Only in g26.11/repos/libports/recipes/pkg: test-libc_procfs
+Files g26.08/repos/libports/recipes/pkg/test-libc_udp_unreachable_lwip/hash and g26.11/repos/libports/recipes/pkg/test-libc_udp_unreachable_lwip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_udp_unreachable_lwip/runtime and g26.11/repos/libports/recipes/pkg/test-libc_udp_unreachable_lwip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_udp_unreachable_lxip/hash and g26.11/repos/libports/recipes/pkg/test-libc_udp_unreachable_lxip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_udp_unreachable_lxip/runtime and g26.11/repos/libports/recipes/pkg/test-libc_udp_unreachable_lxip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs/hash and g26.11/repos/libports/recipes/pkg/test-libc_vfs/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs/runtime and g26.11/repos/libports/recipes/pkg/test-libc_vfs/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_block/hash and g26.11/repos/libports/recipes/pkg/test-libc_vfs_block/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_fs/hash and g26.11/repos/libports/recipes/pkg/test-libc_vfs_fs/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_fs/runtime and g26.11/repos/libports/recipes/pkg/test-libc_vfs_fs/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_fs_chained/hash and g26.11/repos/libports/recipes/pkg/test-libc_vfs_fs_chained/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_fs_chained/runtime and g26.11/repos/libports/recipes/pkg/test-libc_vfs_fs_chained/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_oss/hash and g26.11/repos/libports/recipes/pkg/test-libc_vfs_oss/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_oss/runtime and g26.11/repos/libports/recipes/pkg/test-libc_vfs_oss/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_ram/hash and g26.11/repos/libports/recipes/pkg/test-libc_vfs_ram/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-libc_vfs_ram/runtime and g26.11/repos/libports/recipes/pkg/test-libc_vfs_ram/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-pipe_read_ready/hash and g26.11/repos/libports/recipes/pkg/test-pipe_read_ready/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-pipe_read_ready/runtime and g26.11/repos/libports/recipes/pkg/test-pipe_read_ready/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-pthread/hash and g26.11/repos/libports/recipes/pkg/test-pthread/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-pthread/runtime and g26.11/repos/libports/recipes/pkg/test-pthread/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-sequence/hash and g26.11/repos/libports/recipes/pkg/test-sequence/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-sequence/runtime and g26.11/repos/libports/recipes/pkg/test-sequence/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-spark/hash and g26.11/repos/libports/recipes/pkg/test-spark/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-spark_exception/hash and g26.11/repos/libports/recipes/pkg/test-spark_exception/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-spark_secondary_stack/hash and g26.11/repos/libports/recipes/pkg/test-spark_secondary_stack/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-stdcxx/hash and g26.11/repos/libports/recipes/pkg/test-stdcxx/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-stdcxx/runtime and g26.11/repos/libports/recipes/pkg/test-stdcxx/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-tcp_bulk_lwip/hash and g26.11/repos/libports/recipes/pkg/test-tcp_bulk_lwip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-tcp_bulk_lwip/runtime and g26.11/repos/libports/recipes/pkg/test-tcp_bulk_lwip/runtime differ
+Files g26.08/repos/libports/recipes/pkg/test-tcp_bulk_lxip/hash and g26.11/repos/libports/recipes/pkg/test-tcp_bulk_lxip/hash differ
+Files g26.08/repos/libports/recipes/pkg/test-tcp_bulk_lxip/runtime and g26.11/repos/libports/recipes/pkg/test-tcp_bulk_lxip/runtime differ
+Only in g26.11/repos/libports/recipes/pkg: test-xml_generator
+Only in g26.11/repos/libports/recipes/pkg: test-xml_node
+Files g26.08/repos/libports/recipes/pkg/usb_webcam/README and g26.11/repos/libports/recipes/pkg/usb_webcam/README differ
+Files g26.08/repos/libports/recipes/pkg/usb_webcam/archives and g26.11/repos/libports/recipes/pkg/usb_webcam/archives differ
+Files g26.08/repos/libports/recipes/pkg/usb_webcam/hash and g26.11/repos/libports/recipes/pkg/usb_webcam/hash differ
+Files g26.08/repos/libports/recipes/pkg/usb_webcam/runtime and g26.11/repos/libports/recipes/pkg/usb_webcam/runtime differ
+Files g26.08/repos/libports/recipes/raw/qt5_textedit/hash and g26.11/repos/libports/recipes/raw/qt5_textedit/hash differ
+Files g26.08/repos/libports/recipes/raw/qt5_textedit/textedit.config and g26.11/repos/libports/recipes/raw/qt5_textedit/textedit.config differ
+Files g26.08/repos/libports/recipes/raw/qt6_textedit/hash and g26.11/repos/libports/recipes/raw/qt6_textedit/hash differ
+Files g26.08/repos/libports/recipes/raw/qt6_textedit/textedit.config and g26.11/repos/libports/recipes/raw/qt6_textedit/textedit.config differ
+Files g26.08/repos/libports/recipes/src/acpi_event/hash and g26.11/repos/libports/recipes/src/acpi_event/hash differ
+Files g26.08/repos/libports/recipes/src/acpica/hash and g26.11/repos/libports/recipes/src/acpica/hash differ
+Only in g26.08/repos/libports/recipes/src: curl
+Only in g26.11/repos/libports/recipes/src: curl-minimal
+Files g26.08/repos/libports/recipes/src/expat/hash and g26.11/repos/libports/recipes/src/expat/hash differ
+Files g26.08/repos/libports/recipes/src/extract/hash and g26.11/repos/libports/recipes/src/extract/hash differ
+Files g26.08/repos/libports/recipes/src/fetchurl/hash and g26.11/repos/libports/recipes/src/fetchurl/hash differ
+Files g26.08/repos/libports/recipes/src/fetchurl/used_apis and g26.11/repos/libports/recipes/src/fetchurl/used_apis differ
+Files g26.08/repos/libports/recipes/src/ffi/hash and g26.11/repos/libports/recipes/src/ffi/hash differ
+Files g26.08/repos/libports/recipes/src/freetype/hash and g26.11/repos/libports/recipes/src/freetype/hash differ
+Files g26.08/repos/libports/recipes/src/fs_utils/hash and g26.11/repos/libports/recipes/src/fs_utils/hash differ
+Files g26.08/repos/libports/recipes/src/gcov/hash and g26.11/repos/libports/recipes/src/gcov/hash differ
+Files g26.08/repos/libports/recipes/src/gmp/hash and g26.11/repos/libports/recipes/src/gmp/hash differ
+Files g26.08/repos/libports/recipes/src/jbig2dec/hash and g26.11/repos/libports/recipes/src/jbig2dec/hash differ
+Files g26.08/repos/libports/recipes/src/jpeg/hash and g26.11/repos/libports/recipes/src/jpeg/hash differ
+Files g26.08/repos/libports/recipes/src/libarchive/hash and g26.11/repos/libports/recipes/src/libarchive/hash differ
+Files g26.08/repos/libports/recipes/src/libc/hash and g26.11/repos/libports/recipes/src/libc/hash differ
+Files g26.08/repos/libports/recipes/src/libdrm/hash and g26.11/repos/libports/recipes/src/libdrm/hash differ
+Files g26.08/repos/libports/recipes/src/libdrm/used_apis and g26.11/repos/libports/recipes/src/libdrm/used_apis differ
+Files g26.08/repos/libports/recipes/src/libiconv/hash and g26.11/repos/libports/recipes/src/libiconv/hash differ
+Files g26.08/repos/libports/recipes/src/liblzma/hash and g26.11/repos/libports/recipes/src/liblzma/hash differ
+Files g26.08/repos/libports/recipes/src/libpng/hash and g26.11/repos/libports/recipes/src/libpng/hash differ
+Files g26.08/repos/libports/recipes/src/libqgenodeviewwidget/hash and g26.11/repos/libports/recipes/src/libqgenodeviewwidget/hash differ
+Files g26.08/repos/libports/recipes/src/libqgenodeviewwidget/used_apis and g26.11/repos/libports/recipes/src/libqgenodeviewwidget/used_apis differ
+Only in g26.08/repos/libports/recipes/src: libssh
+Files g26.08/repos/libports/recipes/src/libusb/hash and g26.11/repos/libports/recipes/src/libusb/hash differ
+Files g26.08/repos/libports/recipes/src/libuvc/hash and g26.11/repos/libports/recipes/src/libuvc/hash differ
+Files g26.08/repos/libports/recipes/src/libyuv/hash and g26.11/repos/libports/recipes/src/libyuv/hash differ
+Only in g26.08/repos/libports/recipes/src: mesa
+Only in g26.11/repos/libports/recipes/src: mesa-minimal
+Files g26.08/repos/libports/recipes/src/mesa_gears/hash and g26.11/repos/libports/recipes/src/mesa_gears/hash differ
+Files g26.08/repos/libports/recipes/src/mesa_gears/used_apis and g26.11/repos/libports/recipes/src/mesa_gears/used_apis differ
+Files g26.08/repos/libports/recipes/src/mupdf/hash and g26.11/repos/libports/recipes/src/mupdf/hash differ
+Files g26.08/repos/libports/recipes/src/ncurses/hash and g26.11/repos/libports/recipes/src/ncurses/hash differ
+Files g26.08/repos/libports/recipes/src/openjpeg/hash and g26.11/repos/libports/recipes/src/openjpeg/hash differ
+Only in g26.08/repos/libports/recipes/src: openssl
+Only in g26.11/repos/libports/recipes/src: openssl-minimal
+Files g26.08/repos/libports/recipes/src/pcre/hash and g26.11/repos/libports/recipes/src/pcre/hash differ
+Files g26.08/repos/libports/recipes/src/pdf_view/hash and g26.11/repos/libports/recipes/src/pdf_view/hash differ
+Files g26.08/repos/libports/recipes/src/posix/hash and g26.11/repos/libports/recipes/src/posix/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_base/hash and g26.11/repos/libports/recipes/src/qt5_base/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_base/used_apis and g26.11/repos/libports/recipes/src/qt5_base/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_calculatorform/hash and g26.11/repos/libports/recipes/src/qt5_calculatorform/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_calculatorform/used_apis and g26.11/repos/libports/recipes/src/qt5_calculatorform/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_component/hash and g26.11/repos/libports/recipes/src/qt5_component/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_declarative/hash and g26.11/repos/libports/recipes/src/qt5_declarative/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_declarative/used_apis and g26.11/repos/libports/recipes/src/qt5_declarative/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_graphicaleffects/hash and g26.11/repos/libports/recipes/src/qt5_graphicaleffects/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_graphicaleffects/used_apis and g26.11/repos/libports/recipes/src/qt5_graphicaleffects/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_launchpad/hash and g26.11/repos/libports/recipes/src/qt5_launchpad/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_launchpad/used_apis and g26.11/repos/libports/recipes/src/qt5_launchpad/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_openglwindow/hash and g26.11/repos/libports/recipes/src/qt5_openglwindow/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_openglwindow/used_apis and g26.11/repos/libports/recipes/src/qt5_openglwindow/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_quickcontrols/hash and g26.11/repos/libports/recipes/src/qt5_quickcontrols/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_quickcontrols/used_apis and g26.11/repos/libports/recipes/src/qt5_quickcontrols/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_quickcontrols2/hash and g26.11/repos/libports/recipes/src/qt5_quickcontrols2/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_quickcontrols2/used_apis and g26.11/repos/libports/recipes/src/qt5_quickcontrols2/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_samegame/hash and g26.11/repos/libports/recipes/src/qt5_samegame/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_samegame/used_apis and g26.11/repos/libports/recipes/src/qt5_samegame/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_svg/hash and g26.11/repos/libports/recipes/src/qt5_svg/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_svg/used_apis and g26.11/repos/libports/recipes/src/qt5_svg/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_testqstring/hash and g26.11/repos/libports/recipes/src/qt5_testqstring/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_testqstring/used_apis and g26.11/repos/libports/recipes/src/qt5_testqstring/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_tetrix/hash and g26.11/repos/libports/recipes/src/qt5_tetrix/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_tetrix/used_apis and g26.11/repos/libports/recipes/src/qt5_tetrix/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_textedit/hash and g26.11/repos/libports/recipes/src/qt5_textedit/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_textedit/used_apis and g26.11/repos/libports/recipes/src/qt5_textedit/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_tooltips/hash and g26.11/repos/libports/recipes/src/qt5_tooltips/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_tooltips/used_apis and g26.11/repos/libports/recipes/src/qt5_tooltips/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_virtualkeyboard/hash and g26.11/repos/libports/recipes/src/qt5_virtualkeyboard/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_virtualkeyboard/used_apis and g26.11/repos/libports/recipes/src/qt5_virtualkeyboard/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt5_virtualkeyboard_example/hash and g26.11/repos/libports/recipes/src/qt5_virtualkeyboard_example/hash differ
+Files g26.08/repos/libports/recipes/src/qt5_virtualkeyboard_example/used_apis and g26.11/repos/libports/recipes/src/qt5_virtualkeyboard_example/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_base/hash and g26.11/repos/libports/recipes/src/qt6_base/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_base/used_apis and g26.11/repos/libports/recipes/src/qt6_base/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_calculatorform/hash and g26.11/repos/libports/recipes/src/qt6_calculatorform/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_calculatorform/used_apis and g26.11/repos/libports/recipes/src/qt6_calculatorform/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_component/hash and g26.11/repos/libports/recipes/src/qt6_component/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_declarative/hash and g26.11/repos/libports/recipes/src/qt6_declarative/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_declarative/used_apis and g26.11/repos/libports/recipes/src/qt6_declarative/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_i18n_cmake/hash and g26.11/repos/libports/recipes/src/qt6_i18n_cmake/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_i18n_cmake/used_apis and g26.11/repos/libports/recipes/src/qt6_i18n_cmake/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_i18n_qmake/hash and g26.11/repos/libports/recipes/src/qt6_i18n_qmake/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_i18n_qmake/used_apis and g26.11/repos/libports/recipes/src/qt6_i18n_qmake/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_launchpad/hash and g26.11/repos/libports/recipes/src/qt6_launchpad/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_launchpad/used_apis and g26.11/repos/libports/recipes/src/qt6_launchpad/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_openglwindow/hash and g26.11/repos/libports/recipes/src/qt6_openglwindow/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_openglwindow/used_apis and g26.11/repos/libports/recipes/src/qt6_openglwindow/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_qt5compat/hash and g26.11/repos/libports/recipes/src/qt6_qt5compat/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_qt5compat/used_apis and g26.11/repos/libports/recipes/src/qt6_qt5compat/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_samegame/hash and g26.11/repos/libports/recipes/src/qt6_samegame/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_samegame/used_apis and g26.11/repos/libports/recipes/src/qt6_samegame/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_shadertools/hash and g26.11/repos/libports/recipes/src/qt6_shadertools/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_shadertools/used_apis and g26.11/repos/libports/recipes/src/qt6_shadertools/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_svg/hash and g26.11/repos/libports/recipes/src/qt6_svg/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_svg/used_apis and g26.11/repos/libports/recipes/src/qt6_svg/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_testqstring/hash and g26.11/repos/libports/recipes/src/qt6_testqstring/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_testqstring/used_apis and g26.11/repos/libports/recipes/src/qt6_testqstring/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_tetrix/hash and g26.11/repos/libports/recipes/src/qt6_tetrix/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_tetrix/used_apis and g26.11/repos/libports/recipes/src/qt6_tetrix/used_apis differ
+Files g26.08/repos/libports/recipes/src/qt6_textedit/hash and g26.11/repos/libports/recipes/src/qt6_textedit/hash differ
+Files g26.08/repos/libports/recipes/src/qt6_textedit/used_apis and g26.11/repos/libports/recipes/src/qt6_textedit/used_apis differ
+Files g26.08/repos/libports/recipes/src/sanitizer/hash and g26.11/repos/libports/recipes/src/sanitizer/hash differ
+Files g26.08/repos/libports/recipes/src/sntp_client/hash and g26.11/repos/libports/recipes/src/sntp_client/hash differ
+Files g26.08/repos/libports/recipes/src/spark/hash and g26.11/repos/libports/recipes/src/spark/hash differ
+Files g26.08/repos/libports/recipes/src/stdcxx/hash and g26.11/repos/libports/recipes/src/stdcxx/hash differ
+Files g26.08/repos/libports/recipes/src/stdin2out/hash and g26.11/repos/libports/recipes/src/stdin2out/hash differ
+Files g26.08/repos/libports/recipes/src/system_rtc/hash and g26.11/repos/libports/recipes/src/system_rtc/hash differ
+Files g26.08/repos/libports/recipes/src/test-expat/hash and g26.11/repos/libports/recipes/src/test-expat/hash differ
+Files g26.08/repos/libports/recipes/src/test-ldso/hash and g26.11/repos/libports/recipes/src/test-ldso/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc/hash and g26.11/repos/libports/recipes/src/test-libc/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_alarm/hash and g26.11/repos/libports/recipes/src/test-libc_alarm/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_connect/hash and g26.11/repos/libports/recipes/src/test-libc_connect/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_deferred_unlink/hash and g26.11/repos/libports/recipes/src/test-libc_deferred_unlink/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_execve/hash and g26.11/repos/libports/recipes/src/test-libc_execve/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_fifo_pipe/hash and g26.11/repos/libports/recipes/src/test-libc_fifo_pipe/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_fork/hash and g26.11/repos/libports/recipes/src/test-libc_fork/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_getenv/hash and g26.11/repos/libports/recipes/src/test-libc_getenv/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_kqueue/hash and g26.11/repos/libports/recipes/src/test-libc_kqueue/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_pipe/hash and g26.11/repos/libports/recipes/src/test-libc_pipe/hash differ
+Only in g26.11/repos/libports/recipes/src: test-libc_procfs
+Files g26.08/repos/libports/recipes/src/test-libc_udp_unreachable/hash and g26.11/repos/libports/recipes/src/test-libc_udp_unreachable/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_vfs/hash and g26.11/repos/libports/recipes/src/test-libc_vfs/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_vfs_block/hash and g26.11/repos/libports/recipes/src/test-libc_vfs_block/hash differ
+Files g26.08/repos/libports/recipes/src/test-libc_vfs_oss/hash and g26.11/repos/libports/recipes/src/test-libc_vfs_oss/hash differ
+Files g26.08/repos/libports/recipes/src/test-netty/hash and g26.11/repos/libports/recipes/src/test-netty/hash differ
+Files g26.08/repos/libports/recipes/src/test-pipe_read_ready/hash and g26.11/repos/libports/recipes/src/test-pipe_read_ready/hash differ
+Files g26.08/repos/libports/recipes/src/test-pthread/hash and g26.11/repos/libports/recipes/src/test-pthread/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt6_core/hash and g26.11/repos/libports/recipes/src/test-qt6_core/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt6_core_cmake/hash and g26.11/repos/libports/recipes/src/test-qt6_core_cmake/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt6_quick/hash and g26.11/repos/libports/recipes/src/test-qt6_quick/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt6_quick/used_apis and g26.11/repos/libports/recipes/src/test-qt6_quick/used_apis differ
+Files g26.08/repos/libports/recipes/src/test-qt_core/hash and g26.11/repos/libports/recipes/src/test-qt_core/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt_core_cmake/hash and g26.11/repos/libports/recipes/src/test-qt_core_cmake/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt_quick/hash and g26.11/repos/libports/recipes/src/test-qt_quick/hash differ
+Files g26.08/repos/libports/recipes/src/test-qt_quick/used_apis and g26.11/repos/libports/recipes/src/test-qt_quick/used_apis differ
+Files g26.08/repos/libports/recipes/src/test-spark/hash and g26.11/repos/libports/recipes/src/test-spark/hash differ
+Files g26.08/repos/libports/recipes/src/test-spark_exception/hash and g26.11/repos/libports/recipes/src/test-spark_exception/hash differ
+Files g26.08/repos/libports/recipes/src/test-spark_secondary_stack/hash and g26.11/repos/libports/recipes/src/test-spark_secondary_stack/hash differ
+Files g26.08/repos/libports/recipes/src/test-stdcxx/hash and g26.11/repos/libports/recipes/src/test-stdcxx/hash differ
+Files g26.08/repos/libports/recipes/src/test-tcp/hash and g26.11/repos/libports/recipes/src/test-tcp/hash differ
+Only in g26.11/repos/libports/recipes/src: test-xml_generator
+Only in g26.11/repos/libports/recipes/src: test-xml_node
+Files g26.08/repos/libports/recipes/src/usb_webcam/hash and g26.11/repos/libports/recipes/src/usb_webcam/hash differ
+Files g26.08/repos/libports/recipes/src/vesa_fb/hash and g26.11/repos/libports/recipes/src/vesa_fb/hash differ
+Only in g26.08/repos/libports/recipes/src: vfs_fatfs
+Files g26.08/repos/libports/recipes/src/vfs_jitterentropy/hash and g26.11/repos/libports/recipes/src/vfs_jitterentropy/hash differ
+Files g26.08/repos/libports/recipes/src/vfs_legacy_oss/hash and g26.11/repos/libports/recipes/src/vfs_legacy_oss/hash differ
+Files g26.08/repos/libports/recipes/src/vfs_libusb/hash and g26.11/repos/libports/recipes/src/vfs_libusb/hash differ
+Files g26.08/repos/libports/recipes/src/vfs_lwip/hash and g26.11/repos/libports/recipes/src/vfs_lwip/hash differ
+Files g26.08/repos/libports/recipes/src/zlib/hash and g26.11/repos/libports/recipes/src/zlib/hash differ
+Files g26.08/repos/libports/run/acpi_suspend.run and g26.11/repos/libports/run/acpi_suspend.run differ
+Files g26.08/repos/libports/run/acpica.run and g26.11/repos/libports/run/acpica.run differ
+Files g26.08/repos/libports/run/extract.run and g26.11/repos/libports/run/extract.run differ
+Only in g26.08/repos/libports/run: fatfs_blkio.run
+Files g26.08/repos/libports/run/fetchurl.inc and g26.11/repos/libports/run/fetchurl.inc differ
+Only in g26.08/repos/libports/run: fs_rom_update_fat.run
+Files g26.08/repos/libports/run/ieee754.run and g26.11/repos/libports/run/ieee754.run differ
+Files g26.08/repos/libports/run/libc.run and g26.11/repos/libports/run/libc.run differ
+Files g26.08/repos/libports/run/libc_getaddrinfo.run and g26.11/repos/libports/run/libc_getaddrinfo.run differ
+Files g26.08/repos/libports/run/libc_getgrent.run and g26.11/repos/libports/run/libc_getgrent.run differ
+Files g26.08/repos/libports/run/libc_getpwent.run and g26.11/repos/libports/run/libc_getpwent.run differ
+Only in g26.08/repos/libports/run: libc_integration.run
+Files g26.08/repos/libports/run/libc_many_writes.run and g26.11/repos/libports/run/libc_many_writes.run differ
+Only in g26.08/repos/libports/run: libc_vfs_fat.run
+Files g26.08/repos/libports/run/libc_vfs_filesystem_test.inc and g26.11/repos/libports/run/libc_vfs_filesystem_test.inc differ
+Only in g26.08/repos/libports/run: libc_vfs_fs_fat.run
+Files g26.08/repos/libports/run/libc_vfs_tap.run and g26.11/repos/libports/run/libc_vfs_tap.run differ
+Files g26.08/repos/libports/run/libc_with_libc.run and g26.11/repos/libports/run/libc_with_libc.run differ
+Files g26.08/repos/libports/run/lwip.run and g26.11/repos/libports/run/lwip.run differ
+Files g26.08/repos/libports/run/memcpy.run and g26.11/repos/libports/run/memcpy.run differ
+Files g26.08/repos/libports/run/mupdf.run and g26.11/repos/libports/run/mupdf.run differ
+Files g26.08/repos/libports/run/netty.inc and g26.11/repos/libports/run/netty.inc differ
+Files g26.08/repos/libports/run/nic_bridge.run and g26.11/repos/libports/run/nic_bridge.run differ
+Files g26.08/repos/libports/run/nic_router.inc and g26.11/repos/libports/run/nic_router.inc differ
+Files g26.08/repos/libports/run/nic_router_ipv4_fragm.run and g26.11/repos/libports/run/nic_router_ipv4_fragm.run differ
+Files g26.08/repos/libports/run/oss.run and g26.11/repos/libports/run/oss.run differ
+Files g26.08/repos/libports/run/pcg32.run and g26.11/repos/libports/run/pcg32.run differ
+Files g26.08/repos/libports/run/qt5.run and g26.11/repos/libports/run/qt5.run differ
+Files g26.08/repos/libports/run/qt5_calculatorform.run and g26.11/repos/libports/run/qt5_calculatorform.run differ
+Files g26.08/repos/libports/run/qt5_common.inc and g26.11/repos/libports/run/qt5_common.inc differ
+Files g26.08/repos/libports/run/qt5_core.run and g26.11/repos/libports/run/qt5_core.run differ
+Files g26.08/repos/libports/run/qt5_core_cmake.run and g26.11/repos/libports/run/qt5_core_cmake.run differ
+Files g26.08/repos/libports/run/qt5_openglwindow.run and g26.11/repos/libports/run/qt5_openglwindow.run differ
+Files g26.08/repos/libports/run/qt5_quicktest.run and g26.11/repos/libports/run/qt5_quicktest.run differ
+Files g26.08/repos/libports/run/qt5_samegame.run and g26.11/repos/libports/run/qt5_samegame.run differ
+Files g26.08/repos/libports/run/qt5_testqstring.run and g26.11/repos/libports/run/qt5_testqstring.run differ
+Files g26.08/repos/libports/run/qt5_tetrix.run and g26.11/repos/libports/run/qt5_tetrix.run differ
+Files g26.08/repos/libports/run/qt5_textedit.run and g26.11/repos/libports/run/qt5_textedit.run differ
+Files g26.08/repos/libports/run/qt5_tooltips.run and g26.11/repos/libports/run/qt5_tooltips.run differ
+Files g26.08/repos/libports/run/qt5_virtualkeyboard.run and g26.11/repos/libports/run/qt5_virtualkeyboard.run differ
+Files g26.08/repos/libports/run/qt6.run and g26.11/repos/libports/run/qt6.run differ
+Files g26.08/repos/libports/run/qt6_calculatorform.run and g26.11/repos/libports/run/qt6_calculatorform.run differ
+Files g26.08/repos/libports/run/qt6_common.inc and g26.11/repos/libports/run/qt6_common.inc differ
+Files g26.08/repos/libports/run/qt6_core.run and g26.11/repos/libports/run/qt6_core.run differ
+Files g26.08/repos/libports/run/qt6_core_cmake.run and g26.11/repos/libports/run/qt6_core_cmake.run differ
+Files g26.08/repos/libports/run/qt6_i18n_cmake.run and g26.11/repos/libports/run/qt6_i18n_cmake.run differ
+Files g26.08/repos/libports/run/qt6_i18n_qmake.run and g26.11/repos/libports/run/qt6_i18n_qmake.run differ
+Files g26.08/repos/libports/run/qt6_openglwindow.run and g26.11/repos/libports/run/qt6_openglwindow.run differ
+Files g26.08/repos/libports/run/qt6_quicktest.run and g26.11/repos/libports/run/qt6_quicktest.run differ
+Files g26.08/repos/libports/run/qt6_samegame.run and g26.11/repos/libports/run/qt6_samegame.run differ
+Files g26.08/repos/libports/run/qt6_testqstring.run and g26.11/repos/libports/run/qt6_testqstring.run differ
+Files g26.08/repos/libports/run/qt6_tetrix.run and g26.11/repos/libports/run/qt6_tetrix.run differ
+Files g26.08/repos/libports/run/qt6_textedit.run and g26.11/repos/libports/run/qt6_textedit.run differ
+Files g26.08/repos/libports/run/system_rtc.run and g26.11/repos/libports/run/system_rtc.run differ
+Files g26.08/repos/libports/src/app/extract/README and g26.11/repos/libports/src/app/extract/README differ
+Files g26.08/repos/libports/src/app/fetchurl/README and g26.11/repos/libports/src/app/fetchurl/README differ
+Files g26.08/repos/libports/src/app/fetchurl/target.mk and g26.11/repos/libports/src/app/fetchurl/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/calculatorform/target.mk and g26.11/repos/libports/src/app/qt5/examples/calculatorform/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/openglwindow/target.mk and g26.11/repos/libports/src/app/qt5/examples/openglwindow/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/samegame/target.mk and g26.11/repos/libports/src/app/qt5/examples/samegame/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/testqstring/target.mk and g26.11/repos/libports/src/app/qt5/examples/testqstring/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/tetrix/target.mk and g26.11/repos/libports/src/app/qt5/examples/tetrix/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/textedit/target.mk and g26.11/repos/libports/src/app/qt5/examples/textedit/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/tooltips/target.mk and g26.11/repos/libports/src/app/qt5/examples/tooltips/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/examples/virtualkeyboard/target.mk and g26.11/repos/libports/src/app/qt5/examples/virtualkeyboard/target.mk differ
+Files g26.08/repos/libports/src/app/qt5/qt_launchpad/target.mk and g26.11/repos/libports/src/app/qt5/qt_launchpad/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/calculatorform/target.mk and g26.11/repos/libports/src/app/qt6/examples/calculatorform/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/i18n_cmake/target.mk and g26.11/repos/libports/src/app/qt6/examples/i18n_cmake/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/i18n_qmake/target.mk and g26.11/repos/libports/src/app/qt6/examples/i18n_qmake/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/openglwindow/target.mk and g26.11/repos/libports/src/app/qt6/examples/openglwindow/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/samegame/target.mk and g26.11/repos/libports/src/app/qt6/examples/samegame/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/testqstring/target.mk and g26.11/repos/libports/src/app/qt6/examples/testqstring/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/tetrix/target.mk and g26.11/repos/libports/src/app/qt6/examples/tetrix/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/examples/textedit/target.mk and g26.11/repos/libports/src/app/qt6/examples/textedit/target.mk differ
+Files g26.08/repos/libports/src/app/qt6/qt_launchpad/target.mk and g26.11/repos/libports/src/app/qt6/qt_launchpad/target.mk differ
+Files g26.08/repos/libports/src/app/usb_webcam/README and g26.11/repos/libports/src/app/usb_webcam/README differ
+Files g26.08/repos/libports/src/lib/curl/spec/32bit/curl_config.h and g26.11/repos/libports/src/lib/curl/spec/32bit/curl_config.h differ
+Files g26.08/repos/libports/src/lib/curl/spec/64bit/curl_config.h and g26.11/repos/libports/src/lib/curl/spec/64bit/curl_config.h differ
+Only in g26.08/repos/libports/src/lib: fatfs
+Files g26.08/repos/libports/src/lib/libc/dummies.cc and g26.11/repos/libports/src/lib/libc/dummies.cc differ
+Files g26.08/repos/libports/src/lib/libc/execve.cc and g26.11/repos/libports/src/lib/libc/execve.cc differ
+Files g26.08/repos/libports/src/lib/libc/file_operations.cc and g26.11/repos/libports/src/lib/libc/file_operations.cc differ
+Files g26.08/repos/libports/src/lib/libc/fork.cc and g26.11/repos/libports/src/lib/libc/fork.cc differ
+Files g26.08/repos/libports/src/lib/libc/fs.cc and g26.11/repos/libports/src/lib/libc/fs.cc differ
+Files g26.08/repos/libports/src/lib/libc/internal/config.h and g26.11/repos/libports/src/lib/libc/internal/config.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/env.h and g26.11/repos/libports/src/lib/libc/internal/env.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/fds.h and g26.11/repos/libports/src/lib/libc/internal/fds.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/file_operations.h and g26.11/repos/libports/src/lib/libc/internal/file_operations.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/fs.h and g26.11/repos/libports/src/lib/libc/internal/fs.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/init.h and g26.11/repos/libports/src/lib/libc/internal/init.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/kernel.h and g26.11/repos/libports/src/lib/libc/internal/kernel.h differ
+Only in g26.11/repos/libports/src/lib/libc/internal: procfs.h
+Files g26.08/repos/libports/src/lib/libc/internal/rtc.h and g26.11/repos/libports/src/lib/libc/internal/rtc.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/socket.h and g26.11/repos/libports/src/lib/libc/internal/socket.h differ
+Files g26.08/repos/libports/src/lib/libc/internal/timer.h and g26.11/repos/libports/src/lib/libc/internal/timer.h differ
+Files g26.08/repos/libports/src/lib/libc/kernel.cc and g26.11/repos/libports/src/lib/libc/kernel.cc differ
+Only in g26.11/repos/libports/src/lib/libc: procfs.cc
+Files g26.08/repos/libports/src/lib/libc/socket.cc and g26.11/repos/libports/src/lib/libc/socket.cc differ
+Files g26.08/repos/libports/src/lib/libc/socket_operations.cc and g26.11/repos/libports/src/lib/libc/socket_operations.cc differ
+Files g26.08/repos/libports/src/lib/libc/time.cc and g26.11/repos/libports/src/lib/libc/time.cc differ
+Only in g26.08/repos/libports/src/lib: libssh
+Files g26.08/repos/libports/src/lib/libusb/genode_usb_raw.cc and g26.11/repos/libports/src/lib/libusb/genode_usb_raw.cc differ
+Files g26.08/repos/libports/src/lib/qemu-usb/dev-webcam.c and g26.11/repos/libports/src/lib/qemu-usb/dev-webcam.c differ
+Files g26.08/repos/libports/src/lib/qemu-usb/host.cc and g26.11/repos/libports/src/lib/qemu-usb/host.cc differ
+Only in g26.08/repos/libports/src/lib/vfs: fatfs
+Files g26.08/repos/libports/src/lib/vfs/jitterentropy/vfs_jitterentropy.h and g26.11/repos/libports/src/lib/vfs/jitterentropy/vfs_jitterentropy.h differ
+Files g26.08/repos/libports/src/lib/vfs/legacy_oss/vfs_oss.cc and g26.11/repos/libports/src/lib/vfs/legacy_oss/vfs_oss.cc differ
+Files g26.08/repos/libports/src/lib/vfs/libusb/vfs_libusb.cc and g26.11/repos/libports/src/lib/vfs/libusb/vfs_libusb.cc differ
+Only in g26.11/repos/libports/src/lib: xml
+Files g26.08/repos/libports/src/qt5/base/target.mk and g26.11/repos/libports/src/qt5/base/target.mk differ
+Files g26.08/repos/libports/src/qt5/declarative/target.mk and g26.11/repos/libports/src/qt5/declarative/target.mk differ
+Files g26.08/repos/libports/src/qt5/graphicaleffects/target.mk and g26.11/repos/libports/src/qt5/graphicaleffects/target.mk differ
+Files g26.08/repos/libports/src/qt5/qgenodeviewwidget/target.mk and g26.11/repos/libports/src/qt5/qgenodeviewwidget/target.mk differ
+Files g26.08/repos/libports/src/qt5/quickcontrols/target.mk and g26.11/repos/libports/src/qt5/quickcontrols/target.mk differ
+Files g26.08/repos/libports/src/qt5/quickcontrols2/target.mk and g26.11/repos/libports/src/qt5/quickcontrols2/target.mk differ
+Files g26.08/repos/libports/src/qt5/svg/target.mk and g26.11/repos/libports/src/qt5/svg/target.mk differ
+Files g26.08/repos/libports/src/qt5/virtualkeyboard/target.mk and g26.11/repos/libports/src/qt5/virtualkeyboard/target.mk differ
+Files g26.08/repos/libports/src/qt6/base/target.mk and g26.11/repos/libports/src/qt6/base/target.mk differ
+Files g26.08/repos/libports/src/qt6/declarative/target.mk and g26.11/repos/libports/src/qt6/declarative/target.mk differ
+Files g26.08/repos/libports/src/qt6/qt5compat/target.mk and g26.11/repos/libports/src/qt6/qt5compat/target.mk differ
+Files g26.08/repos/libports/src/qt6/shadertools/target.mk and g26.11/repos/libports/src/qt6/shadertools/target.mk differ
+Files g26.08/repos/libports/src/qt6/svg/target.mk and g26.11/repos/libports/src/qt6/svg/target.mk differ
+Only in g26.08/repos/libports/src/test: fatfs_block_io
+Files g26.08/repos/libports/src/test/fork/test.cc and g26.11/repos/libports/src/test/fork/test.cc differ
+Files g26.08/repos/libports/src/test/libc_fifo_pipe/main.cc and g26.11/repos/libports/src/test/libc_fifo_pipe/main.cc differ
+Only in g26.08/repos/libports/src/test: libc_integration
+Only in g26.11/repos/libports/src/test: libc_procfs
+Files g26.08/repos/libports/src/test/libc_vfs/main.cc and g26.11/repos/libports/src/test/libc_vfs/main.cc differ
+Only in g26.08/repos/libports/src/test/libports: curl
+Only in g26.11/repos/libports/src/test/libports: curl-minimal
+Only in g26.08/repos/libports/src/test/libports: libcrypto
+Only in g26.11/repos/libports/src/test/libports: libcrypto-minimal
+Only in g26.08/repos/libports/src/test/libports: libexfat
+Only in g26.08/repos/libports/src/test/libports: libext2fs
+Only in g26.08/repos/libports/src/test/libports: libntfs-3g
+Only in g26.08/repos/libports/src/test/libports: libssh
+Only in g26.08/repos/libports/src/test/libports: libssl
+Only in g26.11/repos/libports/src/test/libports: libssl-minimal
+Files g26.08/repos/libports/src/test/libports/mesa/target.mk and g26.11/repos/libports/src/test/libports/mesa/target.mk differ
+Files g26.08/repos/libports/src/test/mesa_demo/gears/target.mk and g26.11/repos/libports/src/test/mesa_demo/gears/target.mk differ
+Files g26.08/repos/libports/src/test/mesa_demo/triangle_gl/target.mk and g26.11/repos/libports/src/test/mesa_demo/triangle_gl/target.mk differ
+Files g26.08/repos/libports/src/test/qt5/qt_quick/target.mk and g26.11/repos/libports/src/test/qt5/qt_quick/target.mk differ
+Files g26.08/repos/libports/src/test/qt6/qt_quick/target.mk and g26.11/repos/libports/src/test/qt6/qt_quick/target.mk differ
+Only in g26.11/repos/libports/src/test: xml_generator
+Only in g26.11/repos/libports/src/test: xml_node
+Files g26.08/repos/os/include/capture_session/connection.h and g26.11/repos/os/include/capture_session/connection.h differ
+Files g26.08/repos/os/include/dma_session/connection.h and g26.11/repos/os/include/dma_session/connection.h differ
+Files g26.08/repos/os/include/dma_session/dma_session.h and g26.11/repos/os/include/dma_session/dma_session.h differ
+Files g26.08/repos/os/include/file_system_session/file_system_session.h and g26.11/repos/os/include/file_system_session/file_system_session.h differ
+Files g26.08/repos/os/include/genode_c_api/base.h and g26.11/repos/os/include/genode_c_api/base.h differ
+Files g26.08/repos/os/include/genode_c_api/usb.h and g26.11/repos/os/include/genode_c_api/usb.h differ
+Files g26.08/repos/os/include/genode_c_api/usb_client.h and g26.11/repos/os/include/genode_c_api/usb_client.h differ
+Files g26.08/repos/os/include/gui_session/connection.h and g26.11/repos/os/include/gui_session/connection.h differ
+Only in g26.08/repos/os/include/os: buffered_xml.h
+Files g26.08/repos/os/include/os/child_policy_dynamic_rom.h and g26.11/repos/os/include/os/child_policy_dynamic_rom.h differ
+Files g26.08/repos/os/include/os/dynamic_rom_session.h and g26.11/repos/os/include/os/dynamic_rom_session.h differ
+Files g26.08/repos/os/include/os/hid_edit.h and g26.11/repos/os/include/os/hid_edit.h differ
+Files g26.08/repos/os/include/os/packet_stream.h and g26.11/repos/os/include/os/packet_stream.h differ
+Files g26.08/repos/os/include/os/reporter.h and g26.11/repos/os/include/os/reporter.h differ
+Files g26.08/repos/os/include/os/session_policy.h and g26.11/repos/os/include/os/session_policy.h differ
+Files g26.08/repos/os/include/os/vfs.h and g26.11/repos/os/include/os/vfs.h differ
+Only in g26.08/repos/os/include/pointer: dither_painter.h
+Files g26.08/repos/os/include/pointer/shape_report.h and g26.11/repos/os/include/pointer/shape_report.h differ
+Files g26.08/repos/os/include/usb_session/connection.h and g26.11/repos/os/include/usb_session/connection.h differ
+Files g26.08/repos/os/include/usb_session/device.h and g26.11/repos/os/include/usb_session/device.h differ
+Files g26.08/repos/os/include/usb_session/usb_session.h and g26.11/repos/os/include/usb_session/usb_session.h differ
+Files g26.08/repos/os/include/vfs/dir_file_system.h and g26.11/repos/os/include/vfs/dir_file_system.h differ
+Files g26.08/repos/os/include/vfs/dir_handle.h and g26.11/repos/os/include/vfs/dir_handle.h differ
+Only in g26.08/repos/os/include/vfs: directory_service.h
+Files g26.08/repos/os/include/vfs/env.h and g26.11/repos/os/include/vfs/env.h differ
+Files g26.08/repos/os/include/vfs/file_handle.h and g26.11/repos/os/include/vfs/file_handle.h differ
+Files g26.08/repos/os/include/vfs/file_system.h and g26.11/repos/os/include/vfs/file_system.h differ
+Only in g26.08/repos/os/include/vfs: print.h
+Files g26.08/repos/os/include/vfs/readonly_value_file_system.h and g26.11/repos/os/include/vfs/readonly_value_file_system.h differ
+Files g26.08/repos/os/include/vfs/root.h and g26.11/repos/os/include/vfs/root.h differ
+Files g26.08/repos/os/include/vfs/single_file_system.h and g26.11/repos/os/include/vfs/single_file_system.h differ
+Files g26.08/repos/os/include/vfs/types.h and g26.11/repos/os/include/vfs/types.h differ
+Files g26.08/repos/os/include/vfs/union_file_system.h and g26.11/repos/os/include/vfs/union_file_system.h differ
+Files g26.08/repos/os/include/vfs/value_file_system.h and g26.11/repos/os/include/vfs/value_file_system.h differ
+Only in g26.08/repos/os/include/vfs: vfs_handle.h
+Files g26.08/repos/os/include/vfs/watch_handle.h and g26.11/repos/os/include/vfs/watch_handle.h differ
+Files g26.08/repos/os/recipes/api/capture_session/hash and g26.11/repos/os/recipes/api/capture_session/hash differ
+Files g26.08/repos/os/recipes/api/file_system_session/hash and g26.11/repos/os/recipes/api/file_system_session/hash differ
+Files g26.08/repos/os/recipes/api/genode_c_api/hash and g26.11/repos/os/recipes/api/genode_c_api/hash differ
+Files g26.08/repos/os/recipes/api/gui_session/hash and g26.11/repos/os/recipes/api/gui_session/hash differ
+Files g26.08/repos/os/recipes/api/os/hash and g26.11/repos/os/recipes/api/os/hash differ
+Files g26.08/repos/os/recipes/api/platform_session/hash and g26.11/repos/os/recipes/api/platform_session/hash differ
+Files g26.08/repos/os/recipes/api/usb_session/hash and g26.11/repos/os/recipes/api/usb_session/hash differ
+Files g26.08/repos/os/recipes/api/vfs/hash and g26.11/repos/os/recipes/api/vfs/hash differ
+Files g26.08/repos/os/recipes/pkg/black_hole/hash and g26.11/repos/os/recipes/pkg/black_hole/hash differ
+Files g26.08/repos/os/recipes/pkg/chroot/hash and g26.11/repos/os/recipes/pkg/chroot/hash differ
+Files g26.08/repos/os/recipes/pkg/clipboard/hash and g26.11/repos/os/recipes/pkg/clipboard/hash differ
+Files g26.08/repos/os/recipes/pkg/cpu_balancer/hash and g26.11/repos/os/recipes/pkg/cpu_balancer/hash differ
+Files g26.08/repos/os/recipes/pkg/cpu_balancer_config/hash and g26.11/repos/os/recipes/pkg/cpu_balancer_config/hash differ
+Files g26.08/repos/os/recipes/pkg/cpu_burner/hash and g26.11/repos/os/recipes/pkg/cpu_burner/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_interactive-linux/hash and g26.11/repos/os/recipes/pkg/drivers_interactive-linux/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_interactive-pbxa9/hash and g26.11/repos/os/recipes/pkg/drivers_interactive-pbxa9/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_interactive-pc/archives and g26.11/repos/os/recipes/pkg/drivers_interactive-pc/archives differ
+Files g26.08/repos/os/recipes/pkg/drivers_interactive-pc/hash and g26.11/repos/os/recipes/pkg/drivers_interactive-pc/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_interactive-virt_qemu_arm_v7a/hash and g26.11/repos/os/recipes/pkg/drivers_interactive-virt_qemu_arm_v7a/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_interactive-virt_qemu_arm_v8a/hash and g26.11/repos/os/recipes/pkg/drivers_interactive-virt_qemu_arm_v8a/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_nic-linux/hash and g26.11/repos/os/recipes/pkg/drivers_nic-linux/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_nic-pbxa9/hash and g26.11/repos/os/recipes/pkg/drivers_nic-pbxa9/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_nic-virt_qemu_arm_v7a/hash and g26.11/repos/os/recipes/pkg/drivers_nic-virt_qemu_arm_v7a/hash differ
+Files g26.08/repos/os/recipes/pkg/drivers_nic-virt_qemu_arm_v8a/hash and g26.11/repos/os/recipes/pkg/drivers_nic-virt_qemu_arm_v8a/hash differ
+Files g26.08/repos/os/recipes/pkg/dynamic_rom/hash and g26.11/repos/os/recipes/pkg/dynamic_rom/hash differ
+Files g26.08/repos/os/recipes/pkg/fs_report/hash and g26.11/repos/os/recipes/pkg/fs_report/hash differ
+Files g26.08/repos/os/recipes/pkg/fs_rom/hash and g26.11/repos/os/recipes/pkg/fs_rom/hash differ
+Files g26.08/repos/os/recipes/pkg/init/hash and g26.11/repos/os/recipes/pkg/init/hash differ
+Files g26.08/repos/os/recipes/pkg/mixer/hash and g26.11/repos/os/recipes/pkg/mixer/hash differ
+Files g26.08/repos/os/recipes/pkg/nic_router-nat/hash and g26.11/repos/os/recipes/pkg/nic_router-nat/hash differ
+Files g26.08/repos/os/recipes/pkg/nic_uplink/hash and g26.11/repos/os/recipes/pkg/nic_uplink/hash differ
+Files g26.08/repos/os/recipes/pkg/nit_focus/hash and g26.11/repos/os/recipes/pkg/nit_focus/hash differ
+Files g26.08/repos/os/recipes/pkg/nitpicker/hash and g26.11/repos/os/recipes/pkg/nitpicker/hash differ
+Files g26.08/repos/os/recipes/pkg/part_block/hash and g26.11/repos/os/recipes/pkg/part_block/hash differ
+Files g26.08/repos/os/recipes/pkg/ping/hash and g26.11/repos/os/recipes/pkg/ping/hash differ
+Files g26.08/repos/os/recipes/pkg/recall_fs/hash and g26.11/repos/os/recipes/pkg/recall_fs/hash differ
+Files g26.08/repos/os/recipes/pkg/record_play_mixer/hash and g26.11/repos/os/recipes/pkg/record_play_mixer/hash differ
+Files g26.08/repos/os/recipes/pkg/record_rom/hash and g26.11/repos/os/recipes/pkg/record_rom/hash differ
+Files g26.08/repos/os/recipes/pkg/report_rom/hash and g26.11/repos/os/recipes/pkg/report_rom/hash differ
+Files g26.08/repos/os/recipes/pkg/rom_filter/hash and g26.11/repos/os/recipes/pkg/rom_filter/hash differ
+Files g26.08/repos/os/recipes/pkg/rom_reporter/hash and g26.11/repos/os/recipes/pkg/rom_reporter/hash differ
+Files g26.08/repos/os/recipes/pkg/terminal_crosslink/hash and g26.11/repos/os/recipes/pkg/terminal_crosslink/hash differ
+Files g26.08/repos/os/recipes/pkg/test-audio_out/hash and g26.11/repos/os/recipes/pkg/test-audio_out/hash differ
+Files g26.08/repos/os/recipes/pkg/test-black_hole/hash and g26.11/repos/os/recipes/pkg/test-black_hole/hash differ
+Files g26.08/repos/os/recipes/pkg/test-blit/hash and g26.11/repos/os/recipes/pkg/test-blit/hash differ
+Files g26.08/repos/os/recipes/pkg/test-capture/hash and g26.11/repos/os/recipes/pkg/test-capture/hash differ
+Files g26.08/repos/os/recipes/pkg/test-clipboard/hash and g26.11/repos/os/recipes/pkg/test-clipboard/hash differ
+Files g26.08/repos/os/recipes/pkg/test-dynamic_config/hash and g26.11/repos/os/recipes/pkg/test-dynamic_config/hash differ
+Files g26.08/repos/os/recipes/pkg/test-fault_detection/hash and g26.11/repos/os/recipes/pkg/test-fault_detection/hash differ
+Files g26.08/repos/os/recipes/pkg/test-fs_packet/hash and g26.11/repos/os/recipes/pkg/test-fs_packet/hash differ
+Files g26.08/repos/os/recipes/pkg/test-fs_report/hash and g26.11/repos/os/recipes/pkg/test-fs_report/hash differ
+Files g26.08/repos/os/recipes/pkg/test-fs_rom_update/hash and g26.11/repos/os/recipes/pkg/test-fs_rom_update/hash differ
+Files g26.08/repos/os/recipes/pkg/test-fs_rom_update_fs/hash and g26.11/repos/os/recipes/pkg/test-fs_rom_update_fs/hash differ
+Files g26.08/repos/os/recipes/pkg/test-fs_rom_update_ram/hash and g26.11/repos/os/recipes/pkg/test-fs_rom_update_ram/hash differ
+Files g26.08/repos/os/recipes/pkg/test-init/hash and g26.11/repos/os/recipes/pkg/test-init/hash differ
+Files g26.08/repos/os/recipes/pkg/test-init_loop/hash and g26.11/repos/os/recipes/pkg/test-init_loop/hash differ
+Files g26.08/repos/os/recipes/pkg/test-nic_loopback/hash and g26.11/repos/os/recipes/pkg/test-nic_loopback/hash differ
+Files g26.08/repos/os/recipes/pkg/test-nic_perf/hash and g26.11/repos/os/recipes/pkg/test-nic_perf/hash differ
+Files g26.08/repos/os/recipes/pkg/test-nic_perf_router/hash and g26.11/repos/os/recipes/pkg/test-nic_perf_router/hash differ
+Only in g26.11/repos/os/recipes/pkg: test-part_block
+Only in g26.08/repos/os/recipes/pkg: test-part_block_ahdi
+Only in g26.08/repos/os/recipes/pkg: test-part_block_disk
+Only in g26.08/repos/os/recipes/pkg: test-part_block_gpt
+Only in g26.08/repos/os/recipes/pkg: test-part_block_mbr
+Files g26.08/repos/os/recipes/pkg/test-path/hash and g26.11/repos/os/recipes/pkg/test-path/hash differ
+Files g26.08/repos/os/recipes/pkg/test-ram_fs_chunk/hash and g26.11/repos/os/recipes/pkg/test-ram_fs_chunk/hash differ
+Files g26.08/repos/os/recipes/pkg/test-read_only_rom/hash and g26.11/repos/os/recipes/pkg/test-read_only_rom/hash differ
+Files g26.08/repos/os/recipes/pkg/test-report_rom/hash and g26.11/repos/os/recipes/pkg/test-report_rom/hash differ
+Files g26.08/repos/os/recipes/pkg/test-resource_request/hash and g26.11/repos/os/recipes/pkg/test-resource_request/hash differ
+Files g26.08/repos/os/recipes/pkg/test-resource_yield/hash and g26.11/repos/os/recipes/pkg/test-resource_yield/hash differ
+Files g26.08/repos/os/recipes/pkg/test-rom_filter/hash and g26.11/repos/os/recipes/pkg/test-rom_filter/hash differ
+Files g26.08/repos/os/recipes/pkg/test-rtc/hash and g26.11/repos/os/recipes/pkg/test-rtc/hash differ
+Files g26.08/repos/os/recipes/pkg/test-sandbox/hash and g26.11/repos/os/recipes/pkg/test-sandbox/hash differ
+Files g26.08/repos/os/recipes/pkg/test-signal/hash and g26.11/repos/os/recipes/pkg/test-signal/hash differ
+Files g26.08/repos/os/recipes/pkg/test-slab/hash and g26.11/repos/os/recipes/pkg/test-slab/hash differ
+Files g26.08/repos/os/recipes/pkg/test-terminal_crosslink/hash and g26.11/repos/os/recipes/pkg/test-terminal_crosslink/hash differ
+Files g26.08/repos/os/recipes/pkg/test-trace/hash and g26.11/repos/os/recipes/pkg/test-trace/hash differ
+Files g26.08/repos/os/recipes/pkg/test-trace_buffer/hash and g26.11/repos/os/recipes/pkg/test-trace_buffer/hash differ
+Files g26.08/repos/os/recipes/pkg/test-trace_logger/hash and g26.11/repos/os/recipes/pkg/test-trace_logger/hash differ
+Files g26.08/repos/os/recipes/pkg/test-utf8/hash and g26.11/repos/os/recipes/pkg/test-utf8/hash differ
+Files g26.08/repos/os/recipes/pkg/test-vfs_block/hash and g26.11/repos/os/recipes/pkg/test-vfs_block/hash differ
+Files g26.08/repos/os/recipes/pkg/test-vfs_capture/hash and g26.11/repos/os/recipes/pkg/test-vfs_capture/hash differ
+Files g26.08/repos/os/recipes/pkg/test-vfs_stress_fs/hash and g26.11/repos/os/recipes/pkg/test-vfs_stress_fs/hash differ
+Files g26.08/repos/os/recipes/pkg/test-vfs_stress_ram/hash and g26.11/repos/os/recipes/pkg/test-vfs_stress_ram/hash differ
+Files g26.08/repos/os/recipes/pkg/test-vfs_watch/hash and g26.11/repos/os/recipes/pkg/test-vfs_watch/hash differ
+Files g26.08/repos/os/recipes/pkg/test-weak_ptr/hash and g26.11/repos/os/recipes/pkg/test-weak_ptr/hash differ
+Files g26.08/repos/os/recipes/pkg/top/hash and g26.11/repos/os/recipes/pkg/top/hash differ
+Files g26.08/repos/os/recipes/pkg/trace_logger/hash and g26.11/repos/os/recipes/pkg/trace_logger/hash differ
+Files g26.08/repos/os/recipes/pkg/vfs/hash and g26.11/repos/os/recipes/pkg/vfs/hash differ
+Files g26.08/repos/os/recipes/pkg/vfs_block/hash and g26.11/repos/os/recipes/pkg/vfs_block/hash differ
+Only in g26.11/repos/os/recipes/pkg: video_bridge
+Files g26.08/repos/os/recipes/pkg/waveform_player/hash and g26.11/repos/os/recipes/pkg/waveform_player/hash differ
+Files g26.08/repos/os/recipes/raw/drivers_interactive-pbxa9/drivers.config and g26.11/repos/os/recipes/raw/drivers_interactive-pbxa9/drivers.config differ
+Files g26.08/repos/os/recipes/raw/drivers_interactive-pbxa9/hash and g26.11/repos/os/recipes/raw/drivers_interactive-pbxa9/hash differ
+Files g26.08/repos/os/recipes/raw/drivers_interactive-pc/drivers.config and g26.11/repos/os/recipes/raw/drivers_interactive-pc/drivers.config differ
+Files g26.08/repos/os/recipes/raw/drivers_interactive-pc/hash and g26.11/repos/os/recipes/raw/drivers_interactive-pc/hash differ
+Files g26.08/repos/os/recipes/raw/pbxa9-devices/hash and g26.11/repos/os/recipes/raw/pbxa9-devices/hash differ
+Only in g26.11/repos/os/recipes/raw: test-part_block
+Only in g26.08/repos/os/recipes/raw: test-part_block_ahdi
+Only in g26.08/repos/os/recipes/raw: test-part_block_gpt
+Only in g26.08/repos/os/recipes/raw: test-part_block_mbr
+Files g26.08/repos/os/recipes/src/acpi/hash and g26.11/repos/os/recipes/src/acpi/hash differ
+Files g26.08/repos/os/recipes/src/ahci/hash and g26.11/repos/os/recipes/src/ahci/hash differ
+Files g26.08/repos/os/recipes/src/black_hole/hash and g26.11/repos/os/recipes/src/black_hole/hash differ
+Files g26.08/repos/os/recipes/src/block_tester/hash and g26.11/repos/os/recipes/src/block_tester/hash differ
+Files g26.08/repos/os/recipes/src/boot_fb/hash and g26.11/repos/os/recipes/src/boot_fb/hash differ
+Files g26.08/repos/os/recipes/src/cached_fs_rom/hash and g26.11/repos/os/recipes/src/cached_fs_rom/hash differ
+Files g26.08/repos/os/recipes/src/chroot/hash and g26.11/repos/os/recipes/src/chroot/hash differ
+Files g26.08/repos/os/recipes/src/clipboard/hash and g26.11/repos/os/recipes/src/clipboard/hash differ
+Files g26.08/repos/os/recipes/src/cpu_balancer/hash and g26.11/repos/os/recipes/src/cpu_balancer/hash differ
+Files g26.08/repos/os/recipes/src/cpu_burner/hash and g26.11/repos/os/recipes/src/cpu_burner/hash differ
+Files g26.08/repos/os/recipes/src/dummy/hash and g26.11/repos/os/recipes/src/dummy/hash differ
+Files g26.08/repos/os/recipes/src/dummy_rtc/hash and g26.11/repos/os/recipes/src/dummy_rtc/hash differ
+Files g26.08/repos/os/recipes/src/dynamic_rom/hash and g26.11/repos/os/recipes/src/dynamic_rom/hash differ
+Files g26.08/repos/os/recipes/src/event_filter/hash and g26.11/repos/os/recipes/src/event_filter/hash differ
+Files g26.08/repos/os/recipes/src/fb_sdl/hash and g26.11/repos/os/recipes/src/fb_sdl/hash differ
+Files g26.08/repos/os/recipes/src/fs_report/hash and g26.11/repos/os/recipes/src/fs_report/hash differ
+Files g26.08/repos/os/recipes/src/fs_rom/hash and g26.11/repos/os/recipes/src/fs_rom/hash differ
+Files g26.08/repos/os/recipes/src/global_keys_handler/hash and g26.11/repos/os/recipes/src/global_keys_handler/hash differ
+Files g26.08/repos/os/recipes/src/gui_fb/hash and g26.11/repos/os/recipes/src/gui_fb/hash differ
+Files g26.08/repos/os/recipes/src/init/hash and g26.11/repos/os/recipes/src/init/hash differ
+Files g26.08/repos/os/recipes/src/intel_gpu/hash and g26.11/repos/os/recipes/src/intel_gpu/hash differ
+Files g26.08/repos/os/recipes/src/lan9118_nic/hash and g26.11/repos/os/recipes/src/lan9118_nic/hash differ
+Files g26.08/repos/os/recipes/src/linux_nic/hash and g26.11/repos/os/recipes/src/linux_nic/hash differ
+Files g26.08/repos/os/recipes/src/linux_rtc/hash and g26.11/repos/os/recipes/src/linux_rtc/hash differ
+Files g26.08/repos/os/recipes/src/linux_slirp_nic/hash and g26.11/repos/os/recipes/src/linux_slirp_nic/hash differ
+Files g26.08/repos/os/recipes/src/log_core/hash and g26.11/repos/os/recipes/src/log_core/hash differ
+Files g26.08/repos/os/recipes/src/log_terminal/hash and g26.11/repos/os/recipes/src/log_terminal/hash differ
+Files g26.08/repos/os/recipes/src/lx_fs/hash and g26.11/repos/os/recipes/src/lx_fs/hash differ
+Files g26.08/repos/os/recipes/src/mixer/hash and g26.11/repos/os/recipes/src/mixer/hash differ
+Files g26.08/repos/os/recipes/src/monitor/hash and g26.11/repos/os/recipes/src/monitor/hash differ
+Files g26.08/repos/os/recipes/src/monitor/used_apis and g26.11/repos/os/recipes/src/monitor/used_apis differ
+Files g26.08/repos/os/recipes/src/nic_bridge/hash and g26.11/repos/os/recipes/src/nic_bridge/hash differ
+Files g26.08/repos/os/recipes/src/nic_loopback/hash and g26.11/repos/os/recipes/src/nic_loopback/hash differ
+Files g26.08/repos/os/recipes/src/nic_perf/hash and g26.11/repos/os/recipes/src/nic_perf/hash differ
+Files g26.08/repos/os/recipes/src/nic_router/hash and g26.11/repos/os/recipes/src/nic_router/hash differ
+Files g26.08/repos/os/recipes/src/nic_uplink/hash and g26.11/repos/os/recipes/src/nic_uplink/hash differ
+Files g26.08/repos/os/recipes/src/nit_focus/hash and g26.11/repos/os/recipes/src/nit_focus/hash differ
+Files g26.08/repos/os/recipes/src/nitpicker/hash and g26.11/repos/os/recipes/src/nitpicker/hash differ
+Files g26.08/repos/os/recipes/src/nvme/hash and g26.11/repos/os/recipes/src/nvme/hash differ
+Files g26.08/repos/os/recipes/src/part_block/hash and g26.11/repos/os/recipes/src/part_block/hash differ
+Files g26.08/repos/os/recipes/src/pbxa9_drivers/hash and g26.11/repos/os/recipes/src/pbxa9_drivers/hash differ
+Files g26.08/repos/os/recipes/src/pc_rtc/hash and g26.11/repos/os/recipes/src/pc_rtc/hash differ
+Files g26.08/repos/os/recipes/src/pci_decode/hash and g26.11/repos/os/recipes/src/pci_decode/hash differ
+Files g26.08/repos/os/recipes/src/ping/hash and g26.11/repos/os/recipes/src/ping/hash differ
+Files g26.08/repos/os/recipes/src/platform/hash and g26.11/repos/os/recipes/src/platform/hash differ
+Files g26.08/repos/os/recipes/src/profile/hash and g26.11/repos/os/recipes/src/profile/hash differ
+Files g26.08/repos/os/recipes/src/ps2/hash and g26.11/repos/os/recipes/src/ps2/hash differ
+Files g26.08/repos/os/recipes/src/record_play_mixer/hash and g26.11/repos/os/recipes/src/record_play_mixer/hash differ
+Files g26.08/repos/os/recipes/src/record_rom/hash and g26.11/repos/os/recipes/src/record_rom/hash differ
+Files g26.08/repos/os/recipes/src/report_rom/hash and g26.11/repos/os/recipes/src/report_rom/hash differ
+Files g26.08/repos/os/recipes/src/rom_filter/hash and g26.11/repos/os/recipes/src/rom_filter/hash differ
+Files g26.08/repos/os/recipes/src/rom_logger/hash and g26.11/repos/os/recipes/src/rom_logger/hash differ
+Files g26.08/repos/os/recipes/src/rom_reporter/hash and g26.11/repos/os/recipes/src/rom_reporter/hash differ
+Files g26.08/repos/os/recipes/src/rom_to_file/hash and g26.11/repos/os/recipes/src/rom_to_file/hash differ
+Files g26.08/repos/os/recipes/src/sandbox/hash and g26.11/repos/os/recipes/src/sandbox/hash differ
+Files g26.08/repos/os/recipes/src/sequence/hash and g26.11/repos/os/recipes/src/sequence/hash differ
+Files g26.08/repos/os/recipes/src/shim/hash and g26.11/repos/os/recipes/src/shim/hash differ
+Only in g26.11/repos/os/recipes/src: stream
+Files g26.08/repos/os/recipes/src/terminal_crosslink/hash and g26.11/repos/os/recipes/src/terminal_crosslink/hash differ
+Files g26.08/repos/os/recipes/src/terminal_log/hash and g26.11/repos/os/recipes/src/terminal_log/hash differ
+Files g26.08/repos/os/recipes/src/test-audio_out/hash and g26.11/repos/os/recipes/src/test-audio_out/hash differ
+Files g26.08/repos/os/recipes/src/test-black_hole/hash and g26.11/repos/os/recipes/src/test-black_hole/hash differ
+Files g26.08/repos/os/recipes/src/test-blit/hash and g26.11/repos/os/recipes/src/test-blit/hash differ
+Files g26.08/repos/os/recipes/src/test-bomb/hash and g26.11/repos/os/recipes/src/test-bomb/hash differ
+Files g26.08/repos/os/recipes/src/test-capture/hash and g26.11/repos/os/recipes/src/test-capture/hash differ
+Files g26.08/repos/os/recipes/src/test-clipboard/hash and g26.11/repos/os/recipes/src/test-clipboard/hash differ
+Files g26.08/repos/os/recipes/src/test-dynamic_config/hash and g26.11/repos/os/recipes/src/test-dynamic_config/hash differ
+Files g26.08/repos/os/recipes/src/test-fault_detection/hash and g26.11/repos/os/recipes/src/test-fault_detection/hash differ
+Files g26.08/repos/os/recipes/src/test-fs_packet/hash and g26.11/repos/os/recipes/src/test-fs_packet/hash differ
+Files g26.08/repos/os/recipes/src/test-fs_report/hash and g26.11/repos/os/recipes/src/test-fs_report/hash differ
+Files g26.08/repos/os/recipes/src/test-immutable_rom/hash and g26.11/repos/os/recipes/src/test-immutable_rom/hash differ
+Files g26.08/repos/os/recipes/src/test-init/hash and g26.11/repos/os/recipes/src/test-init/hash differ
+Files g26.08/repos/os/recipes/src/test-init_loop/hash and g26.11/repos/os/recipes/src/test-init_loop/hash differ
+Files g26.08/repos/os/recipes/src/test-nic_loopback/hash and g26.11/repos/os/recipes/src/test-nic_loopback/hash differ
+Files g26.08/repos/os/recipes/src/test-path/hash and g26.11/repos/os/recipes/src/test-path/hash differ
+Files g26.08/repos/os/recipes/src/test-ram_fs_chunk/hash and g26.11/repos/os/recipes/src/test-ram_fs_chunk/hash differ
+Files g26.08/repos/os/recipes/src/test-report_rom/hash and g26.11/repos/os/recipes/src/test-report_rom/hash differ
+Files g26.08/repos/os/recipes/src/test-resource_request/hash and g26.11/repos/os/recipes/src/test-resource_request/hash differ
+Files g26.08/repos/os/recipes/src/test-resource_yield/hash and g26.11/repos/os/recipes/src/test-resource_yield/hash differ
+Files g26.08/repos/os/recipes/src/test-rtc/hash and g26.11/repos/os/recipes/src/test-rtc/hash differ
+Files g26.08/repos/os/recipes/src/test-sandbox/hash and g26.11/repos/os/recipes/src/test-sandbox/hash differ
+Files g26.08/repos/os/recipes/src/test-signal/hash and g26.11/repos/os/recipes/src/test-signal/hash differ
+Files g26.08/repos/os/recipes/src/test-slab/hash and g26.11/repos/os/recipes/src/test-slab/hash differ
+Files g26.08/repos/os/recipes/src/test-terminal_crosslink/hash and g26.11/repos/os/recipes/src/test-terminal_crosslink/hash differ
+Files g26.08/repos/os/recipes/src/test-terminal_echo/hash and g26.11/repos/os/recipes/src/test-terminal_echo/hash differ
+Files g26.08/repos/os/recipes/src/test-trace/hash and g26.11/repos/os/recipes/src/test-trace/hash differ
+Files g26.08/repos/os/recipes/src/test-trace_buffer/hash and g26.11/repos/os/recipes/src/test-trace_buffer/hash differ
+Files g26.08/repos/os/recipes/src/test-trace_logger/hash and g26.11/repos/os/recipes/src/test-trace_logger/hash differ
+Files g26.08/repos/os/recipes/src/test-utf8/hash and g26.11/repos/os/recipes/src/test-utf8/hash differ
+Files g26.08/repos/os/recipes/src/test-vfs_capture/hash and g26.11/repos/os/recipes/src/test-vfs_capture/hash differ
+Files g26.08/repos/os/recipes/src/test-vfs_stress/hash and g26.11/repos/os/recipes/src/test-vfs_stress/hash differ
+Files g26.08/repos/os/recipes/src/test-vfs_watch/hash and g26.11/repos/os/recipes/src/test-vfs_watch/hash differ
+Files g26.08/repos/os/recipes/src/test-weak_ptr/hash and g26.11/repos/os/recipes/src/test-weak_ptr/hash differ
+Files g26.08/repos/os/recipes/src/top/hash and g26.11/repos/os/recipes/src/top/hash differ
+Files g26.08/repos/os/recipes/src/trace_logger/hash and g26.11/repos/os/recipes/src/trace_logger/hash differ
+Files g26.08/repos/os/recipes/src/trace_policy/hash and g26.11/repos/os/recipes/src/trace_policy/hash differ
+Files g26.08/repos/os/recipes/src/trace_subject_reporter/hash and g26.11/repos/os/recipes/src/trace_subject_reporter/hash differ
+Only in g26.11/repos/os/recipes/src: usb
+Files g26.08/repos/os/recipes/src/usb_block/hash and g26.11/repos/os/recipes/src/usb_block/hash differ
+Files g26.08/repos/os/recipes/src/vfs/hash and g26.11/repos/os/recipes/src/vfs/hash differ
+Files g26.08/repos/os/recipes/src/vfs_block/hash and g26.11/repos/os/recipes/src/vfs_block/hash differ
+Files g26.08/repos/os/recipes/src/vfs_capture/hash and g26.11/repos/os/recipes/src/vfs_capture/hash differ
+Files g26.08/repos/os/recipes/src/vfs_tap/hash and g26.11/repos/os/recipes/src/vfs_tap/hash differ
+Files g26.08/repos/os/recipes/src/vfs_xoroshiro/hash and g26.11/repos/os/recipes/src/vfs_xoroshiro/hash differ
+Files g26.08/repos/os/recipes/src/virt_qemu_drivers/hash and g26.11/repos/os/recipes/src/virt_qemu_drivers/hash differ
+Files g26.08/repos/os/recipes/src/virtdev_rom/hash and g26.11/repos/os/recipes/src/virtdev_rom/hash differ
+Files g26.08/repos/os/recipes/src/virtio_fb/hash and g26.11/repos/os/recipes/src/virtio_fb/hash differ
+Files g26.08/repos/os/recipes/src/virtio_input/hash and g26.11/repos/os/recipes/src/virtio_input/hash differ
+Files g26.08/repos/os/recipes/src/virtio_nic/hash and g26.11/repos/os/recipes/src/virtio_nic/hash differ
+Files g26.08/repos/os/recipes/src/vmm/hash and g26.11/repos/os/recipes/src/vmm/hash differ
+Files g26.08/repos/os/recipes/src/waveform_player/hash and g26.11/repos/os/recipes/src/waveform_player/hash differ
+Files g26.08/repos/os/run/demo.run and g26.11/repos/os/run/demo.run differ
+Files g26.08/repos/os/run/event_filter.run and g26.11/repos/os/run/event_filter.run differ
+Files g26.08/repos/os/run/fb_bench.run and g26.11/repos/os/run/fb_bench.run differ
+Files g26.08/repos/os/run/framebuffer.run and g26.11/repos/os/run/framebuffer.run differ
+Files g26.08/repos/os/run/monitor_gdb.inc and g26.11/repos/os/run/monitor_gdb.inc differ
+Files g26.08/repos/os/run/nvme.run and g26.11/repos/os/run/nvme.run differ
+Files g26.08/repos/os/run/pointer.run and g26.11/repos/os/run/pointer.run differ
+Files g26.08/repos/os/run/rtc.run and g26.11/repos/os/run/rtc.run differ
+Files g26.08/repos/os/run/test.run and g26.11/repos/os/run/test.run differ
+Files g26.08/repos/os/run/usb_block.run and g26.11/repos/os/run/usb_block.run differ
+Files g26.08/repos/os/run/vfs_xoroshiro.run and g26.11/repos/os/run/vfs_xoroshiro.run differ
+Files g26.08/repos/os/run/vmm_x86.run and g26.11/repos/os/run/vmm_x86.run differ
+Files g26.08/repos/os/src/app/block_tester/main.cc and g26.11/repos/os/src/app/block_tester/main.cc differ
+Files g26.08/repos/os/src/app/pci_decode/main.cc and g26.11/repos/os/src/app/pci_decode/main.cc differ
+Files g26.08/repos/os/src/app/pointer/README and g26.11/repos/os/src/app/pointer/README differ
+Files g26.08/repos/os/src/app/pointer/main.cc and g26.11/repos/os/src/app/pointer/main.cc differ
+Files g26.08/repos/os/src/app/rom_reporter/main.cc and g26.11/repos/os/src/app/rom_reporter/main.cc differ
+Files g26.08/repos/os/src/app/rom_to_file/main.cc and g26.11/repos/os/src/app/rom_to_file/main.cc differ
+Only in g26.11/repos/os/src/app: stream
+Files g26.08/repos/os/src/driver/ahci/main.cc and g26.11/repos/os/src/driver/ahci/main.cc differ
+Files g26.08/repos/os/src/driver/audio/spec/linux/main.cc and g26.11/repos/os/src/driver/audio/spec/linux/main.cc differ
+Files g26.08/repos/os/src/driver/gpu/intel/main.cc and g26.11/repos/os/src/driver/gpu/intel/main.cc differ
+Files g26.08/repos/os/src/driver/gpu/intel/platform_session.h and g26.11/repos/os/src/driver/gpu/intel/platform_session.h differ
+Files g26.08/repos/os/src/driver/nic/spec/linux_slirp/linux_slirp_nic.hsd and g26.11/repos/os/src/driver/nic/spec/linux_slirp/linux_slirp_nic.hsd differ
+Files g26.08/repos/os/src/driver/nvme/main.cc and g26.11/repos/os/src/driver/nvme/main.cc differ
+Files g26.08/repos/os/src/driver/platform/common.h and g26.11/repos/os/src/driver/platform/common.h differ
+Files g26.08/repos/os/src/driver/usb_block/main.cc and g26.11/repos/os/src/driver/usb_block/main.cc differ
+Files g26.08/repos/os/src/lib/genode_c_api/usb.cc and g26.11/repos/os/src/lib/genode_c_api/usb.cc differ
+Files g26.08/repos/os/src/lib/genode_c_api/usb_client.cc and g26.11/repos/os/src/lib/genode_c_api/usb_client.cc differ
+Files g26.08/repos/os/src/lib/sandbox/child.h and g26.11/repos/os/src/lib/sandbox/child.h differ
+Files g26.08/repos/os/src/lib/sandbox/config_model.cc and g26.11/repos/os/src/lib/sandbox/config_model.cc differ
+Files g26.08/repos/os/src/lib/sandbox/library.cc and g26.11/repos/os/src/lib/sandbox/library.cc differ
+Files g26.08/repos/os/src/lib/vfs/block_file_system.h and g26.11/repos/os/src/lib/vfs/block_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/capture/plugin.cc and g26.11/repos/os/src/lib/vfs/capture/plugin.cc differ
+Only in g26.11/repos/os/src/lib/vfs: device_file_system.h
+Files g26.08/repos/os/src/lib/vfs/fs_file_system.h and g26.11/repos/os/src/lib/vfs/fs_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/inline_file_system.h and g26.11/repos/os/src/lib/vfs/inline_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/ip/socket_error.h and g26.11/repos/os/src/lib/vfs/ip/socket_error.h differ
+Files g26.08/repos/os/src/lib/vfs/ip/sockopt.h and g26.11/repos/os/src/lib/vfs/ip/sockopt.h differ
+Files g26.08/repos/os/src/lib/vfs/ip/vfs.cc and g26.11/repos/os/src/lib/vfs/ip/vfs.cc differ
+Files g26.08/repos/os/src/lib/vfs/log_file_system.h and g26.11/repos/os/src/lib/vfs/log_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/null_file_system.h and g26.11/repos/os/src/lib/vfs/null_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/ram_file_system.h and g26.11/repos/os/src/lib/vfs/ram_file_system.h differ
+Only in g26.11/repos/os/src/lib/vfs: report_file_system.h
+Files g26.08/repos/os/src/lib/vfs/rom_file_system.h and g26.11/repos/os/src/lib/vfs/rom_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/root.cc and g26.11/repos/os/src/lib/vfs/root.cc differ
+Files g26.08/repos/os/src/lib/vfs/rtc_file_system.h and g26.11/repos/os/src/lib/vfs/rtc_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/symlink_file_system.h and g26.11/repos/os/src/lib/vfs/symlink_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/tap/nic_file_system.h and g26.11/repos/os/src/lib/vfs/tap/nic_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/tap/uplink_client_base.h and g26.11/repos/os/src/lib/vfs/tap/uplink_client_base.h differ
+Files g26.08/repos/os/src/lib/vfs/tap/uplink_file_system.h and g26.11/repos/os/src/lib/vfs/tap/uplink_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/tap/vfs_tap.cc and g26.11/repos/os/src/lib/vfs/tap/vfs_tap.cc differ
+Files g26.08/repos/os/src/lib/vfs/tar_file_system.h and g26.11/repos/os/src/lib/vfs/tar_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/terminal_file_system.h and g26.11/repos/os/src/lib/vfs/terminal_file_system.h differ
+Files g26.08/repos/os/src/lib/vfs/xoroshiro/vfs.cc and g26.11/repos/os/src/lib/vfs/xoroshiro/vfs.cc differ
+Files g26.08/repos/os/src/lib/vfs/zero_file_system.h and g26.11/repos/os/src/lib/vfs/zero_file_system.h differ
+Files g26.08/repos/os/src/monitor/gdb_stub.h and g26.11/repos/os/src/monitor/gdb_stub.h differ
+Files g26.08/repos/os/src/monitor/target.mk and g26.11/repos/os/src/monitor/target.mk differ
+Files g26.08/repos/os/src/server/black_hole/report.h and g26.11/repos/os/src/server/black_hole/report.h differ
+Files g26.08/repos/os/src/server/black_hole/rom.h and g26.11/repos/os/src/server/black_hole/rom.h differ
+Files g26.08/repos/os/src/server/cached_fs_rom/main.cc and g26.11/repos/os/src/server/cached_fs_rom/main.cc differ
+Files g26.08/repos/os/src/server/dynamic_rom/main.cc and g26.11/repos/os/src/server/dynamic_rom/main.cc differ
+Files g26.08/repos/os/src/server/event_filter/de_ch.chargen and g26.11/repos/os/src/server/event_filter/de_ch.chargen differ
+Only in g26.11/repos/os/src/server/event_filter: en_gb.chargen
+Files g26.08/repos/os/src/server/event_filter/fr_bepo.chargen and g26.11/repos/os/src/server/event_filter/fr_bepo.chargen differ
+Files g26.08/repos/os/src/server/event_filter/fr_ch.chargen and g26.11/repos/os/src/server/event_filter/fr_ch.chargen differ
+Files g26.08/repos/os/src/server/event_filter/fr_fr.chargen and g26.11/repos/os/src/server/event_filter/fr_fr.chargen differ
+Files g26.08/repos/os/src/server/event_filter/main.cc and g26.11/repos/os/src/server/event_filter/main.cc differ
+Files g26.08/repos/os/src/server/fs_report/main.cc and g26.11/repos/os/src/server/fs_report/main.cc differ
+Files g26.08/repos/os/src/server/fs_rom/main.cc and g26.11/repos/os/src/server/fs_rom/main.cc differ
+Files g26.08/repos/os/src/server/nic_router/arp_waiter.cc and g26.11/repos/os/src/server/nic_router/arp_waiter.cc differ
+Files g26.08/repos/os/src/server/nic_router/arp_waiter.h and g26.11/repos/os/src/server/nic_router/arp_waiter.h differ
+Only in g26.08/repos/os/src/server/nic_router: cached_timer.h
+Files g26.08/repos/os/src/server/nic_router/configuration.cc and g26.11/repos/os/src/server/nic_router/configuration.cc differ
+Files g26.08/repos/os/src/server/nic_router/configuration.h and g26.11/repos/os/src/server/nic_router/configuration.h differ
+Files g26.08/repos/os/src/server/nic_router/dhcp_client.cc and g26.11/repos/os/src/server/nic_router/dhcp_client.cc differ
+Files g26.08/repos/os/src/server/nic_router/dhcp_client.h and g26.11/repos/os/src/server/nic_router/dhcp_client.h differ
+Files g26.08/repos/os/src/server/nic_router/dhcp_server.cc and g26.11/repos/os/src/server/nic_router/dhcp_server.cc differ
+Files g26.08/repos/os/src/server/nic_router/dhcp_server.h and g26.11/repos/os/src/server/nic_router/dhcp_server.h differ
+Files g26.08/repos/os/src/server/nic_router/interface.cc and g26.11/repos/os/src/server/nic_router/interface.cc differ
+Files g26.08/repos/os/src/server/nic_router/interface.h and g26.11/repos/os/src/server/nic_router/interface.h differ
+Only in g26.08/repos/os/src/server/nic_router: lazy_one_shot_timeout.h
+Files g26.08/repos/os/src/server/nic_router/link.cc and g26.11/repos/os/src/server/nic_router/link.cc differ
+Files g26.08/repos/os/src/server/nic_router/link.h and g26.11/repos/os/src/server/nic_router/link.h differ
+Files g26.08/repos/os/src/server/nic_router/main.cc and g26.11/repos/os/src/server/nic_router/main.cc differ
+Files g26.08/repos/os/src/server/nic_router/nic_client.cc and g26.11/repos/os/src/server/nic_router/nic_client.cc differ
+Files g26.08/repos/os/src/server/nic_router/nic_client.h and g26.11/repos/os/src/server/nic_router/nic_client.h differ
+Files g26.08/repos/os/src/server/nic_router/nic_session_root.cc and g26.11/repos/os/src/server/nic_router/nic_session_root.cc differ
+Files g26.08/repos/os/src/server/nic_router/nic_session_root.h and g26.11/repos/os/src/server/nic_router/nic_session_root.h differ
+Files g26.08/repos/os/src/server/nic_router/port_allocator.cc and g26.11/repos/os/src/server/nic_router/port_allocator.cc differ
+Files g26.08/repos/os/src/server/nic_router/port_allocator.h and g26.11/repos/os/src/server/nic_router/port_allocator.h differ
+Files g26.08/repos/os/src/server/nic_router/report.cc and g26.11/repos/os/src/server/nic_router/report.cc differ
+Files g26.08/repos/os/src/server/nic_router/report.h and g26.11/repos/os/src/server/nic_router/report.h differ
+Files g26.08/repos/os/src/server/nic_router/uplink_session_root.cc and g26.11/repos/os/src/server/nic_router/uplink_session_root.cc differ
+Files g26.08/repos/os/src/server/nic_router/uplink_session_root.h and g26.11/repos/os/src/server/nic_router/uplink_session_root.h differ
+Files g26.08/repos/os/src/server/nic_uplink/main.cc and g26.11/repos/os/src/server/nic_uplink/main.cc differ
+Files g26.08/repos/os/src/server/nitpicker/domain_registry.h and g26.11/repos/os/src/server/nitpicker/domain_registry.h differ
+Files g26.08/repos/os/src/server/nitpicker/global_keys.cc and g26.11/repos/os/src/server/nitpicker/global_keys.cc differ
+Files g26.08/repos/os/src/server/part_block/gpt.h and g26.11/repos/os/src/server/part_block/gpt.h differ
+Files g26.08/repos/os/src/server/part_block/main.cc and g26.11/repos/os/src/server/part_block/main.cc differ
+Files g26.08/repos/os/src/server/record_play_mixer/mix_signal.h and g26.11/repos/os/src/server/record_play_mixer/mix_signal.h differ
+Files g26.08/repos/os/src/server/record_play_mixer/play_session.h and g26.11/repos/os/src/server/record_play_mixer/play_session.h differ
+Files g26.08/repos/os/src/server/record_play_mixer/record_session.h and g26.11/repos/os/src/server/record_play_mixer/record_session.h differ
+Files g26.08/repos/os/src/server/rom_filter/input_rom_registry.h and g26.11/repos/os/src/server/rom_filter/input_rom_registry.h differ
+Files g26.08/repos/os/src/server/rom_filter/main.cc and g26.11/repos/os/src/server/rom_filter/main.cc differ
+Files g26.08/repos/os/src/server/terminal_log/main.cc and g26.11/repos/os/src/server/terminal_log/main.cc differ
+Only in g26.11/repos/os/src/server: usb
+Files g26.08/repos/os/src/server/vfs/assert.h and g26.11/repos/os/src/server/vfs/assert.h differ
+Files g26.08/repos/os/src/server/vfs/main.cc and g26.11/repos/os/src/server/vfs/main.cc differ
+Files g26.08/repos/os/src/server/vfs/node.h and g26.11/repos/os/src/server/vfs/node.h differ
+Files g26.08/repos/os/src/server/vfs_block/component.cc and g26.11/repos/os/src/server/vfs_block/component.cc differ
+Files g26.08/repos/os/src/server/vfs_block/job.h and g26.11/repos/os/src/server/vfs_block/job.h differ
+Files g26.08/repos/os/src/test/black_hole/main.cc and g26.11/repos/os/src/test/black_hole/main.cc differ
+Files g26.08/repos/os/src/test/bomb/main.cc and g26.11/repos/os/src/test/bomb/main.cc differ
+Files g26.08/repos/os/src/test/clipboard/main.cc and g26.11/repos/os/src/test/clipboard/main.cc differ
+Files g26.08/repos/os/src/test/dynamic_config/main.cc and g26.11/repos/os/src/test/dynamic_config/main.cc differ
+Files g26.08/repos/os/src/test/dynamic_config/server/main.cc and g26.11/repos/os/src/test/dynamic_config/server/main.cc differ
+Files g26.08/repos/os/src/test/event_filter/main.cc and g26.11/repos/os/src/test/event_filter/main.cc differ
+Files g26.08/repos/os/src/test/fs_packet/component.cc and g26.11/repos/os/src/test/fs_packet/component.cc differ
+Files g26.08/repos/os/src/test/init/main.cc and g26.11/repos/os/src/test/init/main.cc differ
+Files g26.08/repos/os/src/test/internet_checksum/main.cc and g26.11/repos/os/src/test/internet_checksum/main.cc differ
+Files g26.08/repos/os/src/test/monitor/monitor_controller.h and g26.11/repos/os/src/test/monitor/monitor_controller.h differ
+Files g26.08/repos/os/src/test/monitor/target.mk and g26.11/repos/os/src/test/monitor/target.mk differ
+Files g26.08/repos/os/src/test/resource_request/main.cc and g26.11/repos/os/src/test/resource_request/main.cc differ
+Files g26.08/repos/os/src/test/timeout/main.cc and g26.11/repos/os/src/test/timeout/main.cc differ
+Files g26.08/repos/os/src/test/vfs_stress/main.cc and g26.11/repos/os/src/test/vfs_stress/main.cc differ
+Files g26.08/repos/os/src/test/vfs_watch/main.cc and g26.11/repos/os/src/test/vfs_watch/main.cc differ
+Files g26.08/repos/os/src/test/vmm_x86/component.cc and g26.11/repos/os/src/test/vmm_x86/component.cc differ
+Files g26.08/repos/pc/lib/import/import-pc_lx_emul.mk and g26.11/repos/pc/lib/import/import-pc_lx_emul.mk differ
+Only in g26.11/repos/pc/lib/mk/spec/x86_64: pc_intel_xe.mk
+Only in g26.11/repos/pc/lib: symbols
+Files g26.08/repos/pc/recipes/api/pc_linux/hash and g26.11/repos/pc/recipes/api/pc_linux/hash differ
+Files g26.08/repos/pc/recipes/pkg/pc_audio/hash and g26.11/repos/pc/recipes/pkg/pc_audio/hash differ
+Files g26.08/repos/pc/recipes/pkg/pc_i2c_hid/hash and g26.11/repos/pc/recipes/pkg/pc_i2c_hid/hash differ
+Files g26.08/repos/pc/recipes/pkg/pc_i2c_hid/runtime and g26.11/repos/pc/recipes/pkg/pc_i2c_hid/runtime differ
+Files g26.08/repos/pc/recipes/pkg/pc_nic/hash and g26.11/repos/pc/recipes/pkg/pc_nic/hash differ
+Files g26.08/repos/pc/recipes/pkg/pc_wifi/archives and g26.11/repos/pc/recipes/pkg/pc_wifi/archives differ
+Files g26.08/repos/pc/recipes/pkg/pc_wifi/hash and g26.11/repos/pc/recipes/pkg/pc_wifi/hash differ
+Files g26.08/repos/pc/recipes/pkg/test_usb_host-pc/archives and g26.11/repos/pc/recipes/pkg/test_usb_host-pc/archives differ
+Files g26.08/repos/pc/recipes/pkg/test_usb_host-pc/hash and g26.11/repos/pc/recipes/pkg/test_usb_host-pc/hash differ
+Only in g26.11/repos/pc/recipes/raw: pc_display_firmware
+Files g26.08/repos/pc/recipes/raw/pc_wifi_firmware/hash and g26.11/repos/pc/recipes/raw/pc_wifi_firmware/hash differ
+Files g26.08/repos/pc/recipes/raw/sof_firmware/content.mk and g26.11/repos/pc/recipes/raw/sof_firmware/content.mk differ
+Files g26.08/repos/pc/recipes/raw/sof_firmware/hash and g26.11/repos/pc/recipes/raw/sof_firmware/hash differ
+Files g26.08/repos/pc/recipes/raw/test_usb_host-pc/drivers.config and g26.11/repos/pc/recipes/raw/test_usb_host-pc/drivers.config differ
+Files g26.08/repos/pc/recipes/raw/test_usb_host-pc/hash and g26.11/repos/pc/recipes/raw/test_usb_host-pc/hash differ
+Files g26.08/repos/pc/recipes/src/pc_audio/hash and g26.11/repos/pc/recipes/src/pc_audio/hash differ
+Files g26.08/repos/pc/recipes/src/pc_discover/hash and g26.11/repos/pc/recipes/src/pc_discover/hash differ
+Files g26.08/repos/pc/recipes/src/pc_i2c_hid/hash and g26.11/repos/pc/recipes/src/pc_i2c_hid/hash differ
+Files g26.08/repos/pc/recipes/src/pc_intel_fb/content.mk and g26.11/repos/pc/recipes/src/pc_intel_fb/content.mk differ
+Files g26.08/repos/pc/recipes/src/pc_intel_fb/hash and g26.11/repos/pc/recipes/src/pc_intel_fb/hash differ
+Files g26.08/repos/pc/recipes/src/pc_intel_fb/used_apis and g26.11/repos/pc/recipes/src/pc_intel_fb/used_apis differ
+Files g26.08/repos/pc/recipes/src/pc_nic/hash and g26.11/repos/pc/recipes/src/pc_nic/hash differ
+Files g26.08/repos/pc/recipes/src/pc_platform/hash and g26.11/repos/pc/recipes/src/pc_platform/hash differ
+Files g26.08/repos/pc/recipes/src/pc_usb_host/hash and g26.11/repos/pc/recipes/src/pc_usb_host/hash differ
+Files g26.08/repos/pc/recipes/src/pc_wifi/content.mk and g26.11/repos/pc/recipes/src/pc_wifi/content.mk differ
+Files g26.08/repos/pc/recipes/src/pc_wifi/hash and g26.11/repos/pc/recipes/src/pc_wifi/hash differ
+Files g26.08/repos/pc/recipes/src/pc_wifi/used_apis and g26.11/repos/pc/recipes/src/pc_wifi/used_apis differ
+Files g26.08/repos/pc/run/i2c_hid.run and g26.11/repos/pc/run/i2c_hid.run differ
+Files g26.08/repos/pc/run/i2c_hid_dynamic.run and g26.11/repos/pc/run/i2c_hid_dynamic.run differ
+Files g26.08/repos/pc/run/intel_fb.run and g26.11/repos/pc/run/intel_fb.run differ
+Files g26.08/repos/pc/run/pc_audio.run and g26.11/repos/pc/run/pc_audio.run differ
+Files g26.08/repos/pc/run/pc_linux.run and g26.11/repos/pc/run/pc_linux.run differ
+Files g26.08/repos/pc/run/pc_nic.run and g26.11/repos/pc/run/pc_nic.run differ
+Files g26.08/repos/pc/run/pc_wifi.run and g26.11/repos/pc/run/pc_wifi.run differ
+Files g26.08/repos/pc/sculpt/deploy/goa_testbed and g26.11/repos/pc/sculpt/deploy/goa_testbed differ
+Files g26.08/repos/pc/src/app/pc_discover/boot_fb.h and g26.11/repos/pc/src/app/pc_discover/boot_fb.h differ
+Files g26.08/repos/pc/src/app/pc_discover/main.cc and g26.11/repos/pc/src/app/pc_discover/main.cc differ
+Files g26.08/repos/pc/src/driver/audio/pc/README and g26.11/repos/pc/src/driver/audio/pc/README differ
+Files g26.08/repos/pc/src/driver/audio/pc/audio.cc and g26.11/repos/pc/src/driver/audio/pc/audio.cc differ
+Files g26.08/repos/pc/src/driver/audio/pc/dep.list and g26.11/repos/pc/src/driver/audio/pc/dep.list differ
+Files g26.08/repos/pc/src/driver/audio/pc/dummies.c and g26.11/repos/pc/src/driver/audio/pc/dummies.c differ
+Only in g26.08/repos/pc/src/driver/audio/pc: firmware.cc
+Only in g26.08/repos/pc/src/driver/audio/pc: firmware.h
+Files g26.08/repos/pc/src/driver/audio/pc/generated_dummies.c and g26.11/repos/pc/src/driver/audio/pc/generated_dummies.c differ
+Files g26.08/repos/pc/src/driver/audio/pc/lx_emul_firmware.c and g26.11/repos/pc/src/driver/audio/pc/lx_emul_firmware.c differ
+Files g26.08/repos/pc/src/driver/audio/pc/main.cc and g26.11/repos/pc/src/driver/audio/pc/main.cc differ
+Files g26.08/repos/pc/src/driver/audio/pc/spec/x86_64/source.list and g26.11/repos/pc/src/driver/audio/pc/spec/x86_64/source.list differ
+Files g26.08/repos/pc/src/driver/audio/pc/target.inc and g26.11/repos/pc/src/driver/audio/pc/target.inc differ
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/dep.list and g26.11/repos/pc/src/driver/framebuffer/intel/pc/dep.list differ
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/dummies.c and g26.11/repos/pc/src/driver/framebuffer/intel/pc/dummies.c differ
+Only in g26.11/repos/pc/src/driver/framebuffer/intel/pc: dummies_xe.c
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/generated_dummies.c and g26.11/repos/pc/src/driver/framebuffer/intel/pc/generated_dummies.c differ
+Only in g26.11/repos/pc/src/driver/framebuffer/intel/pc: generated_dummies_xe.c
+Only in g26.11/repos/pc/src/driver/framebuffer/intel/pc: lx_brightness.h
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/lx_emul.c and g26.11/repos/pc/src/driver/framebuffer/intel/pc/lx_emul.c differ
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/lx_emul.h and g26.11/repos/pc/src/driver/framebuffer/intel/pc/lx_emul.h differ
+Only in g26.11/repos/pc/src/driver/framebuffer/intel/pc: lx_emul_firmware.c
+Only in g26.11/repos/pc/src/driver/framebuffer/intel/pc: lx_register_fb.h
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/lx_user.c and g26.11/repos/pc/src/driver/framebuffer/intel/pc/lx_user.c differ
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/main.cc and g26.11/repos/pc/src/driver/framebuffer/intel/pc/main.cc differ
+Only in g26.11/repos/pc/src/driver/framebuffer/intel/pc: shadow
+Only in g26.08/repos/pc/src/driver/framebuffer/intel/pc/spec: x86_32
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/spec/x86_64/source.list and g26.11/repos/pc/src/driver/framebuffer/intel/pc/spec/x86_64/source.list differ
+Files g26.08/repos/pc/src/driver/framebuffer/intel/pc/target.inc and g26.11/repos/pc/src/driver/framebuffer/intel/pc/target.inc differ
+Files g26.08/repos/pc/src/driver/i2c_hid/pc/source.list and g26.11/repos/pc/src/driver/i2c_hid/pc/source.list differ
+Files g26.08/repos/pc/src/driver/nic/pc/dummies.c and g26.11/repos/pc/src/driver/nic/pc/dummies.c differ
+Files g26.08/repos/pc/src/driver/nic/pc/generated_dummies.c and g26.11/repos/pc/src/driver/nic/pc/generated_dummies.c differ
+Files g26.08/repos/pc/src/driver/nic/pc/spec/x86_32/source.list and g26.11/repos/pc/src/driver/nic/pc/spec/x86_32/source.list differ
+Files g26.08/repos/pc/src/driver/nic/pc/spec/x86_64/source.list and g26.11/repos/pc/src/driver/nic/pc/spec/x86_64/source.list differ
+Files g26.08/repos/pc/src/driver/platform/pc/intel/io_mmu.cc and g26.11/repos/pc/src/driver/platform/pc/intel/io_mmu.cc differ
+Files g26.08/repos/pc/src/driver/platform/pc/intel/io_mmu.h and g26.11/repos/pc/src/driver/platform/pc/intel/io_mmu.h differ
+Files g26.08/repos/pc/src/driver/platform/pc/ioapic.h and g26.11/repos/pc/src/driver/platform/pc/ioapic.h differ
+Files g26.08/repos/pc/src/driver/platform/pc/spec/x86_64/main.cc and g26.11/repos/pc/src/driver/platform/pc/spec/x86_64/main.cc differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/README and g26.11/repos/pc/src/driver/usb_host/pc/README differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/dummies.c and g26.11/repos/pc/src/driver/usb_host/pc/dummies.c differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/generated_dummies.c and g26.11/repos/pc/src/driver/usb_host/pc/generated_dummies.c differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/main.cc and g26.11/repos/pc/src/driver/usb_host/pc/main.cc differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/spec/x86_32/source.list and g26.11/repos/pc/src/driver/usb_host/pc/spec/x86_32/source.list differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/spec/x86_64/source.list and g26.11/repos/pc/src/driver/usb_host/pc/spec/x86_64/source.list differ
+Files g26.08/repos/pc/src/driver/usb_host/pc/target.inc and g26.11/repos/pc/src/driver/usb_host/pc/target.inc differ
+Files g26.08/repos/pc/src/include/lx_emul/initcall_order.h and g26.11/repos/pc/src/include/lx_emul/initcall_order.h differ
+Files g26.08/repos/pc/src/lib/pc/lx_emul/common_dummies.c and g26.11/repos/pc/src/lib/pc/lx_emul/common_dummies.c differ
+Files g26.08/repos/pc/src/lib/pc/lx_emul/shadow/fs/sysfs/group.c and g26.11/repos/pc/src/lib/pc/lx_emul/shadow/fs/sysfs/group.c differ
+Only in g26.11/repos/pc/src/lib: pc_intel_xe
+Files g26.08/repos/pc/src/lib/pc_wifi/dummies.c and g26.11/repos/pc/src/lib/pc_wifi/dummies.c differ
+Files g26.08/repos/pc/src/lib/pc_wifi/generated_dummies.c and g26.11/repos/pc/src/lib/pc_wifi/generated_dummies.c differ
+Files g26.08/repos/pc/src/lib/pc_wifi/spec/x86_64/source.list and g26.11/repos/pc/src/lib/pc_wifi/spec/x86_64/source.list differ
+Files g26.08/repos/pc/src/pc_linux/target.inc and g26.11/repos/pc/src/pc_linux/target.inc differ
+Files g26.08/repos/pc/src/test/framebuffer/intel/main.cc and g26.11/repos/pc/src/test/framebuffer/intel/main.cc differ
+Files g26.08/repos/ports/lib/mk/spec/x86_64/virtualbox6-devices.mk and g26.11/repos/ports/lib/mk/spec/x86_64/virtualbox6-devices.mk differ
+Files g26.08/repos/ports/lib/mk/spec/x86_64/virtualbox6-shaderlib.mk and g26.11/repos/ports/lib/mk/spec/x86_64/virtualbox6-shaderlib.mk differ
+Files g26.08/repos/ports/lib/mk/spec/x86_64/virtualbox7-devices.mk and g26.11/repos/ports/lib/mk/spec/x86_64/virtualbox7-devices.mk differ
+Files g26.08/repos/ports/lib/mk/spec/x86_64/virtualbox7-dis.mk and g26.11/repos/ports/lib/mk/spec/x86_64/virtualbox7-dis.mk differ
+Files g26.08/repos/ports/lib/mk/spec/x86_64/virtualbox7-openssl.mk and g26.11/repos/ports/lib/mk/spec/x86_64/virtualbox7-openssl.mk differ
+Files g26.08/repos/ports/lib/mk/spec/x86_64/virtualbox7-shaderlib.mk and g26.11/repos/ports/lib/mk/spec/x86_64/virtualbox7-shaderlib.mk differ
+Files g26.08/repos/ports/lib/mk/virtualbox7-common.inc and g26.11/repos/ports/lib/mk/virtualbox7-common.inc differ
+Files g26.08/repos/ports/mk/gnu_build.mk and g26.11/repos/ports/mk/gnu_build.mk differ
+Files g26.08/repos/ports/ports/bash.hash and g26.11/repos/ports/ports/bash.hash differ
+Files g26.08/repos/ports/ports/bash.port and g26.11/repos/ports/ports/bash.port differ
+Files g26.08/repos/ports/ports/coreutils.hash and g26.11/repos/ports/ports/coreutils.hash differ
+Files g26.08/repos/ports/ports/coreutils.port and g26.11/repos/ports/ports/coreutils.port differ
+Files g26.08/repos/ports/ports/diffutils.hash and g26.11/repos/ports/ports/diffutils.hash differ
+Files g26.08/repos/ports/ports/diffutils.port and g26.11/repos/ports/ports/diffutils.port differ
+Files g26.08/repos/ports/ports/findutils.hash and g26.11/repos/ports/ports/findutils.hash differ
+Files g26.08/repos/ports/ports/findutils.port and g26.11/repos/ports/ports/findutils.port differ
+Files g26.08/repos/ports/ports/grep.hash and g26.11/repos/ports/ports/grep.hash differ
+Files g26.08/repos/ports/ports/grep.port and g26.11/repos/ports/ports/grep.port differ
+Files g26.08/repos/ports/ports/less.hash and g26.11/repos/ports/ports/less.hash differ
+Files g26.08/repos/ports/ports/less.port and g26.11/repos/ports/ports/less.port differ
+Files g26.08/repos/ports/ports/make.hash and g26.11/repos/ports/ports/make.hash differ
+Files g26.08/repos/ports/ports/make.port and g26.11/repos/ports/ports/make.port differ
+Files g26.08/repos/ports/ports/sed.hash and g26.11/repos/ports/ports/sed.hash differ
+Files g26.08/repos/ports/ports/sed.port and g26.11/repos/ports/ports/sed.port differ
+Files g26.08/repos/ports/ports/tar.hash and g26.11/repos/ports/ports/tar.hash differ
+Files g26.08/repos/ports/ports/tar.port and g26.11/repos/ports/ports/tar.port differ
+Files g26.08/repos/ports/ports/virtualbox6.hash and g26.11/repos/ports/ports/virtualbox6.hash differ
+Files g26.08/repos/ports/ports/virtualbox7.hash and g26.11/repos/ports/ports/virtualbox7.hash differ
+Files g26.08/repos/ports/ports/virtualbox7.port and g26.11/repos/ports/ports/virtualbox7.port differ
+Files g26.08/repos/ports/ports/which.hash and g26.11/repos/ports/ports/which.hash differ
+Files g26.08/repos/ports/ports/which.port and g26.11/repos/ports/ports/which.port differ
+Files g26.08/repos/ports/recipes/api/noux/hash and g26.11/repos/ports/recipes/api/noux/hash differ
+Files g26.08/repos/ports/recipes/pkg/gdb_x86/hash and g26.11/repos/ports/recipes/pkg/gdb_x86/hash differ
+Files g26.08/repos/ports/recipes/pkg/gdb_x86/runtime and g26.11/repos/ports/recipes/pkg/gdb_x86/runtime differ
+Files g26.08/repos/ports/recipes/pkg/lighttpd/archives and g26.11/repos/ports/recipes/pkg/lighttpd/archives differ
+Files g26.08/repos/ports/recipes/pkg/lighttpd/hash and g26.11/repos/ports/recipes/pkg/lighttpd/hash differ
+Files g26.08/repos/ports/recipes/pkg/lighttpd/runtime and g26.11/repos/ports/recipes/pkg/lighttpd/runtime differ
+Files g26.08/repos/ports/recipes/pkg/report_dump/hash and g26.11/repos/ports/recipes/pkg/report_dump/hash differ
+Files g26.08/repos/ports/recipes/pkg/report_dump/runtime and g26.11/repos/ports/recipes/pkg/report_dump/runtime differ
+Files g26.08/repos/ports/recipes/pkg/socat_tcp/hash and g26.11/repos/ports/recipes/pkg/socat_tcp/hash differ
+Files g26.08/repos/ports/recipes/pkg/system_shell/hash and g26.11/repos/ports/recipes/pkg/system_shell/hash differ
+Files g26.08/repos/ports/recipes/pkg/vbox6/archives and g26.11/repos/ports/recipes/pkg/vbox6/archives differ
+Files g26.08/repos/ports/recipes/pkg/vbox6/hash and g26.11/repos/ports/recipes/pkg/vbox6/hash differ
+Files g26.08/repos/ports/recipes/pkg/vbox6/runtime and g26.11/repos/ports/recipes/pkg/vbox6/runtime differ
+Files g26.08/repos/ports/recipes/pkg/vbox6-capture/archives and g26.11/repos/ports/recipes/pkg/vbox6-capture/archives differ
+Files g26.08/repos/ports/recipes/pkg/vbox6-capture/hash and g26.11/repos/ports/recipes/pkg/vbox6-capture/hash differ
+Files g26.08/repos/ports/recipes/pkg/vbox6-capture/runtime and g26.11/repos/ports/recipes/pkg/vbox6-capture/runtime differ
+Files g26.08/repos/ports/recipes/pkg/vbox7/archives and g26.11/repos/ports/recipes/pkg/vbox7/archives differ
+Files g26.08/repos/ports/recipes/pkg/vbox7/hash and g26.11/repos/ports/recipes/pkg/vbox7/hash differ
+Files g26.08/repos/ports/recipes/pkg/vbox7/runtime and g26.11/repos/ports/recipes/pkg/vbox7/runtime differ
+Files g26.08/repos/ports/recipes/raw/gdb_x86/gdb.config and g26.11/repos/ports/recipes/raw/gdb_x86/gdb.config differ
+Files g26.08/repos/ports/recipes/raw/gdb_x86/hash and g26.11/repos/ports/recipes/raw/gdb_x86/hash differ
+Files g26.08/repos/ports/recipes/raw/socat_tcp/hash and g26.11/repos/ports/recipes/raw/socat_tcp/hash differ
+Files g26.08/repos/ports/recipes/raw/socat_tcp/socat_tcp.config and g26.11/repos/ports/recipes/raw/socat_tcp/socat_tcp.config differ
+Files g26.08/repos/ports/recipes/raw/system_shell/hash and g26.11/repos/ports/recipes/raw/system_shell/hash differ
+Files g26.08/repos/ports/recipes/raw/system_shell/system_shell.config and g26.11/repos/ports/recipes/raw/system_shell/system_shell.config differ
+Files g26.08/repos/ports/recipes/src/bash/hash and g26.11/repos/ports/recipes/src/bash/hash differ
+Files g26.08/repos/ports/recipes/src/bash-minimal/hash and g26.11/repos/ports/recipes/src/bash-minimal/hash differ
+Files g26.08/repos/ports/recipes/src/binutils_x86/hash and g26.11/repos/ports/recipes/src/binutils_x86/hash differ
+Files g26.08/repos/ports/recipes/src/coreutils/hash and g26.11/repos/ports/recipes/src/coreutils/hash differ
+Files g26.08/repos/ports/recipes/src/coreutils-minimal/hash and g26.11/repos/ports/recipes/src/coreutils-minimal/hash differ
+Files g26.08/repos/ports/recipes/src/diffutils/hash and g26.11/repos/ports/recipes/src/diffutils/hash differ
+Files g26.08/repos/ports/recipes/src/e2fsprogs/hash and g26.11/repos/ports/recipes/src/e2fsprogs/hash differ
+Files g26.08/repos/ports/recipes/src/e2fsprogs-minimal/hash and g26.11/repos/ports/recipes/src/e2fsprogs-minimal/hash differ
+Files g26.08/repos/ports/recipes/src/findutils/hash and g26.11/repos/ports/recipes/src/findutils/hash differ
+Files g26.08/repos/ports/recipes/src/gcc_x86/hash and g26.11/repos/ports/recipes/src/gcc_x86/hash differ
+Files g26.08/repos/ports/recipes/src/gdb_arm_64/hash and g26.11/repos/ports/recipes/src/gdb_arm_64/hash differ
+Files g26.08/repos/ports/recipes/src/gdb_support/hash and g26.11/repos/ports/recipes/src/gdb_support/hash differ
+Files g26.08/repos/ports/recipes/src/gdb_x86/hash and g26.11/repos/ports/recipes/src/gdb_x86/hash differ
+Files g26.08/repos/ports/recipes/src/gnumake/hash and g26.11/repos/ports/recipes/src/gnumake/hash differ
+Files g26.08/repos/ports/recipes/src/grep/hash and g26.11/repos/ports/recipes/src/grep/hash differ
+Files g26.08/repos/ports/recipes/src/less/hash and g26.11/repos/ports/recipes/src/less/hash differ
+Files g26.08/repos/ports/recipes/src/lighttpd/hash and g26.11/repos/ports/recipes/src/lighttpd/hash differ
+Files g26.08/repos/ports/recipes/src/lighttpd/used_apis and g26.11/repos/ports/recipes/src/lighttpd/used_apis differ
+Files g26.08/repos/ports/recipes/src/sed/hash and g26.11/repos/ports/recipes/src/sed/hash differ
+Files g26.08/repos/ports/recipes/src/socat/hash and g26.11/repos/ports/recipes/src/socat/hash differ
+Files g26.08/repos/ports/recipes/src/tar/hash and g26.11/repos/ports/recipes/src/tar/hash differ
+Files g26.08/repos/ports/recipes/src/tclsh/hash and g26.11/repos/ports/recipes/src/tclsh/hash differ
+Files g26.08/repos/ports/recipes/src/vbox6/hash and g26.11/repos/ports/recipes/src/vbox6/hash differ
+Files g26.08/repos/ports/recipes/src/vbox6/used_apis and g26.11/repos/ports/recipes/src/vbox6/used_apis differ
+Files g26.08/repos/ports/recipes/src/vbox7/hash and g26.11/repos/ports/recipes/src/vbox7/hash differ
+Files g26.08/repos/ports/recipes/src/vbox7/used_apis and g26.11/repos/ports/recipes/src/vbox7/used_apis differ
+Files g26.08/repos/ports/recipes/src/verify/hash and g26.11/repos/ports/recipes/src/verify/hash differ
+Files g26.08/repos/ports/recipes/src/vim/hash and g26.11/repos/ports/recipes/src/vim/hash differ
+Files g26.08/repos/ports/recipes/src/vim-minimal/hash and g26.11/repos/ports/recipes/src/vim-minimal/hash differ
+Files g26.08/repos/ports/recipes/src/which/hash and g26.11/repos/ports/recipes/src/which/hash differ
+Files g26.08/repos/ports/run/bash.run and g26.11/repos/ports/run/bash.run differ
+Files g26.08/repos/ports/run/chrony.run and g26.11/repos/ports/run/chrony.run differ
+Files g26.08/repos/ports/run/fio-vfs_block.run and g26.11/repos/ports/run/fio-vfs_block.run differ
+Files g26.08/repos/ports/run/gdb.inc and g26.11/repos/ports/run/gdb.inc differ
+Files g26.08/repos/ports/run/genode_org.run and g26.11/repos/ports/run/genode_org.run differ
+Files g26.08/repos/ports/run/java.run and g26.11/repos/ports/run/java.run differ
+Files g26.08/repos/ports/run/lighttpd.run and g26.11/repos/ports/run/lighttpd.run differ
+Files g26.08/repos/ports/run/lighttpd_fetchurl.run and g26.11/repos/ports/run/lighttpd_fetchurl.run differ
+Files g26.08/repos/ports/run/mbim-fetchurl.run and g26.11/repos/ports/run/mbim-fetchurl.run differ
+Files g26.08/repos/ports/run/mbimcli.run and g26.11/repos/ports/run/mbimcli.run differ
+Files g26.08/repos/ports/run/netperf.inc and g26.11/repos/ports/run/netperf.inc differ
+Files g26.08/repos/ports/run/openssl3.run and g26.11/repos/ports/run/openssl3.run differ
+Files g26.08/repos/ports/run/qmi-fetchurl.run and g26.11/repos/ports/run/qmi-fetchurl.run differ
+Files g26.08/repos/ports/run/qmicli.run and g26.11/repos/ports/run/qmicli.run differ
+Files g26.08/repos/ports/run/rsyslog.run and g26.11/repos/ports/run/rsyslog.run differ
+Files g26.08/repos/ports/run/seoul-auto.run and g26.11/repos/ports/run/seoul-auto.run differ
+Files g26.08/repos/ports/run/socat.run and g26.11/repos/ports/run/socat.run differ
+Files g26.08/repos/ports/run/sqlite-speedtest.run and g26.11/repos/ports/run/sqlite-speedtest.run differ
+Files g26.08/repos/ports/run/test-smartcard.run and g26.11/repos/ports/run/test-smartcard.run differ
+Files g26.08/repos/ports/run/tool_chain_auto.run and g26.11/repos/ports/run/tool_chain_auto.run differ
+Files g26.08/repos/ports/run/vbox6_genode_usb_hid_raw.run and g26.11/repos/ports/run/vbox6_genode_usb_hid_raw.run differ
+Files g26.08/repos/ports/run/vbox7_genode_usb_hid_raw.run and g26.11/repos/ports/run/vbox7_genode_usb_hid_raw.run differ
+Files g26.08/repos/ports/run/verify.run and g26.11/repos/ports/run/verify.run differ
+Files g26.08/repos/ports/run/vim.run and g26.11/repos/ports/run/vim.run differ
+Files g26.08/repos/ports/run/virtualbox6.run and g26.11/repos/ports/run/virtualbox6.run differ
+Files g26.08/repos/ports/run/virtualbox7.run and g26.11/repos/ports/run/virtualbox7.run differ
+Files g26.08/repos/ports/src/app/gdb_support/main.cc and g26.11/repos/ports/src/app/gdb_support/main.cc differ
+Files g26.08/repos/ports/src/app/lighttpd/target.inc and g26.11/repos/ports/src/app/lighttpd/target.inc differ
+Files g26.08/repos/ports/src/virtualbox6/main.cc and g26.11/repos/ports/src/virtualbox6/main.cc differ
+Only in g26.11/repos/ports/src/virtualbox6/patches: log.patch
+Files g26.08/repos/ports/src/virtualbox6/patches/series and g26.11/repos/ports/src/virtualbox6/patches/series differ
+Files g26.08/repos/ports/src/virtualbox6/target.mk and g26.11/repos/ports/src/virtualbox6/target.mk differ
+Files g26.08/repos/ports/src/virtualbox7/main.cc and g26.11/repos/ports/src/virtualbox7/main.cc differ
+Only in g26.11/repos/ports/src/virtualbox7/patches: log.patch
+Files g26.08/repos/ports/src/virtualbox7/patches/series and g26.11/repos/ports/src/virtualbox7/patches/series differ
+Only in g26.11/repos/ports/src/virtualbox7/patches: svga_obsolete_commands.patch
+Files g26.08/repos/ports/src/virtualbox7/patches/tpm.patch and g26.11/repos/ports/src/virtualbox7/patches/tpm.patch differ
+Files g26.08/repos/ports/src/virtualbox7/sup_vcpu_vmx.h and g26.11/repos/ports/src/virtualbox7/sup_vcpu_vmx.h differ
+Files g26.08/repos/ports/src/virtualbox7/target.mk and g26.11/repos/ports/src/virtualbox7/target.mk differ
