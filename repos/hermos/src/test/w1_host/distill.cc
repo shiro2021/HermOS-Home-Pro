@@ -36,7 +36,7 @@ int main(int argc, char **argv)
 
 	static Page page;
 	page.parse(arena, { .html = { html.data(), html.size() },
-	                    .url  = { url.data(),  url.size()  }, .charset = { }, .rendered = false });
+	                    .url  = { url.data(),  url.size()  }, .charset = { }, .rendered = getenv("W1_RENDERED") != nullptr });
 
 	Sha256 const hash(page.html);
 	printf("page: %s\n", state_name(page.state));

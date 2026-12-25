@@ -38,7 +38,7 @@ jobs:
               n=$((n+1)); get "$s" /tmp/s$i-$n.js >/dev/null; args="$args $s=/tmp/s$i-$n.js"
             done
             { echo "scripts fetched: $n"; /tmp/w1js $p "$url" /tmp/r$i.html $args 2>&1 | grep -v "^external\|^http\|^$" | head -4
-              echo "W1 after scripts:"; /tmp/distill /tmp/r$i.html "$url" | head -12; echo; } >> $out/probe.txt
+              echo "W1 after scripts:"; W1_RENDERED=1 /tmp/distill /tmp/r$i.html "$url" | head -12; echo; } >> $out/probe.txt
           done < .github/w1-probe-urls.txt
           cat $out/probe.txt
       - name: Push log

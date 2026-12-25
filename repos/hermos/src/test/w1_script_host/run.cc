@@ -40,7 +40,7 @@ int main(int argc, char **argv)
 
 	std::vector<std::string> urls, texts;
 	for (int i = 4; i < argc; i++) {
-		char const *eq = strchr(argv[i], '=');
+		char const *eq = strrchr(argv[i], '=');   /* script URLs may contain "=" */
 		if (!eq) continue;
 		urls.push_back(std::string(argv[i], eq - argv[i]));
 		texts.push_back(read_file(eq + 1));
