@@ -1,22 +1,21 @@
-HermOS V11.01 on Genode 26.11 (NOVA, x86_64). Built from commit d12eb35 on branch V11 by GitHub Actions run 51755518803. That run also boot-tested this ISO in QEMU with KVM. The published file is that run's ISO, unchanged.
+HermOS V11.02 on Genode 26.11 (NOVA, x86_64), built by GitHub Actions run 51807829086 from V11 commit 4bf83d5. This is the unchanged ISO of that run, which also boot-tested it in QEMU.
 
-New: W1 Browser (Agents panel, "W1 Browser"). A web browser built around HermOS's own W1 engine: address bar, search (DuckDuckGo's page without scripts), back, forward, reload, home, links, scrolling, keyboard shortcuts. It shows the text of pages (headings, paragraphs, lists, tables, links), runs no scripts, and loads no images. Each window has its own downloader (the only part with network access) and its own W1 reader cell; the browser itself never sees the page.
+**Start:** write it to a USB stick. It needs UEFI (in legacy BIOS mode the screen stays black) and Secure Boot off. The live system uses about 2 GB of memory and changes no disk unless you start the installer and confirm it.
 
-Also in V11.01 (since the first V11 ISO, after it was tried on a real laptop):
-- No test tone. The first ISO played a 440 Hz audio self-test at every boot; on real HD Audio it was audible.
-- No automatic Falkon download at boot. Falkon now starts only when you press Browser in the Agents panel.
-- If no keyboard or mouse input reaches HermOS within about a minute, a panel shows the input drivers' messages (PS/2, USB, ACPI, platform). Take a photo of it; it shows why input fails on that computer.
+**New**
+- Shiro answers questions about HermOS and each of its components from built-in knowledge: offline, at once, without an AI model. Type `help` or `list all components` into the ask bar.
+- Falkon is gone. The installed system reserves about 3.8 GB of memory instead of 9.2 GB.
+- After a web page that never finishes loading, the web reader works again.
 
-Tested in QEMU (PASS):
-- This ISO boots to the desktop; W1 Browser is in the Agents panel (run 51755518803).
-- W1 Browser (test run 51749523016): opens Wikipedia's Genode page (111 blocks, 98 links), a search typed into the address bar shows DuckDuckGo results, Alt+Left goes back, Page Down scrolls. Opening maximized was fixed after that run: NOT TESTED.
-- Boots to the HermOS desktop with network. No tone; Falkon does not start by itself. The input panel appears when no input is sent.
-- From the earlier V11 runs: W1 web reader answers from example.com (run 51674866294); NetSurf loads example.com, and mouse and keyboard reach its address bar (run 51666465802).
+**Tested in QEMU**
+- Live system: boots to the desktop with network.
+- Installed system on a computer with 8 GB: boots, answers from the built-in knowledge, reads example.com through W1.
 
-Not working / not tested:
-- Keyboard and touchpad on the ACEMAGIC laptop did not work with the first V11 ISO. The cause is not known yet; the new panel is there to find it. NOT FIXED.
-- Falkon does not draw web page content yet.
-- Audio playback: NOT TESTED.
-- Wi-Fi, installation to a real disk and the installed system: NOT TESTED with this ISO.
+**Known problems**
+- Built-in keyboard and touchpad of an Intel N97 laptop did not work with V11. Not fixed.
+- JavaScript in the W1 Browser does not work yet.
+- The local AI model of the installed system did not answer within two minutes.
 
-Write it to a USB stick or boot it in a VM. The live system changes no disk unless you start the installer and confirm it.
+**Not tested with this version:** any real hardware, Wi-Fi, sound, the installer.
+
+**If you test it, these photos help:** the desktop; the panel with driver messages, which appears if no input arrives for about a minute; System > Hardware and System > Network.

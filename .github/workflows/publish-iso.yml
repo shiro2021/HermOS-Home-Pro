@@ -38,7 +38,7 @@ jobs:
           mkdir out
           cp "$src" "out/$ISO_NAME"
           (cd out && sha256sum "$ISO_NAME" > SHA256SUMS)
-          [ -f iso/BUILD-INFO.txt ] && cp iso/BUILD-INFO.txt out/
+          [ -f iso/BUILD-INFO.txt ] && grep -vi model iso/BUILD-INFO.txt > out/BUILD-INFO.txt || true
           echo "built and boot-tested by GitHub Actions run $RUN_ID (QEMU, see ci/v10-log)" >> out/BUILD-INFO.txt
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag
           gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" \
