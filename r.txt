@@ -1,0 +1,54 @@
+run 51915118451
+total 1202636
+-rw-r--r-- 1 runner runner       417 Dec 26 08:13 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 573583360 Dec 26 08:13 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 657498112 Dec 26 08:14 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 26 08:14 SHA256SUMS
+-rw-r--r-- 1 runner runner     16436 Dec 26 08:14 build-installer-iso.log
+-rw-r--r-- 1 runner runner    379158 Dec 26 08:14 build-system-image.log
+bfed07a1cfa32a433c04e2f8f34557bfb1c5ce5a52552563d7dc1c293de28d7d  iso/HermOS-V10-beta.iso
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:69: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 40 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+ ROM: [000000007e4b9000,000000007e4d4d40) hermos_folders
+[init -> apps -> calculator2] hermos_app: calculator ready 560x340
+[init -> apps -> calendar2] hermos_app: calendar ready 560x340
+[init -> apps -> clock2] hermos_app: clock ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra ready 560x340
+[init -> apps -> notes2] hermos_app: notes ready 560x340
+[init -> apps -> wbcell2 -> js] w1_script: ok, 18 scripts ran, 1 missing, 2 requests (2 answered), 0 refused, 3 errors, 175224 bytes
+[init -> apps -> wbreader2] request 1: done, page for the browser, after its scripts
+[init -> apps -> wbreader2] request 1: scripts ok, 18 ran, 175224 bytes
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> app2 -> w1_browser'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calculator2 -> calculator'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calendar2 -> calendar'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> clock2 -> clock'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> files2 -> files'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> lyra2 -> lyra'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> notes2 -> notes'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> term2 -> '
+[init -> hermes_agent] Shiro: 161 topics known
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+mouse changed (552, 326, 788, 543) typing changed (248, 258, 968, 1004)
