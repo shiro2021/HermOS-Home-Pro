@@ -930,6 +930,27 @@ G.__w1_continue = function (ms) {
 	return outstanding.size;
 };
 
+class Headers {
+	constructor(init) {
+		this._h = new Map();
+		if (!init) return;
+		if (init instanceof Headers) { for (const [k, v] of init) this.append(k, v); return; }
+		if (Array.isArray(init)) { for (const kv of init) this.append(kv[0], kv[1]); return; }
+		for (const k of Object.keys(init)) this.append(k, init[k]);
+	}
+	append(k, v) { k = String(k).toLowerCase(); v = String(v); this._h.set(k, this._h.has(k) ? this._h.get(k) + ", " + v : v); }
+	set(k, v) { this._h.set(String(k).toLowerCase(), String(v)); }
+	get(k) { const v = this._h.get(String(k).toLowerCase()); return v === undefined ? null : v; }
+	has(k) { return this._h.has(String(k).toLowerCase()); }
+	delete(k) { this._h.delete(String(k).toLowerCase()); }
+	forEach(fn, self) { for (const [k, v] of this._h) fn.call(self, v, k, this); }
+	entries() { return this._h.entries(); }
+	keys() { return this._h.keys(); }
+	values() { return this._h.values(); }
+	getSetCookie() { return []; }
+	[Symbol.iterator]() { return this._h.entries(); }
+}
+
 /* streams: enough for download bodies read chunk by chunk */
 class ReadableStream {
 	constructor(src) {
@@ -975,7 +996,7 @@ class Response {
 		this.status = status; this.ok = status >= 200 && status < 300; this.url = url;
 		this.statusText = this.ok ? "OK" : ""; this.redirected = false; this.type = "basic";
 		this._text = text || ""; this.bodyUsed = false;
-		this.headers = { get() { return null; }, has() { return false; }, forEach() {}, entries() { return [][Symbol.iterator](); } };
+		this.headers = new Headers({ "content-type": /^\s*[\[{]/.test(text || "") ? "application/json" : "text/plain" });
 	}
 	get body() {
 		const bytes = new TextEncoder().encode(this._text);
@@ -1159,8 +1180,13 @@ class IntersectionObserver {
 
 G.__w1_errors = [];
 G.__w1_unhandled = function (e) {
-	const where = e && e.stack ? String(e.stack).split("\n").slice(0, 2).join(" ").trim() : "";
-	G.__w1_errors.push(("promise: " + String(e && e.message || e) + (where ? " @ " + where : "")).slice(0, 300));
+	let text = "promise:";
+	for (let c = e, depth = 0; c && depth < 4; c = c.cause, depth++) {   /* errors wrapped in errors */
+		const where = c.stack ? String(c.stack).split("\n").slice(0, 2).join(" ").trim() : "";
+		text += (depth ? " <- cause: " : " ") + String(c.message || c) + (where ? " @ " + where : "");
+		if (typeof c !== "object") break;
+	}
+	G.__w1_errors.push(text.slice(0, 600));
 };
 G.__w1_blocked = 0;
 G.__w1_requested = 0;
@@ -1215,7 +1241,11 @@ function install(url) {
 		queueMicrotask(fn) { Promise.resolve().then(fn); },
 		fetch: w1_fetch, Response, ReadableStream, WritableStream, TransformStream,
 		TextDecoderStream: TransformStream, TextEncoderStream: TransformStream,
-		CompressionStream: TransformStream, DecompressionStream: TransformStream, Request: class { constructor(u, o) { this.url = resolve(u); this.method = (o && o.method) || "GET"; } },
+		CompressionStream: TransformStream, DecompressionStream: TransformStream, 
+		Request: class { constructor(u, o) { o = o || {}; this.url = resolve(typeof u === "string" ? u : u.url);
+		                 this.method = String(o.method || (u && u.method) || "GET").toUpperCase();
+		                 this.headers = new Headers(o.headers || (u && u.headers)); this.signal = o.signal || null; this.body = o.body || null; }
+		                 clone() { return this; } },
 		WebSocket: class { constructor() { throw no_network("WebSocket"); } },
 		EventSource: class { constructor() { throw no_network("EventSource"); } },
 		Worker: class { constructor() { throw new Error("W1 runs no workers"); } },
@@ -1239,7 +1269,7 @@ function install(url) {
 		Blob: class { constructor(parts) { this._t = (parts || []).join(""); this.size = this._t.length; } text() { return Promise.resolve(this._t); } },
 		FormData: class { constructor() { this._d = []; } append(k, v) { this._d.push([k, v]); } get(k) { const e = this._d.find(function (p) { return p[0] === k; }); return e ? e[1] : null; } },
 		AbortController: class { constructor() { this.signal = { aborted: false, addEventListener() {}, removeEventListener() {} }; } abort() { this.signal.aborted = true; } },
-		Headers: class { constructor() { this._h = {}; } get(k) { return this._h[k] || null; } set(k, v) { this._h[k] = v; } has(k) { return k in this._h; } }
+		Headers
 	});
 	/* the element classes scripts test against (instanceof) or extend */
 	for (const n of ["HTMLButtonElement","HTMLFormElement","HTMLVideoElement","HTMLAudioElement","HTMLMediaElement",
