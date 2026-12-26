@@ -117,7 +117,7 @@ struct Player : Program
 		if (show != _shown) { _shown = show; c->used_pictures = show; publish(); _m->notify(); dirty = true; }
 		else if (_playing) _m->notify();
 		if (long(at/1000) != _second) { _second = long(at/1000); dirty = true; }
-		if (st == ENDED && !_ended && s->has_video == 1 && _shown != ~0u && _shown + 1 == made) { Str<128> l("lyra: played to the end, "); l.num(long(made)).add(" pictures shown, ").num(long(s->dropped)).add(" skipped, ").num(long((t - _asked)/1000)).add(" s for ").num(long(_length/1000)).add(" s"); host.log(l.s); }
+		if (st == ENDED && !_ended && s->has_video == 1 && _shown != ~0u && _shown + 1 == made) { Str<128> l("lyra: played to the end, "); l.num(long(made)).add(" pictures shown, ").num(long(s->dropped)).add(" skipped, ").num(long((t - _asked)/1000)).add(" s for ").num(long(_length/1000)).add(" s, loudest sound ").num(_m->peak()).add(" %"); host.log(l.s); }
 		if (st == ENDED && !_ended && s->made_audio == c->used_audio && (_shown == ~0u || _shown + 1 == made) && (s->has_video != 1 || at >= s->picture[_shown % SLOTS].pts_ms)) {
 			_ended = true; dirty = true; _sound();
 			if (!_file[_now].film) _skip(1);           /* music goes on with the next piece */

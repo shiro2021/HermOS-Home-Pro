@@ -86,6 +86,7 @@ struct Media_cell
 	virtual void notify() = 0;                                 /* the control has changed */
 	virtual void sound(bool playing, float volume) = 0;
 	virtual long long position() = 0;                          /* in ms */
+	virtual int  peak() { return 0; }                          /* the loudest sound so far, in percent */
 	virtual bool loudspeaker() = 0;                            /* is there a sound output? */
 };
 

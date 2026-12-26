@@ -3057,6 +3057,15 @@ namespace Hermos {
 				_bring_to_front(slot);
 				_web_open = false; _ai_response = Genode::String<2048>();   /* no old answer over the page */
 			}
+			/* pages and films want room too, but the icon row stays visible */
+			if (kind == APP_NOTES || kind == APP_LYRA || kind == APP_CALENDAR) {
+				Cell_geom g = _work_area();
+				float const k = Scene::minf(float(_w)/1536.0f, float(_h)/1024.0f);
+				int const top = int(94*k);
+				if (g.y < top) { g.h -= top - g.y; g.y = top; }
+				_geom[slot] = g;
+				_bring_to_front(slot);
+			}
 			_bar_focused = false;   /* what is typed next goes to the new Cell, not to the ask bar */
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
 			_emit_apps_config();

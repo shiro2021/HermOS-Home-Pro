@@ -21,6 +21,7 @@ struct Hermos_media::Sound
 	volatile float volume  = 0.8f;
 	volatile u32   serial  = 0;            /* of the run the numbers below belong to */
 	volatile u64   passed  = 0;            /* frames since its start, silent ones included */
+	volatile float peak    = 0;            /* the loudest sample sent to the loudspeaker */
 	float _gain = 0;
 
 	bool _ready(Control const &c, Stream const &s) const
@@ -61,6 +62,7 @@ struct Hermos_media::Sound
 			if (!(a > -4 && a < 4)) a = 0;
 			if (!(b > -4 && b < 4)) b = 0;
 			a *= _gain; b *= _gain;
+			if (a > peak) peak = a;
 			l[i] = a > 1 ? 1 : a < -1 ? -1 : a; r[i] = b > 1 ? 1 : b < -1 ? -1 : b;
 		}
 		publish(); c->used_audio = at + take;
