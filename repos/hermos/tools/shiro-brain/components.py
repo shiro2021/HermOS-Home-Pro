@@ -43,6 +43,8 @@ COMPONENTS = {
  "hermos_app": ("small apps component | which component runs the small apps", "It is the program file of Notes, Calendar, Clock and Calculator. Each of them runs as a component of its own and gets only what it needs."),
  "notes": ("notes component", "It is the Notes program. It sees only the folders Notes, Documents, Downloads and Trash of your data partition. PDF files are opened by hermos_pdf."),
  "hermos_pdf": ("pdf component | pdf cell | which component opens pdf files", "It opens a PDF file for Notes and hands back pictures and text of the pages. It has no network, no files and no window. A fresh one is started for every PDF and destroyed afterwards, so a malicious PDF gets nowhere."),
+ "lyra": ("lyra component", "It is the program Lyra for films and music. It owns the window and plays the sound. The files are decoded by hermos_media."),
+ "hermos_media": ("media component | media cell | which component decodes videos", "It decodes a film or a piece of music for Lyra with FFmpeg. It reads only the folders Videos, Music and Downloads and has no network, no window and no sound output. Lyra destroys it when it hangs."),
  "calendar": ("calendar component", "It is the Calendar program. It sees only the folder Calendar of your data partition."),
  "clock": ("clock component", "It is the Clock program with stopwatch and timer. It sees no files."),
  "calculator": ("calculator component", "It is the Calculator program. It sees no files."),

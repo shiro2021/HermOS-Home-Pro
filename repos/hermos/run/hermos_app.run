@@ -8,20 +8,21 @@ set app notes
 if {[info exists ::env(APP)]} { set app $::env(APP) }
 
 build { core init timer lib/ld lib/vfs server/nitpicker driver/framebuffer/boot server/vfs server/report_rom driver/rtc
-        app/hermos_app app/hermos_pdf app/hermos_folders lib/sandbox lib/libc lib/libm test/app_robot }
+        app/hermos_app app/hermos_pdf app/hermos_media app/hermos_folders lib/sandbox lib/libc lib/libm test/app_robot }
 
 create_boot_directory
 
 set dirs {}
-foreach d [expr {$app eq "notes" ? {Notes Documents Trash Downloads} : $app eq "calendar" ? {Calendar} : {}}] {
+foreach d [expr {$app eq "notes" ? {Notes Documents Trash Downloads} : $app eq "calendar" ? {Calendar} : $app eq "lyra" ? {Videos Music Downloads} : {}}] {
 	append dirs "      + dir $d\n        + fs | label: [string tolower $d] -> /\n" }
 
 set robot(notes)      "    + wait | ms: 4000\n    + click | x: 700 | y: 400\n    + type | text: HermOS on NOVA~Größe, déjà vu, Здравей~- one~two~~The end.\n    + wait | ms: 2500\n    + key | code: 25 | cp: 112 | ctrl: yes\n    + wait | ms: 1500\n    + click | x: 250 | y: 118\n    + wait | ms: 500\n    + click | x: 180 | y: 185\n    + wait | ms: 4000\n    + click | x: 523 | y: 106\n    + drag | x: 476 | y: 257 | to_x: 745 | to_y: 257\n    + click | x: 637 | y: 106\n    + click | x: 480 | y: 500\n    + type | text: Written on NOVA, Привет!\n    + click | x: 730 | y: 106\n    + drag | x: 480 | y: 640 | to_x: 900 | to_y: 700\n    + click | x: 1197 | y: 47\n    + wait | ms: 6000"
 set robot(calendar)   "    + wait | ms: 4000\n    + click | x: 700 | y: 400\n    + type | text: Coffee with a friend~\n    + wait | ms: 1500"
 set robot(calculator) "    + wait | ms: 4000\n    + click | x: 20 | y: 20\n    + type | text: 1250*19%~\n    + wait | ms: 1500"
+set robot(lyra)       "    + wait | ms: 5000\n    + click | x: 120 | y: 120\n    + wait | ms: 7000"
 set robot(clock)      "    + wait | ms: 6000"
 
-install_config [string map [list @APP@ $app @ROBOT@ $robot($app) @DIRS@ [string trimright $dirs]] {
+install_config [string map [list @APP@ $app @ROBOT@ $robot($app) @DIRS@ [string trimright $dirs] @MEDIA@ [expr {$app eq "lyra" ? "    + media | demo: yes | threads: 2" : ""}]] {
 config
 + parent-provides
   + service LOG
@@ -89,6 +90,10 @@ config
     + policy | label_prefix: notes -> documents | root: /Documents | writeable: yes
     + policy | label_prefix: notes -> downloads | root: /Downloads | writeable: yes
     + policy | label_prefix: notes -> trash | root: /Trash | writeable: yes
+    + policy | label_prefix: lyra -> media -> | root: / | writeable: no
+    + policy | label_prefix: lyra -> videos | root: /Videos | writeable: yes
+    + policy | label_prefix: lyra -> music | root: /Music | writeable: yes
+    + policy | label_prefix: lyra -> downloads | root: /Downloads | writeable: yes
     + policy | label_prefix: calendar -> calendar | root: /Calendar | writeable: yes
 
 + start folders
@@ -102,6 +107,8 @@ config
     + folder | name: Documents
     + folder | name: Trash
     + folder | name: Calendar
+    + folder | name: Videos
+    + folder | name: Music
     + folder | name: Downloads
   + route
     + service ROM
@@ -110,11 +117,12 @@ config
       + parent
       + any-child
 
-+ start @APP@ | ram: 290M | caps: 1200
++ start @APP@ | ram: 420M | caps: 1500
   + binary hermos_app
   + config | app: @APP@ | persistent: yes | ready: yes
     + vfs
 @DIRS@
+@MEDIA@
   + route
     + service ROM | label: ready | + child folders
     + service ROM
@@ -130,7 +138,7 @@ config
 -
 }]
 
-foreach font {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf} {
+foreach font {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf welcome.mp4} {
 	copy_file [repository_contains src/app/desktop_builder/assets/$font]/src/app/desktop_builder/assets/$font [run_dir]/genode/$font
 }
 

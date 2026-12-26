@@ -1,0 +1,75 @@
+/*
+ * \brief  Takes the sound from the stream at the pace of the loudspeaker; this is also the clock of the film
+ * \author HermOS
+ * \date   2026-12-26
+ *
+ * Runs in a thread of its own, so a busy window does not make the sound stutter. Plain code, tested on
+ * the host.
+ */
+#ifndef _HERMOS_MEDIA__SOUND_H_
+#define _HERMOS_MEDIA__SOUND_H_
+
+#include <hermos_media/protocol.h>
+
+namespace Hermos_media { struct Sound; }
+
+struct Hermos_media::Sound
+{
+	Control      *volatile control = nullptr;
+	Stream const *volatile stream  = nullptr;
+	volatile bool  playing = false;
+	volatile float volume  = 0.8f;
+	volatile u32   serial  = 0;            /* of the run the numbers below belong to */
+	volatile u64   passed  = 0;            /* frames since its start, silent ones included */
+	float _gain = 0;
+
+	bool _ready(Control const &c, Stream const &s) const
+	{
+		if (s.magic != STREAM_MAGIC || s.serial != c.serial || s.status == STARTING || s.status > ENDED) return false;
+		return s.has_video != 1 || s.made_pictures || s.status == ENDED;     /* sound waits for the first picture */
+	}
+
+	/* where the film is, in ms */
+	s64 position() const
+	{
+		Control const *c = control; Stream const *s = stream;
+		if (!c) return 0;
+		if (!s || serial != c->serial || s->serial != c->serial) return c->start_ms;
+		s64 const b = s->audio_start_ms, base = b >= 0 && b < (1ll << 40) ? b : 0;
+		return base + s64(passed*1000/RATE);
+	}
+
+	/* the next 'n' frames */
+	void fill(float *l, float *r, unsigned n)
+	{
+		for (unsigned i = 0; i < n; i++) l[i] = r[i] = 0;
+		Control *c = control; Stream const *s = stream;
+		if (!c || !s) return;
+		observe();
+		if (serial != c->serial) { passed = 0; serial = c->serial; }
+		if (!_ready(*c, *s)) return;
+
+		float const want = playing ? volume : 0;
+		if (!playing && _gain < 0.001f) return;
+
+		u32 const at = c->used_audio; u32 avail = s->made_audio - at;
+		if (avail > AUDIO_FRAMES) avail = 0;                              /* nonsense from the Cell */
+		u32 const take = avail < n ? avail : n;
+		for (u32 i = 0; i < take; i++) {
+			_gain += (want - _gain)*0.004f;                               /* no clicks at pause and play */
+			float a = s->audio[((at + i) % AUDIO_FRAMES)*2], b = s->audio[((at + i) % AUDIO_FRAMES)*2 + 1];
+			if (!(a > -4 && a < 4)) a = 0;
+			if (!(b > -4 && b < 4)) b = 0;
+			a *= _gain; b *= _gain;
+			l[i] = a > 1 ? 1 : a < -1 ? -1 : a; r[i] = b > 1 ? 1 : b < -1 ? -1 : b;
+		}
+		publish(); c->used_audio = at + take;
+		u32 step = take;
+		if (take < n && s->audio_done && playing) step = n;               /* a film without sound, or with less of it */
+		passed = passed + step;
+		if (!playing && take < n) _gain = 0;
+		c->clock_ms = position(); publish();
+	}
+};
+
+#endif /* _HERMOS_MEDIA__SOUND_H_ */

@@ -179,7 +179,7 @@ struct AppEntry
 {
 	char name[24] { "" };
 	char sub[40]  { "" };
-	int  kind     { 0 };      /* 0 files, 1 terminal, 2 installer, 3 agent, 5 web reader, 6 Iris, 7 notes, 8 calendar, 9 clock, 10 calculator */
+	int  kind     { 0 };      /* 0 files, 1 terminal, 2 installer, 3 agent, 5 web reader, 6 Iris, 7 notes, 8 calendar, 9 clock, 10 calculator, 11 Lyra */
 	bool active   { false };
 	int  slot     { -1 };     /* the cell it runs in, -1 = none */
 };
@@ -656,7 +656,7 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 
 enum class Pic { FILES, TERMINAL, IRIS, READER, INSTALL, AGENT, SYSTEM, NETWORK, DEVICES, SETTINGS,
                  STORAGE, USERS, SECURITY, UPDATES, SOUND, HELP, CELLS,
-                 NOTES, CALENDAR, CLOCK, CALCULATOR, NONE };
+                 NOTES, CALENDAR, CLOCK, CALCULATOR, LYRA, NONE };
 
 /* draw a picture of the family into a square of canvas pixels, false if the pictures are missing */
 static inline bool picture_px(Canvas &c, Assets const &a, Pic pic, float cx, float cy, float size, float alpha = 1.0f)
@@ -681,7 +681,7 @@ static inline Pic app_pic(int kind)
 	case 0: return Pic::FILES;   case 1: return Pic::TERMINAL; case 2: return Pic::INSTALL;
 	case 3: return Pic::AGENT;   case 5: return Pic::READER;   case 6: return Pic::IRIS;
 	case 7: return Pic::NOTES;   case 8: return Pic::CALENDAR; case 9: return Pic::CLOCK;
-	case 10: return Pic::CALCULATOR;
+	case 10: return Pic::CALCULATOR; case 11: return Pic::LYRA;
 	default: return Pic::NONE;
 	}
 }

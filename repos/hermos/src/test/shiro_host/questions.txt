@@ -170,3 +170,7 @@ what does the calendar component do | folder calendar
 can hermos open pdf files | press pdf files
 can i write on a pdf | highlight, write or pen
 what does hermos_pdf do | opens a pdf
+how do i play music | open lyra
+is there a video player | open lyra
+why does my video stutter | processor
+what does hermos_media do | ffmpeg

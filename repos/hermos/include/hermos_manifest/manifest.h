@@ -53,7 +53,7 @@ struct Manifest
 	unsigned ram_mb { 0 };
 	unsigned cpu    { 0 };
 
-	static constexpr unsigned MAX_RAM_MB = 320;   /* Notes with a PDF Cell needs 290 */
+	static constexpr unsigned MAX_RAM_MB = 440;   /* Lyra with its media Cell needs 430, Notes with a PDF Cell 290 */
 	static constexpr unsigned MAX_CPU    = 100;
 };
 
