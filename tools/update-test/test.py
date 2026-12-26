@@ -34,7 +34,7 @@ class Pc:
             '-drive', f'file={D},format=raw,if=none,id=d,cache=writethrough', '-device', 'nvme,drive=d,serial=hermos',
             '-device', 'qemu-xhci,id=x', '-device', 'usb-kbd,bus=x.0', '-device', 'usb-mouse,bus=x.0',
             '-monitor', f'unix:{s.M},server,nowait', '-display', 'none', '-serial', 'file:' + s.L])
-    def log(s): return open(s.L, errors='replace').read()[s.mark:]
+    def log(s): return open(s.L, errors='replace').read()[s.mark:] if os.path.exists(s.L) else ''
     def wait(s, pat, sec):
         t = time.time()
         while time.time() - t < sec:
