@@ -73,7 +73,7 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 		return { int(t.year), int(t.month), int(t.day), int(t.hour), int(t.minute), int(t.second), true };
 	}
 
-	uint64_t ms() override { return _timer.elapsed_ms(); }
+	::uint64_t ms() override { return _timer.elapsed_ms(); }
 
 	bool read(char const *path, char *buf, size_t cap, size_t &got) override
 	{
@@ -272,7 +272,7 @@ struct Hermos_app::Main
 		_gui.framebuffer.refresh({ { 0, 0 }, { unsigned(_w), unsigned(_h) } });
 
 		unsigned const ms = _program.tick_ms();
-		if (ms != _tick_ms) { _tick_ms = ms; _timer.trigger_periodic(uint64_t(ms)*1000); }
+		if (ms != _tick_ms) { _tick_ms = ms; _timer.trigger_periodic((unsigned long)(ms)*1000); }
 	}
 	unsigned _tick_ms = 0;
 
