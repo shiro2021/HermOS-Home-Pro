@@ -60,8 +60,13 @@ try:
             mon('sendkey ctrl-l','sendkey ctrl-a',wait=1)
             mon(*['sendkey '+x for x in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=60); mon(f'screendump {o}-iris.ppm')
         mon('sendkey meta_l-k',wait=4)
+    # the internet search: ask, then click the button in Shiro's answer (400 wide, at the bottom centre)
+    goto(ox+560*k,oy+322*k); mon('mouse_button 1','mouse_button 0',wait=2)
+    mon(*['sendkey '+x for x in 'h o w spc h i g h spc i s spc m u s a l a ret'.split()],wait=20); mon(f'screendump {o}-ask.ppm')
+    goto(W/2,H-20-29); mon('mouse_button 1','mouse_button 0',wait=80); mon(f'screendump {o}-search.ppm')
     log=open(L,errors='replace').read()
     print('PASS' if re.search(r'^\[init -> apps -> vfs\d\] .*hermos-shell',log,re.M) or re.search(r'\] hermos-shell',log) else 'FAIL','terminal: the shell answers'); print('PASS' if not re.search(r'child "bash\d" exited',log) else 'FAIL','terminal: the shell keeps running')
+    m=re.search(r'search \d+: done, (\d+) pages, (\d+) sentences',log); print('PASS' if m and int(m[2]) else 'FAIL','internet search:',m[0] if m else 'no result')
     for x in ['notes','calendar','clock','calculator','lyra']: print('PASS' if f'hermos_app: {x} ready' in log and f"Cell 2 hosting 'apps -> {x}2" in log else 'FAIL',x)
 finally:
     try: mon('quit')
