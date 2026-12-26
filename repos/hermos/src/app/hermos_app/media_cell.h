@@ -188,6 +188,7 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 	void notify() override { if (_rom) _rom->notify(); }
 	void sound(bool playing, float volume) override { _sound.volume = volume; _sound.playing = playing; }
 	long long position() override { return _sound.position(); }
+	int  peak() override { return int(_sound.peak*100); }
 	bool loudspeaker() override { return _device; }
 
 	/* Sandbox::Local_service_base::Wakeup */

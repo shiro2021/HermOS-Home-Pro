@@ -3057,6 +3057,22 @@ namespace Hermos {
 				_bring_to_front(slot);
 				_web_open = false; _ai_response = Genode::String<2048>();   /* no old answer over the page */
 			}
+			/* pages and films want room too, but the icon row stays visible */
+			if (Small_app const *a = _small_app(kind)) {
+				/* the free part of the picture (1536x1024, centred): below the icons, left of the
+				 * navigation rail, above the bottom bar */
+				float const k  = Scene::minf(float(_w)/1536.0f, float(_h)/1024.0f);
+				float const ox = (float(_w) - 1536.0f*k)*0.5f, oy = (float(_h) - 1024.0f*k)*0.5f;
+				int const x = int(8*k), y = int(oy + 94*k);
+				Cell_geom g { x, y, int(ox + 1072*k) - x, int(oy + 990*k) - y };
+				/* the programs without files are small: in the middle of it */
+				if (!a->folders[0]) {
+					int const w = Genode::min(g.w, int(760*k)), h = Genode::min(g.h, int(620*k));
+					g = { g.x + (g.w - w)/2, g.y + (g.h - h)/2, w, h };
+				}
+				_geom[slot] = g;
+				_bring_to_front(slot);
+			}
 			_bar_focused = false;   /* what is typed next goes to the new Cell, not to the ask bar */
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
 			_emit_apps_config();

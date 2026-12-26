@@ -524,7 +524,8 @@ namespace Hermos {
 		 */
 		static int _slot_from_name(String<64> const &name)
 		{
-			static char const *const prefixes[] = { "term", "files", "netsurf", "app" };
+			static char const *const prefixes[] = { "term", "files", "netsurf", "app",
+			                                         "notes", "calendar", "clock", "calculator", "lyra" };
 			char const *const p = name.string();
 			for (char const *pre : prefixes) {
 				size_t const len = Genode::strlen(pre);

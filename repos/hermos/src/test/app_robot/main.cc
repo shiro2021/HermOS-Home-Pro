@@ -1,7 +1,7 @@
 /*
  * \brief  Types and clicks for the test of the small apps (run/hermos_app.run)
  *
- * Config: '+ type | text: ...', '+ click | x: | y:', '+ key | code: 28 | ctrl: no', '+ wait | ms:', in order.
+ * Config: '+ type | text: ...', '+ click | x: | y: | mouse: yes', '+ key | code: 28 | ctrl: no', '+ wait | ms:', in order.
  * '+ drag | x: | y: | to_x: | to_y:' moves with the button held.
  * In a text, '~' presses Enter.
  */
@@ -28,6 +28,15 @@ struct Robot::Main
 		_timer.msleep(25);
 	}
 
+	void _move(int dx, int dy)
+	{
+		while (dx || dy) {
+			int const sx = max(-20, min(20, dx)), sy = max(-20, min(20, dy));
+			_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Relative_motion { sx, sy }); });
+			dx -= sx; dy -= sy; _timer.msleep(4);
+		}
+	}
+
 	Main(Env &env) : _env(env)
 	{
 		_config.node().for_each_sub_node([&] (Node const &n) {
@@ -35,7 +44,11 @@ struct Robot::Main
 			if (n.has_type("say"))  log("robot: ", n.attribute_value("text", String<64>()));
 			if (n.has_type("click")) {
 				int const x = n.attribute_value("x", 0), y = n.attribute_value("y", 0);
-				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Absolute_motion { x, y }); });
+				if (n.attribute_value("mouse", false)) {
+					/* a mouse only knows steps: into the corner first, then to the place */
+					_move(-4000, -4000); _move(x, y);
+				} else
+					_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Absolute_motion { x, y }); });
 				_timer.msleep(60);
 				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Press { Input::BTN_LEFT }); });
 				_timer.msleep(60);
