@@ -43,6 +43,8 @@ FACTS = [
   "HermOS has a driver for Intel HD Audio sound cards and a mixer, but sound has not been confirmed on real hardware yet, and there is no music player. System > Audio shows whether a sound card was found."),
  ("Can I print? | printer | scanner | usb stick | external drive | gpu | graphics card | games",
   "Not yet. HermOS has no support for printers, scanners, graphics acceleration or games, and it cannot open files from a USB stick yet."),
+ ("How do I change the keyboard layout? | keyboard layout | azerty | qwertz | qwerty | french keyboard | german keyboard | wrong letters | y and z are swapped | a and q are swapped",
+  "Open the System Cell, choose Users, and click the Keyboard row: it switches between English (US), French (AZERTY) and German (QWERTZ), at once. The installer has the same choice and writes it to the new system. NetSurf still uses the US layout, and accents with dead keys are not composed."),
  ("Does the touchpad work? | touchpad | keyboard does not work | mouse does not work | trackpad",
   "Keyboards and mice on USB or PS/2 work. Many laptop touchpads are connected by I2C and have no driver yet. If no input arrives for about a minute after the start, HermOS shows a panel with the driver messages: take a photo of it, it shows the reason."),
  ("How do I shut down? | turn off the computer | restart the computer | reboot | power off | shutdown",

@@ -140,7 +140,9 @@ config
   + provides
     + service Event
     + service Input
+  + config | keyboard_rom: yes
   + route
+    + service ROM | label: keyboard | + child report_rom
     + any-service | + parent
 
 + start pc_rtc | caps: 100 | ram: 2M
@@ -229,6 +231,7 @@ config
     + policy | label: drivers -> platform -> system | report: desktop_builder -> system
     + policy | label: drivers -> acpica -> system   | report: desktop_builder -> system
     + policy | label: theme_engine -> screen_state | report: desktop_builder -> screen_state
+    + policy | label: event_to_input -> keyboard | report: desktop_builder -> keyboard
     + policy | label: desktop_builder -> dock_state | report: bottom_dock -> dock_state
   + route
     + any-service | + parent
