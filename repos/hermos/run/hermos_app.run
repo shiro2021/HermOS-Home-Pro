@@ -1,0 +1,149 @@
+#
+# \brief  The small apps, each in its own component, with their files behind the policy the desktop uses
+#
+# Set APP to notes, calendar, clock, or calculator. Notes is started twice in a row by the desktop only;
+# here 'files' shows which files exist at the end.
+#
+set app notes
+if {[info exists ::env(APP)]} { set app $::env(APP) }
+
+build { core init timer lib/ld lib/vfs server/nitpicker driver/framebuffer/boot server/vfs server/report_rom driver/rtc
+        app/hermos_app app/hermos_folders test/app_robot }
+
+create_boot_directory
+
+set dirs {}
+foreach d [expr {$app eq "notes" ? {Notes Documents Trash} : $app eq "calendar" ? {Calendar} : {}}] {
+	append dirs "      + dir $d\n        + fs | label: [string tolower $d] -> /\n" }
+
+set robot(notes)      "    + wait | ms: 4000\n    + click | x: 700 | y: 400\n    + type | text: HermOS on NOVA~Größe, déjà vu, Здравей~- one~two~~The end.\n    + wait | ms: 2500\n    + key | code: 25 | cp: 112 | ctrl: yes\n    + wait | ms: 3000"
+set robot(calendar)   "    + wait | ms: 4000\n    + click | x: 700 | y: 400\n    + type | text: Coffee with a friend~\n    + wait | ms: 1500"
+set robot(calculator) "    + wait | ms: 4000\n    + click | x: 20 | y: 20\n    + type | text: 1250*19%~\n    + wait | ms: 1500"
+set robot(clock)      "    + wait | ms: 6000"
+
+install_config [string map [list @APP@ $app @ROBOT@ $robot($app) @DIRS@ [string trimright $dirs]] {
+config
++ parent-provides
+  + service LOG
+  + service PD
+  + service CPU
+  + service ROM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
+  + service RM
+
++ default-route
+  + any-service
+    + parent
+    + any-child
+
++ default | caps: 200 | ram: 4M
+
++ start timer
+  + provides
+    + service Timer
+
++ start rtc
+  + binary pc_rtc
+  + provides
+    + service Rtc
+
++ start nitpicker | ram: 16M
+  + provides
+    + service Gui
+    + service Capture
+    + service Event
+  + config
+    + capture
+    + event
+    + domain default | layer: 1 | content: client | label: no | hover: always | focus: click
+    + default-policy | domain: default
+
++ start fb | ram: 16M | caps: 150
+  + binary boot_fb
+  + config
+  + route
+    + service Report | + child no_report
+    + any-service
+      + parent
+      + any-child
+
++ start no_report
+  + binary report_rom
+  + provides
+    + service ROM
+    + service Report
+  + config
+
++ start data_fs | ram: 40M | caps: 400
+  + binary vfs
+  + provides
+    + service File_system
+  + config
+    + vfs
+      + ram
+    + policy | label_prefix: folders -> | root: / | writeable: yes
+    + policy | label_prefix: show -> | root: / | writeable: no
+    + policy | label_prefix: notes -> notes | root: /Notes | writeable: yes
+    + policy | label_prefix: notes -> documents | root: /Documents | writeable: yes
+    + policy | label_prefix: notes -> trash | root: /Trash | writeable: yes
+    + policy | label_prefix: calendar -> calendar | root: /Calendar | writeable: yes
+
++ start folders
+  + binary hermos_folders
+  + provides
+    + service ROM
+  + config
+    + vfs
+      + fs
+    + folder | name: Notes
+    + folder | name: Documents
+    + folder | name: Trash
+    + folder | name: Calendar
+  + route
+    + service ROM
+      + parent
+    + any-service
+      + parent
+      + any-child
+
++ start @APP@ | ram: 48M | caps: 400
+  + binary hermos_app
+  + config | app: @APP@ | persistent: yes | ready: yes
+    + vfs
+@DIRS@
+  + route
+    + service ROM | label: ready | + child folders
+    + service ROM
+      + parent
+    + any-service
+      + parent
+      + any-child
+
++ start robot
+  + binary test-app_robot
+  + config
+@ROBOT@
+-
+}]
+
+foreach font {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf} {
+	copy_file [repository_contains src/app/desktop_builder/assets/$font]/src/app/desktop_builder/assets/$font [run_dir]/genode/$font
+}
+
+build_boot_image [build_artifacts]
+
+append qemu_args " -display none -m 512 -monitor unix:[run_dir]/monitor,server,nowait "
+
+run_genode_until {robot: finished} 90
+# a picture of the screen, written by QEMU to the run directory
+proc shot { file } {
+	exec python3 -c "import socket,time,sys
+s = socket.socket(socket.AF_UNIX); s.connect(sys.argv\[1\]); time.sleep(1)
+s.sendall(b'screendump ' + sys.argv\[2\].encode() + b'\\n'); time.sleep(2)" [run_dir]/monitor $file
+}
+shot [run_dir].ppm
+
+if {[regexp -nocase {Error:|Uncaught} $output]} { puts "FAIL: errors in the log"; exit 1 }
+puts "\nhermos_app $app: ok"

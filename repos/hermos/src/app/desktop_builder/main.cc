@@ -87,7 +87,8 @@ namespace Hermos {
 	};
 
 	/* app kinds for the dynamic Cell launcher (spawned via the nested init) */
-	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF, APP_W1_BROWSER };
+	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF, APP_W1_BROWSER,
+	                APP_NOTES, APP_CALENDAR, APP_CLOCK, APP_CALCULATOR };
 	static constexpr int MAX_APPS = 6;
 
 	/*
@@ -2859,7 +2860,12 @@ namespace Hermos {
 					p->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
 					return;
 				}
-				_pointer_target = h;
+				/* tell the program that the pointer left it: the small apps save then, as the next click
+				 * may close them */
+				Content const k = _content(idx);
+				bool const inside = sx >= k.l && sx < k.r && sy >= k.t && sy < k.b;
+				if (!inside && _pointer_target) h->submit_input(Input::Event(Input::Hover_leave { }));
+				_pointer_target = inside ? h : nullptr;
 				_cell_point(sx, sy, idx, h, ax, ay);
 				h->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
 			};
@@ -2897,9 +2903,56 @@ namespace Hermos {
 
 		Cell_session *_pointer_target = nullptr;   /* main window or one of its popups */
 
+		/*
+		 * The small apps: one binary (hermos_app), but each runs as a component of its own that sees
+		 * only the folders named here. 'scene' is the kind number of Scene::AppEntry.
+		 */
+		struct Small_app { App_kind kind; char const *name, *title, *sub; int scene; char const *folders[4]; char const *ram; };
+
+		static Small_app const *_small_app(App_kind k)
+		{
+			static Small_app const all[] = {
+				{ APP_NOTES,      "notes",      "Notes",      "Write notes and PDF files", 7,  { "Notes", "Documents", "Trash", nullptr }, "40M" },
+				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar", nullptr, nullptr, nullptr },  "28M" },
+				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr, nullptr, nullptr, nullptr },     "28M" },
+				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr, nullptr, nullptr, nullptr },     "28M" },
+			};
+			for (Small_app const &a : all) if (a.kind == k) return &a;
+			return nullptr;
+		}
+
+		static App_kind _kind_of_scene(int kind)
+		{
+			switch (kind) {
+			case 0: return APP_FILES;     case 1: return APP_TERMINAL; case 6:  return APP_W1_BROWSER;
+			case 7: return APP_NOTES;     case 8: return APP_CALENDAR; case 9:  return APP_CLOCK;
+			case 10: return APP_CALCULATOR;
+			default: return APP_NONE;
+			}
+		}
+
+		int _slot_of(App_kind k) const
+		{
+			for (int i = 0; i < MAX_APPS; ++i) if (_app_kind[i] == k) return i;
+			return -1;
+		}
+
+		/* an icon was clicked: bring the running program forward, or start it */
+		void _open_program(int scene_kind)
+		{
+			if (scene_kind == 2) { _open_installer(); return; }
+			App_kind const k = _kind_of_scene(scene_kind);
+			if (k == APP_NONE) return;
+			int const slot = _slot_of(k);
+			if (slot < 0) { _launch_app(k); return; }
+			_win_open[slot] = true; _bar_focused = false;
+			_bring_to_front(slot); _dirty = true;
+		}
+
 		/* map an App_kind to the binary the nested init should spawn */
 		static char const *_app_binary(App_kind k)
 		{
+			if (Small_app const *a = _small_app(k)) return a->name;
 			switch (k) {
 			case APP_TERMINAL: return "terminal";
 			case APP_FILES:    return "hermos_files";
@@ -2927,6 +2980,14 @@ namespace Hermos {
 				return "+ manifest\n name: NetSurf\n kind: system\n + caps\n  vfs: /netsurf,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 192M\n  cpu: 50";
 			case APP_W1_BROWSER:   /* the browser has no network; its page_fetch child has */
 				return "+ manifest\n name: Iris\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
+			case APP_NOTES:
+				return "+ manifest\n name: Notes\n kind: system\n + caps\n  vfs: /Notes,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 40M\n  cpu: 25";
+			case APP_CALENDAR:
+				return "+ manifest\n name: Calendar\n kind: system\n + caps\n  vfs: /Calendar,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
+			case APP_CLOCK:
+				return "+ manifest\n name: Clock\n kind: system\n + caps\n  vfs: /none,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
+			case APP_CALCULATOR:
+				return "+ manifest\n name: Calculator\n kind: system\n + caps\n  vfs: /none,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
 			case APP_TESTNIT:
 				return "+ manifest\n name: TestNit\n kind: system\n + caps\n  vfs: /apps/testnit,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 16M\n  cpu: 25";
 			default:
@@ -3272,6 +3333,44 @@ namespace Hermos {
 			});
 		}
 
+		/* emit one of the small apps with its own folders, and nothing else */
+		void _emit_small_app(Generator &g, Small_app const &a)
+		{
+			bool const files = a.folders[0] && _data_mounted();
+			g.node("start", [&] {
+				g.attribute("name", a.name);
+				g.attribute("caps", 400);
+				g.attribute("ram", a.ram);
+				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
+				g.node("config", [&] {
+					g.attribute("app", a.name);
+					g.attribute("persistent", files ? "yes" : "no");
+					g.attribute("ready",      files ? "yes" : "no");
+					if (a.folders[0]) g.node("vfs", [&] {
+						for (int i = 0; a.folders[i]; ++i) g.node("dir", [&] {
+							g.attribute("name", a.folders[i]);
+							if (files) g.node("fs", [&] {
+								g.attribute("label", Genode::String<32>(a.folders[i], " -> /"));
+								g.attribute("writeable", "yes"); });
+							else g.node("ram");
+						});
+					});
+				});
+				g.node("route", [&] {
+					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
+					if (files) {
+						g.node("service", [&] { g.attribute("name", "File_system");
+							g.node("child", [&] { g.attribute("name", "data_fs"); }); });
+						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+							g.node("child", [&] { g.attribute("name", "folders"); }); });
+					}
+					static char const *const list_1[] = { "ROM", "Timer", "Rtc", "PD", "CPU", "RM", "LOG" };
+					for (char const * s : list_1)
+						g.node("service", [&] { g.attribute("name", s); g.node("parent"); });
+				});
+			});
+		}
+
 		/* emit the Files app: hermos_files (the universal data engine) */
 		void _emit_files_stack(Generator &g, int i)
 		{
@@ -3573,16 +3672,52 @@ namespace Hermos {
 							g.attribute("writeable", "yes");
 						});
 					});
-					g.node("default-policy", [&] {
-						g.attribute("root", "/");
-						g.attribute("writeable", "yes");
-					});
+					/* no default policy: a program without a line here gets no file at all */
+					auto policy = [&] (char const *label, char const *root) {
+						g.node("policy", [&] {
+							g.attribute("label_prefix", label);
+							g.attribute("root", root);
+							g.attribute("writeable", "yes"); });
+					};
+					for (int i = 0; i < MAX_APPS; ++i) {
+						policy(Genode::String<24>("files", i, " ->").string(), "/");
+						policy(Genode::String<24>("vfs",   i, " ->").string(), "/");   /* the Terminal's /home */
+					}
+					policy("folders ->", "/");
+					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR };
+					for (App_kind k : list_2)
+						for (char const *const *f = _small_app(k)->folders; *f; ++f)
+							policy(Genode::String<48>(_small_app(k)->name, " -> ", *f, " ->").string(),
+							       Genode::String<24>("/", *f).string());
 				});
 				g.node("route", [&] {
 					g.node("service", [&] {
 						g.attribute("name", "Block");
 						g.node("child", [&] { g.attribute("name", "data_part"); });
 					});
+					g.node("any-service", [&] { g.node("parent"); });
+				});
+			});
+		}
+
+		/* creates the folders of the small apps before any of them starts */
+		void _emit_folders(Generator &g)
+		{
+			g.node("start", [&] {
+				g.attribute("name", "folders");
+				g.attribute("caps", 200);
+				g.attribute("ram", "4M");
+				g.node("binary", [&] { g.attribute("name", "hermos_folders"); });
+				g.node("provides", [&] { g.node("service", [&] { g.attribute("name", "ROM"); }); });
+				g.node("config", [&] {
+					g.node("vfs", [&] { g.node("fs", [&] { g.attribute("writeable", "yes"); }); });
+					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Notes", "Calendar", "Trash" };
+					for (char const * name : list_3)
+						g.node("folder", [&] { g.attribute("name", name); });
+				});
+				g.node("route", [&] {
+					g.node("service", [&] { g.attribute("name", "File_system");
+						g.node("child", [&] { g.attribute("name", "data_fs"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
 			});
@@ -3611,9 +3746,10 @@ namespace Hermos {
 					g.attribute("ram", "2M");
 				});
 				g.node("report", [&] { g.attribute("child_ram", "yes"); });
-				if (_data_mounted()) _emit_data_stack(g);
+				if (_data_mounted()) { _emit_data_stack(g); _emit_folders(g); }
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (_app_kind[i] == APP_NONE) continue;
+					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a); continue; }
 					if (_app_kind[i] == APP_TERMINAL) { _emit_terminal_stack(g, i); continue; }
 					if (_app_kind[i] == APP_FILES)    { _emit_files_stack(g, i);    continue; }
 					if (_app_kind[i] == APP_NETSURF)  { _emit_netsurf_stack(g, i);  continue; }
@@ -5048,7 +5184,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V11.04 (Genode 26.11)");
+			_cpy(si.version, sizeof si.version, "HermOS V11.05 (Genode 26.11)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);
@@ -5147,10 +5283,11 @@ namespace Hermos {
 			for (int i = 0; i < MAX_APPS; ++i) {
 				if (_app_kind[i] == APP_NONE) continue;
 				bool const up = _gui_root.cells().at(i) != nullptr;
-				char const *const nm = _app_kind[i] == APP_TERMINAL ? "Terminal"
+				Small_app const *const sa = _small_app(_app_kind[i]);
+				char const *const nm = sa ? sa->title : _app_kind[i] == APP_TERMINAL ? "Terminal"
 				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf"
 				                     : _app_kind[i] == APP_W1_BROWSER ? "Iris" : "Files";
-				add(nm, up ? "Running" : "Starting...", _app_kind[i] == APP_TERMINAL ? 1
+				add(nm, up ? "Running" : "Starting...", sa ? sa->scene : _app_kind[i] == APP_TERMINAL ? 1
 				                                        : _app_kind[i] == APP_W1_BROWSER ? 6 : 0, true, i);
 			}
 			/* a launcher row only for what is not running yet: a running app is listed once,
@@ -5168,6 +5305,23 @@ namespace Hermos {
 			if (_web_enabled())
 				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
+
+			/* the icon row at the top: every icon opens a program that works */
+			st.top_count = 0;
+			auto icon = [&] (char const *name, int kind) {
+				if (st.top_count >= Scene::MAX_TOP_ICONS) return;
+				Scene::State::TopIcon &t = st.top[st.top_count++];
+				_cpy(t.name, sizeof t.name, name); t.kind = kind;
+				t.running = _kind_of_scene(kind) != APP_NONE && _slot_of(_kind_of_scene(kind)) >= 0;
+			};
+			icon("Files", 0);
+			icon("Notes", 7);
+			icon("Calendar", 8);
+			icon("Clock", 9);
+			icon("Calculator", 10);
+			if (_web_enabled() && _w1_browser_enabled()) icon("Iris", 6);
+			icon("Terminal", 1);
+			if (_payload_ok()) icon("Install", 2);
 		}
 
 		void _sync_scene()
@@ -5200,6 +5354,7 @@ namespace Hermos {
 				mix(st.win_open[i]); mix(st.win_hosted[i]); mix(unsigned(st.order[i]));
 			}
 			mix(unsigned(st.active_win)); mix(st.search_focus); mix(st.payload_ok);
+			for (int i = 0; i < st.top_count; ++i) mix(unsigned(st.top[i].kind*2 + st.top[i].running));
 			for (char const *c = st.sys.uptime; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.memory; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.storage; *c; ++c) mix(unsigned(*c));
@@ -5290,7 +5445,7 @@ namespace Hermos {
 					if (a.kind == 0) _launch_app(APP_FILES);
 					else if (a.kind == 1) _launch_app(APP_TERMINAL);
 					else if (a.kind == 2) _open_installer();
-					else if (a.kind == 6) _launch_app(APP_W1_BROWSER);
+					else if (a.kind >= 6) _open_program(a.kind);
 					else if (a.kind == 5) {   /* W1: continue in the ask bar */
 						_cpy(_prompt, sizeof _prompt, "https://");
 						_prompt_len = 8;
@@ -5304,6 +5459,14 @@ namespace Hermos {
 					_close_app(a.slot);
 					_dirty = true; return true;
 				}
+			}
+
+			/* the icon row, where no Cell lies over it */
+			{
+				bool covered = false;
+				for (int i = 0; i < NUM_CELLS; ++i) if (_win_open[i] && _in_cell(i, x, y)) covered = true;
+				if (!covered) for (int i = 0; i < _sstate.top_count; ++i)
+					if (m.hit(_shits.top[i], x, y)) { _open_program(_sstate.top[i].kind); return true; }
 			}
 
 			/* the Install button of the Welcome window */

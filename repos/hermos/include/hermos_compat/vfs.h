@@ -6,6 +6,7 @@
  */
 #pragma once
 #include <base/node.h>
+#include <os/vfs.h>
 
 namespace Hermos {
 
@@ -15,5 +16,13 @@ namespace Hermos {
 		static char const text[] = "vfs\n";
 		static Genode::Node node(Genode::Const_byte_range_ptr(text, sizeof(text) - 1));
 		return node;
+	}
+
+	/* Genode 26.11: New_file takes the modification time ({ } = unknown, as fs_tool does) */
+	template <typename DIR>
+	static inline Genode::New_file new_file(DIR &dir, Genode::Directory::Path const &path)
+	{
+		if constexpr (requires { Genode::New_file(dir, path, { }); }) return Genode::New_file(dir, path, { });
+		else                                                          return Genode::New_file(dir, path);
 	}
 }

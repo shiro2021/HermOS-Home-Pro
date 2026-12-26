@@ -136,7 +136,7 @@ static inline void win_welcome(Loc &l, State const &st)
 			l.text(f.med, tx, 416, 16.5f, Pal::white, "Install HermOS");
 			Icon::arrow_right(s, l.X(tx + tw_ + 20), l.Y(426), l.wg.s * 0.62f, Pal::white, 1.9f);
 		} else {
-			static char const *const tips[3] = { "Move the mouse to the left edge for Files and Terminal", "Meta+L and Meta+B pin the left and bottom panels", "Type in the search field to ask the Hermes agent" };
+			static char const *const tips[3] = { "Click an icon at the top to open a program", "Meta+L and Meta+B pin the left and bottom panels", "Type in the search field to ask the Hermes agent" };
 			static float const ys[3] = { 222, 268, 314 };
 			for (int i = 0; i < 3; ++i) {
 				l.rr(535, ys[i] - 12, 24, 24, 7, Rgba { 42, 42, 44, 1.0f }, Rgba { 98, 96, 94, 0.9f }, 1.2f);

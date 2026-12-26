@@ -40,6 +40,7 @@ set hermos_build {
 	app/bottom_dock
 	app/agents_sidebar
 	app/hermos_files
+	app/hermos_app app/hermos_folders
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
 	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl-minimal lib/libssl-minimal lib/libcrypto-minimal lib/zlib

@@ -5,7 +5,8 @@ import io, pathlib, cairosvg
 from PIL import Image, ImageFilter
 R = pathlib.Path(__file__).resolve().parents[3]; N = 96
 names = ['files', 'terminal', 'iris-logo', 'web-reader', 'install', 'hermes-agent', 'system', 'network', 'devices', 'settings',
-         'storage', 'users', 'security', 'updates', 'sound', 'help', 'cells']
+         'storage', 'users', 'security', 'updates', 'sound', 'help', 'cells',
+         'notes', 'calendar', 'clock', 'calculator']
 out = Image.new('RGBA', (N*len(names), 2*N))
 for i, n in enumerate(names*2):
     row, i = divmod(i, len(names))

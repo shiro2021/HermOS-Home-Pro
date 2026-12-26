@@ -1,0 +1,62 @@
+/*
+ * \brief  Types and clicks for the test of the small apps (run/hermos_app.run)
+ *
+ * Config: '+ type | text: ...', '+ click | x: | y:', '+ key | code: 28 | ctrl: no', '+ wait | ms:', in order.
+ * In a text, '~' presses Enter.
+ */
+#include <base/attached_rom_dataspace.h>
+#include <base/component.h>
+#include <base/log.h>
+#include <event_session/connection.h>
+#include <input/keycodes.h>
+#include <timer_session/connection.h>
+
+namespace Robot { using namespace Genode; struct Main; }
+
+struct Robot::Main
+{
+	Env &_env;
+	Attached_rom_dataspace _config { _env, "config" };
+	Event::Connection      _event  { _env };
+	Timer::Connection      _timer  { _env };
+
+	void _press(Input::Keycode key, unsigned cp)
+	{
+		_event.with_batch([&] (Event::Session_client::Batch &b) {
+			b.submit(Input::Press_char { key, Codepoint { cp } }); b.submit(Input::Release { key }); });
+		_timer.msleep(25);
+	}
+
+	Main(Env &env) : _env(env)
+	{
+		_config.node().for_each_sub_node([&] (Node const &n) {
+			if (n.has_type("wait")) _timer.msleep(n.attribute_value("ms", 1000u));
+			if (n.has_type("say"))  log("robot: ", n.attribute_value("text", String<64>()));
+			if (n.has_type("click")) {
+				int const x = n.attribute_value("x", 0), y = n.attribute_value("y", 0);
+				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Absolute_motion { x, y }); });
+				_timer.msleep(60);
+				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Press { Input::BTN_LEFT }); });
+				_timer.msleep(60);
+				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Release { Input::BTN_LEFT }); });
+				_timer.msleep(100);
+			}
+			if (n.has_type("key")) {
+				bool const ctrl = n.attribute_value("ctrl", false);
+				Input::Keycode const k = Input::Keycode(n.attribute_value("code", 0u));
+				if (ctrl) _event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Press { Input::KEY_LEFTCTRL }); });
+				_press(k, n.attribute_value("cp", unsigned(Codepoint::INVALID)));
+				if (ctrl) _event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Release { Input::KEY_LEFTCTRL }); });
+			}
+			if (n.has_type("type")) {
+				String<512> const t = n.attribute_value("text", String<512>());
+				for (Utf8_ptr p(t.string()); p.complete(); p = p.next())
+					if (p.codepoint().value == '~') _press(Input::KEY_ENTER, 10);
+					else _press(Input::KEY_X, p.codepoint().value);
+			}
+		});
+		log("robot: finished");
+	}
+};
+
+void Component::construct(Genode::Env &env) { static Robot::Main main(env); }
