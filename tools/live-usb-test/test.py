@@ -4,7 +4,7 @@ iso,o=sys.argv[1:3]; M=o+'.sock'; L=o+'.log'
 for f in (M,L):
     if os.path.exists(f): os.unlink(f)
 q=subprocess.Popen(['qemu-system-x86_64','-machine','q35,i8042=off','-m','4096','-smp','2','-cpu','host','-accel','kvm',
- '-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd','-nic','user,model=e1000',
+ '-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd','-nic','user,model=e1000',*(['-drive','file='+os.environ['DISK']+',if=none,id=d0,format=raw','-device','ide-hd,drive=d0,bus=ide.0,model=G537N'] if 'DISK' in os.environ else []),
  '-device','qemu-xhci,id=x','-device','usb-kbd,bus=x.0','-device','usb-mouse,bus=x.0',
  '-audiodev','wav,id=snd0,path='+o+'.wav','-device','ich9-intel-hda','-device','hda-duplex,audiodev=snd0','-monitor','unix:'+M+',server,nowait','-cdrom',iso,'-display','none','-serial','file:'+L,'-no-reboot'])
 def mon(*c,wait=2):
@@ -67,6 +67,8 @@ try:
     log=open(L,errors='replace').read()
     print('PASS' if re.search(r'^\[init -> apps -> vfs\d\] .*hermos-shell',log,re.M) or re.search(r'\] hermos-shell',log) else 'FAIL','terminal: the shell answers'); print('PASS' if not re.search(r'child "bash\d" exited',log) else 'FAIL','terminal: the shell keeps running')
     m=re.search(r'search \d+: done, (\d+) pages, (\d+) sentences',log); print('PASS' if m and int(m[2]) else 'FAIL','internet search:',m[0] if m else 'no result')
+    print('PASS' if "hermos_files: scanned '/Home'" in log else 'FAIL','files'); print('PASS' if "Cell 2 hosting 'apps -> wbcell2" in log or 'w1_script: ok' in log else 'FAIL','iris')
+    if 'DISK' in os.environ: print('PASS' if 'HermOS data partition: ahci0 partition 8' in log and 'hermos_folders: created Calendar' in log else 'FAIL','data partition in use')
     for x in ['notes','calendar','clock','calculator','lyra']: print('PASS' if f'hermos_app: {x} ready' in log and f"Cell 2 hosting 'apps -> {x}2" in log else 'FAIL',x)
 finally:
     try: mon('quit')
