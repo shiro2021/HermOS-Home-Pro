@@ -117,3 +117,20 @@ Tested in QEMU/OVMF with a small stand-in system: fresh, area B written but not 
 
 Fixed with this: the boot script from V10.6 to V11.14 did not parse (`"^efi$"` in double quotes),
 so it always loaded partition 3. A HermOS installed next to another system did not start.
+
+### Online update (System > Updates, V11.15)
+
+| Program | Sees | Does |
+|---|---|---|
+| `desktop_builder` (`updates.h`) | the click | starts one program at a time, never two |
+| `update_fetch` | network, the folder Updates | `hermos-update.txt` of the newest release; after the click the system image, continued where it broke off |
+| `update_writer` | the download (read-only), the free system area | SHA-256 of the file, write, read back, SHA-256 again; the first 64 KiB come last |
+| `update_writer`, `switch` | the boot partition | `try` and `pending` in grubenv |
+
+`part_block` gives the writer the area that is not running and no other. GRUB notes the area it
+started in `booted`; the desktop of an installed system makes that area `active`. The settings block
+(keyboard, Wi-Fi) at the end of the first area serves both. The update does not change GRUB itself
+or the partition table. The files are protected by HTTPS and SHA-256; they are not signed yet.
+
+Tests: `src/test/update_host` (host), `tools/update-test/test.py` (QEMU: installer, update by clicks,
+power cut while writing, a version that does not come up).

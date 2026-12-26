@@ -28,6 +28,6 @@ jobs:
           set +e
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil 2>&1 | tail -2; sudo chmod 666 /dev/kvm
           O=/tmp/out; mkdir -p $O; echo "run $RUN_ID" > $O/r.txt
-          timeout 4200 /usr/bin/python3 tools/update-test/test.py "$(ls iso/*system.img | head -1)" $O 2>&1 | grep -v "^[0-9]*%" | tee -a $O/r.txt
+          timeout 4200 /usr/bin/python3 tools/update-test/test.py "$(ls iso/*system.img | head -1)" $O "$(ls iso/*.iso | head -1)" 2>&1 | grep -v "^[0-9]*%" | tee -a $O/r.txt
           b="ci/update-test-$RUN_ID-$GITHUB_RUN_ID"; cd $O
           git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "update test of run $RUN_ID" && git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"

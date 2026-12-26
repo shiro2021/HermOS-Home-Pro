@@ -148,6 +148,10 @@ Meta is the key with the Windows logo.
 3. Choose the disk, and then the whole disk, free space, or one partition to replace. **The whole disk means everything on it is erased.**
 4. Read the plan. Nothing is written before you confirm it.
 
+### Updates
+
+An installed HermOS (V11.15 or newer) looks for a new version when you click it on **System > Updates**. If there is one, you see its size and what is new. **Update** downloads it, checks it and writes it next to the running version; **Restart** starts it. Your files and settings stay. If the new version does not start, switch the computer off and on: the old one comes back. Older installations need one new installation first. The live USB cannot update itself.
+
 Your files are not encrypted, and there is no login. Anyone with access to the computer can read them.
 
 ## What doesn't work yet
@@ -157,7 +161,7 @@ Your files are not encrypted, and there is no login. Anyone with access to the c
 - **Programs:** Linux and Windows programs don't run on HermOS.
 - **Getting files in:** Iris can't download files yet and USB sticks can't be opened, so Notes and Lyra mostly have only what you made in HermOS, and a welcome film.
 - **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration. Films are decoded by the processor, so large ones may stutter.
-- **System:** updates over the internet, sleep, and switching off from the menu. To switch off, hold the power button.
+- **System:** sleep, and switching off from the menu. To switch off, hold the power button.
 - **Not confirmed on real computers with V11:** Wi-Fi and sound. Both have drivers.
 
 ## Test it and report

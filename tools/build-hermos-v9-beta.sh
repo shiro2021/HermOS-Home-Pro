@@ -72,7 +72,7 @@ cp "$work"/build-*.log "$out/"
 	else echo "ai route:    none (local AI only)"; fi
 	echo "brain model: ${HERMOS_BRAIN_MODEL:-none} $( [[ -n ${HERMOS_BRAIN_MODEL:-} ]] && sha256sum "$HERMOS_BRAIN_MODEL" | cut -d' ' -f1)"
 	echo "built:       $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -n)"
-	[[ ! -f $repo/.github/update-test ]] || echo "UPDATE TEST BUILD: trusts a test server, never publish"
+	[[ -z ${HERMOS_UPDATE_TEST:-} ]] || echo "UPDATE TEST BUILD: trusts a test server, never publish"
 } > "$out/BUILD-INFO.txt"
 
 echo

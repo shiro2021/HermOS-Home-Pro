@@ -1,17 +1,17 @@
-# test.py SYSTEM.img OUTDIR : the online update on a real installation, in QEMU, with mouse clicks
+# test.py SYSTEM.img OUTDIR [LIVE.iso] : the installer (whole disk, over an older HermOS), then the online update on a real installation, in QEMU, with mouse clicks
 # (needs a build with tools/update-test/build.env). Every line "PASS ..." or "FAIL ...".
 import os, re, socket, subprocess, sys, time
 from PIL import Image, ImageChops, ImageStat
-img, out = sys.argv[1:3]; here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.join(here, '../..')
+img, out = sys.argv[1:3]; iso = sys.argv[3] if len(sys.argv) > 3 else None; here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.join(here, '../..')
 os.makedirs(out, exist_ok=True); W = '/tmp/upd'; os.makedirs(W, exist_ok=True); D = W + '/disk.img'; R = W + '/www'
 def sh(*a): subprocess.run(a, check=True)
 bad = [0]
 def result(ok, what): print('PASS' if ok else 'FAIL', what, flush=True); bad[0] += not ok; return ok
 
-# install to an empty 16 GB disk with the installer's own code
+# an installation made with the installer's own code; with an ISO, the installer then erases it
 sh('g++', '-O2', '-std=c++17', '-I', repo + '/repos/hermos/src/app/desktop_builder', repo + '/repos/hermos/tools/installer_test/installer_test.cc', '-o', W + '/inst')
 if os.path.exists(D): os.unlink(D)
-sh('truncate', '-s', '16G', D); sh(W + '/inst', img, D, '100')
+sh('truncate', '-s', '477G' if iso else '16G', D); sh(W + '/inst', img, D, '100')
 def publish(ver, broken=False):
     open(W + '/news', 'w').write('First line of the news\nSecond line of the news\n')
     os.makedirs(R + '/latest/download', exist_ok=True)
@@ -27,11 +27,11 @@ srv = subprocess.Popen([sys.executable, here + '/server.py', R, here + '/test-se
 
 class Pc:
     n = 0
-    def __init__(s):
+    def __init__(s, cd=None):
         Pc.n += 1; s.o = f'{W}/pc{Pc.n}'; s.M = s.o + '.sock'; s.L = f'{out}/serial-{Pc.n}.log'; s.pos = None; s.tip = None; s.shots = 0; s.mark = 0
         s.q = subprocess.Popen(['qemu-system-x86_64', '-machine', 'q35,i8042=off', '-m', '6144', '-smp', '2', '-cpu', 'host', '-accel', 'kvm',
             '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd', '-nic', 'user,model=e1000',
-            '-drive', f'file={D},format=raw,if=none,id=d,cache=writethrough', '-device', 'nvme,drive=d,serial=hermos',
+            '-drive', f'file={D},format=raw,if=none,id=d,cache=writethrough', '-device', 'nvme,drive=d,serial=hermos,bootindex=2', *(['-drive', f'file={cd},format=raw,if=none,id=c,media=cdrom,readonly=on', '-device', 'ide-cd,drive=c,bootindex=1'] if cd else []),
             '-device', 'qemu-xhci,id=x', '-device', 'usb-kbd,bus=x.0', '-device', 'usb-mouse,bus=x.0',
             '-monitor', f'unix:{s.M},server,nowait', '-display', 'none', '-serial', 'file:' + s.L])
     def log(s): return open(s.L, errors='replace').read()[s.mark:] if os.path.exists(s.L) else ''
@@ -83,13 +83,22 @@ class Pc:
         s.page(); s.row(1); return s.wait(r'update: ended (\S+)', 60)
 
 try:
+    if iso:
+        p = Pc(iso); result(p.up(330), 'the live system starts'); p.pic('0-live'); result('HermOS update: running' not in p.log(), 'the stick leaves the start settings of the disk alone')
+        p.click(1018, 45); time.sleep(3); p.pic('0-installer'); W0, H0 = p.shot().size
+        def at(x, y): p.goto(x, y); p.mon('mouse_button 1', 'mouse_button 0', wait=2)
+        at(W0 // 2 - 246, 396); p.pic('0-whole-disk'); at(W0 // 2, 672); p.pic('0-confirmed')
+        iy = (H0 - H0 * 80 // 100) // 2; at(W0 // 2 + 330, iy + H0 * 80 // 100 - 96 + 18)
+        result(p.wait(r'plan: whole disk', 20), 'the plan is the whole disk'); t = time.time()
+        ok = p.wait(r'installed and verified|FAILED: .*|cannot start: .*', 1500); p.pic('0-installed')
+        result(ok and 'verified' in ok.group(0), f'installed over an older HermOS in {int(time.time() - t)} s: ' + (ok.group(0) if ok else 'no end')); p.off()
     p = Pc(); result(p.up(), 'the installed system starts'); result(p.area().startswith('a'), 'it runs from area a: ' + p.area())
     p.page(); p.pic('1-page'); p.row(1); m = p.wait(r'update: (ended|failed:) (\S+)', 90); p.pic('2-available')
     result(m and m.group(2) == '11.98', 'it finds the new version')
     time.sleep(20); result('step 4' not in p.log(), 'nothing is downloaded without a click')
     p.row(4); result(p.wait(r'step 4', 10), 'the click starts the download'); time.sleep(3); p.pic('3-download')
     result(p.wait(r'step 5', 900), 'the download is complete')
-    time.sleep(1); t = p.wait(r'update_disk\d+\] .*|step 6', 1); time.sleep(12); p.pic('4-install'); result('step 6' not in p.log(), 'power cut in the middle of writing'); p.off()
+    p.wait(r'update_writer: write', 120); p.pic('4-install'); time.sleep(1); result('update_writer: write' in p.log() and 'update_writer: verify' not in p.log(), 'power cut in the middle of writing'); p.off()
 
     p = Pc(); result(p.up(), 'after the power cut HermOS starts'); result(p.area().startswith('a'), 'still from area a: ' + p.area())
     m = p.look(); result(m, 'it finds the new version again'); p.row(4)
@@ -101,7 +110,7 @@ try:
     p = Pc(); result(p.up(), 'it starts again'); result(p.area() == 'b', 'and stays on area b: ' + p.area())
     publish('11.99', broken=True)
     p.look(); p.row(4); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
-    p.mark = len(p.log()); p.row(2); result(not p.wait(r'topics known', 90), 'it does not start'); p.pic('8-broken'); p.off()
+    p.mark = len(p.log()); p.row(2); result(not p.wait(r'running from area', 90), 'its desktop does not come up'); p.pic('8-broken'); p.off()
     p = Pc(); result(p.up(), 'after switching off and on the old version is back'); result(p.area().startswith('b, the updated system did not come up'), p.area())
     p.page(); p.pic('9-message'); p.mon('quit'); p.q.wait()
 finally:

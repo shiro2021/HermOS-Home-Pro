@@ -1,0 +1,3 @@
+Updates by click: no more reinstalling for a new version
+An installed HermOS starts from any place on the disk again
+Programs start on computers with a HermOS data partition

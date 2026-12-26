@@ -40,6 +40,7 @@ namespace {
 		{
 			State &s = *static_cast<State *>(ctx);
 			if (s.last_pct == pct && !strcmp(s.last_step, step)) return;
+			if (strcmp(s.last_step, step)) Genode::log("update_writer: ", step);
 			s.last_pct = pct; Genode::copy_cstring(s.last_step, step, sizeof s.last_step);
 			s.submit(step, Genode::String<8>(pct).string());
 		}

@@ -1071,8 +1071,10 @@ static inline void nav_item(Loc &l, Font &fm, Font &fr, float icx, float tcx, fl
 	Rgba const ic = active ? Rgba { 255, 244, 232, 1.0f } : Rgba { 232, 234, 238, 0.92f };
 	float const sz = 0.62f * k;
 	float const x = l.X(icx), y = l.Y(cy);
-	/* the bronze pictures would drown in the orange pill of the selected entry */
-	if (active || !picture_px(l.g.c, l.g.a, pic, x, y, l.S(27))) switch (kind) {
+	/* the bronze pictures would drown in the orange pill of the selected entry: a dark tile behind */
+	if (active && pic != Pic::NONE)
+		fill_rrect(l.g.c, x - l.S(15), y - l.S(15), l.S(30), l.S(30), l.S(7), Solid { Rgba { 16, 16, 18, 0.96f } });
+	if (!picture_px(l.g.c, l.g.a, pic, x, y, l.S(27))) switch (kind) {
 	case 0: Icon::small_square(s, x, y, sz * 1.0f, ic, true); break;
 	case 1: Icon::monitor(s, x, y, sz * 0.7f, ic, 1.8f); break;
 	case 2: Icon::folder(s, x, y, sz * 0.7f, ic, 1.8f); break;
