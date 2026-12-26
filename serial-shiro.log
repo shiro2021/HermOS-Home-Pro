@@ -1,0 +1,2467 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU HARDDISK QM00013 " from PciRoot(0x0)/Pci(0x3,0x0)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU HARDDISK QM00013 " from PciRoot(0x0)/Pci(0x3,0x0)/Sata(0x0,0xFFFF,0x0)
+error: syntax error.
+error: Incorrect command.
+error: syntax error.
+error: syntax error.
+error: Incorrect command.
+error: syntax error.
+error: syntax error.
+error: Incorrect command.
+error: syntax error.
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+NOVA Microhypervisor v10-b517751 (x86_64): [gcc 14.2.0] [MBI2]
+
+[ 0] TSC:2452827 kHz BUS:0 kHz (measured) DL
+[ 0] CORE:00:00:0 19:1:1:0 [0] AMD EPYC 7763 64-Core Processor                 HLT+E+I XS
+[ 1] CORE:00:01:0 19:1:1:0 [0] AMD EPYC 7763 64-Core Processor                 HLT+E+I XS
+
+Hypervisor NOVA (API v10)
+Hypervisor features SVM
+Hypervisor reports 2x1 CPUs
+[34mWarning: CPU has no invariant TSC.[0m
+mapping: affinity space -> kernel cpu id - package:core:thread
+ remap (0x0) -> 0 - 0:0:0 boot cpu
+ remap (1x0) -> 1 - 0:1:0
+ROM modules:
+ ROM: [0000000056ff0000,000000005706f54c) Inter-Medium.ttf
+ ROM: [0000000056e79000,0000000056ef7b4c) Inter-Regular.ttf
+ ROM: [000000007de07000,000000007de86814) Inter-SemiBold.ttf
+ ROM: [000000007c8c5000,000000007c8c6742) LICENSE.bitstream-vera
+ ROM: [000000005615d000,00000000561dac1c) Roboto-Regular.ttf
+ ROM: [000000007de87000,000000007de9718c) Vera.ttf
+ ROM: [000000007d337000,000000007d343048) VeraMono.ttf
+ ROM: [000000007ecd2000,000000007ecfe460) acpi
+ ROM: [0000000056de7000,0000000056e78208) acpica
+ ROM: [0000000077607000,0000000077619e98) agents_sidebar
+ ROM: [00000000577de000,0000000057816cd0) ahci
+ ROM: [000000007e8e1000,000000007e92598e) app_icons.png
+ ROM: [00000000758f9000,0000000075d74800) bash.tar
+ ROM: [0000000075de4000,0000000075df4dc0) bottom_dock
+ ROM: [000000005783f000,000000005786b208) ca-bundle.crt
+ ROM: [000000007d344000,000000007d371775) compass.png
+ ROM: [0000000056158000,000000005615bf86) config
+ ROM: [0000000000091000,0000000000095000) core_log
+ ROM: [00000000768b2000,0000000077451000) coreutils.tar
+ ROM: [00000000561db000,00000000562893b8) curl-minimal.lib.so
+ ROM: [000000007e341000,000000007e454578) desktop_builder
+ ROM: [000000007e9ad000,000000007e9ae5a4) drivers.config
+ ROM: [000000007ecff000,000000007ed148f0) dummy_rtc
+ ROM: [000000007e2b1000,000000007e2b3294) en_us.chargen
+ ROM: [0000000077451000,000000007749c9f0) event_filter
+ ROM: [000000007de06000,000000007de06295) event_filter.config
+ ROM: [000000007e87d000,000000007e8a1d48) event_to_input
+ ROM: [000000007e456000,000000007e4878c8) expat.lib.so
+ ROM: [000000007c8c1000,000000007c8c1035) fb.config
+ ROM: [000000007e455000,000000007e4551cd) files_menu
+ ROM: [000000007d71a000,000000007d7b4a28) freetype.lib.so
+ ROM: [000000007e2cd000,000000007e2f2058) fs_rom
+ ROM: [000000007e926000,000000007e944e20) hermes_agent_cpp
+ ROM: [00000000775ef000,00000000775ef01b) hermos-system.img
+ ROM: [000000007d8a3000,000000007d92f800) hermos_app
+ ROM: [0000000077603000,0000000077606d49) hermos_drivers.config
+ ROM: [0000000056cc9000,0000000056ce1f68) hermos_fb
+ ROM: [0000000056d88000,0000000056dc2ce0) hermos_files
+ ROM: [000000007e4b8000,000000007e4d3d40) hermos_folders
+ ROM: [00000000775b5000,00000000775c6cb0) hermos_hardware
+ ROM: [000000007cc77000,000000007d3092a8) hermos_media
+ ROM: [0000000055cef000,0000000056157b70) hermos_pdf
+ ROM: [000000005783e000,000000005783e0a4) hermos_terminal.config
+ ROM: [000000007c8f6000,000000007cbd8be8) hermos_usb_wifi.lib.so
+ ROM: [0000000056dc3000,0000000056de4038) hpet_timer
+ ROM: [000000007d32c000,000000007d3365dc) hydro_big.png
+ ROM: [000000007c8c3000,000000007c8c4e24) hydro_thumb.png
+ ROM: [000000007e4b7000,000000007e4b70a2) icon_close.png
+ ROM: [00000000577dd000,00000000577dd1c3) icon_folder.png
+ ROM: [000000005615c000,000000005615c0d7) icon_leaf.png
+ ROM: [00000000579dc000,00000000579dc280) icon_mic.png
+ ROM: [000000007679f000,000000007679f064) icon_minimize.png
+ ROM: [000000007e945000,000000007e945067) icon_pause.png
+ ROM: [0000000057070000,00000000570702f6) icon_search.png
+ ROM: [00000000767a0000,00000000767a0310) icon_terminal.png
+ ROM: [000000007d372000,000000007d3722d8) icon_user.png
+ ROM: [0000000056d1c000,0000000056d87280) init
+ ROM: [000000007e2af000,000000007e2b001d) init.hsd
+ ROM: [0000000056d1a000,0000000056d1bfb6) init.xsd
+ ROM: [0000000058253000,00000000582aa1d8) ipxe_nic
+ ROM: [000000007e25c000,000000007e2ae5b0) jpeg.lib.so
+ ROM: [000000007d3be000,000000007d4b44b8) ld.lib.so
+ ROM: [00000000575e0000,00000000577cff50) libc.lib.so
+ ROM: [0000000057089000,00000000573d7240) libcrypto-minimal.lib.so
+ ROM: [000000007de98000,000000007df80248) libiconv.lib.so
+ ROM: [00000000573d8000,000000005741f2b8) libm.lib.so
+ ROM: [000000007e9af000,000000007e9c6eb8) libnl.lib.so
+ ROM: [000000007df81000,000000007dfbffa8) libpng.lib.so
+ ROM: [000000005819e000,00000000582529f0) libssl-minimal.lib.so
+ ROM: [0000000057a6b000,000000005819d558) llama.lib.so
+ ROM: [0000000057071000,0000000057088fb8) log_tap
+ ROM: [00000000767a1000,00000000767a10cf) logo.png
+ ROM: [000000007e2f3000,000000007e340850) menu_view
+ ROM: [000000007d6fc000,000000007d71a000) menu_view_style.tar
+ ROM: [000000007e4d4000,000000007e4d4001) mykee.key
+ ROM: [000000007e488000,000000007e4b68a8) mykee_router
+ ROM: [000000007d979000,000000007ddea080) netsurf
+ ROM: [00000000562b2000,0000000056cc8800) netsurf_res.tar
+ ROM: [000000007d4b5000,000000007d534d60) nic_router
+ ROM: [0000000056de5000,0000000056de6296) nic_router.hsd
+ ROM: [00000000758d9000,00000000758daebf) nic_router.xsd
+ ROM: [000000007589c000,00000000758d8ef0) nvme
+ ROM: [00000000582d3000,00000000582e45d8) page_fetch
+ ROM: [00000000775c7000,00000000775ee1f8) part_block
+ ROM: [0000000057420000,00000000575dfa18) pc_nic
+ ROM: [000000007cbd9000,000000007cc76d00) pc_platform
+ ROM: [00000000758db000,00000000758f88e0) pc_rtc
+ ROM: [000000005786c000,00000000579db618) pc_usb_host
+ ROM: [0000000075df5000,000000007679eeb0) pc_wifi.lib.so
+ ROM: [000000007761a000,000000007c84c800) pc_wifi_firmware.tar
+ ROM: [000000007e946000,000000007e9ac768) pci_audio
+ ROM: [000000007ed16000,000000007ed3d840) pci_decode
+ ROM: [000000000008d000,0000000000090000) platform_info
+ ROM: [000000007c8c2000,000000007c8c200d) platform_sleep_states
+ ROM: [000000007d582000,000000007d58b700) posix.lib.so
+ ROM: [000000005628a000,00000000562b1240) ps2
+ ROM: [000000007c8c7000,000000007c8f5f78) record_play_mixer
+ ROM: [000000007c84d000,000000007c84d0c2) registry
+ ROM: [0000000055cb8000,0000000055cda9d8) report_rom
+ ROM: [000000007e23a000,000000007e25a0b0) rom_filter
+ ROM: [000000007d5b4000,000000007d6fbe20) rump.lib.so
+ ROM: [00000000767a2000,00000000768b1c28) rump_fs.lib.so
+ ROM: [00000000579dd000,0000000057a6ad28) sandbox.lib.so
+ ROM: [00000000583f9000,000000007589bb60) shiro.gguf
+ ROM: [000000007e25b000,000000007e25b161) shiro.system
+ ROM: [0000000055cdb000,0000000055ced740) shiro_brain
+ ROM: [000000007d5b3000,000000007d5b32d6) shiro_claude.system
+ ROM: [00000000577d0000,00000000577dc325) shiro_corpus.txt
+ ROM: [0000000055cee000,0000000055cee4c2) special.chargen
+ ROM: [000000007e9dc000,000000007ec77e60) stdcxx.lib.so
+ ROM: [000000007e8ca000,000000007e8e0860) tar_rom
+ ROM: [000000007d373000,000000007d3bda70) terminal
+ ROM: [000000007e2b4000,000000007e2b409e) terminal.config
+ ROM: [000000007ec78000,000000007ec8c230) testnit
+ ROM: [000000007ed15000,000000007ed15cca) theme.hid
+ ROM: [000000007d30a000,000000007d32b7f8) theme_engine
+ ROM: [000000007e2b5000,000000007e2cccb8) timer
+ ROM: [000000007c879000,000000007c8c0640) usb
+ ROM: [00000000582e5000,00000000583f8920) usb_hid
+ ROM: [000000007e718000,000000007e87cde8) usb_net
+ ROM: [000000007d535000,000000007d581500) vesa_fb
+ ROM: [0000000056ce2000,0000000056d19868) vfs
+ ROM: [000000007d7f1000,000000007d8a26f0) vfs.lib.so
+ ROM: [000000007d5a0000,000000007d5b2720) vfs_jitterentropy.lib.so
+ ROM: [0000000075d75000,0000000075de3078) vfs_lwip.lib.so
+ ROM: [000000007e9c7000,000000007e9db838) vfs_pipe.lib.so
+ ROM: [00000000775f0000,00000000776023c8) vfs_report.lib.so
+ ROM: [000000007d58c000,000000007d59f3c0) vfs_rump.lib.so
+ ROM: [000000007ec8d000,000000007ecd1690) vfs_ttf.lib.so
+ ROM: [000000007c84e000,000000007c878e20) virtio_pci_nic
+ ROM: [0000000057817000,0000000057817416) virtio_pci_nic.xsd
+ ROM: [000000007e8a2000,000000007e8c9378) w1
+ ROM: [000000007d7b5000,000000007d7f0f58) w1_browser
+ ROM: [000000007dfc0000,000000007e239908) w1_script
+ ROM: [000000007e4d5000,000000007e7171af) wallpaper.png
+ ROM: [00000000582ab000,00000000582d2138) web_reader
+ ROM: [000000007749d000,00000000775b4b92) welcome.mp4
+ ROM: [0000000057818000,000000005783dce0) wifi
+ ROM: [000000007d930000,000000007d9789c8) wpa_driver_nl80211.lib.so
+ ROM: [0000000056ef8000,0000000056fef590) wpa_supplicant.lib.so
+ ROM: [000000007ddeb000,000000007de05760) zlib.lib.so
+
+90140K kernel memory
+
+Genode 26.11 <local changes>
+7438 MiB RAM and 63256 caps assigned to init
+[init -> hermos_fb] hermos_fb: direct scanout 1536x1024 pitch=6144 (no capture, no nitpicker)
+[init -> nic_router] [uplink] dynamic IP config: none
+[init -> nic_router] [uplink] NIC sessions: 0
+[init -> nic_router] [downlink] static IP config: interface 10.0.3.1/24, gateway 0.0.0.0, P2P 0
+[init -> nic_router] [downlink] NIC sessions: 0
+[init -> nic_router] [ai] static IP config: interface 10.0.4.1/24, gateway 0.0.0.0, P2P 0
+[init -> web_reader] ready
+[init -> report_rom] report 'mixer -> state'
+[init -> report_rom]   state
+[init -> report_rom]   -
+[init -> event_to_input] HermOS keyboard and pointer event bridge READY
+[init -> shiro_brain] Shiro Brain starting
+[init -> hermes_agent] hermes: construct
+[init -> hermes_agent] HermOS hermes_agent_cpp: waiting for ui_intent...
+[init -> hermes_agent] hermes: knowledge
+[init -> nic_router] [ai] NIC sessions: 0
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> event_to_input] HermOS input client connected: 'bottom_dock -> bottom_dock'
+[init -> event_to_input] HermOS input client connected: 'desktop_builder -> desktop_builder'
+[init -> report_rom]   + domain uplink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+[init -> report_rom]   -
+[init -> report_rom] report 'desktop_builder -> screen_state'
+[init -> bottom_dock] HermOS bottom_dock: READY (height=100, trigger=2%)
+[init -> report_rom]   screen_state | width: 1536 | height: 1024
+[init -> hermes_agent] Shiro: 162 topics known
+[init -> nic_router] [downlink] NIC sessions: 1
+[init -> page_fetch] lwIP Nic interface down
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: false
+[init -> desktop_builder] HermOS screen_state published: 1536x1024
+[init -> desktop_builder] HermOS block: deferred (connect on installer launch)
+[init -> desktop_builder] HermOS server mode: NO
+[init -> report_rom]   + domain uplink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+[init -> report_rom]   -
+[init -> report_rom] report 'bottom_dock -> dock_state'
+[init -> report_rom]   dock_state | visible: false | height: 0
+[init -> report_rom]   -
+[init -> bottom_dock] HermOS bottom_dock: dock_state visible=0 height=0
+[init -> nic_router] [ai] NIC sessions: 1
+[init -> mykee_router] lwIP Nic interface down
+[init -> mykee_router] static network interface: ip_addr=10.0.4.4 netmask=255.255.255.0
+[init -> mykee_router] lwIP Nic interface up address=10.0.4.4 netmask=255.255.255.0 gateway=10.0.4.1 nameserver=10.0.4.1
+[init -> hermes_agent] hermes: httpd
+[init -> hermes_agent] HermOS httpd: socket() failed
+[init -> hermes_agent] hermes: loop
+[init -> page_fetch] Using DHCP for interface configuration.
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: false
+[init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: false
+[init -> report_rom]   + domain uplink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS font: Roboto-Regular loaded from /assets
+[init -> desktop_builder] HermOS icon loaded: search
+[init -> desktop_builder] HermOS icon loaded: mic
+[init -> desktop_builder] HermOS icon loaded: folder
+[init -> desktop_builder] HermOS icon loaded: user
+[init -> desktop_builder] HermOS icon loaded: logo
+[init -> mykee_router] mykee: construct
+[init -> mykee_router] MyKee router starting
+[init -> mykee_router] MyKee: WARNING: no usable key at /ai/mykee.key (empty or not a key)
+[init -> mykee_router] mykee: curl init
+[init -> desktop_builder] HermOS icon loaded: leaf
+[init -> desktop_builder] HermOS: registry app 'Files' icon /assets/icon_folder.png
+[init -> desktop_builder] HermOS: registry app 'Terminal' icon /assets/icon_terminal.png
+[init -> desktop_builder] HermOS: registry app 'Agents' icon /assets/icon_user.png
+[init -> desktop_builder] HermOS: registry app 'System' icon /assets/icon_search.png
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 25040690 | used: 332K | avail: 24700722
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 2    | avail: 176
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> desktop_builder] HermOS: registry app 'NetSurf' icon /assets/icon_search.png
+[init -> desktop_builder] HermOS: loaded 5 apps from /apps/registry
+[init -> mykee_router] MyKee: entropy source OK
+[init -> mykee_router] MyKee route [0] 'claude' -> https://api.anthropic.com/v1/chat/completions (model claude-sonnet-5-5)
+[init -> mykee_router] MyKee route [1] 'shiro-local' -> local://shiro (model default)
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12457778 | used: 332K | avail: 12117810
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 2    | avail: 176
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 10360626 | used: 332K | avail: 10020658
+[init -> report_rom]     + caps | assigned: 250 | quota: 228      | used: 2    | avail: 226
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33429298 | used: 332K | avail: 33089330
+[init -> report_rom]     + caps | assigned: 300 | quota: 278      | used: 2    | avail: 276
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 10360626 | used: 332K | avail: 10020658
+[init -> report_rom]     + caps | assigned: 180 | quota: 158      | used: 2    | avail: 156
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 5117746 | used: 332K | avail: 4777778
+[init -> report_rom]     + caps | assigned: 400 | quota: 378     | used: 2    | avail: 376
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 16652082 | used: 332K | avail: 16312114
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 2    | avail: 176
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8263474 | used: 332K | avail: 7923506
+[init -> report_rom]     + caps | assigned: 400 | quota: 378     | used: 2    | avail: 376
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 3020594 | used: 332K | avail: 2680626
+[init -> report_rom]     + caps | assigned: 200 | quota: 178     | used: 2    | avail: 176
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8263474 | used: 332K | avail: 7923506
+[init -> report_rom]     + caps | assigned: 200 | quota: 178     | used: 2    | avail: 176
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 134092594 | used: 332K | avail: 133752626
+[init -> report_rom]     + caps | assigned: 800  | quota: 778       | used: 2    | avail: 776
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66983730 | used: 540K | avail: 66430770
+[init -> report_rom]     + caps | assigned: 800 | quota: 778      | used: 9    | avail: 769
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20846386 | used: 540K | avail: 20293426
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 9    | avail: 169
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 540K | avail: 1419058
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 9    | avail: 69
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4069170 | used: 332K | avail: 3729202
+[init -> report_rom]     + caps | assigned: 250 | quota: 228     | used: 2    | avail: 226
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 25040690 | used: 540K | avail: 24487730
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 9    | avail: 169
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> mykee_router] MyKee router ready (2 routes, fallback chain)
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12457778 | used: 540K | avail: 11904818
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 9    | avail: 169
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 10360626 | used: 540K | avail: 9807666
+[init -> report_rom]     + caps | assigned: 250 | quota: 228      | used: 9    | avail: 219
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33429298 | used: 540K | avail: 32876338
+[init -> report_rom]     + caps | assigned: 300 | quota: 278      | used: 9    | avail: 269
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 10360626 | used: 332K | avail: 10020658
+[init -> report_rom]     + caps | assigned: 180 | quota: 158      | used: 2    | avail: 156
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 5641224 | used: 332K | avail: 5301256
+[init -> report_rom]     + caps | assigned: 400 | quota: 386     | used: 2    | avail: 384
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 16652082 | used: 332K | avail: 16312114
+[init -> report_rom]     + caps | assigned: 200 | quota: 178      | used: 2    | avail: 176
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8263474 | used: 332K | avail: 7923506
+[init -> report_rom]     + caps | assigned: 400 | quota: 378     | used: 2    | avail: 376
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 3020594 | used: 332K | avail: 2680626
+[init -> report_rom]     + caps | assigned: 200 | quota: 178     | used: 2    | avail: 176
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 332K | avail: 1632050
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 2    | avail: 76
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8263474 | used: 332K | avail: 7923506
+[init -> report_rom]     + caps | assigned: 200 | quota: 178     | used: 2    | avail: 176
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 134092594 | used: 332K | avail: 133752626
+[init -> report_rom]     + caps | assigned: 800  | quota: 778       | used: 2    | avail: 776
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66895666 | used: 2464K | avail: 64372530
+[init -> report_rom]     + caps | assigned: 800 | quota: 751      | used: 24    | avail: 727
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20299570 | used: 940K | avail: 19337010
+[init -> report_rom]     + caps | assigned: 200 | quota: 162      | used: 19   | avail: 143
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1961778 | used: 552K | avail: 1396530
+[init -> report_rom]     + caps | assigned: 100 | quota: 75      | used: 14   | avail: 61
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1972018 | used: 540K | avail: 1419058
+[init -> report_rom]     + caps | assigned: 100 | quota: 78      | used: 9    | avail: 69
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4069170 | used: 332K | avail: 3729202
+[init -> report_rom]     + caps | assigned: 250 | quota: 228     | used: 2    | avail: 226
+[init -> report_rom]   -
+[init -> log_tap] [nic] --- iPXE NIC driver started ---
+[init -> log_tap] [ahci] --- Starting AHCI driver ---
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 0 | found: 0 | no_driver: 0
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 0 working, 0 found, 0 without a HermOS driver
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [acpi] Found MADT
+[init -> log_tap] [acpi] MADT IRQ 0 -> GSI 2 flags: 0
+[init -> log_tap] [usb_net] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> log_tap] [usb_net] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> log_tap] [usb_hid] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> log_tap] [usb_hid] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> log_tap] [acpi] MADT IRQ 5 -> GSI 5 flags: 13
+[init -> log_tap] [acpi] MADT IRQ 9 -> GSI 9 flags: 13
+[init -> log_tap] [acpi] MADT IRQ 10 -> GSI 10 flags: 13
+[init -> log_tap] [acpi] MADT IRQ 11 -> GSI 11 flags: 13
+[init -> log_tap] [acpi] Found HPET hw_id=0x1  vendor_id=0x8086 space_id=0x0 addr=0xfed00000 hpet_id=0x0
+[init -> log_tap] [usb_net] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> log_tap] [usb_net] usbcore: registered new interface driver usbfs
+[init -> log_tap] [usb_net] usbcore: registered new interface driver hub
+[init -> log_tap] [usb_hid] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> log_tap] [usb_hid] usbcore: registered new interface driver usbfs
+[init -> log_tap] [usb_hid] usbcore: registered new interface driver hub
+[init -> log_tap] [usb_hid] usbcore: registered new device driver usb
+[init -> log_tap] [usb_wifi] DBG<1>/home/runner/work/_temp/genode/contrib/libnl-129b0b7ddc24ad7e6bfb6d885f99b480c63e7832/src/lib/libnl/lib/cache_mngt.c:268  nl_cache_mngt_registe
+[init -> desktop_builder] HermOS wallpaper: loaded /assets/wallpaper.png (1672x941 -> 1536x1024)
+[init -> log_tap] [acpi] Found MCFG
+[init -> log_tap] [acpi] MCFG BASE 0xe0000000 seg 0x0 bus 0x0-0xff
+[init -> log_tap] [usb_net] usbcore: registered new device driver usb
+[init -> log_tap] [usb_net] clocksource: Switched to clocksource dde_counter
+[init -> log_tap] [usb_net] usbcore: registered new interface driver asix
+[init -> log_tap] [usb_net] usbcore: registered new interface driver ax88179_178a
+[init -> log_tap] [usb_net] usbcore: registered new interface driver cdc_ether
+[init -> log_tap] [usb_hid] clocksource: Switched to clocksource dde_counter
+[init -> log_tap] [usb_hid] usbcore: registered new interface driver usbhid
+[init -> log_tap] [usb_hid] hid_core: USB HID core driver
+[init -> log_tap] [usb_hid] sched_clock: Marking stable (0, 70854000)->(72758000, -1904000)
+[init -> report_rom] report 'drivers -> usb_wifi -> devices'
+[init -> report_rom]   devices
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> usb_wifi -> accesspoints'
+[init -> report_rom]   accesspoints
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> usb_wifi -> state'
+[init -> log_tap] [acpi] XSDT OEM 'BOCHS ', table id 'BXPC    ', revision 1, creator '    ' (16777235)
+[init -> log_tap] [usb_net] usbcore: registered new interface driver rndis_host
+[init -> log_tap] [usb_net] usbcore: registered new interface driver cdc_ncm
+[init -> log_tap] [usb_net] usbcore: registered new interface driver qmi_wwan
+[init -> log_tap] [usb_net] usbcore: registered new interface driver cdc_mbim
+[init -> log_tap] [usb_net] usbcore: registered new interface driver cdc_wdm
+[init -> report_rom]   state
+[init -> report_rom]   + accesspoint | state: disconnected
+[init -> report_rom]   -
+[init -> report_rom] report 'log_tap -> driver_log'
+[init -> report_rom]   driver_log
+[init -> report_rom]   + important | text: audio: --- probe drivers ---
+[init -> report_rom]   + important | text: acpi: Found MADT
+[init -> report_rom]   + important | text: acpi: MADT IRQ 0 -> GSI 2 flags: 0
+[init -> report_rom]   + important | text: usb_net: SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> report_rom]   + important | text: usb_net: clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> report_rom]   + important | text: usb_hid: SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> report_rom]   + important | text: usb_hid: clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> report_rom]   + important | text: acpi: MADT IRQ 5 -> GSI 5 flags: 13
+[init -> report_rom]   + important | text: acpi: MADT IRQ 9 -> GSI 9 flags: 13
+[init -> report_rom]   + important | text: acpi: MADT IRQ 10 -> GSI 10 flags: 13
+[init -> report_rom]   + important | text: acpi: MADT IRQ 11 -> GSI 11 flags: 13
+[init -> report_rom]   + important | text: acpi: Found HPET hw_id=0x1  vendor_id=0x8086 space_id=0x0 addr=0xfed00000 hpet_id=0x0
+[init -> report_rom]   + important | text: usb_net: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver usbfs
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver hub
+[init -> report_rom]   + important | text: usb_hid: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver usbfs
+[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver hub
+[init -> report_rom]   + important | text: usb_hid: usbcore: registered new device driver usb
+[init -> report_rom]   + important | text: usb_wifi: DBG<1>/home/runner/work/_temp/genode/contrib/libnl-129b0b7ddc24ad7e6bfb6d885f99b480c63e7832/src/lib/libnl/lib/cache_mngt.c:268  nl_cache_mn
+[init -> report_rom]   + important | text: acpi: Found MCFG
+[init -> report_rom]   + important | text: acpi: MCFG BASE 0xe0000000 seg 0x0 bus 0x0-0xff
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new device driver usb
+[init -> report_rom]   + important | text: usb_net: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver asix
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver ax88179_178a
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver cdc_ether
+[init -> report_rom]   + important | text: usb_hid: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver usbhid
+[init -> report_rom]   + important | text: usb_hid: hid_core: USB HID core driver
+[init -> report_rom]   + important | text: usb_hid: sched_clock: Marking stable (0, 70854000)->(72758000, -1904000)
+[init -> report_rom]   + important | text: acpi: XSDT OEM 'BOCHS ', table id 'BXPC    ', revision 1, creator '    ' (16777235)
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver rndis_host
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver cdc_ncm
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver qmi_wwan
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver cdc_mbim
+[init -> report_rom]   + important | text: usb_net: usbcore: registered new interface driver cdc_wdm
+[init -> report_rom]   + recent | text: acpi: MCFG BASE 0xe0000000 seg 0x0 bus 0x0-0xff
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new device driver usb
+[init -> report_rom]   + recent | text: usb_net: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver asix
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver ax88179_178a
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver cdc_ether
+[init -> report_rom]   + recent | text: usb_hid: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + recent | text: usb_hid: usbcore: registered new interface driver usbhid
+[init -> report_rom]   + recent | text: usb_hid: hid_core: USB HID core driver
+[init -> report_rom]   + recent | text: usb_hid: sched_clock: Marking stable (0, 70854000)->(72758000, -1904000)
+[init -> report_rom]   + recent | text: acpi: XSDT OEM 'BOCHS ', table id 'BXPC    ', revision 1, creator '    ' (16777235)
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver rndis_host
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver cdc_ncm
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver qmi_wwan
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver cdc_mbim
+[init -> report_rom]   + recent | text: usb_net: usbcore: registered new interface driver cdc_wdm
+[init -> report_rom]   -
+[init -> log_tap] [usb_wifi] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> log_tap] [usb_wifi] NR_IRQS: 4352, nr_irqs: 4352, preallocated irqs: 16
+[init -> log_tap] [acpi] SMBIOSv2 table (entry point: 0x2000 structures: 0x7f987000)
+[init -> log_tap] [usb_net] usbcore: registered new interface driver option
+[init -> log_tap] [usb_net] usb_serial: USB Serial support registered for GSM modem (1-port)
+[init -> log_tap] [usb_net] sched_clock: Marking stable (0, 370349000)->(372910000, -2561000)
+[init -> log_tap] [wifi] DBG<1>/home/runner/work/_temp/genode/contrib/libnl-129b0b7ddc24ad7e6bfb6d885f99b480c63e7832/src/lib/libnl/lib/cache_mngt.c:268  nl_cache_mngt_registe
+[init -> log_tap] [usb_wifi] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> log_tap] [ps2] i8042: no controller detected
+[init -> log_tap] [usb_host] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> log_tap] [usb_host] NR_IRQS: 4352, nr_irqs: 4352, preallocated irqs: 256
+[init -> report_rom]   hardware | working: 0 | found: 5 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: found | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: found | driver: usb_host | source: 00:04.0
+[init -> desktop_builder] HermOS scene: ready (immediate-mode desktop)
+[init -> log_tap] [usb_wifi] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> log_tap] [usb_wifi] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[init -> log_tap] [usb_host] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS Wi-Fi: leaving the network
+[init -> report_rom] report 'desktop_builder -> keyboard'
+[init -> report_rom]   keyboard | layout: us
+[init -> log_tap] [ahci] version: major=0x1 minor=0x0
+[init -> log_tap] [ahci] command slots: 32
+[init -> report_rom]   -
+[init -> event_to_input] HermOS keyboard layout: English (US, QWERTY)
+[init -> log_tap] [hermos_hardware] hardware: 0 working, 5 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 2 | found: 3 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> log_tap] [usb_wifi] usbcore: registered new interface driver usbfs
+[init -> log_tap] [usb_wifi] usbcore: registered new interface driver hub
+[init -> log_tap] [usb_wifi] usbcore: registered new device driver usb
+[init -> log_tap] [usb_wifi] clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: found | driver: usb_host | source: 00:04.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS data partition: none found, /home stays in RAM
+[init -> report_rom] report 'desktop_builder -> keyboard'
+[init -> report_rom]   keyboard | layout: us
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS installer: 0 installable disk(s) found
+[init -> event_to_input] HermOS keyboard layout: English (US, QWERTY)
+[init -> log_tap] [usb_host] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> log_tap] [nic] ?[36mFound:  8086:100e (rev 03)?[0m
+[init -> log_tap] [nic] ?[36musing driver 82540em?[0m
+[init -> log_tap] [nic] ?[36mPCI device 00:01.0 latency timer is unreasonably low at 0. Setting to 32.
+[init -> log_tap] [nic] ?[0m
+[init -> log_tap] [nic] ?[36mbus_addr = 160000 len = 20000?[0m
+[init -> log_tap] [ahci] native command queuing: yes
+[init -> log_tap] [ahci] 64-bit support: yes
+[init -> log_tap] [ahci] port scan:
+[init -> log_tap] [hermos_hardware] hardware: 2 working, 3 found, 0 without a HermOS driver
+[init -> log_tap] [ahci] 		#0: ATA
+[init -> log_tap] [ahci] 		#1:  off (unknown device signature)
+[init -> log_tap] [usb_wifi] usbcore: registered new interface driver rtl8xxxu
+[init -> log_tap] [usb_wifi] NET: Registered PF_PACKET protocol family
+[init -> log_tap] [usb_wifi] sched_clock: Marking stable (88892000, 413020000)->(686818000, -184906000)
+[init -> log_tap] [usb_host] usbcore: registered new interface driver usbfs
+[init -> log_tap] [usb_host] usbcore: registered new interface driver hub
+[init -> log_tap] [usb_host] usbcore: registered new device driver usb
+[init -> log_tap] [usb_host] clocksource: Switched to clocksource dde_counter
+[init -> log_tap] [usb_host] usbcore: registered new interface driver genode
+[init -> log_tap] [ahci] 		#2:  off (unknown device signature)
+[init -> log_tap] [ahci] 		#3:  off (unknown device signature)
+[init -> log_tap] [ahci] 		#4:  off (unknown device signature)
+[init -> log_tap] [ahci] 		#5:  off (unknown device signature)
+[init -> report_rom] report 'drivers -> ahci -> ports'
+[init -> report_rom]   ports
+[init -> log_tap] [usb_wifi] reg: Loading compiled-in X.509 certificates for regulatory database
+[init -> log_tap] [usb_wifi] reg: loaded regulatory.db is malformed or signature is missing/invalid
+[init -> log_tap] [nic] ?[35msnprintf not implemented?[0m
+[init -> log_tap] [nic] throttle RX interrupt 0??s(off) -> 166??s - succeeded
+[init -> log_tap] [nic] MAC address 52:54:00:12:34:56
+[init -> nic_router] [uplink] NIC sessions: 1
+[init -> log_tap] [mac_report_rom] report 'nic -> devices'
+[init -> log_tap] [mac_report_rom]   devices
+[init -> log_tap] [mac_report_rom]   + nic | mac_address: 52:54:00:12:34:56
+[init -> report_rom]   + port | num: 0 | type: ATA | block_count: 1122744 | block_size: 512 | model: QEMU HARDDISK | serial: QM00013
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> log_tap] [usb_host] xhci_hcd 00:04.0: xHCI Host Controller
+[init -> log_tap] [usb_host] xhci_hcd 00:04.0: new USB bus registered, assigned bus number 1
+[init -> log_tap] [usb_host] xhci_hcd 00:04.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: false
+[init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> log_tap] [mac_report_rom]   -
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: false
+[init -> report_rom]   + domain uplink | rx_bytes: 309 | tx_bytes: 0 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> log_tap] [usb_host] xhci_hcd 00:04.0: xHCI Host Controller
+[init -> log_tap] [usb_host] xhci_hcd 00:04.0: new USB bus registered, assigned bus number 2
+[init -> log_tap] [usb_host] xhci_hcd 00:04.0: Host supports USB 3.0 SuperSpeed
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 3 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> log_tap] [usb_host] hub 1-0:1.0: USB hub found
+[init -> log_tap] [usb_host] hub 1-0:1.0: 4 ports detected
+[init -> log_tap] [usb_host] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[init -> log_tap] [hermos_hardware] hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 3 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> log_tap] [usb_host] hub 2-0:1.0: USB hub found
+[init -> log_tap] [usb_host] hub 2-0:1.0: 4 ports detected
+[init -> log_tap] [usb_host] sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 3 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> acpica -> sleep_states'
+[init -> report_rom]   sleep_states | version: 0 | complete: s0
+[init -> report_rom]   + s1 | supported: false
+[init -> report_rom]   + s2 | supported: false
+[init -> report_rom]   + s3 | supported: true | slp_typa: 1 | slp_typb: 1
+[init -> log_tap] [34mWarning: attribute 'text' contains invalid character 9[0m
+[init -> report_rom]   + s4 | supported: true | slp_typa: 2 | slp_typb: 2
+[init -> report_rom]   + s5 | supported: true | slp_typa: 0 | slp_typb: 0
+[init -> report_rom]   -
+[init -> report_rom] report 'log_tap -> driver_log'
+[init -> report_rom]   driver_log
+[init -> report_rom]   + important | text: usb_host: SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[init -> report_rom]   + important | text: usb_host: NR_IRQS: 4352, nr_irqs: 4352, preallocated irqs: 256
+[init -> report_rom]   + important | text: usb_wifi: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> report_rom]   + important | text: usb_wifi: NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[init -> report_rom]   + important | text: usb_host: clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[init -> report_rom]   + important | text: usb_wifi: usbcore: registered new interface driver usbfs
+[init -> report_rom]   + important | text: usb_wifi: usbcore: registered new interface driver hub
+[init -> report_rom]   + important | text: usb_wifi: usbcore: registered new device driver usb
+[init -> report_rom]   + important | text: usb_wifi: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_host: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> report_rom]   + important | text: nic: ?[36mPCI device 00:01.0 latency timer is unreasonably low at 0. Setting to 32.
+[init -> report_rom]   + important
+[init -> report_rom]   + important | text: usb_wifi: usbcore: registered new interface driver rtl8xxxu
+[init -> report_rom]   + important | text: usb_wifi: NET: Registered PF_PACKET protocol family
+[init -> report_rom]   + important | text: usb_wifi: sched_clock: Marking stable (88892000, 413020000)->(686818000, -184906000)
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver usbfs
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver hub
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new device driver usb
+[init -> report_rom]   + important | text: usb_host: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver genode
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important | text: usb_wifi: reg: Loading compiled-in X.509 certificates for regulatory database
+[init -> report_rom]   + important | text: usb_wifi: reg: loaded regulatory.db is malformed or signature is missing/invalid
+[init -> report_rom]   + important | text: mac_report_rom: report 'nic -> devices'
+[init -> report_rom]   + important | text: mac_report_rom:   devices
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 1
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 2
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: Host supports USB 3.0 SuperSpeed
+[init -> report_rom]   + important | text: usb_host: hub 1-0:1.0: USB hub found
+[init -> report_rom]   + important | text: usb_host: hub 1-0:1.0: 4 ports detected
+[init -> report_rom]   + important | text: usb_host: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[init -> report_rom]   + important | text: usb_host: hub 2-0:1.0: USB hub found
+[init -> report_rom]   + important | text: usb_host: hub 2-0:1.0: 4 ports detected
+[init -> report_rom]   + important | text: usb_host: sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> report_rom]   + recent | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + recent | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 1
+[init -> report_rom]   + recent | text: usb_host: xhci_hcd 00:04.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[init -> report_rom]   + recent | text: mac_report_rom:   -
+[init -> report_rom]   + recent | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + recent | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 2
+[init -> report_rom]   + recent | text: usb_host: xhci_hcd 00:04.0: Host supports USB 3.0 SuperSpeed
+[init -> report_rom]   + recent | text: usb_host: hub 1-0:1.0: USB hub found
+[init -> report_rom]   + recent | text: usb_host: hub 1-0:1.0: 4 ports detected
+[init -> report_rom]   + recent | text: usb_host: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_host: hub 2-0:1.0: USB hub found
+[init -> report_rom]   + recent | text: usb_host: hub 2-0:1.0: 4 ports detected
+[init -> report_rom]   + recent | text: usb_host: sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   -
+[init -> log_tap] [usb_host] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 3 | found: 3 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> log_tap] [usb_hid] input: QEMU QEMU USB Keyboard as /devices/usb-1-2/0-0:1.0/0003:0627:0001.0001/input/input0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   + device | bus: usb | id: 0x627:0x1 | category: input | name: QEMU USB Keyboard | state: found | driver: usb_hid | source: usb-1-2
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 3 working, 3 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 4 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> log_tap] [usb_hid] Connected device: input0 (QEMU QEMU USB Keyboard at usb-usbbus-0/input0) 
+[init -> log_tap] [usb_hid] hid-generic 0003:0627:0001.0001: input: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-usbbus-0/input0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   + device | bus: usb | id: 0x627:0x1 | category: input | name: QEMU USB Keyboard | state: working | driver: usb_hid | source: usb-1-2
+[init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 4 working, 2 found, 0 without a HermOS driver
+[init -> log_tap] [usb_host] usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[init -> shiro_brain] load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+[init -> nic_router] [uplink] dynamic IP config: interface 10.0.2.15/24, gateway 10.0.2.2, P2P 0, DNS server 10.0.2.3
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS RTC time: 2026-12-26 13:3:2
+[init -> desktop_builder] HermOS desktop_builder owns framebuffer 1536x1024 (no nitpicker in this composition)
+[init -> desktop_builder] HermOS desktop_builder announces 'Gui' service for hosted Cells
+[init -> report_rom] report 'desktop_builder -> apps'
+[init -> report_rom]   config
+[init -> report_rom]   + parent-provides
+[init -> report_rom]     + service ROM
+[init -> report_rom]     + service CPU
+[init -> report_rom]     + service PD
+[init -> report_rom]     + service RM
+[init -> report_rom]     + service LOG
+[init -> report_rom]     + service Gui
+[init -> report_rom]     + service Timer
+[init -> report_rom]     + service Rtc
+[init -> report_rom]     + service Play
+[init -> report_rom]     + service Block
+[init -> report_rom]     + service Nic
+[init -> report_rom]   + default-route
+[init -> report_rom]     + any-service
+[init -> report_rom]       + parent
+[init -> report_rom]   + default | caps: 100 | ram: 2M
+[init -> report_rom]   + report | child_ram: yes
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS desktop_builder launching app sandbox (2 cells)
+[init -> desktop_builder] HermOS desktop_builder: ai_command ROM connected
+[init -> desktop_builder] HermOS desktop_builder: web reader connected
+[init -> desktop_builder] HermOS desktop_builder: theme_state ROM connected
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 4 | found: 3 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> log_tap] [usb_hid] input: QEMU QEMU USB Mouse as /devices/usb-1-3/0-0:1.0/0003:0627:0001.0002/input/input1
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   + device | bus: usb | id: 0x627:0x1 | category: input | name: QEMU USB Keyboard | state: working | driver: usb_hid | source: usb-1-2
+[init -> report_rom]   + device | bus: usb | id: 0x627:0x1 | category: input | name: QEMU USB Mouse | state: found | driver: usb_hid | source: usb-1-3
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 4 working, 3 found, 0 without a HermOS driver
+[init -> report_rom] report 'drivers -> hermos_hardware -> hardware'
+[init -> report_rom]   hardware | working: 5 | found: 2 | no_driver: 0
+[init -> report_rom]   + device | bus: pci | id: 0x1234:0x1111 | category: display | name: QEMU graphics | state: found | driver: framebuffer | source: 00:01.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x100e | category: network | name: Intel Ethernet | state: working | driver: nic | source: 00:02.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: working | driver: ahci | source: 00:03.0
+[init -> page_fetch] lwIP Nic interface up address=10.0.3.2 netmask=255.255.255.0 gateway=10.0.3.1 nameserver=10.0.2.3
+[init -> log_tap] [usb_hid] Connected device: input1 (QEMU QEMU USB Mouse at usb-usbbus-0/input0) MOUSE
+[init -> log_tap] [usb_hid] hid-generic 0003:0627:0001.0002: input: USB HID v0.01 Mouse [QEMU QEMU USB Mouse] on usb-usbbus-0/input0
+[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: working | driver: usb_host | source: 00:04.0
+[init -> report_rom]   + device | bus: pci | id: 0x8086:0x2922 | category: storage | name: Intel SATA controller | state: found | driver: ahci | source: 00:1f.2
+[init -> report_rom]   + device | bus: usb | id: 0x627:0x1 | category: input | name: QEMU USB Keyboard | state: working | driver: usb_hid | source: usb-1-2
+[init -> report_rom]   + device | bus: usb | id: 0x627:0x1 | category: input | name: QEMU USB Mouse | state: working | driver: usb_hid | source: usb-1-3
+[init -> report_rom]   -
+[init -> report_rom] report 'log_tap -> driver_log'
+[init -> report_rom]   driver_log
+[init -> report_rom]   + important | text: usb_wifi: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_host: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> report_rom]   + important | text: nic: ?[36mPCI device 00:01.0 latency timer is unreasonably low at 0. Setting to 32.
+[init -> report_rom]   + important
+[init -> report_rom]   + important | text: usb_wifi: usbcore: registered new interface driver rtl8xxxu
+[init -> report_rom]   + important | text: usb_wifi: NET: Registered PF_PACKET protocol family
+[init -> report_rom]   + important | text: usb_wifi: sched_clock: Marking stable (88892000, 413020000)->(686818000, -184906000)
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver usbfs
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver hub
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new device driver usb
+[init -> report_rom]   + important | text: usb_host: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver genode
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important | text: usb_wifi: reg: Loading compiled-in X.509 certificates for regulatory database
+[init -> report_rom]   + important | text: usb_wifi: reg: loaded regulatory.db is malformed or signature is missing/invalid
+[init -> report_rom]   + important | text: mac_report_rom: report 'nic -> devices'
+[init -> report_rom]   + important | text: mac_report_rom:   devices
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 1
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 2
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: Host supports USB 3.0 SuperSpeed
+[init -> report_rom]   + important | text: usb_host: hub 1-0:1.0: USB hub found
+[init -> report_rom]   + important | text: usb_host: hub 1-0:1.0: 4 ports detected
+[init -> report_rom]   + important | text: usb_host: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[init -> report_rom]   + important | text: usb_host: hub 2-0:1.0: USB hub found
+[init -> report_rom]   + important | text: usb_host: hub 2-0:1.0: 4 ports detected
+[init -> report_rom]   + important | text: usb_host: sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> page_fetch] page_fetch: ready
+[init -> report_rom]   + important | text: usb_host: usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[init -> report_rom]   + important | text: usb_hid: input: QEMU QEMU USB Keyboard as /devices/usb-1-2/0-0:1.0/0003:0627:0001.0001/input/input0
+[init -> report_rom]   + important | text: usb_hid: Connected device: input0 (QEMU QEMU USB Keyboard at usb-usbbus-0/input0) 
+[init -> report_rom]   + important | text: usb_hid: hid-generic 0003:0627:0001.0001: input: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-usbbus-0/input0
+[init -> report_rom]   + important | text: usb_host: usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[init -> report_rom]   + important | text: usb_hid: input: QEMU QEMU USB Mouse as /devices/usb-1-3/0-0:1.0/0003:0627:0001.0002/input/input1
+[init -> report_rom]   + important | text: usb_hid: Connected device: input1 (QEMU QEMU USB Mouse at usb-usbbus-0/input0) MOUSE
+[init -> report_rom]   + important | text: usb_hid: hid-generic 0003:0627:0001.0002: input: USB HID v0.01 Mouse [QEMU QEMU USB Mouse] on usb-usbbus-0/input0
+[init -> report_rom]   + recent | text: usb_host: hub 2-0:1.0: USB hub found
+[init -> report_rom]   + recent | text: usb_host: hub 2-0:1.0: 4 ports detected
+[init -> report_rom]   + recent | text: usb_host: sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_host: usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[init -> report_rom]   + recent | text: usb_hid: input: QEMU QEMU USB Keyboard as /devices/usb-1-2/0-0:1.0/0003:0627:0001.0001/input/input0
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 3 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_hid: Connected device: input0 (QEMU QEMU USB Keyboard at usb-usbbus-0/input0) 
+[init -> report_rom]   + recent | text: usb_hid: hid-generic 0003:0627:0001.0001: input: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-usbbus-0/input0
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 4 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_host: usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[init -> report_rom]   + recent | text: usb_hid: input: QEMU QEMU USB Mouse as /devices/usb-1-3/0-0:1.0/0003:0627:0001.0002/input/input1
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 4 working, 3 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_hid: Connected device: input1 (QEMU QEMU USB Mouse at usb-usbbus-0/input0) MOUSE
+[init -> report_rom]   + recent | text: usb_hid: hid-generic 0003:0627:0001.0002: input: USB HID v0.01 Mouse [QEMU QEMU USB Mouse] on usb-usbbus-0/input0
+[init -> report_rom]   -
+[init -> log_tap] [hermos_hardware] hardware: 5 working, 2 found, 0 without a HermOS driver
+[init -> report_rom] report 'apps -> state'
+[init -> report_rom]   state
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 704K | avail: 11523890
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 25   | avail: 98
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> desktop_builder] HermOS desktop_builder: dock_state ROM connected
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4452K | avail: 2802834
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 113   | avail: 322
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> shiro_brain] Shiro Brain: model ready (context 2048, 2 threads)
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 704K | avail: 11523890
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 25   | avail: 98
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4452K | avail: 2802834
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 113   | avail: 322
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS dock_state: visible=0 offset=0
+[init -> report_rom] report 'log_tap -> driver_log'
+[init -> report_rom]   driver_log
+[init -> report_rom]   + important | text: usb_wifi: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_host: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[init -> report_rom]   + important | text: nic: ?[36mPCI device 00:01.0 latency timer is unreasonably low at 0. Setting to 32.
+[init -> report_rom]   + important
+[init -> report_rom]   + important | text: usb_wifi: usbcore: registered new interface driver rtl8xxxu
+[init -> report_rom]   + important | text: usb_wifi: NET: Registered PF_PACKET protocol family
+[init -> report_rom]   + important | text: usb_wifi: sched_clock: Marking stable (88892000, 413020000)->(686818000, -184906000)
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver usbfs
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver hub
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new device driver usb
+[init -> report_rom]   + important | text: usb_host: clocksource: Switched to clocksource dde_counter
+[init -> report_rom]   + important | text: usb_host: usbcore: registered new interface driver genode
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important
+[init -> report_rom]   + important | text: usb_wifi: reg: Loading compiled-in X.509 certificates for regulatory database
+[init -> report_rom]   + important | text: usb_wifi: reg: loaded regulatory.db is malformed or signature is missing/invalid
+[init -> report_rom]   + important | text: mac_report_rom: report 'nic -> devices'
+[init -> report_rom]   + important | text: mac_report_rom:   devices
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 1
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: xHCI Host Controller
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: new USB bus registered, assigned bus number 2
+[init -> report_rom]   + important | text: usb_host: xhci_hcd 00:04.0: Host supports USB 3.0 SuperSpeed
+[init -> report_rom]   + important | text: usb_host: hub 1-0:1.0: USB hub found
+[init -> report_rom]   + important | text: usb_host: hub 1-0:1.0: 4 ports detected
+[init -> report_rom]   + important | text: usb_host: usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[init -> report_rom]   + important | text: usb_host: hub 2-0:1.0: USB hub found
+[init -> report_rom]   + important | text: usb_host: hub 2-0:1.0: 4 ports detected
+[init -> report_rom]   + important | text: usb_host: sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> report_rom]   + important | text: usb_host: usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[init -> report_rom]   + important | text: usb_hid: input: QEMU QEMU USB Keyboard as /devices/usb-1-2/0-0:1.0/0003:0627:0001.0001/input/input0
+[init -> report_rom]   + important | text: usb_hid: Connected device: input0 (QEMU QEMU USB Keyboard at usb-usbbus-0/input0) 
+[init -> report_rom]   + important | text: usb_hid: hid-generic 0003:0627:0001.0001: input: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-usbbus-0/input0
+[init -> report_rom]   + important | text: usb_host: usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[init -> report_rom]   + important | text: usb_hid: input: QEMU QEMU USB Mouse as /devices/usb-1-3/0-0:1.0/0003:0627:0001.0002/input/input1
+[init -> report_rom]   + important | text: usb_hid: Connected device: input1 (QEMU QEMU USB Mouse at usb-usbbus-0/input0) MOUSE
+[init -> report_rom]   + important | text: usb_hid: hid-generic 0003:0627:0001.0002: input: USB HID v0.01 Mouse [QEMU QEMU USB Mouse] on usb-usbbus-0/input0
+[init -> report_rom]   + recent | text: usb_host: hub 2-0:1.0: 4 ports detected
+[init -> report_rom]   + recent | text: usb_host: sched_clock: Marking stable (271819000, 59604000)->(518892000, -187469000)
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_host: usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[init -> report_rom]   + recent | text: usb_hid: input: QEMU QEMU USB Keyboard as /devices/usb-1-2/0-0:1.0/0003:0627:0001.0001/input/input0
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 3 working, 3 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_hid: Connected device: input0 (QEMU QEMU USB Keyboard at usb-usbbus-0/input0) 
+[init -> report_rom]   + recent | text: usb_hid: hid-generic 0003:0627:0001.0001: input: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-usbbus-0/input0
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 4 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_host: usb 1-2: new high-speed USB device number 3 using xhci_hcd
+[init -> report_rom]   + recent | text: usb_hid: input: QEMU QEMU USB Mouse as /devices/usb-1-3/0-0:1.0/0003:0627:0001.0002/input/input1
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 4 working, 3 found, 0 without a HermOS driver
+[init -> report_rom]   + recent | text: usb_hid: Connected device: input1 (QEMU QEMU USB Mouse at usb-usbbus-0/input0) MOUSE
+[init -> report_rom]   + recent | text: usb_hid: hid-generic 0003:0627:0001.0002: input: USB HID v0.01 Mouse [QEMU QEMU USB Mouse] on usb-usbbus-0/input0
+[init -> report_rom]   + recent | text: hermos_hardware: hardware: 5 working, 2 found, 0 without a HermOS driver
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS desktop_builder: ui_intent reporter ready (prompts sent on demand)
+[init -> desktop_builder] HermOS desktop_builder: theme_engine child spawned (1536x1024)
+[init -> desktop_builder] HermOS desktop_builder: agents_sidebar child spawned
+[init -> desktop_builder] HermOS desktop_builder ready: input connected, Cells interactive
+[init -> desktop_builder] HermOS disk ahci0: 3 partition(s) - BIOSBOOT, GRUB2, GENODE
+[init -> desktop_builder] HermOS data partition: none found, /home stays in RAM
+[init -> report_rom] report 'desktop_builder -> keyboard'
+[init -> report_rom]   keyboard | layout: us
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS installer: 1 installable disk(s) found
+[init -> event_to_input] HermOS keyboard layout: English (US, QWERTY)
+[init -> desktop_builder]   ahci0: QEMU HARDDISK, 0 GB, 512 B/sector
+[init -> desktop_builder] HermOS dock_state: visible=0 offset=0
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS: agents_sidebar session connected
+[init -> desktop_builder] HermOS cell: buffer 240x600
+[init -> desktop_builder] HermOS cell: view 1 240x600+0+0
+[init -> desktop_builder -> agents_sidebar] HermOS agents_sidebar: panel 240x600 ready
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder -> theme_engine] Theme Engine initialized.
+[init -> report_rom] report 'desktop_builder -> theme_state'
+[init -> report_rom]   theme_state
+[init -> report_rom]   + theme
+[init -> report_rom]     + colors | glass: 13,15,17,220 | active: 240,183,115,255 | inactive: 240,183,115,255 | paused: 150,150,150,255
+[init -> report_rom]     + icons | close: /assets/icon_close.png | minimize: /assets/icon_minimize.png | mic: /assets/icon_mic.png | pause: /assets/icon_pause.png
+[init -> report_rom]     + layout
+[init -> report_rom]       + slot | id: 0 | x: 21 | y: 555 | w: 505 | h: 245 | chamfer: 13
+[init -> report_rom]       + slot | id: 1 | x: 554 | y: 560 | w: 450 | h: 241 | chamfer: 13
+[init -> report_rom]       + slot | id: 2 | x: 1065 | y: 561 | w: 450 | h: 241 | chamfer: 13
+[init -> report_rom]       + slot | id: 3 | x: 11 | y: 815 | w: 564 | h: 206 | chamfer: 13
+[init -> report_rom]       + slot | id: 4 | x: 603 | y: 815 | w: 372 | h: 203 | chamfer: 13
+[init -> report_rom]       + slot | id: 5 | x: 1001 | y: 813 | w: 511 | h: 206 | chamfer: 13
+[init -> report_rom]     + sidebar | x: 1179 | y: 0 | w: 356 | h: 548
+[init -> report_rom]     + appcell | x: 76 | y: 399 | w: 967 | h: 532 | cascade: 30
+[init -> report_rom]     + commandbar | x: 286 | y: 296 | w: 523 | font: 13 | pad_x: 23 | pad_y: 20 | spacing: 10 | tip: 24 | greet_font: 32 | sub_font: 15
+[init -> report_rom]     + ink | accent: 255,156,48 | carbon: 138,143,150 | carbon_text: 168,172,178 | carbon_dim: 40
+[init -> report_rom]     + frame | border: 22 | glow_reach: 163 | glow_sigma: 56 | glow_alpha: 58 | shadow_reach: 81 | shadow_sigma: 30 | shadow_alpha: 38 | bloom_reach: 61 | bloom_sigma: 18 | bloom_alpha: 85 | bezel: 112 |
+[init -> report_rom]    bezel_alpha: 80 | core: 255,214,150 | glow: 255,112,22 | active_a: 255,200,126 | active_b: 226,92,20 | carbon_a: 92,96,102 | carbon_b: 48,51,56
+[init -> report_rom]     + panels
+[init -> report_rom]       + left | mode: autohide | size: 78
+[init -> report_rom]       + bottom | mode: visible | size: 28
+[init -> report_rom]       + right | mode: visible | size: 356 | slim: 26 | rail: 92
+[init -> report_rom]     + snaps
+[init -> report_rom]   -
+[init -> desktop_builder -> theme_engine] Theme state published (1536x1024): cell0=21,555 chamfer_pct=13 sidebar=1179,0
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS theme applied: sidebar=(1179,0 356x548)
+[init -> desktop_builder] HermOS theme applied: cell0=(21,555 505x245) chamfer=13 glass=13,15,17 active=240,183,115
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> event_to_input] HermOS input bridge received pointer event
+[init -> desktop_builder] HermOS search field focused
+[init -> event_to_input] HermOS input bridge received keyboard event
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS submitting prompt (18 chars): 'what is page_fetch'
+[init -> report_rom] report 'desktop_builder -> ui_intent'
+[init -> report_rom]   ui_intent | id: 1 | prompt: what is page_fetch
+[init -> report_rom]   -
+[init -> hermes_agent] hermes: new intent (48 bytes)
+[init -> hermes_agent] HermOS: prompt received (18 bytes): [what is page_fetch]
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (250 bytes)
+[init -> report_rom] report 'hermes_agent -> ai_command'
+[init -> report_rom]   page_fetch is a component of HermOS. It downloads one web page at a time and checks the server's certificate. It never looks into the page, sends no cookies, and refuses addresses in your home network
+[init -> report_rom]   . It has 64 MB of memory. It may use the internet.
+[init -> desktop_builder] HermOS ai_command: 4096 bytes: 'page_fetch is a component of HermOS. It downloads one web page at a time and che...'
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS submitting prompt (19 chars): 'list all components'
+[init -> report_rom] report 'desktop_builder -> ui_intent'
+[init -> report_rom]   ui_intent | id: 2 | prompt: list all components
+[init -> report_rom]   -
+[init -> hermes_agent] hermes: new intent (49 bytes)
+[init -> hermes_agent] HermOS: prompt received (19 bytes): [list all components]
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (439 bytes)
+[init -> report_rom] report 'hermes_agent -> ai_command'
+[init -> report_rom]   Desktop: apps, bottom_dock, calculator, calendar, clock, desktop_builder, event_to_input, hermos_files, hermos_folders, hermos_media, hermos_pdf, lyra, notes and theme_engine.
+[init -> report_rom]   Web: netsurf, page_fetch, w1, w1_browser, w1_script, web_cell, web_reader and web_rom.
+[init -> report_rom]   AI: hermes_agent, mykee_router and shiro_brain.
+[init -> report_rom]   System: log_tap, mixer, nic_router, report_rom, secret_rom and timer.
+[init -> report_rom]   Drivers: ask "list the drivers".
+[init -> report_rom]   Ask me about any of them.
+[init -> desktop_builder] HermOS ai_command: 4096 bytes: 'Desktop: apps, bottom_dock, calculator, calendar, clock, desktop_builder, event_...'
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 4952K | avail: 61202226
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 84    | avail: 633
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS submitting prompt (39 chars): 'which part of hermos downloads websites'
+[init -> report_rom] report 'desktop_builder -> ui_intent'
+[init -> report_rom]   ui_intent | id: 3 | prompt: which part of hermos downloads websites
+[init -> report_rom]   -
+[init -> hermes_agent] hermes: new intent (69 bytes)
+[init -> hermes_agent] HermOS: prompt received (39 bytes): [which part of hermos downloads websites]
+[init -> hermes_agent] Shiro: request 1 (910 bytes, about HermOS)
+[init -> report_rom] report 'hermes_agent -> mykee_request'
+[init -> report_rom]   1
+[init -> report_rom]   Facts about HermOS:
+[init -> report_rom]   - What is depot_download? depot_download is a component of HermOS. It downloads Genode packages and checks their signatures. It is not part of the normal image.
+[init -> report_rom]   - What is page_fetch? page_fetch is a component of HermOS. It downloads one web page at a time and checks the server's certificate. It never looks into the page, sends no cookies, and refuses addresse
+[init -> report_rom]   s in your home network. It has 64 MB of memory. It may use the internet.
+[init -> report_rom]   - What is HermOS? HermOS, "A More Human Computer", is an operating system of its own: you say what you want, HermOS proposes how, and you decide. It is built on the Genode framework and the NOVA micro
+[init -> report_rom]   hypervisor. Every part runs in its own isolated cell and gets only the rights it needs. It is not Linux and not Windows.
+[init -> report_rom]   
+[init -> report_rom]   Question: which part of hermos downloads websites
+[init -> report_rom]   Answer briefly and only from these facts. If they do not contain the answer, say so.
+[init -> mykee_router] mykee: new request
+[init -> mykee_router] MyKee: request 1 (910 bytes): [Facts about HermOS:?- What is depot_download? depot_download is a component of H...]
+[init -> mykee_router] MyKee: skipping 'claude' (no key)
+[init -> mykee_router] MyKee: response (8 bytes): [@suggest]
+[init -> report_rom] report 'mykee_router -> mykee_response'
+[init -> report_rom]   1
+[init -> report_rom]   @suggest
+[init -> hermes_agent] HermOS: AI response (186 bytes): [I am not sure what you mean, and I do not want to guess. Closest topics I know:?...]
+[init -> report_rom] report 'hermes_agent -> ai_command'
+[init -> report_rom]   I am not sure what you mean, and I do not want to guess. Closest topics I know:
+[init -> report_rom]   - What is depot_download?
+[init -> report_rom]   - What is page_fetch?
+[init -> report_rom]   - What is HermOS?
+[init -> report_rom]   Type one of them, or ask in other words.
+[init -> desktop_builder] HermOS ai_command: 4096 bytes: 'I am not sure what you mean, and I do not want to guess. Closest topics I know:?...'
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 5016K | avail: 61136690
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 85    | avail: 632
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 5016K | avail: 61136690
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 85    | avail: 632
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 5016K | avail: 61136690
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 85    | avail: 632
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1180 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 5016K | avail: 61136690
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 85    | avail: 632
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS web reader: request 1
+[init -> web_reader] request 1: fetching, with question
+[init -> report_rom] report 'drivers -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + child nvme | binary: nvme
+[init -> report_rom]     + ram  | assigned: 24M | quota: 24846130 | used: 628K | avail: 24203058
+[init -> report_rom]     + caps | assigned: 200 | quota: 134      | used: 22   | avail: 112
+[init -> report_rom]   + child ahci | binary: ahci
+[init -> report_rom]     + ram  | assigned: 12M | quota: 12244786 | used: 708K | avail: 11519794
+[init -> report_rom]     + caps | assigned: 200 | quota: 123      | used: 26   | avail: 97
+[init -> report_rom]   + child nic | binary: ipxe_nic
+[init -> report_rom]     + ram  | assigned: 10M | quota: 5504818 | used: 732K | avail: 4755250
+[init -> report_rom]     + caps | assigned: 250 | quota: 166     | used: 24   | avail: 142
+[init -> report_rom]   + child mac_report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 32M | quota: 33430536 | used: 620K | avail: 32795656
+[init -> report_rom]     + caps | assigned: 300 | quota: 273      | used: 27   | avail: 246
+[init -> report_rom]   + child event_filter | binary: event_filter
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1994164 | used: 680K | avail: 1297844
+[init -> report_rom]     + caps | assigned: 100 | quota: 76      | used: 29   | avail: 47
+[init -> report_rom]   + child ps2 | binary: ps2
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1851186 | used: 568K | avail: 1269554
+[init -> report_rom]     + caps | assigned: 100 | quota: 46      | used: 18   | avail: 28
+[init -> report_rom]   + child usb_hid | binary: usb_hid
+[init -> report_rom]     + ram  | assigned: 10M | quota: 8722226 | used: 2204K | avail: 6465330
+[init -> report_rom]     + caps | assigned: 180 | quota: 103     | used: 43    | avail: 60
+[init -> report_rom]   + child usb | binary: usb
+[init -> report_rom]     + ram  | assigned: 5M  | quota: 6689418 | used: 848K | avail: 5821066
+[init -> report_rom]     + caps | assigned: 400 | quota: 401     | used: 46   | avail: 355
+[init -> report_rom]   + child usb_host | binary: pc_usb_host
+[init -> report_rom]     + ram  | assigned: 16M | quota: 15490866 | used: 1704K | avail: 13745970
+[init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+[init -> report_rom]   + child acpica | binary: acpica
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+[init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+[init -> report_rom]   + child platform | binary: pc_platform
+[init -> report_rom]     + ram  | assigned: 3M  | quota: 7361682 | used: 4456K | avail: 2798738
+[init -> report_rom]     + caps | assigned: 200 | quota: 435     | used: 114   | avail: 321
+[init -> report_rom]   + child pci_decode | binary: pci_decode
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+[init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+[init -> report_rom]   + child audio | binary: pci_audio
+[init -> report_rom]     + ram  | assigned: 8M  | quota: 7796530 | used: 700K | avail: 7079730
+[init -> report_rom]     + caps | assigned: 200 | quota: 132     | used: 29   | avail: 103
+[init -> report_rom]   + child wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+[init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+[init -> report_rom]   + child usb_wifi | binary: wifi
+[init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 5016K | avail: 61136690
+[init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 85    | avail: 632
+[init -> report_rom]   + child usb_net | binary: usb_net
+[init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+[init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+[init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+[init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+[init -> report_rom]   + child report_rom | binary: report_rom
+[init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+[init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+[init -> report_rom]   + child acpi | binary: acpi
+[init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+[init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+[init -> report_rom]   -
+[init -> page_fetch] page_fetch: request 1: ok, 577 bytes
+[init -> web_reader] request 1: reading 577 bytes in a cell of its own
+[init -> web_reader] request 1: done, 1 facts, cell destroyed
+[init -> desktop_builder] HermOS web reader: answer 1 shown
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 7241 | tx_bytes: 2671 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 2214 | tx_bytes: 7492 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 7241 | tx_bytes: 2671 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 2214 | tx_bytes: 7492 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS search field focused
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 7241 | tx_bytes: 2671 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 2214 | tx_bytes: 7492 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> desktop_builder] HermOS submitting prompt (19 chars): 'why is the sky blue'
+[init -> report_rom] report 'desktop_builder -> ui_intent'
+[init -> report_rom]   ui_intent | id: 4 | prompt: why is the sky blue
+[init -> report_rom]   -
+[init -> hermes_agent] hermes: new intent (49 bytes)
+[init -> hermes_agent] HermOS: prompt received (19 bytes): [why is the sky blue]
+[init -> hermes_agent] Shiro: request 2 (19 bytes)
+[init -> report_rom] report 'hermes_agent -> mykee_request'
+[init -> report_rom]   2
+[init -> report_rom]   why is the sky blue
+[init -> mykee_router] mykee: new request
+[init -> mykee_router] MyKee: request 2 (19 bytes): [why is the sky blue]
+[init -> mykee_router] MyKee: skipping 'claude' (no key)
+[init -> mykee_router] MyKee: routing to 'shiro-local'
+[init -> report_rom] report 'mykee_router -> brain_request'
+[init -> report_rom]   1
+[init -> report_rom]   why is the sky blue
+[init -> shiro_brain] Shiro Brain: request 1 (19 bytes): [why is the sky blue]
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 7241 | tx_bytes: 2671 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 2214 | tx_bytes: 7492 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 7241 | tx_bytes: 2671 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 2214 | tx_bytes: 7492 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> report_rom] report 'nic_router -> state'
+[init -> report_rom]   state
+[init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 434 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: mykee_router ->  | link_state: true
+[init -> report_rom]   + domain downlink | rx_bytes: 7241 | tx_bytes: 2671 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+[init -> report_rom]     + interface | label: page_fetch ->  | link_state: true
+[init -> report_rom]   + domain uplink | rx_bytes: 2214 | tx_bytes: 7492 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+[init -> report_rom]     + dns | ip: 10.0.2.3
+[init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+[init -> report_rom]   -
+[init -> shiro_brain] Shiro Brain: answer (293 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+[init -> report_rom] report 'shiro_brain -> brain_response'
+[init -> report_rom]   1
+[init -> report_rom]   The sky appears blue because it reflects sunlight, which contains all colors of the visible spectrum. The blue light is scattered and bent by tiny particles in the atmosphere, such as water droplets o
+[init -> report_rom]   r ice crystals, causing them to appear blue. This phenomenon is known as Rayleigh scattering.
+[init -> mykee_router] MyKee: response (343 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+[init -> report_rom] report 'mykee_router -> mykee_response'
+[init -> report_rom]   2
+[init -> report_rom]   The sky appears blue because it reflects sunlight, which contains all colors of the visible spectrum. The blue light is scattered and bent by tiny particles in the atmosphere, such as water droplets o
+[init -> report_rom]   r ice crystals, causing them to appear blue. This phenomenon is known as Rayleigh scattering.
+[init -> report_rom]   
+[init -> report_rom]   (Answer of the small local AI. It can be wrong.)
+[init -> hermes_agent] HermOS: AI response (343 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+[init -> report_rom] report 'hermes_agent -> ai_command'
+[init -> report_rom]   The sky appears blue because it reflects sunlight, which contains all colors of the visible spectrum. The blue light is scattered and bent by tiny particles in the atmosphere, such as water droplets o
+[init -> report_rom]   r ice crystals, causing them to appear blue. This phenomenon is known as Rayleigh scattering.
+[init -> report_rom]   
+[init -> report_rom]   (Answer of the small local AI. It can be wrong.)
+[init -> desktop_builder] HermOS ai_command: 4096 bytes: 'The sky appears blue because it reflects sunlight, which contains all colors of ...'

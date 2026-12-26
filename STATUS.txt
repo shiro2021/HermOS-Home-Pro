@@ -1,0 +1,96 @@
+run 51945563571 attempt 1, commit dc3960878987e43e344459d23639b5fefa910482, started 2026-12-26T12:11:09Z
+host packages
+genode source from the cache
+genode debb0cca6056ded5703cd6896def888bf5a67a21 Thu Nov 26 14:07:50 2026 +0100
+tool chain 25.05
+tool chain 25.05 from the cache
+genode-x86-gcc (GCC) 14.2.0
+shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+Wi-Fi config symbols not set by olddefconfig: none
+pc_wifi: +170 files; initcalls: __initcall_rtw_8822be_driver_init6 __initcall_rtw_8822ce_driver_init6 __initcall_rtw_8723de_driver_init6 __initcall_rtw_8821ce_driver_init6 __initcall_rtw_8814ae_driver_init6 __initcall_rtw89_8851be_driver_init6 __initcall_rtw89_8852ae_driver_init6 __initcall_rtw89_8852be_driver_init6 __initcall_rtw89_8852bte_driver_init6 __initcall_rtw89_8852ce_driver_init6 __initcall_rtw89_8922ae_driver_init6 __initcall_rtl92se_driver_init6 __initcall_rtl92de_module_init6 __initcall_rtl8723e_driver_init6 __initcall_rtl8723be_driver_init6 __initcall_rtl_btcoexist_module_init6 __initcall_rtl8821ae_driver_init6 __initcall_rtl92ee_driver_init6 __initcall_mt7925_pci_driver_init6
+module names: btcoexist mt7925_common mt7925e rtl8192d_common rtl8192de rtl8192ee rtl8192se rtl8723_common rtl8723ae rtl8723be rtl8821ae rtw88_8723d rtw88_8723de rtw88_8723x rtw88_8814a rtw88_8814ae rtw88_8821c rtw88_8821ce rtw88_8822b rtw88_8822be rtw88_8822c rtw88_8822ce rtw88_core rtw88_pci rtw89_8851b rtw89_8851be rtw89_8852a rtw89_8852ae rtw89_8852b rtw89_8852b_common rtw89_8852be rtw89_8852bt rtw89_8852bte rtw89_8852c rtw89_8852ce rtw89_8922a rtw89_8922ae rtw89_core rtw89_pci
+hermos_usb_wifi: initcalls: __initcall_rtl8xxxu_driver_init6
+usb_net: +drivers/net/usb/rndis_host.c; initcalls: __initcall_rtl8xxxu_driver_init6
+lib: 3 stub(s): _bcd2bin ieee80211_report_wowlan_wakeup pci_set_power_state
+drivers: pc_wifi built; unresolved beyond Genode's own: none
+drivers: usb_net built
+drivers: firmware 50M in 81 files (mediatek/ rtlwifi/ rtw88/ rtw89/ )
+netsurf: sources generated (pinned 3.11)
+-rwxr-xr-x 1 runner runner 21251384 Dec 26 12:31 /home/runner/work/_temp/genode/build/x86_64/app/netsurf/netsurf
+netsurf: app/netsurf build PASS
+compile check: all HermOS targets PASS
+build rc 0
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 12:57 /dev/kvm
+boot test: qemu -accel kvm -cpu host
+W1 browser (apps -> app/wbreader/wbfetch/wbcell):
+150: ROM: [000000007d7b6000,000000007d7f1f58) w1_browser
+W1 web reader (page_fetch, web_reader, web_cell):
+165:[init -> web_reader] ready
+213:[init -> page_fetch] lwIP Nic interface down
+214:[init -> page_fetch] Using DHCP for interface configuration.
+589:[init -> desktop_builder] HermOS desktop_builder: web reader connected
+668:[init -> page_fetch] lwIP Nic interface up address=10.0.3.2 netmask=255.255.255.0 gateway=10.0.3.1 nameserver=10.0.2.3
+669:[init -> page_fetch] page_fetch: ready
+input devices in QEMU:
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) i[K[Din[K[D[Dinf[K[D[D[Dinfo[K[D[D[D[Dinfo [K[D[D[D[D[Dinfo m[K[D[D[D[D[D[Dinfo mi[K[D[D[D[D[D[D[Dinfo mic[K[D[D[D[D[D[D[D[Dinfo mice[K
+* Mouse #2: QEMU HID Mouse
+(qemu) i[K[Din[K[D[Dinf[K[D[D[Dinfo[K[D[D[D[Dinfo [K[D[D[D[D[Dinfo u[K[D[D[D[D[D[Dinfo us[K[D[D[D[D[D[D[Dinfo usb[K
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) 
+117: ROM: [000000005786c000,00000000579db618) pc_usb_host
+148: ROM: [00000000582e5000,00000000583f8920) usb_hid
+277:[init -> report_rom]   + child usb_hid | binary: usb_hid
+283:[init -> report_rom]   + child usb_host | binary: pc_usb_host
+338:[init -> report_rom]   + child usb_hid | binary: usb_hid
+344:[init -> report_rom]   + child usb_host | binary: pc_usb_host
+389:[init -> log_tap] [usb_hid] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+390:[init -> log_tap] [usb_hid] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+399:[init -> log_tap] [usb_hid] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+400:[init -> log_tap] [usb_hid] usbcore: registered new interface driver usbfs
+401:[init -> log_tap] [usb_hid] usbcore: registered new interface driver hub
+402:[init -> log_tap] [usb_hid] usbcore: registered new device driver usb
+412:[init -> log_tap] [usb_hid] clocksource: Switched to clocksource dde_counter
+413:[init -> log_tap] [usb_hid] usbcore: registered new interface driver usbhid
+414:[init -> log_tap] [usb_hid] hid_core: USB HID core driver
+415:[init -> log_tap] [usb_hid] sched_clock: Marking stable (0, 70854000)->(72758000, -1904000)
+439:[init -> report_rom]   + important | text: usb_hid: SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+440:[init -> report_rom]   + important | text: usb_hid: clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+449:[init -> report_rom]   + important | text: usb_hid: clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+450:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver usbfs
+451:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver hub
+452:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new device driver usb
+461:[init -> report_rom]   + important | text: usb_hid: clocksource: Switched to clocksource dde_counter
+462:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver usbhid
+463:[init -> report_rom]   + important | text: usb_hid: hid_core: USB HID core driver
+464:[init -> report_rom]   + important | text: usb_hid: sched_clock: Marking stable (0, 70854000)->(72758000, -1904000)
+477:[init -> report_rom]   + recent | text: usb_hid: clocksource: Switched to clocksource dde_counter
+478:[init -> report_rom]   + recent | text: usb_hid: usbcore: registered new interface driver usbhid
+479:[init -> report_rom]   + recent | text: usb_hid: hid_core: USB HID core driver
+480:[init -> report_rom]   + recent | text: usb_hid: sched_clock: Marking stable (0, 70854000)->(72758000, -1904000)
+cut: write error: Broken pipe
+Shiro test (installed system):
+component start check: PASS (serial-boot.log)
+component start check: PASS (serial-shiro.log)
+175:7438 MiB RAM and 63256 caps assigned to init
+203:[init -> hermes_agent] Shiro: 162 topics known
+884:[init -> shiro_brain] Shiro Brain: model ready (context 2048, 2 threads)
+1531:[init -> hermes_agent] Shiro: answered from the built-in knowledge (250 bytes)
+1742:[init -> hermes_agent] Shiro: answered from the built-in knowledge (439 bytes)
+2017:[init -> hermes_agent] Shiro: request 1 (910 bytes, about HermOS)
+2031:[init -> mykee_router] MyKee: skipping 'claude' (no key)
+2036:[init -> hermes_agent] HermOS: AI response (186 bytes): [I am not sure what you mean, and I do not want to guess. Closest topics I know:?...]
+2305:[init -> web_reader] request 1: fetching, with question
+2367:[init -> web_reader] request 1: reading 577 bytes in a cell of its own
+2368:[init -> web_reader] request 1: done, 1 facts, cell destroyed
+2407:[init -> hermes_agent] Shiro: request 2 (19 bytes)
+2413:[init -> mykee_router] MyKee: skipping 'claude' (no key)
+2414:[init -> mykee_router] MyKee: routing to 'shiro-local'
+2418:[init -> shiro_brain] Shiro Brain: request 1 (19 bytes): [why is the sky blue]
+2449:[init -> shiro_brain] Shiro Brain: answer (293 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+2461:[init -> hermes_agent] HermOS: AI response (343 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+Shiro test: PASS
+finished 2026-12-26T13:06:14Z, job status: success
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   57G   88G  40% /

@@ -1,0 +1,17 @@
+t=30s 0 signatures, 0 extract lines, 0 complete
+t=60s 0 signatures, 0 extract lines, 0 complete
+t=90s 0 signatures, 0 extract lines, 0 complete
+t=120s 0 signatures, 0 extract lines, 0 complete
+t=150s 0 signatures, 0 extract lines, 0 complete
+t=180s 0 signatures, 0 extract lines, 0 complete
+t=210s 0 signatures, 0 extract lines, 0 complete
+t=240s 0 signatures, 0 extract lines, 0 complete
+t=270s 0 signatures, 0 extract lines, 0 complete
+t=300s 0 signatures, 0 extract lines, 0 complete
+t=330s 0 signatures, 0 extract lines, 0 complete
+t=360s 0 signatures, 0 extract lines, 0 complete
+t=390s 0 signatures, 0 extract lines, 0 complete
+t=420s 0 signatures, 0 extract lines, 0 complete
+t=450s 0 signatures, 0 extract lines, 0 complete
+t=480s 0 signatures, 0 extract lines, 0 complete
+t=510s 0 signatures, 0 extract lines, 0 complete
