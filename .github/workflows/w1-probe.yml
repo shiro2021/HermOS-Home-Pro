@@ -39,6 +39,8 @@ jobs:
             done
             { echo "scripts fetched: $n"; W1_NET=1 /tmp/w1js $p "$url" /tmp/r$i.html $args > /tmp/run$i.txt 2>&1
               echo "script downloads: $(grep -c '^request' /tmp/run$i.txt)"; grep '^ran' /tmp/run$i.txt
+              sed -n '/^errors:/,/bytes out/p' /tmp/run$i.txt | head -6
+              mkdir -p $out/pages/$i; cp $p /tmp/s$i-*.js $out/pages/$i/ 2>/dev/null; echo "$url" > $out/pages/$i/URL
               echo "W1 after scripts:"; W1_RENDERED=1 /tmp/distill /tmp/r$i.html "$url" | head -12; echo; } >> $out/probe.txt
           done < .github/w1-probe-urls.txt
           cat $out/probe.txt

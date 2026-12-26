@@ -91,6 +91,7 @@ namespace W1_script {
 			}
 			JSContext *_ctx = nullptr;
 			JSValue    _out = JS_UNDEFINED;
+			JSValue    _errors = JS_UNDEFINED;
 
 			static void _copy_error(JSContext *ctx, char *dst, size_t size)
 			{
@@ -162,7 +163,7 @@ namespace W1_script {
 
 			~Engine()
 			{
-				if (_ctx) { JS_FreeValue(_ctx, _out); JS_FreeContext(_ctx); }
+				if (_ctx) { JS_FreeValue(_ctx, _out); JS_FreeValue(_ctx, _errors); JS_FreeContext(_ctx); }
 				if (_rt) JS_FreeRuntime(_rt);
 			}
 
@@ -298,6 +299,23 @@ namespace W1_script {
 				} else JS_FreeValue(_ctx, JS_GetException(_ctx));
 				JS_FreeValue(_ctx, list);
 				return n;
+			}
+
+			/* the first script errors as one string, for tests and logs */
+			char const *errors(size_t &len)
+			{
+				len = 0;
+				JSValue rep = _call("__w1_report", 0, nullptr);
+				if (JS_IsException(rep)) { JS_FreeValue(_ctx, JS_GetException(_ctx)); return nullptr; }
+				JSValue errs = JS_GetPropertyStr(_ctx, rep, "errors");
+				JSValue nl = JS_NewString(_ctx, "\n");
+				JSValue join = JS_GetPropertyStr(_ctx, errs, "join");
+				JSValue joined = JS_Call(_ctx, join, errs, 1, &nl);
+				JS_FreeValue(_ctx, nl); JS_FreeValue(_ctx, join); JS_FreeValue(_ctx, errs); JS_FreeValue(_ctx, rep);
+				if (JS_IsException(joined)) { JS_FreeValue(_ctx, JS_GetException(_ctx)); return nullptr; }
+				JS_FreeValue(_ctx, _errors);
+				_errors = joined;
+				return JS_ToCStringLen(_ctx, &len, _errors);
 			}
 
 			/* the answer to request 'seq': 'status' 0 means the download failed */
