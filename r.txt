@@ -1,0 +1,22 @@
+run 51877675146
+total 1181064
+-rw-r--r-- 1 runner runner       417 Dec 26 02:20 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 566128640 Dec 26 02:21 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 642867200 Dec 26 02:21 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 26 02:21 SHA256SUMS
+-rw-r--r-- 1 runner runner     15911 Dec 26 02:21 build-installer-iso.log
+-rw-r--r-- 1 runner runner    378506 Dec 26 02:21 build-system-image.log
+aac14e6d5337d3b9a40e4f3895985579c4892f4e9190bf76640066c11b280cf4  iso/HermOS-V10-beta.iso
+desktop messages after 35 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+[init -> apps -> wbreader2] request 1: failed, script failed
+[init -> apps -> wbreader2] request 1: scripts failed, 0 ran, 0 bytes
+[init -> hermes_agent] Shiro: 141 topics known
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+mouse changed (552, 326, 788, 543) typing changed (264, 274, 968, 1004)
