@@ -158,6 +158,12 @@ foreach stub {hermos-system.img files_menu theme.hid} {
 	if {![file exists [run_dir]/genode/$stub]} { set fd [open [run_dir]/genode/$stub w]; puts $fd "empty\n-"; close $fd }
 }
 
+# the Terminal's programs come from a finished build: a directory with bash.tar, coreutils.tar, terminal ...
+if {[info exists ::env(TERM_BIN)]} {
+	foreach f [glob $::env(TERM_BIN)/*] {
+		if {![file exists [run_dir]/genode/[file tail $f]] && [lsearch -exact [build_artifacts] [file tail $f]] < 0} { copy_file $f [run_dir]/genode/[file tail $f] } }
+}
+
 build_boot_image [build_artifacts]
 
 append qemu_args " -display none -m 3000 -smp 2 -monitor unix:[run_dir]/monitor,server,nowait "

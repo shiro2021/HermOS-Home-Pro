@@ -3088,6 +3088,12 @@ namespace Hermos {
 				_geom[slot] = { x, y, _appcell.w, _appcell.h };
 				_bring_to_front(slot);
 			}
+			else {   /* no theme (yet): the free part below the icons, left of the navigation rail */
+				float const k  = Scene::minf(float(_w)/1536.0f, float(_h)/1024.0f);
+				float const ox = (float(_w) - 1536.0f*k)*0.5f, oy = (float(_h) - 1024.0f*k)*0.5f;
+				_geom[slot] = { int(ox + 60*k), int(oy + 200*k), int(980*k), int(620*k) };
+				_bring_to_front(slot);
+			}
 			/* a browser wants room: it opens maximized (the maximize control restores it) */
 			if (kind == APP_W1_BROWSER) {
 				_pre_max[slot] = _geom[slot];
@@ -3297,7 +3303,8 @@ namespace Hermos {
 						g.node("tar", [&] { g.attribute("name", "coreutils.tar"); });
 						g.node("dir", [&] {
 							g.attribute("name", "dev");
-							g.node("terminal");
+							/* Genode 26.11: a terminal is a directory of pseudo files; "device" makes /dev/terminal of it */
+							g.node("device", [&] { g.node("terminal"); });
 							g.node("log");
 							g.node("rtc");
 						});
