@@ -667,6 +667,21 @@ class Document extends Node {
 	get compatMode() { return "CSS1Compat"; }
 	get activeElement() { return this.body; }
 	get scripts() { return this.getElementsByTagName("script"); }
+	/* fonts: none are drawn, all count as loaded at once */
+	get fonts() {
+		if (!this._fonts) {
+			const set = new Set();
+			this._fonts = Object.assign(new EventTarget(), {
+				status: "loaded", ready: Promise.resolve(null),
+				add(f) { set.add(f); return this; }, delete(f) { return set.delete(f); }, clear() { set.clear(); },
+				has(f) { return set.has(f); }, check() { return true; },
+				load() { return Promise.resolve([]); }, forEach(fn) { set.forEach(fn); },
+				get size() { return set.size; }, [Symbol.iterator]() { return set.values(); }
+			});
+			this._fonts.ready = Promise.resolve(this._fonts);
+		}
+		return this._fonts;
+	}
 	get forms() { return this.getElementsByTagName("form"); }
 	get images() { return this.getElementsByTagName("img"); }
 	get links() { return collect(this, function (e) { return e.localName === "a" && e.hasAttribute("href"); }, []); }
@@ -1300,6 +1315,8 @@ function install(url) {
 		                        p2.postMessage = function (d) { set_timer(function () { p1.dispatchEvent(Object.assign(new Event("message"), { data: d })); }, 0, [], false); };
 		                        p1.start = p2.start = p1.close = p2.close = function () {}; } },
 		visualViewport: Object.assign(new EventTarget(), { width: 1280, height: 800, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0 }),
+		FontFace: class { constructor(family) { this.family = family; this.status = "loaded"; this.loaded = Promise.resolve(this); }
+		                  load() { return Promise.resolve(this); } },
 		indexedDB, IDBKeyRange, IDBDatabase, IDBTransaction, IDBObjectStore, IDBRequest: EventTarget,
 		caches: undefined, isSecureContext: true, origin: loc.origin, name: "",
 		trustedTypes: undefined, reportError(e) { G.__w1_errors.push(String(e && e.message || e).slice(0, 200)); },
