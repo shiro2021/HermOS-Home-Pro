@@ -141,9 +141,10 @@ config
   + provides
     + service Event
     + service Input
-  + config | keyboard_rom: yes
+  + config | keyboard_rom: yes | repeat: yes
   + route
     + service ROM | label: keyboard | + child report_rom
+    + service Timer | + child timer
     + any-service | + parent
 
 + start pc_rtc | caps: 100 | ram: 2M

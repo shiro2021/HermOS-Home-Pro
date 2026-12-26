@@ -110,7 +110,7 @@ struct Host
 };
 
 enum class Key { CHAR, ENTER, BACKSPACE, DEL, LEFT, RIGHT, UP, DOWN, HOME, END, PGUP, PGDN, ESC, TAB };
-struct Key_event { Key key; unsigned cp; bool ctrl, shift; };
+struct Key_event { Key key; unsigned cp; bool ctrl, shift; bool repeat = false; /* a held key */ };
 
 struct Fonts { Scene::Font reg, med, semi; void const *reg_data = nullptr, *semi_data = nullptr; };
 

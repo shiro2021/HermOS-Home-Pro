@@ -3073,6 +3073,7 @@ namespace Hermos {
 				_geom[slot] = g;
 				_bring_to_front(slot);
 			}
+			_web_open = false; _ai_response = Genode::String<2048>();   /* an old answer must not cover the new program */
 			_bar_focused = false;   /* what is typed next goes to the new Cell, not to the ask bar */
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
 			_emit_apps_config();

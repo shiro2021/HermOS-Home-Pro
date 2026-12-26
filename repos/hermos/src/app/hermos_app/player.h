@@ -138,6 +138,7 @@ struct Player : Program
 	/* ---- input ---- */
 	void key(Key_event k) override
 	{
+		if (k.repeat && k.key != Key::UP && k.key != Key::DOWN) return;      /* held keys only change the volume */
 		switch (k.key) {
 		case Key::LEFT:  _jump(_m ? _m->position() - 10000 : 0); return;
 		case Key::RIGHT: _jump(_m ? _m->position() + 10000 : 0); return;

@@ -10,7 +10,7 @@ if {[info exists ::env(KEYS)]}    { set keys $::env(KEYS) }
 
 build { core init timer lib/ld lib/vfs lib/sandbox lib/libc lib/libm server/vfs server/report_rom driver/rtc
         driver/framebuffer/hermos_fb server/event_to_input app/desktop_builder app/hermos_app app/hermos_pdf
-        app/hermos_media app/hermos_folders test/app_robot }
+        server/record_play_mixer app/hermos_media app/hermos_folders test/app_robot }
 
 create_boot_directory
 
@@ -61,6 +61,17 @@ config
     + policy | label: desktop_builder -> nvme_controller | report: none
     + policy | label: desktop_builder -> network_state | report: none
 
++ start mixer | caps: 150 | ram: 4M
+  + binary record_play_mixer
+  + provides
+    + service Record
+    + service Play
+  + config | jitter_ms: 10
+    + mix left  | + play | label_suffix: left
+    + mix right | + play | label_suffix: right
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+
 + start hermos_fb | ram: 8M
   + provides | + service Framebuffer
 
@@ -68,7 +79,7 @@ config
   + provides
     + service Event
     + service Input
-  + config
+  + config | repeat: yes
 
 + start desktop_builder | caps: 1000 | ram: 160M
   + provides | + service Gui
@@ -82,7 +93,7 @@ config
     + any-service
       + parent
       + any-child
-  + config
+  + config | audio: yes
     + vfs
       + dir dev
         + log
@@ -118,6 +129,7 @@ config
     + service Timer | + child timer
     + service Gui | + child desktop_builder
     + service Rtc | + child pc_rtc
+    + service Play | + child mixer
     + any-service | + parent
 
 + start robot
@@ -148,7 +160,7 @@ foreach stub {hermos-system.img files_menu theme.hid} {
 
 build_boot_image [build_artifacts]
 
-append qemu_args " -display none -m 3000 -monitor unix:[run_dir]/monitor,server,nowait "
+append qemu_args " -display none -m 3000 -smp 2 -monitor unix:[run_dir]/monitor,server,nowait "
 
 run_genode_until {robot: finished} 180
 
