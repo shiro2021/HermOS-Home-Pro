@@ -1,0 +1,30 @@
+run 51997247531
+boot sectors 1122792, data LBA 12589056..222304255
+DONE
+HERMOS-UPDATE 1
+version=11.98
+file=HermOS-V11.98/hermos-system.img
+size=572026880
+sha256=33986c34e4bdaa63a232fc33099ba31e4fb1130fb157e422255e572967dbe610
+news=First line of the news
+news=Second line of the news
+PASS the live system starts
+PASS the stick leaves the start settings of the disk alone
+PASS the plan is the whole disk
+FAIL installed over an older HermOS in 1502 s: no end
+FAIL the installed system starts
+FAIL it runs from area a: unknown
+Traceback (most recent call last):
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/update-test/test.py", line 96, in <module>
+    p.page(); p.pic('1-page'); p.row(1); m = p.wait(r'update: (ended|failed:) (\S+)', 90); p.pic('2-available')
+    ^^^^^^^^
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/update-test/test.py", line 79, in page
+    def page(s): s.click(1128, 190); s.click(601, 734)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/update-test/test.py", line 75, in click
+    s.goto(X, Y); s.mon('mouse_button 1', 'mouse_button 0', wait=w)
+    ^^^^^^^^^^^^
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/update-test/test.py", line 58, in goto
+    s.mon('mouse_move -220 -190', 'mouse_move 5 5'); a = s.shot(); s.mon('mouse_move 60 60', wait=1); b = s.shot(); r = s._box(a, b, None); s.pos = (r[2] - 22, r[3] - 28); a = b
+                                                                                                                                                     ~^^^
+TypeError: 'NoneType' object is not subscriptable
