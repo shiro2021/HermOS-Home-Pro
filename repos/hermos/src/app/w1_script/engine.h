@@ -319,6 +319,17 @@ namespace W1_script {
 				return n;
 			}
 
+			/* evaluate an expression to a string (host tests) */
+			char const *eval_string(char const *expr, size_t &len)
+			{
+				len = 0;
+				JSValue r = JS_Eval(_ctx, expr, strlen(expr), "<test>", JS_EVAL_TYPE_GLOBAL);
+				if (JS_IsException(r)) { JS_FreeValue(_ctx, JS_GetException(_ctx)); return nullptr; }
+				JS_FreeValue(_ctx, _errors);
+				_errors = r;
+				return JS_ToCStringLen(_ctx, &len, _errors);
+			}
+
 			/* the first script errors as one string, for tests and logs */
 			char const *errors(size_t &len)
 			{

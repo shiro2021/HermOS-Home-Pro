@@ -143,7 +143,7 @@ class Node extends EventTarget {
 		return [n];
 	}
 	appendChild(n) {
-		for (const k of this._adopt(n)) { k.parentNode = this; this.childNodes.push(k); }
+		for (const k of this._adopt(n)) { k.parentNode = this; this.childNodes.push(k); inserted(k); }
 		return n;
 	}
 	insertBefore(n, ref) {
@@ -153,6 +153,7 @@ class Node extends EventTarget {
 		if (i < 0) throw new Error("NotFoundError");
 		for (const k of kids) k.parentNode = this;
 		this.childNodes.splice(i, 0, ...kids);
+		for (const k of kids) inserted(k);
 		return n;
 	}
 	removeChild(n) {
@@ -499,11 +500,48 @@ function parse_into(root, html, on_script) {
 			const body = html.slice(i, end);
 			if (body) el.appendChild(new Text(name === "textarea" || name === "title" ? decode(body) : body));
 			i = e ? end + e[0].length : n;
-			if (name === "script" && on_script) on_script(el);
+			if (name === "script") {
+				if (on_script) on_script(el);
+				else el._w1_done = true;   /* scripts that come with innerHTML do not run */
+			}
 			continue;
 		}
 		stack.push(el);
 	}
+}
+
+/*
+ * Scripts that scripts insert while the page runs (code split into parts that
+ * are loaded later) run as in a browser: fetched like any other request, then
+ * run, then their load event
+ */
+let dynamic_scripts = false;
+
+function inserted(n) {
+	if (!dynamic_scripts || n.nodeType !== 1) return;
+	if (n.localName === "script" && !n._w1_done && n.isConnected) load_script(n);
+	for (const c of n.childNodes) if (c.nodeType === 1) inserted(c);
+}
+
+function load_script(el) {
+	el._w1_done = true;
+	if (!script_runs(el)) return;
+	const src = el.getAttribute("src");
+	const run = function (code, name) {
+		G.__w1_current_script = el;
+		safe(function () { G.__w1_eval(code, name); G.__w1_ran++; });
+		G.__w1_current_script = null;
+		el.dispatchEvent(new Event("load"));
+	};
+	if (!src) { const code = el.textContent; if (code && code.trim()) run(code, "inline"); return; }
+	const url = resolve(src);
+	const known = G.__w1_scripts && Object.prototype.hasOwnProperty.call(G.__w1_scripts, url) ? G.__w1_scripts[url] : null;
+	if (known !== null) { set_timer(function () { run(known, url); }, 0, [], false); return; }
+	const ok = request(url, function (status, text) {
+		if (status >= 200 && status < 300 && text) run(text, url);
+		else el.dispatchEvent(new Event("error"));
+	});
+	if (!ok) set_timer(function () { el.dispatchEvent(new Event("error")); }, 0, [], false);
 }
 
 function parse_fragment(html, context) {
@@ -1380,6 +1418,8 @@ G.__w1_run = function (html, url, scripts, virtual_ms) {
 
 	/* parse the whole page; scripts run in document order afterwards (like defer) */
 	const order = [];
+	G.__w1_scripts = scripts;
+	dynamic_scripts = false;
 	parse_into(doc, html, function (el) { order.push(el); });
 	if (!doc.documentElement) { const h = new Element("html"); doc.appendChild(h); }
 	if (!doc.head) doc.documentElement.insertBefore(new Element("head"), doc.documentElement.firstChild);
@@ -1389,6 +1429,7 @@ G.__w1_run = function (html, url, scripts, virtual_ms) {
 		doc.documentElement.appendChild(b);
 	}
 
+	dynamic_scripts = true;   /* from now on, inserted scripts load and run */
 	for (const el of order) { run_script(el, scripts); G.__w1_jobs(); }
 
 	/* scripts that scripts added */
@@ -1421,6 +1462,10 @@ G.__w1_finish = function () {
 	for (const s of doc.getElementsByTagName("script")) s.remove();
 	for (const s of doc.getElementsByTagName("noscript")) s.remove();
 	return "<!DOCTYPE html>" + serialize(doc);
+};
+
+G.__w1_timers = function () {
+	return { now: now, pending: timers.map(function (t) { return [t.at - now, t.every, String(t.fn).slice(0, 80)]; }) };
 };
 
 G.__w1_report = function () {

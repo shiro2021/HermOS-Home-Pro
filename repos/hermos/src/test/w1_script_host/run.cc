@@ -125,6 +125,7 @@ int main(int argc, char **argv)
 	printf("ran %u, missing %u, skipped %u, blocked %u, requests %u (%u answered), errors %u, failed %d (%s), %ld ms\n",
 	       r.ran, r.missing, r.skipped, r.blocked, r.requested, r.answered, r.errors, r.failed, r.error,
 	       long((t.tv_sec - start.tv_sec)*1000 + (t.tv_nsec - start.tv_nsec)/1000000));
+	if (getenv("W1_TIMERS")) { size_t n = 0; char const *t = e.eval_string("JSON.stringify(__w1_timers())", n); printf("timers: %.*s\n", int(n), t ? t : ""); }
 	{ size_t n = 0; char const *e_s = e.errors(n); if (n) printf("errors:\n%.*s\n", int(n), e_s); }
 	if (r.html) {
 		FILE *o = fopen(argv[3], "wb"); fwrite(r.html, 1, r.html_len, o); fclose(o);
