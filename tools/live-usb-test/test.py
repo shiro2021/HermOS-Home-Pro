@@ -61,7 +61,7 @@ try:
             mon(*['sendkey '+x for x in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=60); mon(f'screendump {o}-iris.ppm')
         mon('sendkey meta_l-k',wait=4)
     log=open(L,errors='replace').read()
-    for x in ['notes','calendar','clock','calculator','lyra']: print('PASS' if f'hermos_app: {x} ready' in log else 'FAIL',x)
+    for x in ['notes','calendar','clock','calculator','lyra']: print('PASS' if f'hermos_app: {x} ready' in log and f"Cell 2 hosting 'apps -> {x}2" in log else 'FAIL',x)
 finally:
     try: mon('quit')
     except Exception: pass
