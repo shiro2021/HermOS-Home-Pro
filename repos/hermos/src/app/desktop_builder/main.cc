@@ -763,11 +763,15 @@ namespace Hermos {
 			if (_drv_log_rom.constructed()) {
 				_drv_log_rom->update();
 				int n = 0;
-				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &) { ++n; });
+				/* the log holds every driver's lines (input help needs them); this page is about Wi-Fi */
+				auto wifi_line = [&] (Node const &l) {
+					Genode::String<16> const t = l.attribute_value("text", Genode::String<160>());
+					return !Genode::strcmp(t.string(), "wifi: ", 6) || !Genode::strcmp(t.string(), "usb_wifi: ", 10); };
+				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &l) { if (wifi_line(l)) ++n; });
 				int const skip = n > DRV_LOG ? n - DRV_LOG : 0;
 				int i = 0; _drv_log_count = 0;
 				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &l) {
-					if (i++ < skip) return;
+					if (!wifi_line(l) || i++ < skip) return;
 					_cpy(_drv_log[_drv_log_count++], sizeof _drv_log[0],
 					     l.attribute_value("text", Genode::String<160>()).string());
 				});
