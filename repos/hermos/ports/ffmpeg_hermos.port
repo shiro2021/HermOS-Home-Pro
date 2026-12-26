@@ -1,0 +1,7 @@
+LICENSE   := LGPLv2.1+
+VERSION   := 7.1
+DOWNLOADS := ffmpeg.git
+
+URL(ffmpeg) := https://github.com/FFmpeg/FFmpeg.git
+REV(ffmpeg) := b08d7969c550a804a59511c7b83f2dd8cc0499b8
+DIR(ffmpeg) := src/lib/ffmpeg

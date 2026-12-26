@@ -1,0 +1,25 @@
+Made by the configure script of FFmpeg n7.1 with these options, then adapted to Genode's libc
+(HAVE_* of functions and headers that it does not have):
+
+./configure
+  --target-os=none
+  --enable-cross-compile
+  --arch=x86_64
+  --cc=gcc
+  --enable-pic
+  --enable-pthreads
+  --disable-w32threads
+  --disable-everything
+  --disable-programs
+  --disable-doc
+  --disable-network
+  --disable-autodetect
+  --disable-avdevice
+  --disable-avfilter
+  --disable-debug
+  --disable-vulkan
+  --enable-decoder=h264,hevc,vp8,vp9,mpeg4,mpeg2video,mpeg1video,mjpeg,aac,mp3float,mp2float,opus,vorbis,flac,alac,ac3,eac3,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_u8
+  --enable-demuxer=mov,matroska,avi,mpegts,mpegps,mp3,flac,ogg,wav,aac
+  --enable-parser=h264,hevc,vp8,vp9,aac,mpegaudio,mpegvideo,opus,vorbis,flac,ac3,mpeg4video,mjpeg
+  --enable-protocol=file
+  --enable-bsf=h264_mp4toannexb,vp9_superframe_split,aac_adtstoasc

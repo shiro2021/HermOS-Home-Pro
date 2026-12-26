@@ -11,6 +11,7 @@
 
 #include "scene_gfx.h"
 #include <hermos_pdf/protocol.h>
+#include <hermos_media/protocol.h>
 
 namespace App { struct At { void *p; }; }
 inline void *operator new(__SIZE_TYPE__, App::At at) noexcept { return at.p; }   /* construct in given memory */
@@ -74,6 +75,20 @@ struct Pdf_cell
 	virtual void send() = 0;
 };
 
+/* the Cell that decodes a film or a piece of music, and the loudspeaker */
+struct Media_cell
+{
+	virtual ~Media_cell() { }
+	virtual bool start() = 0;                                  /* starts the Cell if it does not run */
+	virtual void stop()  = 0;                                  /* destroys it */
+	virtual Hermos_media::Control      *control() = 0;
+	virtual Hermos_media::Stream const *stream()  = 0;         /* nullptr while the Cell starts */
+	virtual void notify() = 0;                                 /* the control has changed */
+	virtual void sound(bool playing, float volume) = 0;
+	virtual long long position() = 0;                          /* in ms */
+	virtual bool loudspeaker() = 0;                            /* is there a sound output? */
+};
+
 struct Host
 {
 	virtual ~Host() { }
@@ -89,6 +104,8 @@ struct Host
 	virtual void    *alloc(size_t) = 0;
 	virtual void     log(char const *) = 0;
 	virtual Pdf_cell *pdf() { return nullptr; }
+	virtual Media_cell *media() { return nullptr; }
+	virtual bool media_demo() { return false; }        /* is the welcome film there? */
 };
 
 enum class Key { CHAR, ENTER, BACKSPACE, DEL, LEFT, RIGHT, UP, DOWN, HOME, END, PGUP, PGDN, ESC, TAB };

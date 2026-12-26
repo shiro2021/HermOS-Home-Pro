@@ -75,7 +75,7 @@ jobs:
         run: |
           for i in 1 2 3; do sudo apt-get update -q >> "$RUNNER_TEMP/log/apt.log" 2>&1 && break; sleep 20; done
           echo "host packages" >> "$RUNNER_TEMP/log/STATUS.txt"
-          sudo apt-get install -y -q make gcc g++ libxml2-utils git expect tcl byacc bison flex gawk \
+          sudo apt-get install -y -q make nasm gcc g++ libxml2-utils git expect tcl byacc bison flex gawk \
             autoconf automake libtool gperf texinfo libgmp-dev libmpfr-dev libmpc-dev \
             xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools e2fsprogs gdisk parted fdisk \
             xz-utils wget curl unzip patch subversion rsync bc python3 python3-pip cpio file \
@@ -202,7 +202,7 @@ jobs:
           # one port at a time, so one failure names itself and the others still get prepared
           failed=""
           for p in curl-minimal jitterentropy libc libpng linux lwip openssl-minimal stdcxx zlib \
-                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama mupdf_hermos \
+                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama mupdf_hermos ffmpeg_hermos \
                    linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg \
                    libiconv jpeg freetype expat dde_bsd; do
             # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;

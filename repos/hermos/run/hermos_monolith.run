@@ -40,7 +40,7 @@ set hermos_build {
 	app/bottom_dock
 	app/agents_sidebar
 	app/hermos_files
-	app/hermos_app app/hermos_pdf app/hermos_folders lib/sandbox
+	app/hermos_app app/hermos_pdf app/hermos_media app/hermos_folders lib/sandbox
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
 	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl-minimal lib/libssl-minimal lib/libcrypto-minimal lib/zlib
@@ -371,7 +371,7 @@ config
     + service Timer | + child timer
     + service Gui | + child desktop_builder
     + service Rtc | + child pc_rtc
-@NETSURF_APPS_NIC@
+@NETSURF_APPS_NIC@@APPS_AUDIO@
     + any-service | + parent
 @BROWSER_CHILD@
 -
@@ -625,9 +625,9 @@ if {$hardware_cell} {
 	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
 	set hw_report_policy "\n    + policy | label: desktop_builder -> hardware | report: drivers -> hermos_hardware -> hardware"
 }
-set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 7500; set apps_ram 556M
+set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 9500; set apps_ram 580M
 if {$netsurf} {
-	set apps_caps 9500; set apps_ram 812M
+	set apps_caps 11500; set apps_ram 830M
 	set netsurf_nic      "    + policy | label_prefix: apps -> netsurf | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }
@@ -697,6 +697,7 @@ if {$audio} {
 # W1, the web reader. web_rom carries the pages, questions, and answers; unlike the main report_rom it
 # is not verbose, so nothing of it reaches the log.
 set web_start ""; set web_nic ""; set web_desktop_route ""
+if {$audio} { append desktop_preview " | audio: yes" }
 if {$web_reader} {
 	append desktop_preview " | web_reader: yes"
 	if {$w1_browser} { append desktop_preview " | w1_browser: yes" }
@@ -783,7 +784,7 @@ proc hid_comments { text } {
 }
 
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
-                                 @AUDIO_MIXER@ $audio_mixer @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
+                                 @AUDIO_MIXER@ $audio_mixer @APPS_AUDIO@ [expr {$audio ? "\n    + service Play | + child mixer" : ""}] @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
                                  @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \
                                  @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
@@ -1173,7 +1174,7 @@ if {$payload ne ""} {
 # package the stb UI assets (font + icons) as ROMs mounted at /assets
 set asset_dir [genode_dir]/repos/hermos/src/app/desktop_builder/assets
 exec cp $asset_dir/Roboto-Regular.ttf bin/Roboto-Regular.ttf
-foreach scene_asset {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png} {
+foreach scene_asset {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png welcome.mp4} {
 	exec cp $asset_dir/$scene_asset bin/$scene_asset
 }
 exec cp $asset_dir/search.png bin/icon_search.png
@@ -1237,7 +1238,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 	file copy -force bin/kb_tmp/kb.txt bin/shiro_corpus.txt
 }
 
-set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
+set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png welcome.mp4 icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list

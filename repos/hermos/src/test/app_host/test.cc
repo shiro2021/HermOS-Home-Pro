@@ -13,6 +13,11 @@
 #include "calendar.h"
 #include "clock.h"
 #include "notes.h"
+#include "player.h"
+#ifdef WITH_MEDIA
+#include "../hermos_media/engine.h"
+#include <hermos_media/sound.h>
+#endif
 #ifdef WITH_PDF
 #include "engine.h"
 #endif
@@ -35,6 +40,14 @@ struct P : Pdf_cell { H &h; std::vector<uint8_t> d; Hermos_pdf::Engine *e = null
 	void close() override { delete e; e = nullptr; due = false; } Hermos_pdf::Request *request() override { return e ? q : nullptr; }
 	void send() override { if (dead) return; n = e->handle(*q, *a, Hermos_pdf::ANSWER_BYTES); due = true; } };
 struct HP : H { P p { *this }; Pdf_cell *pdf() override { return &p; } };
+#endif
+#ifdef WITH_MEDIA
+/* the media Cell's engine and the sound thread, driven by the test's clock */
+struct MC : Media_cell { H &h; Hermos_media::Control *c = (Hermos_media::Control *)calloc(1, Hermos_media::CONTROL_BYTES); Hermos_media::Stream *st = (Hermos_media::Stream *)calloc(1, Hermos_media::STREAM_BYTES); Hermos_media::Engine *e = nullptr; Hermos_media::Sound snd; double loud = 0; bool dead = false; int starts = 0;
+	MC(H &x) : h(x) { } bool start() override { if (!e) { memset((void *)st, 0, sizeof *st); starts++; e = new Hermos_media::Engine(*c, *st, 2); snd.control = c; snd.stream = st; } return true; } void stop() override { snd.stream = nullptr; delete e; e = nullptr; }
+	Hermos_media::Control *control() override { return c; } Hermos_media::Stream const *stream() override { return e ? st : nullptr; } void notify() override { } void sound(bool p, float v) override { snd.playing = p; snd.volume = v; } long long position() override { return snd.position(); } bool loudspeaker() override { return true; }
+	void pass(int ms, Program &p) { float l[480], r[480]; for (int t = 0; t < ms; t += 10) { if (c->path[0] == '/' && c->path[1] != 't') { string x = h.root; x.pop_back(); x += c->path; snprintf(c->path, sizeof c->path, "%s", x.c_str()); } for (int i = 0; e && !dead && i < 400 && e->step(); i++); snd.fill(l, r, 480); for (float x : l) loud += x*x; h.t += 10; p.tick(); } } };
+struct HM : H { MC m { *this }; Media_cell *media() override { return &m; } };
 #endif
 static Fonts F;
 static Ui::Hit hits[Ui::MAX_HITS]; static int nh;
@@ -89,6 +102,21 @@ int main(int, char **a)
 	    for (int i = 0; i < 300; i++) { int const q = rand() % 12; if (q < 4) n.wheel(q < 2 ? -1 : 1); else if (q < 6) k(n, q == 4 ? Key::PGDN : Key::PGUP); else if (nh) { Ui::Hit c = hits[rand() % nh]; if (c.id != Pdf_view::ID_BACK && c.id < 1000 && c.id != 1 && c.id != 6 && c.id != Pdf_view::ID_SAVE) { n.click(c.id, c.r.x + float(rand() % 100)/100*c.r.w, c.r.y + float(rand() % 100)/100*c.r.h); if (rand() % 2) n.drag(float(rand() % 1000), float(rand() % 600)); n.release(); } } if (rand() % 3 == 0) type(n, "aж"); if (i % 6 == 0) pump(); }
 	    h.p.dead = true; k(n, Key::ESC); k(n, Key::ESC); k(n, Key::HOME); for (int i = 0; i < 3; i++) { k(n, Key::PGDN); shot(n, "", 1200, 760, 1.2f); } h.t += 200000; n.tick(); ck(v._broken || !v._wait, "a dead Cell is noticed"); }
 	}
+#endif
+#ifdef WITH_MEDIA
+	{ HM h; h.root = W + "/media/"; fs::remove_all(h.root); fs::create_directories(h.root + "Videos"); fs::create_directories(h.root + "Music"); fs::current_path("/");
+	  for (int i = 3; a[i]; i++) { string f = fs::path(a[i]).filename().string(); fs::copy_file(a[i], h.root + (Player::_kind(f.c_str()) == 1 ? "Videos/" : "Music/") + f); } { FILE *f = fopen((h.root + "Videos/aaa broken.mp4").c_str(), "wb"); fputs("nonsense nonsense", f); fclose(f); }
+	  Player p(h); auto sh = [&] (string f = "", int w = 1200, int hh = 760, float mx = -1, float my = -1) { shot(p, f, w, hh, 1.2f, mx, my); };
+	  auto go = [&] (int i) { p.click(Player::ID_FILE + i, 0, 0); }; int film = -1, song = -1; for (int i = 0; i < p._files; i++) { string n = p._file[i].path.s; if (n.find("Welcome") != string::npos) film = i; if (n.find("a.mp3") != string::npos) song = i; }
+	  sh(W + "/ly0.ppm"); ck(film >= 0 && song >= 0, "files listed"); go(film); h.m.pass(5500, p); sh(W + "/ly1.ppm"); ck(p._shown != ~0u && p._length > 8000, "film runs"); long long const at = p._m->position(); ck(at > 5200 && at <= 5510, "clock " + std::to_string(at)); { auto *s = p._stream(); long long d = at - s->picture[p._shown % 4].pts_ms; ck(d >= -10 && d < 45, "picture and sound together, " + std::to_string(d) + " ms"); }
+	  p.click(Player::ID_PLAY, 0, 0); h.m.pass(300, p); long long const q = p._m->position(); h.m.pass(1000, p); ck(p._m->position() == q, "pause holds"); k(p, Key::CHAR, false, false, ' '); h.m.pass(300, p); ck(p._m->position() > q, "goes on");
+	  p.drag(0, 0); p.click(Player::ID_SEEK, p._bar.x + p._bar.w*0.25f, p._bar.y); p.release(); h.m.pass(400, p); long long const j = p._m->position(); ck(j > 2100 && j < 2800, "jump by the bar " + std::to_string(j));
+	  k(p, Key::CHAR, false, false, 'f'); sh("", 1600, 900); h.m.pass(800, p); h.m.pass(1200, p); sh(W + "/ly2.ppm", 1600, 900); k(p, Key::ESC); h.m.pass(12000, p); ck(p._ended, "the film ends"); sh();
+	  go(song); h.m.loud = 0; h.m.pass(3000, p); ck(h.m.loud > 10, "sound is heard"); sh(W + "/ly3.ppm"); p.click(Player::ID_MUTE, 0, 0); h.m.pass(300, p); h.m.loud = 0; h.m.pass(500, p); ck(h.m.loud < 0.01, "mute");
+	  for (int i = 0; i < p._files; i++) if (string(p._file[i].path.s).find("broken") != string::npos) { go(i); break; }
+	  h.m.pass(200, p); sh(W + "/ly4.ppm"); ck(!p._open && p._say.n, string("broken: ") + p._say.s);
+	  go(film); h.m.dead = true; h.m.pass(16000, p); ck(!p._open && !h.m.e, "a dead Cell is noticed"); h.m.dead = false;
+	  srand(3); for (int i = 0; i < 400; i++) { if (nh) { Ui::Hit c = hits[rand() % nh]; p.click(c.id, c.r.x + float(rand() % 100)/100*c.r.w, c.r.y); if (rand() % 2) p.drag(float(rand() % 900), 10); p.release(); } h.m.pass(60, p); sh("", 700 + rand() % 900, 500 + rand() % 500); } }
 #endif
 	printf(bad ? "%d wrong\n" : "apps: all right\n", bad); return bad != 0;
 }

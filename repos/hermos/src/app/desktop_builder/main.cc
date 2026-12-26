@@ -88,7 +88,7 @@ namespace Hermos {
 
 	/* app kinds for the dynamic Cell launcher (spawned via the nested init) */
 	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF, APP_W1_BROWSER,
-	                APP_NOTES, APP_CALENDAR, APP_CLOCK, APP_CALCULATOR };
+	                APP_NOTES, APP_CALENDAR, APP_CLOCK, APP_CALCULATOR, APP_LYRA };
 	static constexpr int MAX_APPS = 6;
 
 	/*
@@ -1132,6 +1132,7 @@ namespace Hermos {
 		Scene::Rect _web_panel_rect { 0, 0, 0, 0 }, _web_close_rect { 0, 0, 0, 0 };   /* in pixels */
 
 		bool _web_enabled() const { return _config.node().attribute_value("web_reader", false); }
+		bool _audio_enabled() const { return _config.node().attribute_value("audio", false); }
 		bool _w1_browser_enabled() const { return _config.node().attribute_value("w1_browser", false); }
 
 		/* returns false if there is no web address in the prompt */
@@ -2915,6 +2916,7 @@ namespace Hermos {
 				{ APP_NOTES,      "notes",      "Notes",      "Notes and PDF files",      7,  { "Notes", "Documents", "Downloads", "Trash", nullptr }, "290M", 1200 },
 				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar" }, "28M", 400 },
 				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr },    "28M", 400 },
+				{ APP_LYRA,       "lyra",       "Lyra",       "Films and music",           11, { "Videos", "Music", "Downloads" }, "430M", 1500 },
 				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr },    "28M", 400 },
 			};
 			for (Small_app const &a : all) if (a.kind == k) return &a;
@@ -2926,7 +2928,7 @@ namespace Hermos {
 			switch (kind) {
 			case 0: return APP_FILES;     case 1: return APP_TERMINAL; case 6:  return APP_W1_BROWSER;
 			case 7: return APP_NOTES;     case 8: return APP_CALENDAR; case 9:  return APP_CLOCK;
-			case 10: return APP_CALCULATOR;
+			case 10: return APP_CALCULATOR; case 11: return APP_LYRA;
 			default: return APP_NONE;
 			}
 		}
@@ -2982,6 +2984,8 @@ namespace Hermos {
 				return "+ manifest\n name: Iris\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
 			case APP_NOTES:
 				return "+ manifest\n name: Notes\n kind: system\n + caps\n  vfs: /Notes,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 290M\n  cpu: 25";
+			case APP_LYRA:
+				return "+ manifest\n name: Lyra\n kind: system\n + caps\n  vfs: /Videos,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 430M\n  cpu: 80";
 			case APP_CALENDAR:
 				return "+ manifest\n name: Calendar\n kind: system\n + caps\n  vfs: /Calendar,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
 			case APP_CLOCK:
@@ -3334,11 +3338,12 @@ namespace Hermos {
 		}
 
 		/* emit one of the small apps with its own folders, and nothing else */
-		void _emit_small_app(Generator &g, Small_app const &a)
+		void _emit_small_app(Generator &g, Small_app const &a, int slot)
 		{
 			bool const files = a.folders[0] && _data_mounted();
 			g.node("start", [&] {
-				g.attribute("name", a.name);
+				/* the Gui server puts a client into the Cell with the number in its name */
+				g.attribute("name", Genode::String<24>(a.name, slot));
 				g.attribute("caps", a.caps);
 				g.attribute("ram", a.ram);
 				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
@@ -3355,6 +3360,11 @@ namespace Hermos {
 							else g.node("ram");
 						});
 					});
+					if (a.kind == APP_LYRA) g.node("media", [&] {
+						g.attribute("sound", _audio_enabled() ? "yes" : "no");
+						g.attribute("fs",    files ? "yes" : "no");
+						g.attribute("demo",  "yes");
+						g.attribute("threads", Genode::max(1u, Genode::min(8u, unsigned(_env.cpu().affinity_space().total())))); });
 				});
 				g.node("route", [&] {
 					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
@@ -3364,6 +3374,8 @@ namespace Hermos {
 						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
 							g.node("child", [&] { g.attribute("name", "folders"); }); });
 					}
+					if (a.kind == APP_LYRA && _audio_enabled())
+						g.node("service", [&] { g.attribute("name", "Play"); g.node("parent"); });
 					static char const *const list_1[] = { "ROM", "Timer", "Rtc", "PD", "CPU", "RM", "LOG" };
 					for (char const * s : list_1)
 						g.node("service", [&] { g.attribute("name", s); g.node("parent"); });
@@ -3673,22 +3685,26 @@ namespace Hermos {
 						});
 					});
 					/* no default policy: a program without a line here gets no file at all */
-					auto policy = [&] (char const *label, char const *root) {
+					auto policy = [&] (char const *label, char const *root, bool writeable = true) {
 						g.node("policy", [&] {
 							g.attribute("label_prefix", label);
 							g.attribute("root", root);
-							g.attribute("writeable", "yes"); });
+							g.attribute("writeable", writeable ? "yes" : "no"); });
 					};
 					for (int i = 0; i < MAX_APPS; ++i) {
 						policy(Genode::String<24>("files", i, " ->").string(), "/");
 						policy(Genode::String<24>("vfs",   i, " ->").string(), "/");   /* the Terminal's /home */
 					}
 					policy("folders ->", "/");
-					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR };
+					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR, APP_LYRA };
 					for (App_kind k : list_2)
-						for (char const *const *f = _small_app(k)->folders; *f; ++f)
-							policy(Genode::String<48>(_small_app(k)->name, " -> ", *f, " ->").string(),
-							       Genode::String<24>("/", *f).string());
+						for (int i = 0; i < MAX_APPS; ++i)
+							for (char const *const *f = _small_app(k)->folders; *f; ++f) {
+								Genode::String<24> const root("/", *f);
+								policy(Genode::String<48>(_small_app(k)->name, i, " -> ", *f, " ->").string(), root.string());
+								/* the Cell that decodes the files only reads them */
+								if (k == APP_LYRA) policy(Genode::String<48>("lyra", i, " -> media -> ", *f, " ->").string(), root.string(), false);
+							}
 				});
 				g.node("route", [&] {
 					g.node("service", [&] {
@@ -3711,7 +3727,7 @@ namespace Hermos {
 				g.node("provides", [&] { g.node("service", [&] { g.attribute("name", "ROM"); }); });
 				g.node("config", [&] {
 					g.node("vfs", [&] { g.node("fs", [&] { g.attribute("writeable", "yes"); }); });
-					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Notes", "Calendar", "Trash" };
+					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Videos", "Music", "Notes", "Calendar", "Trash" };
 					for (char const * name : list_3)
 						g.node("folder", [&] { g.attribute("name", name); });
 				});
@@ -3735,6 +3751,7 @@ namespace Hermos {
 					g.node("service", [&] { g.attribute("name", "Gui"); });
 					g.node("service", [&] { g.attribute("name", "Timer"); });
 					g.node("service", [&] { g.attribute("name", "Rtc"); });
+					if (_audio_enabled()) g.node("service", [&] { g.attribute("name", "Play"); });
 					g.node("service", [&] { g.attribute("name", "Block"); });
 					g.node("service", [&] { g.attribute("name", "Nic"); });
 				});
@@ -3749,7 +3766,7 @@ namespace Hermos {
 				if (_data_mounted()) { _emit_data_stack(g); _emit_folders(g); }
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (_app_kind[i] == APP_NONE) continue;
-					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a); continue; }
+					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a, i); continue; }
 					if (_app_kind[i] == APP_TERMINAL) { _emit_terminal_stack(g, i); continue; }
 					if (_app_kind[i] == APP_FILES)    { _emit_files_stack(g, i);    continue; }
 					if (_app_kind[i] == APP_NETSURF)  { _emit_netsurf_stack(g, i);  continue; }
@@ -5319,6 +5336,7 @@ namespace Hermos {
 			icon("Calendar", 8);
 			icon("Clock", 9);
 			icon("Calculator", 10);
+			icon("Lyra", 11);
 			if (_web_enabled() && _w1_browser_enabled()) icon("Iris", 6);
 			icon("Terminal", 1);
 			if (_payload_ok()) icon("Install", 2);

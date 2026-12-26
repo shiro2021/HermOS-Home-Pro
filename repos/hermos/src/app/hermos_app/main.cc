@@ -28,6 +28,8 @@
 #include "clock.h"
 #include "notes.h"
 #include "pdf_cell.h"
+#include "media_cell.h"
+#include "player.h"
 
 namespace Hermos_app { using namespace Genode; struct System; struct Main; }
 
@@ -44,7 +46,9 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 	Rtc::Connection    _rtc { _env };
 	bool const         _persistent;
 
-	Constructible<Pdf_child> _pdf { };        /* Notes only */
+	Constructible<Pdf_child>   _pdf   { };    /* Notes only */
+	Constructible<Media_child> _media { };    /* Lyra only */
+	bool _demo = false;
 	App::Program            *_program = nullptr;
 	Signal_context_capability redraw { };
 
@@ -57,6 +61,9 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 		config.with_optional_sub_node("vfs", [&] (Node const &vfs) { _files.construct(_env, _heap, vfs); });
 		if (!_files.constructed()) _files.construct(_env, _heap, Hermos::empty_vfs_config());
 		if (config.attribute_value("app", String<32>()) == "notes") _pdf.construct(_env, _heap, *this);
+		config.with_optional_sub_node("media", [&] (Node const &media) {
+			_demo = media.attribute_value("demo", false);
+			_media.construct(_env, _heap, media); });
 	}
 
 	App::Time now() override
@@ -142,6 +149,9 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 		return n;
 	}
 
+	App::Media_cell *media() override { return _media.constructed() ? &*_media : nullptr; }
+	bool media_demo() override { return _demo; }
+
 	App::Pdf_cell *pdf() override { return _pdf.constructed() ? &*_pdf : nullptr; }
 
 	size_t pdf_size(char const *path) override
@@ -189,6 +199,7 @@ struct Hermos_app::Main
 
 		if (_name == "clock")    return *new (_heap) App::Clock(_system);
 		if (_name == "calendar") return *new (_heap) App::Calendar(_system);
+		if (_name == "lyra")     return *new (_heap) App::Player(_system);
 		if (_name == "notes")    return *new (_heap) App::Notes(_system, _fonts);
 		return *new (_heap) App::Calculator(_system);
 	}
