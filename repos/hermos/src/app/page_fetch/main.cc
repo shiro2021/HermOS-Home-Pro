@@ -12,6 +12,7 @@
  */
 
 #include <base/attached_dataspace.h>
+#include <base/attached_rom_dataspace.h>
 #include <base/log.h>
 #include <libc/component.h>
 #include <report_session/connection.h>
@@ -90,6 +91,12 @@ namespace {
 
 void Libc::Component::construct(Libc::Env &env)
 {
+	{
+		Genode::Attached_rom_dataspace config { env, "config" };
+		Page_fetch::MAX_PAGE = Genode::max(size_t(64*1024),
+			Genode::min(size_t(config.node().attribute_value("max_bytes", (unsigned long)Page_fetch::MAX_PAGE)),
+			            size_t(32*1024*1024)));
+	}
 	static Raw_report page   { env, "page",   Page_fetch::MAX_PAGE };
 	static Raw_report status { env, "status", 8192 };
 

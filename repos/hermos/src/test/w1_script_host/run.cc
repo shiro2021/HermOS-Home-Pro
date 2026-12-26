@@ -61,10 +61,59 @@ int main(int argc, char **argv)
 	W1_script::Engine e(128u << 20, interrupt, nullptr);
 	W1_script::Result r = e.run(dom.data(), dom.size(), html.data(), html.size(), argv[2],
 	                            scripts.data(), unsigned(scripts.size()), 5000);
+	/* requests of the scripts: answered from the files given, like the web reader would */
+	for (unsigned round = 0; r.pending && round < 40; round++) {
+		std::vector<std::pair<unsigned, std::string>> wanted;
+		e.outstanding([&] (unsigned seq, char const *url, size_t len) { wanted.push_back({ seq, std::string(url, len) }); });
+		if (wanted.empty()) break;
+		auto const &w = wanted.front();
+		std::string body; unsigned status = 0;
+		for (size_t i = 0; i < urls.size(); i++) if (urls[i] == w.second) { body = texts[i]; status = 200; }
+		/* W1_NET=1: download what is not given, like page_fetch would (GET) */
+		if (!status && getenv("W1_NET") && w.second.find('\'') == std::string::npos) {
+			std::string const cmd = "curl -sL -m 15 -A 'Mozilla/5.0 (compatible; HermOS-W1/0.5)' -o /tmp/w1net.body -w '%{http_code}' '"
+			                      + w.second + "'";
+			if (FILE *pp = popen(cmd.c_str(), "r")) {
+				char code[16] { }; if (fgets(code, sizeof(code), pp)) status = unsigned(atoi(code));
+				pclose(pp);
+				if (status >= 400) status = status;   /* scripts see the code */
+				if (status) body = read_file("/tmp/w1net.body");
+			}
+		}
+		printf("request %u: %s -> %u, %zu bytes\n", w.first, w.second.c_str(), status, body.size());
+		e.deliver(w.first, status, body.data(), body.size());
+		if (e.resume(2000) == 0) { r = e.finish(); break; }
+	}
+	if (r.pending) r = e.finish();
+	/* requests of the scripts: answered from the files given, like the web reader would */
+	for (unsigned round = 0; r.pending && round < 40; round++) {
+		std::vector<std::pair<unsigned, std::string>> wanted;
+		e.outstanding([&] (unsigned seq, char const *url, size_t len) { wanted.push_back({ seq, std::string(url, len) }); });
+		if (wanted.empty()) break;
+		auto const &w = wanted.front();
+		std::string body; unsigned status = 0;
+		for (size_t i = 0; i < urls.size(); i++) if (urls[i] == w.second) { body = texts[i]; status = 200; }
+		/* W1_NET=1: download what is not given, like page_fetch would (GET) */
+		if (!status && getenv("W1_NET") && w.second.find('\'') == std::string::npos) {
+			std::string const cmd = "curl -sL -m 15 -A 'Mozilla/5.0 (compatible; HermOS-W1/0.5)' -o /tmp/w1net.body -w '%{http_code}' '"
+			                      + w.second + "'";
+			if (FILE *pp = popen(cmd.c_str(), "r")) {
+				char code[16] { }; if (fgets(code, sizeof(code), pp)) status = unsigned(atoi(code));
+				pclose(pp);
+				if (status >= 400) status = status;   /* scripts see the code */
+				if (status) body = read_file("/tmp/w1net.body");
+			}
+		}
+		printf("request %u: %s -> %u, %zu bytes\n", w.first, w.second.c_str(), status, body.size());
+		e.deliver(w.first, status, body.data(), body.size());
+		if (e.resume(2000) == 0) { r = e.finish(); break; }
+	}
+	if (r.pending) r = e.finish();
 	timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
-	printf("ran %u, missing %u, skipped %u, network blocked %u, errors %u, failed %d (%s), %ld ms\n",
-	       r.ran, r.missing, r.skipped, r.blocked, r.errors, r.failed, r.error,
+	printf("ran %u, missing %u, skipped %u, blocked %u, requests %u (%u answered), errors %u, failed %d (%s), %ld ms\n",
+	       r.ran, r.missing, r.skipped, r.blocked, r.requested, r.answered, r.errors, r.failed, r.error,
 	       long((t.tv_sec - start.tv_sec)*1000 + (t.tv_nsec - start.tv_nsec)/1000000));
+	{ size_t n = 0; char const *e_s = e.errors(n); if (n) printf("errors:\n%.*s\n", int(n), e_s); }
 	if (r.html) {
 		FILE *o = fopen(argv[3], "wb"); fwrite(r.html, 1, r.html_len, o); fclose(o);
 		printf("%zu bytes out\n", r.html_len);

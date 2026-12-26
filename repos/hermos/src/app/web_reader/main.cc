@@ -18,7 +18,10 @@
  * 7. creates a W1 cell that reads the page as the scripts left it.
  *
  * For that, it copies the page and the scripts into one bundle. It does not
- * interpret them.
+ * interpret them. While the scripts run, the reader also downloads what they
+ * load with fetch() or XMLHttpRequest (GET, any site, at most 40 per page),
+ * one after the other through page_fetch, and hands each answer to the
+ * script cell. The script cell itself has no network access.
  *
  * ROM    request  "request | id: N" with the user's words as quoted "ask" node,
  *                  "browse: yes" asks for the whole page and its links (W1 browser):
@@ -26,8 +29,10 @@
  *        status   "<id>\n<state>\n<url>\n<charset>\n<detail>\n<bytes>\n"
  *        card     report of W1
  *        page, js_result  (only with scripts) the downloaded file, result of the script cell
+ *        net_request      (only with scripts) downloads the scripts wait for
  * Report fetch    "<id>\n<url>\n"
  *        bundle   (only with scripts) page and scripts for the script cell
+ *        net_response     (only with scripts) "W1NR 1\n<seq> <status> <length>\n<body>"
  *        cell     config of the init that hosts the W1 cell
  *        answer   "<id>\n<working|done|failed>\n<text>"
  */
@@ -67,6 +72,16 @@ struct Web_reader::Raw_report
 		n = min(n, _size);
 		memcpy(_ds.local_addr<char>(), s, n);
 		_report.submit(n);
+	}
+
+	/* a head followed by a body, without a copy in between */
+	void submit(char const *head, size_t head_len, char const *body, size_t body_len)
+	{
+		head_len = min(head_len, _size);
+		body_len = min(body_len, _size - head_len);
+		memcpy(_ds.local_addr<char>(), head, head_len);
+		if (body_len) memcpy(_ds.local_addr<char>() + head_len, body, body_len);
+		_report.submit(head_len + body_len);
 	}
 };
 
@@ -157,9 +172,9 @@ struct Web_reader::Main
 	 * Scripts (W1 browser only): page and scripts go into one bundle for the
 	 * script cell; the W1 cell then reads the page the scripts made
 	 */
-	static constexpr size_t   MAX_BUNDLE = 8*1024*1024, MAX_SCRIPT = 1536*1024;
+	static constexpr size_t   MAX_BUNDLE = 32*1024*1024, MAX_SCRIPT = 16*1024*1024;   /* app bundles reach 10 MB */
 	static constexpr unsigned MAX_SCRIPTS = 16;
-	static constexpr uint64_t SCRIPT_TIMEOUT_SEC = 90;
+	static constexpr uint64_t SCRIPT_TIMEOUT_SEC = 120;
 
 	bool _scripts_allowed = false;   /* the request says so */
 	bool _rendered        = false;   /* the W1 cell reads the page after its scripts */
@@ -173,6 +188,15 @@ struct Web_reader::Main
 	unsigned _num_scripts = 0, _next_script = 0, _scripts_fetched = 0;
 	unsigned _scripts_ran = 0, _network_blocked = 0;
 
+	/* downloads for the scripts: one at a time, each answer taken before the next */
+	static constexpr unsigned MAX_NET = 40;
+	Constructible<Attached_rom_dataspace> _net_request  { };
+	Constructible<Raw_report>             _net_response { };
+	unsigned _net_answered = 0;   /* last request answered */
+	unsigned _net_fetching = 0;   /* request being downloaded, or 0 */
+	unsigned _net_count    = 0;
+	unsigned _scripts_requested = 0;
+
 	Constructible<W1::Ask> _ask { };
 
 	Line   _url     { };   /* after redirects */
@@ -183,6 +207,7 @@ struct Web_reader::Main
 	Signal_handler<Main> _status_handler  { _env.ep(), *this, &Main::_handle_status };
 	Signal_handler<Main> _card_handler    { _env.ep(), *this, &Main::_handle_card };
 	Signal_handler<Main> _js_handler      { _env.ep(), *this, &Main::_handle_js_result };
+	Signal_handler<Main> _net_handler     { _env.ep(), *this, &Main::_handle_net_request };
 
 	Timer::One_shot_timeout<Main> _timeout { _timer, *this, &Main::_handle_timeout };
 
@@ -371,6 +396,7 @@ struct Web_reader::Main
 	{
 		_status.update();
 		if (_stage == Stage::SCRIPT_FETCHING && _status.valid()) { _handle_script_status(); return; }
+		if (_stage == Stage::SCRIPTING && _net_fetching && _status.valid()) { _handle_net_status(); return; }
 		if (_stage != Stage::FETCHING || !_status.valid()) return;
 
 		if (_status_line<Name>(0) != Name(_id)) return;
@@ -440,8 +466,8 @@ struct Web_reader::Main
 
 		if (state == "needs_js" && _scripts_allowed && !_rendered) { _start_scripts(); return; }
 		if (state == "needs_js" && _rendered) {
-			_fail("Even with its scripts, this page shows no text: its scripts need the network, "
-			      "which W1 does not give them. NetSurf may show more of it.", state);
+			_fail("Even with its scripts, this page shows no text. Its scripts may need a login, "
+			      "POST requests, or more than 40 downloads. NetSurf may show more of it.", state);
 			return;
 		}
 
@@ -466,8 +492,8 @@ struct Web_reader::Main
 			log("request ", _id, ": done, page for the browser", _rendered ? ", after its scripts" : "");
 			if (_rendered) {
 				t.append("\n");
-				t.append(String<96>("scripts: ", _scripts_ran, " ran, ", _network_blocked,
-				                    " network uses blocked").string());
+				t.append(String<96>("scripts: ", _scripts_ran, " ran, ", _net_count,
+				                    " downloads").string());
 			}
 			_finish("done", t);
 			return;
@@ -593,6 +619,7 @@ struct Web_reader::Main
 		try {
 			if (!_page_rom.constructed())  _page_rom.construct(_env, "page");
 			if (!_js_result.constructed()) { _js_result.construct(_env, "js_result"); _js_result->sigh(_js_handler); }
+			if (!_net_request.constructed()) { _net_request.construct(_env, "net_request"); _net_request->sigh(_net_handler); }
 			_bundle_ram.construct(_env.ram(), _env.rm(), MAX_BUNDLE);
 		} catch (...) {
 			_fail("This page needs JavaScript, and there is no room to run it.", "no script cell");
@@ -656,14 +683,15 @@ struct Web_reader::Main
 			g.attribute("name", "js");
 			g.attribute("version", _id);
 			g.attribute("caps", 250);
-			g.attribute("ram", "150M");
+			g.attribute("ram", "300M");
 			g.node("binary", [&] { g.attribute("name", "w1_script"); });
 			g.node("config", [&] {
 				g.attribute("ld_verbose", true);   /* load addresses in the log, to find crashes */
 				g.attribute("id",         _id);
 				g.attribute("time_ms",    8000);
-				g.attribute("memory_mb",  112);
+				g.attribute("memory_mb",  224);
 				g.attribute("virtual_ms", 5000);
+				g.attribute("wall_ms",    45000);   /* with the downloads for its scripts */
 				/*
 				 * Without a 'libc' node, Genode's libc takes 0 as the size of the application's
 				 * stack (Config::from_node), and the cell faults at 0xfffffffffffffff8 before its
@@ -680,6 +708,10 @@ struct Web_reader::Main
 					g.attribute("name", "ROM");
 					g.attribute("label", "bundle");
 					g.node("parent", [&] { g.attribute("label", "bundle"); }); });
+				g.node("service", [&] {
+					g.attribute("name", "ROM");
+					g.attribute("label", "net_response");
+					g.node("parent", [&] { g.attribute("label", "net_response"); }); });
 				for (char const *s : PARENT_SERVICES)
 					g.node("service", [&] {
 						g.attribute("name", s);
@@ -695,6 +727,8 @@ struct Web_reader::Main
 		_stage = Stage::SCRIPTING;
 		_working("Running the scripts of ", _host(_url.string()));
 
+		_net_answered = _net_fetching = _net_count = 0;
+		_net_response.destruct();
 		_bundle.construct(_env, "bundle", _bundle_len);
 		_bundle->submit(_bundle_ram->local_addr<char const>(), _bundle_len);
 
@@ -711,8 +745,9 @@ struct Web_reader::Main
 
 		State const state = r.attribute_value("state", State());
 		size_t const bytes = r.attribute_value("bytes", 0ul);
-		_scripts_ran     = r.attribute_value("ran", 0u);
-		_network_blocked = r.attribute_value("blocked", 0u);
+		_scripts_ran       = r.attribute_value("ran", 0u);
+		_network_blocked   = r.attribute_value("blocked", 0u);
+		_scripts_requested = r.attribute_value("requested", 0u);
 
 		log("request ", _id, ": scripts ", state, ", ", _scripts_ran, " ran, ", bytes, " bytes");
 
@@ -728,6 +763,81 @@ struct Web_reader::Main
 		_timeout.schedule(Microseconds { READ_TIMEOUT_SEC*1000*1000 });
 		_working("Reading ", _host(_url.string()));
 		_create_cell();
+	}
+
+	/**
+	 * The script cell lists what its scripts wait for: download the next one
+	 * once it has taken the previous answer
+	 */
+	void _handle_net_request()
+	{
+		_net_request->update();
+		if (_stage != Stage::SCRIPTING || _net_fetching || !_net_request->valid()) return;
+
+		Node const &n = _net_request->node();
+		if (!n.has_type("net_request") || n.attribute_value("id", 0ul) != _id) return;
+		if (n.attribute_value("ack", 0u) != _net_answered) return;   /* previous answer not taken yet */
+
+		unsigned next = 0;
+		Line url { };
+		n.for_each_sub_node("request", [&] (Node const &r) {
+			unsigned const seq = r.attribute_value("seq", 0u);
+			if (seq > _net_answered && (!next || seq < next)) {
+				next = seq;
+				url  = r.attribute_value("url", Line());
+			}
+		});
+		if (!next) return;
+
+		bool const http = !strcmp(url.string(), "http://", 7) || !strcmp(url.string(), "https://", 8);
+		if (_net_count >= MAX_NET || !http) { _answer_net(next, 0, nullptr, 0); return; }
+
+		_net_count++;
+		_net_fetching = next;
+		/* more time for the page while its scripts load data */
+		_timeout.schedule(Microseconds { SCRIPT_TIMEOUT_SEC*1000*1000 });
+		_working("Loading data for ", _host(_url.string()));
+		String<2048 + 64> const out { _id, "-n", next, "\n", url, "\n" };
+		_fetch.submit(out.string(), out.length() - 1);
+	}
+
+	void _handle_net_status()
+	{
+		if (_status_line<Name>(0) != Name(_id, "-n", _net_fetching)) return;
+
+		State const state  = _status_line<State>(1);
+		Name  const detail = _status_line<Name>(4);
+		size_t bytes = 0;
+		ascii_to(_status_line<Name>(5).string(), bytes);
+
+		unsigned status = 0;
+		if (state == "ok") status = 200;
+		else if (state == "http_error") ascii_to(detail.string(), status);
+
+		char const *body = nullptr;
+		if (state == "ok" && bytes) {
+			_page_rom->update();
+			if (_page_rom->valid() && _page_rom->size() >= bytes) body = _page_rom->local_addr<char const>();
+			else bytes = 0;
+		} else bytes = 0;
+
+		log("request ", _id, ": script download ", _net_fetching, " (", state, ", ", bytes, " bytes)");
+		unsigned const seq = _net_fetching;
+		_net_fetching = 0;
+		_answer_net(seq, status, body, bytes);
+	}
+
+	void _answer_net(unsigned seq, unsigned status, char const *body, size_t bytes)
+	{
+		String<64> const head { "W1NR 1\n", seq, " ", status, " ", bytes, "\n" };
+		size_t const len = head.length() - 1 + bytes;
+		try {
+			_net_response.destruct();
+			_net_response.construct(_env, "net_response", len + 1);
+			_net_response->submit(head.string(), head.length() - 1, body, bytes);
+		} catch (...) { error("no room for a script download of ", bytes, " bytes"); }
+		_net_answered = seq;
+		_handle_net_request();   /* the next one may be listed already */
 	}
 
 	Main(Env &env) : _env(env)

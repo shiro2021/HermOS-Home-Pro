@@ -28,7 +28,7 @@ COMPONENTS = {
  "page_fetch": ("which component downloads web pages | page downloader | web page download component", "It downloads one web page at a time and checks the server's certificate. It never looks into the page, sends no cookies, and refuses addresses in your home network."),
  "web_cell": ("which cell reads the web page", "It is the empty shell in which web_reader starts the W1 cell of a page. After each page, everything in it is destroyed."),
  "web_rom": ("report_rom of the web reader", "It carries pages, questions and answers between the parts of the web reader. It is separate from report_rom so that nothing of this reaches the log."),
- "w1_browser": ("w1 browser component", "It is the W1 Browser: it draws pages the way W1 reads them and follows links. It never gets to see the original page."),
+ "w1_browser": ("w1 browser component | iris component", "It is Iris, the web browser of HermOS: it draws pages the way W1 reads them and follows links. It never gets to see the original page."),
  "w1_script": ("which component runs javascript | javascript cell | quickjs", "It runs the scripts of a web page that needs JavaScript, in a cell without network, files or screen. Then W1 reads the result. This is a first version."),
  "search_agent": ("search agent component", "It is the prototype that lets several W1 cells read pages and compares their answers."),
  "netsurf": ("netsurf component", "It is the NetSurf web browser in a cell of its own."),
@@ -38,7 +38,7 @@ COMPONENTS = {
  "depot_download": ("package download | which component downloads packages", "It downloads Genode packages and checks their signatures."),
  "depot_fs": ("package storage", "It stores downloaded packages in memory. They are downloaded again after a restart."),
  # apps
- "apps": ("app sandbox | where do apps run", "It is the sandbox for the programs you start, such as Files, Terminal and the W1 Browser. The desktop decides what runs in it."),
+ "apps": ("app sandbox | where do apps run", "It is the sandbox for the programs you start, such as Files, Terminal and Iris. The desktop decides what runs in it."),
  "hermos_files": ("files component", "It is the Files program: it shows the folders of your data partition and opens text files."),
  # system services
  "timer": ("timer component", "It gives the other components their time and timeouts."),

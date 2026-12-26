@@ -532,8 +532,9 @@ jobs:
           echo "Shiro test (installed system):" | tee -a "$S"
           # a component that stops at the start (V11.02: "usb: stop because parent denied Usb_host-session")
           for f in "$RUNNER_TEMP/log/serial-boot.log" "$L"; do
-            if grep -aE "stop because|no route to service" "$f" | grep -av "report_rom\]" | sort -u | head -20 | grep . | tee -a "$S"; then
-              echo "component start check: FAIL ($(basename "$f"))" | tee -a "$S"
+            bad=$(grep -aE "stop because|no route to service" "$f" | grep -av "report_rom\]" | sort -u | head -20)
+            if [ -n "$bad" ]; then
+              echo "$bad" | tee -a "$S"; echo "component start check: FAIL ($(basename "$f"))" | tee -a "$S"
             else echo "component start check: PASS ($(basename "$f"))" | tee -a "$S"; fi
           done
           grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response|web_reader\] request|requests resources" "$L" | cut -c1-200 | head -40 | tee -a "$S"

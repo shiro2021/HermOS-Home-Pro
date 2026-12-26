@@ -19,7 +19,8 @@
 
 namespace Page_fetch {
 
-	static constexpr size_t MAX_PAGE = 3*1024*1024;
+	/* config 'max_bytes': the W1 browser's downloaders take scripts of several MB */
+	inline size_t MAX_PAGE = 3*1024*1024;
 
 	struct Result
 	{
@@ -149,7 +150,7 @@ namespace Page_fetch {
 		/* whatever compression this libcurl was built with, none at worst */
 		curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
 
-		curl_slist *headers = curl_slist_append(nullptr, "Accept: text/html,application/xhtml+xml;q=0.9,text/*;q=0.5");
+		curl_slist *headers = curl_slist_append(nullptr, "Accept: text/html,application/xhtml+xml;q=0.9,application/json;q=0.8,text/*;q=0.5,*/*;q=0.1");
 		curl_easy_setopt(c, CURLOPT_HTTPHEADER, headers);
 
 		CURLcode const res = curl_easy_perform(c);

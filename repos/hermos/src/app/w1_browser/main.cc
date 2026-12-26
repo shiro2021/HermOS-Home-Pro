@@ -1,5 +1,5 @@
 /*
- * \brief  W1 browser: a web browser built around the W1 web engine
+ * \brief  Iris: the HermOS web browser, built around the W1 web engine
  *
  * The browser draws pages as W1 delivers them and lets the user follow their
  * links. It has neither network nor a parser. For each page it reports a
@@ -357,7 +357,7 @@ struct W1_browser::Main
 
 		/* the page's scripts ran (in a cell without network) */
 		if (state == "done" && strcmp(why.string(), "scripts:", 8) == 0) {
-			_scripts_note = String<64>("W1  ·  page scripts ran without network");
+			_scripts_note = String<64>("W1  ·  page scripts ran in their own cell");
 			if (!_loading) { _status_right = _scripts_note; _render(); }
 		}
 		if (!_loading) return;
@@ -486,7 +486,7 @@ struct W1_browser::Main
 
 		Gui::Rect const rect { Gui::Point(0, 0), Gui::Area(unsigned(_w), unsigned(_h)) };
 		if (!_view_created) {
-			_gui.view(_view, { .title = Gui::Title("W1 Browser"), .rect = rect, .front = true });
+			_gui.view(_view, { .title = Gui::Title("Iris"), .rect = rect, .front = true });
 			_view_created = true;
 		} else
 			_gui.enqueue<Gui::Session::Command::Geometry>(_view, rect);

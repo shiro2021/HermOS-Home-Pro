@@ -4,7 +4,9 @@
 
 HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-> **HermOS V11.03 is an early version for testing.** Please don't use it as your only system yet.
+> **HermOS V11.04 is an early version for testing.** Please don't use it as your only system yet.
+
+![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
 
 **Download:** [Releases](https://github.com/shiro2021/HermOS-Home-Pro/releases)
 
@@ -37,7 +39,7 @@ There are no pop-ups asking for permission. A Cell that was never given the netw
    |
   Shiro           answers and suggests, cannot change the system
    |
-  Programs        W1 Browser, web reader, Files, Terminal, NetSurf
+  Programs        Iris (web browser), web reader, Files, Terminal, NetSurf
    |
   Services        network router, reports, sound mixer
    |
@@ -97,7 +99,7 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 | `list all components` | shows what HermOS is made of |
 | `example.com what can i use this domain for` | reads the page and answers from it |
 
-**The Agents panel** on the right starts Files, Terminal and the W1 Browser with their play buttons.
+**The Agents panel** on the right starts Files, Terminal and Iris, the web browser, with their play buttons.
 
 **The left dock** appears when you move the mouse to the left edge. NetSurf is there too, a second browser for simple pages with images.
 
@@ -105,7 +107,7 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 
 **Internet:** plug in a network cable, or open System > Network, click your Wi-Fi and type its password.
 
-**The W1 Browser** shows web pages as clean text with links. Type an address, or words to search for.
+**Iris**, the HermOS web browser (W1 engine), shows web pages as clean text with links. Type an address, or words to search for. Pages that need JavaScript get their scripts run in a cell of their own; what the scripts load is downloaded for them.
 
 | Keys | Action |
 |---|---|
@@ -115,13 +117,13 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 | Meta + L | left dock |
 | Meta + B | bottom bar |
 | Meta + arrow keys | snap a Cell to half of the screen |
-| Ctrl + L, Alt + Left, F5 | W1 Browser: address, back, reload |
+| Ctrl + L, Alt + Left, F5 | Iris: address, back, reload |
 
 Meta is the key with the Windows logo.
 
 ## Install it
 
-**The installer has not been tested with V11.03.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
+**The installer has not been tested with V11.04.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
 
 1. **Back up your data.**
 2. Start **Install HermOS**.
@@ -132,7 +134,7 @@ Your files are not encrypted, and there is no login. Anyone with access to the c
 
 ## What doesn't work yet
 
-- **Web:** YouTube, online banking, webmail and other sites that need forms, logins or a lot of JavaScript. The W1 Browser shows no images.
+- **Web:** YouTube, online banking, webmail and other sites that need forms or logins. JavaScript is a first version: some pages work, others stay empty. Iris shows no images.
 - **Input:** many laptop touchpads. Some built-in keyboards may not work.
 - **Programs:** Linux and Windows programs don't run on HermOS.
 - **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration.
@@ -154,7 +156,7 @@ Please add the model of the computer, and whether the USB mouse, the built-in ke
 
 | Path | Contents |
 |---|---|
-| `repos/hermos/src/` | the HermOS components: desktop, Shiro, W1, web reader, W1 Browser, installer |
+| `repos/hermos/src/` | the HermOS components: desktop, Shiro, W1, web reader, Iris (w1_browser), installer |
 | `repos/hermos/run/` | Genode run scripts, `hermos_monolith.run` builds the whole system |
 | `repos/hermos/doc/` | design documents, for example `W1.md` and `SECURITY.md` |
 | `tools/` | build and release scripts |

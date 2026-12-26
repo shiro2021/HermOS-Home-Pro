@@ -3,11 +3,17 @@
  *
  * The cell gets the page and its scripts, nothing else: no network, no files,
  * no screen. It builds a document from the HTML, runs the scripts against it
- * with a virtual clock, and hands the resulting HTML back to W1. What scripts
- * would fetch from the network is answered with an error.
+ * with a virtual clock, and hands the resulting HTML back to W1.
  *
- * Entry: __w1_run(html, url, scripts) where scripts maps script URLs to their
- * text. Returns the HTML of the document after the scripts ran.
+ * What scripts load with fetch() or XMLHttpRequest (GET only) is requested
+ * from outside: the cell lists the requests (__w1_outstanding), the web reader
+ * lets page_fetch download them, and each answer comes back with __w1_deliver.
+ * The cell itself never reaches the network.
+ *
+ * Entry: __w1_run(html, url, scripts, virtual_ms) where scripts maps script
+ * URLs to their text. Returns the HTML of the document after the scripts ran,
+ * or null while requests are outstanding: then __w1_deliver for each answer,
+ * __w1_continue(ms), and __w1_finish() at the end.
  */
 "use strict";
 
@@ -102,6 +108,19 @@ class Node extends EventTarget {
 	get nextSibling()     { const p = this.parentNode; if (!p) return null; return p.childNodes[p.childNodes.indexOf(this) + 1] || null; }
 	get previousSibling() { const p = this.parentNode; if (!p) return null; return p.childNodes[p.childNodes.indexOf(this) - 1] || null; }
 	hasChildNodes()       { return this.childNodes.length > 0; }
+	getRootNode()         { let n = this; while (n.parentNode) n = n.parentNode; return n; }
+	isSameNode(o)         { return this === o; }
+	isEqualNode(o)        { return !!o && serialize(this) === serialize(o); }
+	normalize()           {}
+	compareDocumentPosition(o) {
+		if (o === this) return 0;
+		if (this.contains(o)) return 20;   /* contained by, following */
+		if (o.contains && o.contains(this)) return 10;
+		const all = collect(G.document, function () { return true; }, []);
+		return all.indexOf(o) > all.indexOf(this) ? 4 : 2;
+	}
+	lookupNamespaceURI() { return null; }
+	get baseURI() { return G.location.href; }
 	contains(n)           { while (n) { if (n === this) return true; n = n.parentNode; } return false; }
 
 	get textContent() {
@@ -648,6 +667,21 @@ class Document extends Node {
 	get compatMode() { return "CSS1Compat"; }
 	get activeElement() { return this.body; }
 	get scripts() { return this.getElementsByTagName("script"); }
+	/* fonts: none are drawn, all count as loaded at once */
+	get fonts() {
+		if (!this._fonts) {
+			const set = new Set();
+			this._fonts = Object.assign(new EventTarget(), {
+				status: "loaded", ready: Promise.resolve(null),
+				add(f) { set.add(f); return this; }, delete(f) { return set.delete(f); }, clear() { set.clear(); },
+				has(f) { return set.has(f); }, check() { return true; },
+				load() { return Promise.resolve([]); }, forEach(fn) { set.forEach(fn); },
+				get size() { return set.size; }, [Symbol.iterator]() { return set.values(); }
+			});
+			this._fonts.ready = Promise.resolve(this._fonts);
+		}
+		return this._fonts;
+	}
 	get forms() { return this.getElementsByTagName("form"); }
 	get images() { return this.getElementsByTagName("img"); }
 	get links() { return collect(this, function (e) { return e.localName === "a" && e.hasAttribute("href"); }, []); }
@@ -693,7 +727,10 @@ class Document extends Node {
 
 function safe(fn) {
 	try { return fn(); }
-	catch (e) { G.__w1_errors.push(String(e && e.message || e).slice(0, 200)); }
+	catch (e) {
+		const where = e && e.stack ? String(e.stack).split("\n").slice(0, 2).join(" ").trim() : "";
+		G.__w1_errors.push((String(e && e.message || e) + (where ? " @ " + where : "")).slice(0, 300));
+	}
 }
 
 function parse_url(s, base) {
@@ -865,24 +902,278 @@ function set_timer(fn, ms, args, repeat) {
 }
 function clear_timer(id) { const i = timers.findIndex(function (t) { return t.id === id; }); if (i >= 0) timers.splice(i, 1); }
 
-/* the network is not reachable from the script cell */
+/* what the script cell cannot do over the network */
 function no_network(what) {
 	G.__w1_blocked++;
-	return new Error(what + ": W1 runs scripts without network access");
+	return new TypeError(what + ": not available to page scripts in W1");
+}
+
+/*
+ * Requests: the cell lists them, the web reader downloads them (GET only,
+ * through page_fetch, at most MAX_REQUESTS per page) and delivers the answers
+ */
+const MAX_REQUESTS = 40;
+const outstanding = new Map();   /* seq -> { url, done(status, text) } */
+let request_seq = 0;
+
+function request(url, done) {
+	if (request_seq >= MAX_REQUESTS) return false;
+	const seq = ++request_seq;
+	outstanding.set(seq, { url: url, done: done });
+	G.__w1_requested++;
+	return true;
+}
+
+G.__w1_outstanding = function () {
+	const out = [];
+	for (const [seq, r] of outstanding) out.push([seq, r.url]);
+	return out;
+};
+
+G.__w1_deliver = function (seq, status, text) {
+	const r = outstanding.get(seq);
+	if (!r) return;
+	outstanding.delete(seq);
+	if (status) G.__w1_answered++;
+	safe(function () { r.done(status, text); });
+	G.__w1_jobs();
+};
+
+G.__w1_continue = function (ms) {
+	G.__w1_jobs();
+	run_timers(now + (ms || 2000));
+	return outstanding.size;
+};
+
+class Headers {
+	constructor(init) {
+		this._h = new Map();
+		if (!init) return;
+		if (init instanceof Headers) { for (const [k, v] of init) this.append(k, v); return; }
+		if (Array.isArray(init)) { for (const kv of init) this.append(kv[0], kv[1]); return; }
+		for (const k of Object.keys(init)) this.append(k, init[k]);
+	}
+	append(k, v) { k = String(k).toLowerCase(); v = String(v); this._h.set(k, this._h.has(k) ? this._h.get(k) + ", " + v : v); }
+	set(k, v) { this._h.set(String(k).toLowerCase(), String(v)); }
+	get(k) { const v = this._h.get(String(k).toLowerCase()); return v === undefined ? null : v; }
+	has(k) { return this._h.has(String(k).toLowerCase()); }
+	delete(k) { this._h.delete(String(k).toLowerCase()); }
+	forEach(fn, self) { for (const [k, v] of this._h) fn.call(self, v, k, this); }
+	entries() { return this._h.entries(); }
+	keys() { return this._h.keys(); }
+	values() { return this._h.values(); }
+	getSetCookie() { return []; }
+	[Symbol.iterator]() { return this._h.entries(); }
+}
+
+/* streams: enough for download bodies read chunk by chunk */
+class ReadableStream {
+	constructor(src) {
+		this._chunks = []; this._closed = false; this._waiting = [];
+		const self = this;
+		const ctl = { enqueue(c) { self._chunks.push(c); self._wake(); }, close() { self._closed = true; self._wake(); },
+		              error(e) { self._error = e; self._wake(); }, desiredSize: 1 };
+		if (src && src.start) safe(function () { src.start(ctl); });
+		this._pull = src && src.pull ? function () { return src.pull(ctl); } : null;
+		this.locked = false;
+	}
+	_wake() { const w = this._waiting; this._waiting = []; for (const f of w) f(); }
+	getReader() {
+		const self = this; this.locked = true;
+		return {
+			read() {
+				return new Promise(function (res, rej) {
+					const take = function () {
+						if (self._error) return rej(self._error);
+						if (self._chunks.length) return res({ value: self._chunks.shift(), done: false });
+						if (self._closed) return res({ value: undefined, done: true });
+						if (self._pull) { const p = self._pull(); if (p && p.then) p.then(take, rej); else take(); return; }
+						self._waiting.push(take);
+					};
+					take();
+				});
+			},
+			releaseLock() { self.locked = false; }, cancel() { self._closed = true; return Promise.resolve(); },
+			get closed() { return Promise.resolve(); }
+		};
+	}
+	cancel() { this._closed = true; return Promise.resolve(); }
+	pipeThrough(t) { return t && t.readable ? t.readable : this; }
+	pipeTo() { return Promise.resolve(); }
+	tee() { return [this, this]; }
+	async *[Symbol.asyncIterator]() { const r = this.getReader(); for (;;) { const x = await r.read(); if (x.done) return; yield x.value; } }
+}
+class WritableStream { constructor() { } getWriter() { return { write() { return Promise.resolve(); }, close() { return Promise.resolve(); }, releaseLock() {}, ready: Promise.resolve() }; } }
+class TransformStream { constructor() { this.readable = new ReadableStream(); this.writable = new WritableStream(); } }
+
+class Response {
+	constructor(status, text, url) {
+		this.status = status; this.ok = status >= 200 && status < 300; this.url = url;
+		this.statusText = this.ok ? "OK" : ""; this.redirected = false; this.type = "basic";
+		this._text = text || ""; this.bodyUsed = false;
+		this.headers = new Headers({ "content-type": /^\s*[\[{]/.test(text || "") ? "application/json" : "text/plain" });
+	}
+	get body() {
+		const bytes = new TextEncoder().encode(this._text);
+		return new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } });
+	}
+	text() { this.bodyUsed = true; return Promise.resolve(this._text); }
+	json() { this.bodyUsed = true; const t = this._text; return new Promise(function (res) { res(JSON.parse(t)); }); }
+	arrayBuffer() { return Promise.resolve(new TextEncoder().encode(this._text).buffer); }
+	blob() { return Promise.resolve(new G.Blob([this._text])); }
+	clone() { return new Response(this.status, this._text, this.url); }
 }
 
 class XMLHttpRequest extends EventTarget {
-	constructor() { super(); this.readyState = 0; this.status = 0; this.responseText = ""; this.response = null; }
-	open(m, u) { this._url = u; this.readyState = 1; }
-	setRequestHeader() {} overrideMimeType() {} abort() {}
+	constructor() {
+		super(); this.readyState = 0; this.status = 0; this.statusText = ""; this.responseText = "";
+		this.response = null; this.responseType = ""; this.responseURL = ""; this.timeout = 0; this.withCredentials = false;
+		this.upload = new EventTarget();
+	}
+	open(m, u) { this._method = String(m || "GET").toUpperCase(); this._url = resolve(u); this.readyState = 1; }
+	setRequestHeader() {} overrideMimeType() {} abort() { this._aborted = true; }
 	getAllResponseHeaders() { return ""; } getResponseHeader() { return null; }
+	_end(type) {
+		this.readyState = 4;
+		this.dispatchEvent(new Event("readystatechange"));
+		this.dispatchEvent(new Event(type));
+		this.dispatchEvent(new Event("loadend"));
+	}
 	send() {
 		const x = this;
-		no_network("XMLHttpRequest");
-		set_timer(function () { x.readyState = 4; x.dispatchEvent(new Event("readystatechange"));
-		                        x.dispatchEvent(new Event("error")); x.dispatchEvent(new Event("loadend")); }, 1, [], false);
+		const fail = function () { set_timer(function () { x._end("error"); }, 1, [], false); };
+		if (this._method !== "GET" && this._method !== "HEAD") { no_network("XMLHttpRequest " + this._method); fail(); return; }
+		const ok = request(this._url, function (status, text) {
+			if (x._aborted) return;
+			if (!status) { x._end("error"); return; }
+			x.status = status; x.statusText = status === 200 ? "OK" : ""; x.responseURL = x._url;
+			x.responseText = text;
+			if (x.responseType === "json") { try { x.response = JSON.parse(text); } catch (e) { x.response = null; } }
+			else x.response = text;
+			x._end("load");
+		});
+		if (!ok) { no_network("XMLHttpRequest (request limit)"); fail(); }
 	}
 }
+
+function w1_fetch(input, init) {
+	const url = resolve(typeof input === "string" ? input : (input && input.url) || String(input));
+	const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+	if (method !== "GET" && method !== "HEAD") return Promise.reject(no_network("fetch " + method));
+	return new Promise(function (res, rej) {
+		const ok = request(url, function (status, text) {
+			if (!status) rej(new TypeError("fetch: the download failed"));
+			else res(new Response(status, text, url));
+		});
+		if (!ok) rej(no_network("fetch (request limit)"));
+	});
+}
+
+/*
+ * IndexedDB in memory, for this page only: web apps keep their state in it.
+ * Requests complete on the next timer turn, as in a browser.
+ */
+function idb_request(fn, tx) {
+	const req = new EventTarget();
+	req.readyState = "pending"; req.result = undefined; req.error = null; req.transaction = tx || null;
+	set_timer(function () {
+		try { req.result = fn(); req.readyState = "done"; req.dispatchEvent(new Event("success")); }
+		catch (e) { req.error = e; req.readyState = "done"; req.dispatchEvent(new Event("error")); }
+		if (tx) tx._done();
+	}, 0, [], false);
+	if (tx) tx._pending++;
+	return req;
+}
+
+class IDBKeyRange {
+	static only(v) { return Object.assign(new IDBKeyRange(), { lower: v, upper: v }); }
+	static lowerBound(v) { return Object.assign(new IDBKeyRange(), { lower: v }); }
+	static upperBound(v) { return Object.assign(new IDBKeyRange(), { upper: v }); }
+	static bound(a, b) { return Object.assign(new IDBKeyRange(), { lower: a, upper: b }); }
+	includes(k) { return (this.lower === undefined || k >= this.lower) && (this.upper === undefined || k <= this.upper); }
+}
+
+function idb_matches(q, k) { return q === undefined || q === null ? true : q instanceof IDBKeyRange ? q.includes(k) : q === k; }
+
+class IDBObjectStore {
+	constructor(store, tx) { this._s = store; this.transaction = tx; this.name = store.name;
+	                         this.keyPath = store.keyPath; this.autoIncrement = store.autoIncrement; this.indexNames = []; }
+	_key(value, key) {
+		if (key !== undefined) return key;
+		if (this.keyPath) return String(this.keyPath).split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, value);
+		if (this.autoIncrement) return ++this._s.seq;
+		throw new Error("DataError");
+	}
+	put(value, key) { const self = this; return idb_request(function () { const k = self._key(value, key);
+	                  self._s.data.set(JSON.stringify(k), { k: k, v: structuredClone(value) }); return k; }, this.transaction); }
+	add(value, key) { return this.put(value, key); }
+	get(q) { const d = this._s.data; return idb_request(function () {
+	         for (const e of d.values()) if (idb_matches(q, e.k)) return structuredClone(e.v); return undefined; }, this.transaction); }
+	getKey(q) { const d = this._s.data; return idb_request(function () { for (const e of d.values()) if (idb_matches(q, e.k)) return e.k; }, this.transaction); }
+	getAll(q, n) { const d = this._s.data; return idb_request(function () { const out = [];
+	         for (const e of d.values()) if (idb_matches(q, e.k) && (!n || out.length < n)) out.push(structuredClone(e.v)); return out; }, this.transaction); }
+	getAllKeys(q) { const d = this._s.data; return idb_request(function () { const out = []; for (const e of d.values()) if (idb_matches(q, e.k)) out.push(e.k); return out; }, this.transaction); }
+	count(q) { const d = this._s.data; return idb_request(function () { let n = 0; for (const e of d.values()) if (idb_matches(q, e.k)) n++; return n; }, this.transaction); }
+	delete(q) { const d = this._s.data; return idb_request(function () { for (const [s, e] of Array.from(d)) if (idb_matches(q, e.k)) d.delete(s); }, this.transaction); }
+	clear() { const d = this._s.data; return idb_request(function () { d.clear(); }, this.transaction); }
+	createIndex(name) { this.indexNames.push(name); return this; }
+	index() { return this; }
+	deleteIndex() {}
+	openCursor() { const req = new EventTarget(); const d = Array.from(this._s.data.values()); let i = 0;
+	               const step = function () { set_timer(function () {
+	                   req.result = i < d.length ? { key: d[i].k, primaryKey: d[i].k, value: d[i].v, continue() { i++; step(); },
+	                                                 delete() {}, update() {} } : null;
+	                   req.dispatchEvent(new Event("success")); }, 0, [], false); };
+	               step(); return req; }
+	openKeyCursor() { return this.openCursor(); }
+}
+
+class IDBTransaction extends EventTarget {
+	constructor(db, names, mode) { super(); this.db = db; this.mode = mode || "readonly"; this._names = names; this._pending = 0; this.error = null;
+	                               const self = this; set_timer(function () { if (!self._pending) self._finish(); }, 1, [], false); }
+	objectStore(n) { const st = this.db._stores.get(n); if (!st) throw new Error("NotFoundError"); return new IDBObjectStore(st, this); }
+	_done() { this._pending--; const self = this; if (!this._pending) set_timer(function () { if (!self._pending) self._finish(); }, 0, [], false); }
+	_finish() { if (this._finished) return; this._finished = true; this.dispatchEvent(new Event("complete")); }
+	abort() { this.dispatchEvent(new Event("abort")); }
+	commit() {}
+	get objectStoreNames() { return this._names; }
+}
+
+class IDBDatabase extends EventTarget {
+	constructor(name, version) { super(); this.name = name; this.version = version; this._stores = new Map(); }
+	get objectStoreNames() { const n = Array.from(this._stores.keys()); n.contains = function (x) { return n.indexOf(x) >= 0; }; return n; }
+	createObjectStore(name, opt) { const st = { name: name, keyPath: opt && opt.keyPath, autoIncrement: !!(opt && opt.autoIncrement), data: new Map(), seq: 0 };
+	                               this._stores.set(name, st); return new IDBObjectStore(st, null); }
+	deleteObjectStore(name) { this._stores.delete(name); }
+	transaction(names, mode) { return new IDBTransaction(this, [].concat(names), mode); }
+	close() {}
+}
+
+const idb_dbs = new Map();
+const indexedDB = {
+	open(name, version) {
+		const req = new EventTarget();
+		set_timer(function () {
+			let db = idb_dbs.get(name);
+			const old = db ? db.version : 0;
+			const want = version || old || 1;
+			if (!db) { db = new IDBDatabase(name, want); idb_dbs.set(name, db); }
+			req.result = db;
+			if (want > old) {
+				db.version = want;
+				req.transaction = new IDBTransaction(db, Array.from(db._stores.keys()), "versionchange");
+				const ev = new Event("upgradeneeded"); ev.oldVersion = old; ev.newVersion = want;
+				req.dispatchEvent(ev);
+			}
+			req.readyState = "done";
+			req.dispatchEvent(new Event("success"));
+		}, 0, [], false);
+		return req;
+	},
+	deleteDatabase(name) { idb_dbs.delete(name); return idb_request(function () { return undefined; }); },
+	databases() { return Promise.resolve(Array.from(idb_dbs.values()).map(function (d) { return { name: d.name, version: d.version }; })); },
+	cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+};
 
 const noop_observer = class { constructor(cb) { this.cb = cb; } observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
 
@@ -903,7 +1194,18 @@ class IntersectionObserver {
  ***************************/
 
 G.__w1_errors = [];
+G.__w1_unhandled = function (e) {
+	let text = "promise:";
+	for (let c = e, depth = 0; c && depth < 4; c = c.cause, depth++) {   /* errors wrapped in errors */
+		const where = c.stack ? String(c.stack).split("\n").slice(0, 2).join(" ").trim() : "";
+		text += (depth ? " <- cause: " : " ") + String(c.message || c) + (where ? " @ " + where : "");
+		if (typeof c !== "object") break;
+	}
+	G.__w1_errors.push(text.slice(0, 600));
+};
 G.__w1_blocked = 0;
+G.__w1_requested = 0;
+G.__w1_answered = 0;
 
 function install(url) {
 	const loc = new URL(url);
@@ -930,7 +1232,12 @@ function install(url) {
 		             languages: ["en-US", "en"], platform: "HermOS", onLine: false, cookieEnabled: false,
 		             hardwareConcurrency: 1, maxTouchPoints: 0, doNotTrack: "1", webdriver: false,
 		             sendBeacon() { G.__w1_blocked++; return false; }, vendor: "", mediaDevices: undefined,
-		             serviceWorker: undefined, clipboard: undefined, permissions: undefined },
+		             serviceWorker: undefined, clipboard: undefined,
+		             permissions: { query() { return Promise.resolve({ state: "denied", onchange: null,
+		                                                                addEventListener() {}, removeEventListener() {} }); } },
+		             geolocation: { getCurrentPosition(ok, err) { if (err) set_timer(function () { err({ code: 1, message: "denied" }); }, 0, [], false); },
+		                            watchPosition() { return 0; }, clearWatch() {} },
+		             storage: { estimate() { return Promise.resolve({ quota: 0, usage: 0 }); }, persist() { return Promise.resolve(false); } } },
 		screen: { width: 1280, height: 800, availWidth: 1280, availHeight: 800, colorDepth: 24, pixelDepth: 24 },
 		innerWidth: 1280, innerHeight: 800, outerWidth: 1280, outerHeight: 800, devicePixelRatio: 1,
 		scrollX: 0, scrollY: 0, pageXOffset: 0, pageYOffset: 0,
@@ -947,7 +1254,13 @@ function install(url) {
 		requestIdleCallback(fn) { return set_timer(function () { fn({ didTimeout: false, timeRemaining() { return 10; } }); }, 1, [], false); },
 		cancelIdleCallback: clear_timer,
 		queueMicrotask(fn) { Promise.resolve().then(fn); },
-		fetch() { return Promise.reject(no_network("fetch")); },
+		fetch: w1_fetch, Response, ReadableStream, WritableStream, TransformStream,
+		TextDecoderStream: TransformStream, TextEncoderStream: TransformStream,
+		CompressionStream: TransformStream, DecompressionStream: TransformStream, 
+		Request: class { constructor(u, o) { o = o || {}; this.url = resolve(typeof u === "string" ? u : u.url);
+		                 this.method = String(o.method || (u && u.method) || "GET").toUpperCase();
+		                 this.headers = new Headers(o.headers || (u && u.headers)); this.signal = o.signal || null; this.body = o.body || null; }
+		                 clone() { return this; } },
 		WebSocket: class { constructor() { throw no_network("WebSocket"); } },
 		EventSource: class { constructor() { throw no_network("EventSource"); } },
 		Worker: class { constructor() { throw new Error("W1 runs no workers"); } },
@@ -971,7 +1284,44 @@ function install(url) {
 		Blob: class { constructor(parts) { this._t = (parts || []).join(""); this.size = this._t.length; } text() { return Promise.resolve(this._t); } },
 		FormData: class { constructor() { this._d = []; } append(k, v) { this._d.push([k, v]); } get(k) { const e = this._d.find(function (p) { return p[0] === k; }); return e ? e[1] : null; } },
 		AbortController: class { constructor() { this.signal = { aborted: false, addEventListener() {}, removeEventListener() {} }; } abort() { this.signal.aborted = true; } },
-		Headers: class { constructor() { this._h = {}; } get(k) { return this._h[k] || null; } set(k, v) { this._h[k] = v; } has(k) { return k in this._h; } }
+		Headers
+	});
+	/* the element classes scripts test against (instanceof) or extend */
+	for (const n of ["HTMLButtonElement","HTMLFormElement","HTMLVideoElement","HTMLAudioElement","HTMLMediaElement",
+	                 "HTMLCanvasElement","HTMLSpanElement","HTMLParagraphElement","HTMLHeadingElement","HTMLLIElement",
+	                 "HTMLUListElement","HTMLOListElement","HTMLTableElement","HTMLTableRowElement","HTMLTableCellElement",
+	                 "HTMLSelectElement","HTMLOptionElement","HTMLTextAreaElement","HTMLLabelElement","HTMLLinkElement",
+	                 "HTMLMetaElement","HTMLStyleElement","HTMLBodyElement","HTMLHeadElement","HTMLHtmlElement",
+	                 "HTMLPreElement","HTMLSlotElement","HTMLUnknownElement","HTMLDialogElement","HTMLDetailsElement",
+	                 "HTMLPictureElement","HTMLSourceElement","HTMLObjectElement","HTMLEmbedElement","HTMLBRElement",
+	                 "HTMLHRElement","HTMLTitleElement","HTMLBaseElement","HTMLFieldSetElement","HTMLLegendElement",
+	                 "SVGSVGElement","SVGGraphicsElement","SVGPathElement","MathMLElement","CharacterData","Attr"])
+		if (!(n in G)) G[n] = Element;
+	Object.assign(G, {
+		ShadowRoot: DocumentFragment, HTMLDocument: Document, XMLDocument: Document,
+		NodeList: Array, HTMLCollection: Array, NamedNodeMap: Array, DOMTokenList: ClassList,
+		CSSStyleDeclaration: Object, CSSStyleSheet: class { constructor() { this.cssRules = []; } insertRule() { return 0; } deleteRule() {} replaceSync() {} replace() { return Promise.resolve(this); } },
+		StyleSheet: Object, MediaQueryList: Object, Selection: Object, Range: Object, DOMRect: class { constructor(x, y, w, h) { Object.assign(this, { x: x || 0, y: y || 0, width: w || 0, height: h || 0, top: y || 0, left: x || 0, right: (x || 0) + (w || 0), bottom: (y || 0) + (h || 0) }); } },
+		DOMParser: class { parseFromString(html) { const d = new Document(); parse_into(d, String(html), null); return d; } },
+		XMLSerializer: class { serializeToString(n) { return serialize(n); } },
+		PointerEvent: Event, TouchEvent: Event, WheelEvent: Event, InputEvent: Event, CompositionEvent: Event,
+		AnimationEvent: Event, TransitionEvent: Event, ErrorEvent: Event, PromiseRejectionEvent: Event,
+		StorageEvent: Event, HashChangeEvent: Event, PageTransitionEvent: Event, ProgressEvent: Event, DragEvent: Event,
+		ClipboardEvent: Event, BeforeUnloadEvent: Event, SubmitEvent: Event, SecurityPolicyViolationEvent: Event,
+		BroadcastChannel: class extends EventTarget { constructor() { super(); } postMessage() {} close() {} },
+		MessageChannel: class { constructor() { this.port1 = new EventTarget(); this.port2 = new EventTarget();
+		                        const p1 = this.port1, p2 = this.port2;
+		                        p1.postMessage = function (d) { set_timer(function () { p2.dispatchEvent(Object.assign(new Event("message"), { data: d })); if (p2.onmessage) {} }, 0, [], false); };
+		                        p2.postMessage = function (d) { set_timer(function () { p1.dispatchEvent(Object.assign(new Event("message"), { data: d })); }, 0, [], false); };
+		                        p1.start = p2.start = p1.close = p2.close = function () {}; } },
+		visualViewport: Object.assign(new EventTarget(), { width: 1280, height: 800, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0 }),
+		FontFace: class { constructor(family) { this.family = family; this.status = "loaded"; this.loaded = Promise.resolve(this); }
+		                  load() { return Promise.resolve(this); } },
+		indexedDB, IDBKeyRange, IDBDatabase, IDBTransaction, IDBObjectStore, IDBRequest: EventTarget,
+		caches: undefined, isSecureContext: true, origin: loc.origin, name: "",
+		trustedTypes: undefined, reportError(e) { G.__w1_errors.push(String(e && e.message || e).slice(0, 200)); },
+		File: class { constructor(parts, name) { this.name = name; this._t = (parts || []).join(""); this.size = this._t.length; } },
+		FileReader: class extends EventTarget { readAsText() {} readAsDataURL() {} }
 	});
 	G.addEventListener = EventTarget.prototype.addEventListener;
 	G.removeEventListener = EventTarget.prototype.removeEventListener;
@@ -1059,6 +1409,8 @@ G.__w1_run = function (html, url, scripts, virtual_ms) {
 	G.__w1_jobs();
 	run_timers(virtual_ms || 5000);
 
+	/* requests outstanding: the answers come with __w1_deliver */
+	if (outstanding.size) return null;
 	return G.__w1_finish();
 };
 
@@ -1073,6 +1425,7 @@ G.__w1_finish = function () {
 
 G.__w1_report = function () {
 	return { ran: G.__w1_ran, missing: G.__w1_missing, skipped: G.__w1_skipped, blocked: G.__w1_blocked,
+	         requested: G.__w1_requested, answered: G.__w1_answered,
 	         errors: G.__w1_errors.slice(0, 8), navigate: G.__w1_navigate };
 };
 
