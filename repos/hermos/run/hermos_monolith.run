@@ -40,6 +40,7 @@ set hermos_build {
 	app/bottom_dock
 	app/agents_sidebar
 	app/hermos_files
+	app/hermos_app app/hermos_pdf app/hermos_folders lib/sandbox
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
 	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl-minimal lib/libssl-minimal lib/libcrypto-minimal lib/zlib
@@ -140,7 +141,9 @@ config
   + provides
     + service Event
     + service Input
+  + config | keyboard_rom: yes
   + route
+    + service ROM | label: keyboard | + child report_rom
     + any-service | + parent
 
 + start pc_rtc | caps: 100 | ram: 2M
@@ -229,6 +232,7 @@ config
     + policy | label: drivers -> platform -> system | report: desktop_builder -> system
     + policy | label: drivers -> acpica -> system   | report: desktop_builder -> system
     + policy | label: theme_engine -> screen_state | report: desktop_builder -> screen_state
+    + policy | label: event_to_input -> keyboard | report: desktop_builder -> keyboard
     + policy | label: desktop_builder -> dock_state | report: bottom_dock -> dock_state
   + route
     + any-service | + parent
@@ -272,6 +276,7 @@ config
         + rom compass.png
         + rom hydro_thumb.png
         + rom hydro_big.png
+        + rom app_icons.png
         + rom icon_search.png
         + rom icon_folder.png
         + rom icon_mic.png
@@ -620,9 +625,9 @@ if {$hardware_cell} {
 	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
 	set hw_report_policy "\n    + policy | label: desktop_builder -> hardware | report: drivers -> hermos_hardware -> hardware"
 }
-set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 6000; set apps_ram 256M
+set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 7500; set apps_ram 556M
 if {$netsurf} {
-	set apps_caps 8000; set apps_ram 512M
+	set apps_caps 9500; set apps_ram 812M
 	set netsurf_nic      "    + policy | label_prefix: apps -> netsurf | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }
@@ -1168,7 +1173,7 @@ if {$payload ne ""} {
 # package the stb UI assets (font + icons) as ROMs mounted at /assets
 set asset_dir [genode_dir]/repos/hermos/src/app/desktop_builder/assets
 exec cp $asset_dir/Roboto-Regular.ttf bin/Roboto-Regular.ttf
-foreach scene_asset {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png} {
+foreach scene_asset {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png} {
 	exec cp $asset_dir/$scene_asset bin/$scene_asset
 }
 exec cp $asset_dir/search.png bin/icon_search.png
@@ -1232,7 +1237,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 	file copy -force bin/kb_tmp/kb.txt bin/shiro_corpus.txt
 }
 
-set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
+set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list

@@ -98,6 +98,7 @@ struct Fonts  { Font reg, med, semi; };
 struct Assets
 {
 	Image wall, compass, hydro_thumb, hydro_big;
+	Image app_icons;   /* a row of square icons: Files, Terminal, Iris, web reader (tools/make-app-icons.py) */
 
 	/* the wallpaper scaled to the canvas, computed once (V10.1); optional, owned by the caller */
 	uint32_t     *wall_cache { nullptr };
@@ -107,7 +108,8 @@ struct Assets
 
 struct WinRect { float x, y, w, h; };
 
-static constexpr int MAX_APP_ENTRIES = 10;
+static constexpr int MAX_APP_ENTRIES = 14;
+static constexpr int MAX_TOP_ICONS   = 10;
 
 /* hit areas the desktop_builder uses for the panels */
 struct Hits
@@ -117,6 +119,7 @@ struct Hits
 	Rect pane_close;                    /* the X of the Agents & Workers pane (hides it) */
 	Rect rail[6];                       /* navigation rail tiles; tile 0 (Agents) toggles the pane */
 	Rect launcher[4];
+	Rect top[MAX_TOP_ICONS];            /* the icon row between the logo and the navigation rail */
 	int  launcher_count { 0 };
 	Rect app_play[MAX_APP_ENTRIES];     /* launch (inactive) */
 	Rect app_close[MAX_APP_ENTRIES];    /* stop (active) */
@@ -139,7 +142,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V11.04" };
+	char version[56]  { "HermOS V11.05" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -176,7 +179,7 @@ struct AppEntry
 {
 	char name[24] { "" };
 	char sub[40]  { "" };
-	int  kind     { 0 };      /* 0 files, 1 terminal, 2 installer, 3 agent */
+	int  kind     { 0 };      /* 0 files, 1 terminal, 2 installer, 3 agent, 5 web reader, 6 Iris, 7 notes, 8 calendar, 9 clock, 10 calculator */
 	bool active   { false };
 	int  slot     { -1 };     /* the cell it runs in, -1 = none */
 };
@@ -208,6 +211,9 @@ struct State
 	SysInfo  sys { };
 	AppEntry apps[MAX_APP_ENTRIES] { };
 	int      app_count { 0 };
+	/* the icon row: only programs that open and work */
+	struct TopIcon { char name[16]; int kind; bool running; } top[MAX_TOP_ICONS] { };
+	int      top_count { 0 };
 	bool     payload_ok { false };   /* this medium can install HermOS */
 	bool     preview    { false };   /* show the mock-up preview windows */
 
@@ -537,11 +543,10 @@ static inline void draw_header(Ctx &g)
 
 /* ----------------------------------------------- greeting + the search bar */
 
-static inline Poly search_shape(Ctx &g, float x, float y, float w, float h, float tip)
+/* an octagon: a long bar whose four corners are cut */
+static inline Poly search_shape(Ctx &g, float x, float y, float w, float h, float cut)
 {
-	Poly p; p.n = 0;
-	p.add(g.X(x), g.Y(y + h / 2)); p.add(g.X(x + tip), g.Y(y)); p.add(g.X(x + w - tip), g.Y(y));
-	p.add(g.X(x + w), g.Y(y + h / 2)); p.add(g.X(x + w - tip), g.Y(y + h)); p.add(g.X(x + tip), g.Y(y + h)); p.finish();
+	Poly p; chamfer_poly(p, g.X(x), g.Y(y), g.L(w), g.L(h), g.L(cut), g.L(cut), g.L(cut), g.L(cut));
 	return p;
 }
 
@@ -576,6 +581,8 @@ static inline CmdBarLayout cmdbar_layout(State const &st)
 	l.font = b.font * u; l.pad_x = b.pad_x * u; l.spacing = b.spacing * u; l.tip = b.tip * u;
 	l.h = l.font + 2.0f * b.pad_y * u;                       /* ImGui::GetFrameHeight() */
 	l.btn = l.h - l.spacing;
+	/* the cut corners: 0.293 of the height makes the ends halves of a regular octagon */
+	l.tip = minf(l.tip, l.h * 0.293f);
 	l.greet_font = b.greet_font * u; l.sub_font = b.sub_font * u;
 	return l;
 }
@@ -586,13 +593,11 @@ static inline Rect search_rect(State const &st)
 	return { l.x, l.y, l.w, l.h };
 }
 
-static inline void hex_button(Ctx &g, float cx, float cy, float d, Rgba fill, Rgba edge)
+static inline void octagon_button(Ctx &g, float cx, float cy, float d, Rgba fill, Rgba edge)
 {
-	Poly hx; hx.n = 0;
-	for (int i = 0; i < 6; ++i) { float const a = PI_ / 6 + float(i) * PI_ / 3; hx.add(g.X(cx + cosf_(a) * d * 0.5f), g.Y(cy + sinf_(a) * d * 0.5f)); }
-	hx.finish();
-	fill_poly(g.c, hx, Solid { fill });
-	stroke_poly(g.c, hx, g.L(1.0f), Solid { edge });
+	Poly o = search_shape(g, cx - d * 0.5f, cy - d * 0.5f, d, d, d * 0.293f);
+	fill_poly(g.c, o, Solid { fill });
+	stroke_poly(g.c, o, g.L(1.0f), Solid { edge });
 }
 
 static inline void draw_greeting_search(Ctx &g, State const &st)
@@ -620,20 +625,21 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 	g.textc(g.f.med, cx, ttl_top, l.greet_font, Pal::white, "Good Morning");
 	g.textc(g.f.reg, cx, sub_top, l.sub_font, Rgba { 245, 247, 250, 0.95f }, "How can I help you today?");
 
-	/* the ONE command bar: hexagonal pill, glass fill, orange edge */
+	/* the ONE command bar: an octagon, glass fill, orange edge, and an orange glow in two layers (wide and soft, close and hot) */
 	Poly p = search_shape(g, l.x, l.y, l.w, l.h, l.tip);
-	glow_poly(g.c, p, g.L(22), g.L(7), Rgba { 255, 120, 24, st.search_focus ? 0.60f : 0.38f });
+	glow_poly(g.c, p, g.L(38), g.L(13), Rgba { 255, 112, 22, st.search_focus ? 0.62f : 0.46f });
+	glow_poly(g.c, p, g.L(12), g.L(4), Rgba { 255, 150, 56, st.search_focus ? 0.90f : 0.68f });
 	fill_poly(g.c, p, VGrad { g.Y(l.y), g.Y(l.y + l.h), Rgba { 24, 26, 30, 0.90f }, Rgba { 12, 13, 15, 0.92f } });
 	stroke_poly(g.c, p, g.L(st.search_focus ? 2.6f : 2.0f), VGrad { g.Y(l.y), g.Y(l.y + l.h), Rgba { 255, 190, 112, 1.0f }, Rgba { 232, 102, 24, 1.0f } });
 
 	/* content row, left to right, the way ImGui lays out a frame:
-	 *   [tip][spacing][icon button][spacing][text ...........][spacing][button][spacing][tip] */
+	 *   [cut][spacing][icon button][spacing][text ...........][spacing][button][spacing][cut] */
 	float const bx = l.x + l.tip + l.spacing + l.btn * 0.5f;
 	float const ax = l.x + l.w - l.tip - l.spacing - l.btn * 0.5f;
 	float const is = l.btn / 38.0f;                              /* icon scale relative to a 38-unit button */
-	hex_button(g, bx, cy, l.btn, Rgba { 34, 36, 40, 1.0f }, Rgba { 96, 98, 104, 0.9f });
+	octagon_button(g, bx, cy, l.btn, Rgba { 34, 36, 40, 1.0f }, Rgba { 96, 98, 104, 0.9f });
 	Icon::search(g, bx, cy, 0.78f * is, Pal::white);
-	hex_button(g, ax, cy, l.btn, Rgba { 24, 25, 28, 1.0f }, Rgba { 110, 108, 104, 0.9f });
+	octagon_button(g, ax, cy, l.btn, Rgba { 24, 25, 28, 1.0f }, Rgba { 110, 108, 104, 0.9f });
 	Icon::arrow_right(g, ax, cy, 0.72f * is, Pal::white);
 
 	/* text: starts one spacing after the icon button, vertically centred on its line box */
@@ -645,6 +651,59 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 }
 
 /* ------------------------------------------------------ navigation rail (right) */
+
+/* ------------------------------------------------------------- icon family */
+
+enum class Pic { FILES, TERMINAL, IRIS, READER, INSTALL, AGENT, SYSTEM, NETWORK, DEVICES, SETTINGS,
+                 STORAGE, USERS, SECURITY, UPDATES, SOUND, HELP, CELLS,
+                 NOTES, CALENDAR, CLOCK, CALCULATOR, NONE };
+
+/* draw a picture of the family into a square of canvas pixels, false if the pictures are missing */
+static inline bool picture_px(Canvas &c, Assets const &a, Pic pic, float cx, float cy, float size, float alpha = 1.0f)
+{
+	Image const &all = a.app_icons;
+	int const n = all.h / 2, i = int(pic);
+	if (pic == Pic::NONE || !all.rgba || n <= 0 || all.w < (i + 1) * n) return false;
+	size_t const row = size < 26.0f ? size_t(n) * size_t(all.w) : 0;   /* the simpler drawing */
+	Image const im { all.rgba + (row + size_t(i) * size_t(n)) * 4, n, n, all.w };
+	draw_image_rect(c, im, cx - size / 2, cy - size / 2, size, size, alpha);
+	return true;
+}
+
+static inline bool picture(Ctx &g, Pic pic, float cx, float cy, float size, float alpha = 1.0f)
+{ return picture_px(g.c, g.a, pic, g.X(cx), g.Y(cy), g.L(size), alpha); }
+
+static inline void app_icon(Ctx &g, int kind, float cx, float cy, float s, Rgba col);
+
+static inline Pic app_pic(int kind)
+{
+	switch (kind) {
+	case 0: return Pic::FILES;   case 1: return Pic::TERMINAL; case 2: return Pic::INSTALL;
+	case 3: return Pic::AGENT;   case 5: return Pic::READER;   case 6: return Pic::IRIS;
+	case 7: return Pic::NOTES;   case 8: return Pic::CALENDAR; case 9: return Pic::CLOCK;
+	case 10: return Pic::CALCULATOR;
+	default: return Pic::NONE;
+	}
+}
+
+/* the icon row at the top, centred between the logo and the navigation rail */
+static inline void draw_top_icons(Ctx &g, State const &st, Hits &hits)
+{
+	float const left = 372, right = 1074, step = minf(74.0f, (right - left) / float(st.top_count ? st.top_count : 1));
+	float const x0 = (left + right) * 0.5f - step * float(st.top_count - 1) * 0.5f, cy = 40;
+	for (int i = 0; i < MAX_TOP_ICONS; ++i) hits.top[i] = { 0, 0, 0, 0 };
+	for (int i = 0; i < st.top_count; ++i) {
+		float const cx = x0 + step * float(i);
+		State::TopIcon const &t = st.top[i];
+		if (!picture(g, app_pic(t.kind), cx, cy, 48)) app_icon(g, t.kind, cx, cy, 1.5f, Pal::white);
+		/* the name, legible over a bright sky */
+		for (int k = 0; k < 4; ++k)
+			g.textc(g.f.med, cx + (k == 0 ? 1.2f : k == 1 ? -1.2f : 0), 67 + (k == 2 ? 1.2f : k == 3 ? -1.2f : 0), 11.6f, Rgba { 6, 10, 18, 0.45f }, t.name);
+		g.textc(g.f.med, cx, 67, 11.6f, Pal::white, t.name);
+		if (t.running) g.rr_fill(cx - 9, 84, 18, 2.6f, 1.3f, Pal::orange);
+		hits.top[i] = { cx - step * 0.5f, 12, step, 74 };
+	}
+}
 
 static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 {
@@ -682,7 +741,8 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 		bool const live = st.rail_live[i];
 		Rgba const ic = act ? Rgba { 255, 164, 64, 1.0f }
 		              : live ? Rgba { 236, 238, 240, 0.96f } : Rgba { 236, 238, 240, 0.34f };
-		switch (i) {
+		static Pic const pics[6] = { Pic::AGENT, Pic::SYSTEM, Pic::FILES, Pic::NETWORK, Pic::DEVICES, Pic::SETTINGS };
+		if (!picture(g, pics[i], 1128, cy, 31, act || live ? 1.0f : 0.34f)) switch (i) {
 		case 0: Icon::agents(g, 1128, cy, 1.0f, ic); break;
 		case 1: Icon::gear(g, 1128, cy, 0.95f, ic); break;
 		case 2: Icon::folder(g, 1128, cy, 1.0f, ic); break;
@@ -737,6 +797,7 @@ static inline void agent_icon_tile(Ctx &g, float x, float y, float s, int kind, 
 {
 	g.rr_fillg(x, y, s, s, 8, active ? Rgba { 30, 22, 16, 1.0f } : Rgba { 30, 29, 28, 1.0f });
 	g.rr_stroke(x, y, s, s, 8, 1.0f, active ? Rgba { 120, 80, 40, 0.9f } : Rgba { 82, 74, 64, 0.8f });
+	if (picture(g, app_pic(kind), x + s / 2, y + s / 2, s * 0.84f)) return;
 	app_icon(g, kind, x + s / 2, y + s / 2, s / 40.0f * 1.0f, active ? Rgba { 255, 170, 80, 1.0f } : Rgba { 232, 214, 190, 0.95f });
 }
 
@@ -893,7 +954,7 @@ static inline void draw_left_dock(Ctx &g, State const &st, Hits &hits)
 		float const cy = y + 40 + float(i) * 68, cx = x + tw_ / 2 - 3;
 		hex_tile(g, cx, cy, 48, 46, i == 2);
 		Rgba const ic { 236, 238, 240, 0.96f };
-		switch (i) {
+		if (!picture(g, app_pic(i), cx, cy, 30)) switch (i) {
 		case 0: Icon::folder(g, cx, cy, 1.0f, ic); break;
 		case 1: g.rr_stroke(cx - 9, cy - 7, 18, 14, 2.5f, 1.6f, ic); g.ln(cx - 5, cy - 2, cx - 2, cy + 1, 1.6f, ic); g.ln(cx - 2, cy + 1, cx - 5, cy + 4, 1.6f, ic); g.ln(cx + 1, cy + 4, cx + 5, cy + 4, 1.6f, ic); break;
 		default: Icon::arrow_right(g, cx, cy, 0.9f, Pal::white); break;
@@ -995,7 +1056,7 @@ static inline void win_controls(Loc &l, float x_undo, float x_min, float x_max, 
 }
 
 static inline void nav_item(Loc &l, Font &fm, Font &fr, float icx, float tcx, float cy, float size, char const *name, bool active, int kind,
-                            float pill_x0 = 0, float pill_x1 = 0, float pill_h = 40)
+                            float pill_x0 = 0, float pill_x1 = 0, float pill_h = 40, Pic pic = Pic::NONE)
 {
 	Ctx s = l.sub(); float const k = l.wg.s;
 	if (active) {
@@ -1007,7 +1068,8 @@ static inline void nav_item(Loc &l, Font &fm, Font &fr, float icx, float tcx, fl
 	Rgba const ic = active ? Rgba { 255, 244, 232, 1.0f } : Rgba { 232, 234, 238, 0.92f };
 	float const sz = 0.62f * k;
 	float const x = l.X(icx), y = l.Y(cy);
-	switch (kind) {
+	/* the bronze pictures would drown in the orange pill of the selected entry */
+	if (active || !picture_px(l.g.c, l.g.a, pic, x, y, l.S(27))) switch (kind) {
 	case 0: Icon::small_square(s, x, y, sz * 1.0f, ic, true); break;
 	case 1: Icon::monitor(s, x, y, sz * 0.7f, ic, 1.8f); break;
 	case 2: Icon::folder(s, x, y, sz * 0.7f, ic, 1.8f); break;
@@ -1090,6 +1152,7 @@ static inline void render_base(Canvas &c, Fonts &f, Assets &a, State &st, Hits &
 	if (st.diag[0])   /* say what is missing instead of silently showing something else */
 		g.text(g.f.reg, 146, 92, 11.0f, Rgba { 255, 180, 110, 1.0f }, st.diag);
 	draw_greeting_search(g, st);
+	draw_top_icons(g, st, hits);
 
 	/* the Cells below the first hosted one, in z-order (static content only) */
 	int const split = top_split(st);

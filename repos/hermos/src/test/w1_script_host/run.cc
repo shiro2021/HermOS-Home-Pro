@@ -78,6 +78,12 @@ int main(int argc, char **argv)
 				pclose(pp);
 				if (status >= 400) status = status;   /* scripts see the code */
 				if (status) body = read_file("/tmp/w1net.body");
+				/* W1_NET_DIR: keep the answers, to replay them without network */
+				if (char const *dir = getenv("W1_NET_DIR")) {
+					std::string const f = std::string(dir) + "/net-" + std::to_string(w.first);
+					if (FILE *o = fopen(f.c_str(), "wb")) { fwrite(body.data(), 1, body.size(), o); fclose(o); }
+					if (FILE *o = fopen((std::string(dir) + "/net-urls").c_str(), "a")) { fprintf(o, "%s=%s\n", w.second.c_str(), f.c_str()); fclose(o); }
+				}
 			}
 		}
 		printf("request %u: %s -> %u, %zu bytes\n", w.first, w.second.c_str(), status, body.size());
@@ -102,6 +108,12 @@ int main(int argc, char **argv)
 				pclose(pp);
 				if (status >= 400) status = status;   /* scripts see the code */
 				if (status) body = read_file("/tmp/w1net.body");
+				/* W1_NET_DIR: keep the answers, to replay them without network */
+				if (char const *dir = getenv("W1_NET_DIR")) {
+					std::string const f = std::string(dir) + "/net-" + std::to_string(w.first);
+					if (FILE *o = fopen(f.c_str(), "wb")) { fwrite(body.data(), 1, body.size(), o); fclose(o); }
+					if (FILE *o = fopen((std::string(dir) + "/net-urls").c_str(), "a")) { fprintf(o, "%s=%s\n", w.second.c_str(), f.c_str()); fclose(o); }
+				}
 			}
 		}
 		printf("request %u: %s -> %u, %zu bytes\n", w.first, w.second.c_str(), status, body.size());

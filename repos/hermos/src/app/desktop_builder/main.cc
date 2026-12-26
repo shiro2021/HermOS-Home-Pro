@@ -42,6 +42,7 @@
 
 #include "scene.h"
 #include "installer_disk.h"
+#include <hermos_keyboard/layout.h>
 #include "font_renderer.h"
 #include "png_renderer.h"
 
@@ -86,7 +87,8 @@ namespace Hermos {
 	};
 
 	/* app kinds for the dynamic Cell launcher (spawned via the nested init) */
-	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF, APP_W1_BROWSER };
+	enum App_kind { APP_NONE = 0, APP_TESTNIT, APP_TERMINAL, APP_FILES, APP_NETSURF, APP_W1_BROWSER,
+	                APP_NOTES, APP_CALENDAR, APP_CLOCK, APP_CALCULATOR };
 	static constexpr int MAX_APPS = 6;
 
 	/*
@@ -455,6 +457,26 @@ namespace Hermos {
 		enum { SET_BYTES = 4096 };
 		Genode::String<16> _set_disk { };
 		uint64_t           _set_off  { 0 };
+		/* keyboard layout: chosen in the installer or in System > Users, applied by event_to_input */
+		Reporter _keyboard_report { _env, "keyboard", "keyboard" };
+		unsigned _kbd     { 0 };
+		int      _kbd_row { -1 };
+
+		void _keyboard_apply()
+		{
+			_keyboard_report.enabled(true);
+			(void)_keyboard_report.generate([&] (Generator &g) {
+				g.attribute("layout", Keyboard::layouts[_kbd].id); });
+		}
+
+		void _keyboard_select(int step)
+		{
+			int const n = int(Keyboard::num_layouts);
+			_kbd = unsigned((int(_kbd) + step + n) % n);
+			_keyboard_apply();
+			_dirty = true;
+		}
+
 		char _saved_ssid[100] { "" }, _saved_prot[8] { "" }, _saved_pass[200] { "" };
 		Constructible<Reporter>               _wifi_config    { };
 		struct Wifi_ap { char ssid[100]; char prot[8]; unsigned quality; };   /* ssid as reported (\xNN encoded) */
@@ -734,19 +756,27 @@ namespace Hermos {
 		/* ---- settings block (see _set_off) ---- */
 		static uint32_t _le32(uint8_t const *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
 
-		void _settings_scan(Genode::String<16> const &label)
+		/* offset of the settings block on the disk that is open now, or 0 */
+		uint64_t _settings_locate()
 		{
 			Installer::PartInfo g;
-			if (!Installer::find_partition(_inst_io, "GENODE", g) || !g.found) return;
-			if (g.bytes() < (2ull << 30)) { log("HermOS settings: system partition too small (installed before V10.7)"); return; }
+			if (!Installer::find_partition(_inst_io, "GENODE", g) || !g.found) return 0;
+			if (g.bytes() < (2ull << 30)) { log("HermOS settings: system partition too small (installed before V10.7)"); return 0; }
 			static uint8_t sb[1024];
-			if (!_inst_io.read(_inst_io.ctx, g.first * 512 + 1024, sb, sizeof sb)) return;
-			if (sb[56] != 0x53 || sb[57] != 0xEF) { log("HermOS settings: system partition is not ext2"); return; }
+			if (!_inst_io.read(_inst_io.ctx, g.first * 512 + 1024, sb, sizeof sb)) return 0;
+			if (sb[56] != 0x53 || sb[57] != 0xEF) { log("HermOS settings: system partition is not ext2"); return 0; }
 			uint32_t const lbs = _le32(sb + 24);
-			if (lbs > 6) return;
+			if (lbs > 6) return 0;
 			uint64_t const fs_bytes = (uint64_t)_le32(sb + 4) * (1024ull << lbs);
 			uint64_t const off = (g.last + 1) * 512 - SET_BYTES;
-			if (g.first * 512 + fs_bytes > off) { log("HermOS settings: no room after the filesystem"); return; }
+			if (g.first * 512 + fs_bytes > off) { log("HermOS settings: no room after the filesystem"); return 0; }
+			return off;
+		}
+
+		void _settings_scan(Genode::String<16> const &label)
+		{
+			uint64_t const off = _settings_locate();
+			if (!off) return;
 			_set_disk = label; _set_off = off;
 
 			static uint8_t buf[SET_BYTES];
@@ -767,6 +797,7 @@ namespace Hermos {
 					if (is("ssid")) _cpy(_saved_ssid, sizeof _saved_ssid, val);
 					if (is("prot")) _cpy(_saved_prot, sizeof _saved_prot, val);
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
+					if (is("kbd"))  _kbd = Keyboard::index_of(val);
 					_wipe(val, sizeof val);
 				}
 				line = *nl ? nl + 1 : nl;
@@ -781,11 +812,10 @@ namespace Hermos {
 			static uint8_t buf[SET_BYTES];
 			_wipe((char *)buf, sizeof buf);
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
-			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass, "\n");
+			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
+			                               "\nkbd=", Keyboard::layouts[_kbd].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
-			uint32_t const crc = Installer::crc32(buf, SET_BYTES - 4);
-			buf[SET_BYTES - 4] = uint8_t(crc); buf[SET_BYTES - 3] = uint8_t(crc >> 8);
-			buf[SET_BYTES - 2] = uint8_t(crc >> 16); buf[SET_BYTES - 1] = uint8_t(crc >> 24);
+			_settings_seal(buf);
 			bool ok = false;
 			try {
 				_block.construct(_env, &_block_alloc, 256 * 1024, Genode::Session_label(_set_disk.string()));
@@ -799,12 +829,57 @@ namespace Hermos {
 			return ok;
 		}
 
+		static void _settings_seal(uint8_t *buf)
+		{
+			uint32_t const crc = Installer::crc32(buf, SET_BYTES - 4);
+			for (int i = 0; i < 4; ++i) buf[SET_BYTES - 4 + i] = uint8_t(crc >> (8 * i));
+		}
+
+		/*
+		 * After an installation, with the target disk still open: write the keyboard layout into
+		 * the settings block of the new system. An update keeps the other stored settings.
+		 */
+		void _settings_after_install()
+		{
+			Genode::String<16> const label = _disks[_disk_sel].label;
+			bool const update = _where_count > 0 && _where[_where_sel].kind == Where::UPDATE;
+			uint64_t const off = _settings_locate();
+
+			/* the block found at the start may be gone or have moved: never write to the old place */
+			if (_set_off && _set_disk == label) _set_off = 0;
+			if (!off) { log("HermOS settings: keyboard layout not stored on the new system"); return; }
+
+			static uint8_t old[SET_BYTES], buf[SET_BYTES];
+			_wipe((char *)buf, SET_BYTES);
+			size_t n = 0;
+			auto put = [&] (char const *s, size_t len) {
+				if (n + len < SET_BYTES - 8) { Genode::memcpy(buf + n, s, len); n += len; } };
+			put("HERMOSSET1\n", 11);
+			if (update && _inst_io.read(_inst_io.ctx, off, old, SET_BYTES)
+			 && !Genode::strcmp((char const *)old, "HERMOSSET1\n", 11)
+			 && Installer::crc32(old, SET_BYTES - 4) == _le32(old + SET_BYTES - 4)) {
+				old[SET_BYTES - 5] = 0;
+				for (char const *l = (char const *)old + 11; *l; ) {
+					char const *nl = l; while (*nl && *nl != '\n') ++nl;
+					if (Genode::strcmp(l, "kbd=", 4)) { put(l, size_t(nl - l)); put("\n", 1); }
+					l = *nl ? nl + 1 : nl;
+				}
+			}
+			put("kbd=", 4); put(Keyboard::layouts[_kbd].id, Genode::strlen(Keyboard::layouts[_kbd].id)); put("\n", 1);
+			_settings_seal(buf);
+			bool const ok = _inst_io.write(_inst_io.ctx, off, buf, SET_BYTES);
+			if (ok) { _set_disk = label; _set_off = off; }
+			_wipe((char *)old, SET_BYTES); _wipe((char *)buf, SET_BYTES);
+			log("HermOS settings: keyboard layout '", Keyboard::layouts[_kbd].id, "' ", ok ? "stored" : "could not be stored", " on the new system");
+		}
+
 		/* hand the stored key to MyKee and rejoin the stored network */
 		void _apply_settings()
 		{
 			_mykee_key_report.enabled(true);
 			(void)_mykee_key_report.generate([&] (Generator &g) {
 				if (_key[0]) g.attribute("key", (char const *)_key); });
+			_keyboard_apply();
 			if (_saved_ssid[0] && _wifi_config.constructed() && !_wifi_join[0]) {
 				_wifi_report_enc(_saved_ssid, _saved_prot, _saved_pass);
 				_wifi_saved = true;
@@ -2785,7 +2860,12 @@ namespace Hermos {
 					p->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
 					return;
 				}
-				_pointer_target = h;
+				/* tell the program that the pointer left it: the small apps save then, as the next click
+				 * may close them */
+				Content const k = _content(idx);
+				bool const inside = sx >= k.l && sx < k.r && sy >= k.t && sy < k.b;
+				if (!inside && _pointer_target) h->submit_input(Input::Event(Input::Hover_leave { }));
+				_pointer_target = inside ? h : nullptr;
 				_cell_point(sx, sy, idx, h, ax, ay);
 				h->submit_input(Input::Event(Input::Absolute_motion { ax, ay }));
 			};
@@ -2823,9 +2903,56 @@ namespace Hermos {
 
 		Cell_session *_pointer_target = nullptr;   /* main window or one of its popups */
 
+		/*
+		 * The small apps: one binary (hermos_app), but each runs as a component of its own that sees
+		 * only the folders named here. 'scene' is the kind number of Scene::AppEntry.
+		 */
+		struct Small_app { App_kind kind; char const *name, *title, *sub; int scene; char const *folders[5]; char const *ram; unsigned caps; };
+
+		static Small_app const *_small_app(App_kind k)
+		{
+			static Small_app const all[] = {
+				{ APP_NOTES,      "notes",      "Notes",      "Notes and PDF files",      7,  { "Notes", "Documents", "Downloads", "Trash", nullptr }, "290M", 1200 },
+				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar" }, "28M", 400 },
+				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr },    "28M", 400 },
+				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr },    "28M", 400 },
+			};
+			for (Small_app const &a : all) if (a.kind == k) return &a;
+			return nullptr;
+		}
+
+		static App_kind _kind_of_scene(int kind)
+		{
+			switch (kind) {
+			case 0: return APP_FILES;     case 1: return APP_TERMINAL; case 6:  return APP_W1_BROWSER;
+			case 7: return APP_NOTES;     case 8: return APP_CALENDAR; case 9:  return APP_CLOCK;
+			case 10: return APP_CALCULATOR;
+			default: return APP_NONE;
+			}
+		}
+
+		int _slot_of(App_kind k) const
+		{
+			for (int i = 0; i < MAX_APPS; ++i) if (_app_kind[i] == k) return i;
+			return -1;
+		}
+
+		/* an icon was clicked: bring the running program forward, or start it */
+		void _open_program(int scene_kind)
+		{
+			if (scene_kind == 2) { _open_installer(); return; }
+			App_kind const k = _kind_of_scene(scene_kind);
+			if (k == APP_NONE) return;
+			int const slot = _slot_of(k);
+			if (slot < 0) { _launch_app(k); return; }
+			_win_open[slot] = true; _bar_focused = false;
+			_bring_to_front(slot); _dirty = true;
+		}
+
 		/* map an App_kind to the binary the nested init should spawn */
 		static char const *_app_binary(App_kind k)
 		{
+			if (Small_app const *a = _small_app(k)) return a->name;
 			switch (k) {
 			case APP_TERMINAL: return "terminal";
 			case APP_FILES:    return "hermos_files";
@@ -2853,6 +2980,14 @@ namespace Hermos {
 				return "+ manifest\n name: NetSurf\n kind: system\n + caps\n  vfs: /netsurf,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 192M\n  cpu: 50";
 			case APP_W1_BROWSER:   /* the browser has no network; its page_fetch child has */
 				return "+ manifest\n name: Iris\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
+			case APP_NOTES:
+				return "+ manifest\n name: Notes\n kind: system\n + caps\n  vfs: /Notes,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 290M\n  cpu: 25";
+			case APP_CALENDAR:
+				return "+ manifest\n name: Calendar\n kind: system\n + caps\n  vfs: /Calendar,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
+			case APP_CLOCK:
+				return "+ manifest\n name: Clock\n kind: system\n + caps\n  vfs: /none,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
+			case APP_CALCULATOR:
+				return "+ manifest\n name: Calculator\n kind: system\n + caps\n  vfs: /none,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
 			case APP_TESTNIT:
 				return "+ manifest\n name: TestNit\n kind: system\n + caps\n  vfs: /apps/testnit,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 16M\n  cpu: 25";
 			default:
@@ -2916,7 +3051,9 @@ namespace Hermos {
 				_geom[slot]    = _work_area();
 				_maxed[slot]   = true;
 				_bring_to_front(slot);
+				_web_open = false; _ai_response = Genode::String<2048>();   /* no old answer over the page */
 			}
+			_bar_focused = false;   /* what is typed next goes to the new Cell, not to the ask bar */
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
 			_emit_apps_config();
 			_dirty = true;
@@ -3192,6 +3329,44 @@ namespace Hermos {
 						g.node("child", [&] { g.attribute("name", fsrom.string()); });
 					});
 					g.node("any-service", [&] { g.node("parent"); });
+				});
+			});
+		}
+
+		/* emit one of the small apps with its own folders, and nothing else */
+		void _emit_small_app(Generator &g, Small_app const &a)
+		{
+			bool const files = a.folders[0] && _data_mounted();
+			g.node("start", [&] {
+				g.attribute("name", a.name);
+				g.attribute("caps", a.caps);
+				g.attribute("ram", a.ram);
+				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
+				g.node("config", [&] {
+					g.attribute("app", a.name);
+					g.attribute("persistent", files ? "yes" : "no");
+					g.attribute("ready",      files ? "yes" : "no");
+					if (a.folders[0]) g.node("vfs", [&] {
+						for (int i = 0; a.folders[i]; ++i) g.node("dir", [&] {
+							g.attribute("name", a.folders[i]);
+							if (files) g.node("fs", [&] {
+								g.attribute("label", Genode::String<32>(a.folders[i], " -> /"));
+								g.attribute("writeable", "yes"); });
+							else g.node("ram");
+						});
+					});
+				});
+				g.node("route", [&] {
+					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
+					if (files) {
+						g.node("service", [&] { g.attribute("name", "File_system");
+							g.node("child", [&] { g.attribute("name", "data_fs"); }); });
+						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+							g.node("child", [&] { g.attribute("name", "folders"); }); });
+					}
+					static char const *const list_1[] = { "ROM", "Timer", "Rtc", "PD", "CPU", "RM", "LOG" };
+					for (char const * s : list_1)
+						g.node("service", [&] { g.attribute("name", s); g.node("parent"); });
 				});
 			});
 		}
@@ -3497,16 +3672,52 @@ namespace Hermos {
 							g.attribute("writeable", "yes");
 						});
 					});
-					g.node("default-policy", [&] {
-						g.attribute("root", "/");
-						g.attribute("writeable", "yes");
-					});
+					/* no default policy: a program without a line here gets no file at all */
+					auto policy = [&] (char const *label, char const *root) {
+						g.node("policy", [&] {
+							g.attribute("label_prefix", label);
+							g.attribute("root", root);
+							g.attribute("writeable", "yes"); });
+					};
+					for (int i = 0; i < MAX_APPS; ++i) {
+						policy(Genode::String<24>("files", i, " ->").string(), "/");
+						policy(Genode::String<24>("vfs",   i, " ->").string(), "/");   /* the Terminal's /home */
+					}
+					policy("folders ->", "/");
+					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR };
+					for (App_kind k : list_2)
+						for (char const *const *f = _small_app(k)->folders; *f; ++f)
+							policy(Genode::String<48>(_small_app(k)->name, " -> ", *f, " ->").string(),
+							       Genode::String<24>("/", *f).string());
 				});
 				g.node("route", [&] {
 					g.node("service", [&] {
 						g.attribute("name", "Block");
 						g.node("child", [&] { g.attribute("name", "data_part"); });
 					});
+					g.node("any-service", [&] { g.node("parent"); });
+				});
+			});
+		}
+
+		/* creates the folders of the small apps before any of them starts */
+		void _emit_folders(Generator &g)
+		{
+			g.node("start", [&] {
+				g.attribute("name", "folders");
+				g.attribute("caps", 200);
+				g.attribute("ram", "4M");
+				g.node("binary", [&] { g.attribute("name", "hermos_folders"); });
+				g.node("provides", [&] { g.node("service", [&] { g.attribute("name", "ROM"); }); });
+				g.node("config", [&] {
+					g.node("vfs", [&] { g.node("fs", [&] { g.attribute("writeable", "yes"); }); });
+					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Notes", "Calendar", "Trash" };
+					for (char const * name : list_3)
+						g.node("folder", [&] { g.attribute("name", name); });
+				});
+				g.node("route", [&] {
+					g.node("service", [&] { g.attribute("name", "File_system");
+						g.node("child", [&] { g.attribute("name", "data_fs"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
 			});
@@ -3535,9 +3746,10 @@ namespace Hermos {
 					g.attribute("ram", "2M");
 				});
 				g.node("report", [&] { g.attribute("child_ram", "yes"); });
-				if (_data_mounted()) _emit_data_stack(g);
+				if (_data_mounted()) { _emit_data_stack(g); _emit_folders(g); }
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (_app_kind[i] == APP_NONE) continue;
+					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a); continue; }
 					if (_app_kind[i] == APP_TERMINAL) { _emit_terminal_stack(g, i); continue; }
 					if (_app_kind[i] == APP_FILES)    { _emit_files_stack(g, i);    continue; }
 					if (_app_kind[i] == APP_NETSURF)  { _emit_netsurf_stack(g, i);  continue; }
@@ -3661,7 +3873,7 @@ namespace Hermos {
 	bool _ihit_next(int x, int y) const
 	{ return x >= _w/2 + 240 && x < _w/2 + 420 && y >= _iby() && y < _iby() + 36; }
 	/* setup page rows (y, canvas px): disk 272-336, install-to 368-424, size 456-508,
-	 * AI 540-584, this computer 596, plan 618/636, confirmation 664 */
+	 * keyboard 540-584, this computer 596, plan 618/636, confirmation 664 */
 	bool _ihit_confirm(int x, int y) const
 	{ return x >= _w/2 - 280 && x < _w/2 + 280 && y >= 660 && y < 684; }
 	bool _ihit_minus(int x, int y) const
@@ -3672,6 +3884,10 @@ namespace Hermos {
 	{ return x >= _w/2 - 268 && x < _w/2 - 224 && y >= 378 && y < 414; }
 	bool _ihit_where_next(int x, int y) const
 	{ return x >= _w/2 + 224 && x < _w/2 + 268 && y >= 378 && y < 414; }
+	bool _ihit_kbd_prev(int x, int y) const
+	{ return x >= _w/2 - 268 && x < _w/2 - 224 && y >= 544 && y < 580; }
+	bool _ihit_kbd_next(int x, int y) const
+	{ return x >= _w/2 + 224 && x < _w/2 + 268 && y >= 544 && y < 580; }
 	bool _ihit_mykee(int x, int y) const
 	{ return x >= _w/2 - 280 && x < _w/2 + 280 && y >= 472 && y < 520; }
 	bool _ihit_disk_prev(int x, int y) const
@@ -3696,6 +3912,8 @@ namespace Hermos {
 			if (_ihit_where_next(x, y)) { _select_where(_where_sel + 1); _installer_confirm = false; _dirty = true; return; }
 			if (_ihit_minus(x, y)) { if (_alloc_gb > 1)      { --_alloc_gb; _dirty = true; } return; }
 			if (_ihit_plus(x, y))  { if (_alloc_gb < _max_gb) { ++_alloc_gb; _dirty = true; } return; }
+			if (_ihit_kbd_prev(x, y)) { _keyboard_select(-1); return; }
+			if (_ihit_kbd_next(x, y)) { _keyboard_select(+1); return; }
 			if (_ihit_mykee(x, y)) { _regenerate_mykee(); _dirty = true; return; }
 			if (_ihit_confirm(x, y)) { _installer_confirm = !_installer_confirm; _dirty = true; return; }
 			if (_ihit_next(x, y) && _installer_confirm && _install_ready()) {
@@ -3859,6 +4077,7 @@ namespace Hermos {
 		switch (_job->phase()) {
 		case Phase::DONE:
 			_install_phase = INST_DONE; _install_pct = 100; _installer_step = 2;
+			_settings_after_install();
 			log("HermOS installer: installed and verified (read back and compared) -> INST_COMPLETE");
 			break;
 		case Phase::FAILED:
@@ -3969,11 +4188,13 @@ namespace Hermos {
 			_text(s, _icx(15.0f, alloc.string()), 474, 15.0f, _white(), alloc.string());
 			_stepper_btn(s, _w / 2 + 196, 464, 44, 36, true);
 
-			/* AI: the truth about this image (D-022: MyKee is optional, no invented key) */
-			_text(s, dx, 520, 13.5f, _muted(), "AI");
+			/* keyboard layout: works at once, and is written to the new system */
+			_text(s, dx, 520, 13.5f, _muted(), "Keyboard");
 			_fill_rrect(dx, 540, 560, 44, 12, 24, 34, 48);
-			_stroke_rrect(dx, 540, 560, 44, 12, 96, 98, 104);
-			_text(s, dx + 20, 552, 15.0f, _white(), "Local AI (Shiro). A cloud AI key is optional.");
+			_stroke_rrect(dx, 540, 560, 44, 12, _accent_r, _accent_g, _accent_b);
+			_button(s, dx + 12, 544, 44, 36, "<", false);
+			_button(s, dx + 504, 544, 44, 36, ">", false);
+			_text(s, _icx(15.0f, Keyboard::layouts[_kbd].title), 552, 15.0f, _white(), Keyboard::layouts[_kbd].title);
 
 			/* this computer, from the hardware cell's report (only when the build runs it) */
 			_sync_hardware();
@@ -4741,6 +4962,7 @@ namespace Hermos {
 			(void)_scene_load_image("/assets/compass.png",     _sassets.compass);
 			(void)_scene_load_image("/assets/hydro_thumb.png", _sassets.hydro_thumb);
 			(void)_scene_load_image("/assets/hydro_big.png",   _sassets.hydro_big);
+			(void)_scene_load_image("/assets/app_icons.png",   _sassets.app_icons);
 			try {
 				_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
 				_back_px  = (Pixel *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
@@ -4898,6 +5120,11 @@ namespace Hermos {
 				_cpy(pg.intro, sizeof pg.intro, "Who uses this computer.");
 				row("Accounts", "one: the person at the computer");
 				row("Sign-in", "none (no passwords or PINs, decision D-021)");
+				{
+					Genode::String<88> const v(Keyboard::layouts[_kbd].title, ", click to change");
+					row("Keyboard", v.string());
+					_kbd_row = pg.row_count - 1; pg.rows[_kbd_row].link = true;
+				}
 				row("Per-Cell security levels", "designed (Low / Medium / High), not implemented yet", true);
 				_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
 				break;
@@ -4957,7 +5184,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V11.04 (Genode 26.11)");
+			_cpy(si.version, sizeof si.version, "HermOS V11.05 (Genode 26.11)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);
@@ -5056,10 +5283,11 @@ namespace Hermos {
 			for (int i = 0; i < MAX_APPS; ++i) {
 				if (_app_kind[i] == APP_NONE) continue;
 				bool const up = _gui_root.cells().at(i) != nullptr;
-				char const *const nm = _app_kind[i] == APP_TERMINAL ? "Terminal"
+				Small_app const *const sa = _small_app(_app_kind[i]);
+				char const *const nm = sa ? sa->title : _app_kind[i] == APP_TERMINAL ? "Terminal"
 				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf"
 				                     : _app_kind[i] == APP_W1_BROWSER ? "Iris" : "Files";
-				add(nm, up ? "Running" : "Starting...", _app_kind[i] == APP_TERMINAL ? 1
+				add(nm, up ? "Running" : "Starting...", sa ? sa->scene : _app_kind[i] == APP_TERMINAL ? 1
 				                                        : _app_kind[i] == APP_W1_BROWSER ? 6 : 0, true, i);
 			}
 			/* a launcher row only for what is not running yet: a running app is listed once,
@@ -5077,6 +5305,23 @@ namespace Hermos {
 			if (_web_enabled())
 				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
+
+			/* the icon row at the top: every icon opens a program that works */
+			st.top_count = 0;
+			auto icon = [&] (char const *name, int kind) {
+				if (st.top_count >= Scene::MAX_TOP_ICONS) return;
+				Scene::State::TopIcon &t = st.top[st.top_count++];
+				_cpy(t.name, sizeof t.name, name); t.kind = kind;
+				t.running = _kind_of_scene(kind) != APP_NONE && _slot_of(_kind_of_scene(kind)) >= 0;
+			};
+			icon("Files", 0);
+			icon("Notes", 7);
+			icon("Calendar", 8);
+			icon("Clock", 9);
+			icon("Calculator", 10);
+			if (_web_enabled() && _w1_browser_enabled()) icon("Iris", 6);
+			icon("Terminal", 1);
+			if (_payload_ok()) icon("Install", 2);
 		}
 
 		void _sync_scene()
@@ -5109,6 +5354,7 @@ namespace Hermos {
 				mix(st.win_open[i]); mix(st.win_hosted[i]); mix(unsigned(st.order[i]));
 			}
 			mix(unsigned(st.active_win)); mix(st.search_focus); mix(st.payload_ok);
+			for (int i = 0; i < st.top_count; ++i) mix(unsigned(st.top[i].kind*2 + st.top[i].running));
 			for (char const *c = st.sys.uptime; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.memory; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.storage; *c; ++c) mix(unsigned(*c));
@@ -5199,7 +5445,7 @@ namespace Hermos {
 					if (a.kind == 0) _launch_app(APP_FILES);
 					else if (a.kind == 1) _launch_app(APP_TERMINAL);
 					else if (a.kind == 2) _open_installer();
-					else if (a.kind == 6) _launch_app(APP_W1_BROWSER);
+					else if (a.kind >= 6) _open_program(a.kind);
 					else if (a.kind == 5) {   /* W1: continue in the ask bar */
 						_cpy(_prompt, sizeof _prompt, "https://");
 						_prompt_len = 8;
@@ -5213,6 +5459,14 @@ namespace Hermos {
 					_close_app(a.slot);
 					_dirty = true; return true;
 				}
+			}
+
+			/* the icon row, where no Cell lies over it */
+			{
+				bool covered = false;
+				for (int i = 0; i < NUM_CELLS; ++i) if (_win_open[i] && _in_cell(i, x, y)) covered = true;
+				if (!covered) for (int i = 0; i < _sstate.top_count; ++i)
+					if (m.hit(_shits.top[i], x, y)) { _open_program(_sstate.top[i].kind); return true; }
 			}
 
 			/* the Install button of the Welcome window */
@@ -5233,6 +5487,14 @@ namespace Hermos {
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
 						_wifi_edit = false; _key_edit = false;
 						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
+				}
+				/* Users page: the keyboard row switches to the next layout */
+				if (_sstate.sys_page == 6 && _kbd_row >= 0) {
+					Scene::Rect const r = Scene::system_row_rect(wr, _kbd_row);
+					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_keyboard_select(1); _settings_save();
+						_fill_sys_page(); return true;
+					}
 				}
 				/* Security page: the Claude key row opens the key entry */
 				if (_sstate.sys_page == 8 && _key_row >= 0) {
@@ -5753,6 +6015,8 @@ namespace Hermos {
 					if (_meta_down) {
 						_meta_down = false;   /* consumed */
 						shortcut_consumed = true;
+						if (cp.valid() && cp.value == 'a') key = Input::KEY_A;        /* AZERTY: A and Q are swapped */
+						else if (key == Input::KEY_A)      key = Input::KEY_UNKNOWN;
 						switch (key) {
 						case Input::KEY_L:        _sstate.left.toggle();   _dirty = true; return;
 						case Input::KEY_B:        _sstate.bottom.toggle(); _dirty = true; return;

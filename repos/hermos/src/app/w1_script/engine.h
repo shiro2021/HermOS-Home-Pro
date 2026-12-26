@@ -105,6 +105,20 @@ namespace W1_script {
 				JS_FreeValue(ctx, e);
 			}
 
+			/*
+			 * JS_Eval reads one byte behind the code and needs a zero there. dom.js is linked into
+			 * the program, where any other data may follow it: a copy with its own zero.
+			 */
+			JSValue _eval_dom(char const *dom, size_t len)
+			{
+				char *copy = (char *)malloc(len + 1);
+				if (!copy) return JS_ThrowOutOfMemory(_ctx);
+				memcpy(copy, dom, len); copy[len] = 0;
+				JSValue r = JS_Eval(_ctx, copy, len, "dom.js", JS_EVAL_TYPE_GLOBAL);
+				free(copy);
+				return r;
+			}
+
 			/* __w1_eval(code, name): run a page script in the global scope */
 			static JSValue _eval(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv)
 			{
@@ -209,7 +223,7 @@ namespace W1_script {
 					JS_SetPropertyStr(_ctx, console, m, JS_NewCFunction(_ctx, _log, m, 0));
 				JS_SetPropertyStr(_ctx, global, "console", console);
 
-				JSValue r = JS_Eval(_ctx, dom, dom_len, "dom.js", JS_EVAL_TYPE_GLOBAL);
+				JSValue r = _eval_dom(dom, dom_len);
 				if (JS_IsException(r)) {
 					_copy_error(_ctx, res.error, sizeof(res.error));
 					res.failed = true; JS_FreeValue(_ctx, global); return res;
@@ -383,7 +397,7 @@ namespace W1_script {
 				len = 0;
 				if (!_ctx) return nullptr;
 				JSValue global = JS_GetGlobalObject(_ctx);
-				JSValue r = JS_Eval(_ctx, dom, dom_len, "dom.js", JS_EVAL_TYPE_GLOBAL);
+				JSValue r = _eval_dom(dom, dom_len);
 				if (JS_IsException(r)) { char err[200]; _copy_error(_ctx, err, sizeof(err)); last_error_copy(err); }
 				JS_FreeValue(_ctx, r);
 				JSValue fn = JS_GetPropertyStr(_ctx, global, "__w1_script_urls");

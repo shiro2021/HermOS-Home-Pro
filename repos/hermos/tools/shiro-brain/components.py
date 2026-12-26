@@ -40,6 +40,13 @@ COMPONENTS = {
  # apps
  "apps": ("app sandbox | where do apps run", "It is the sandbox for the programs you start, such as Files, Terminal and Iris. The desktop decides what runs in it."),
  "hermos_files": ("files component", "It is the Files program: it shows the folders of your data partition and opens text files."),
+ "hermos_app": ("small apps component | which component runs the small apps", "It is the program file of Notes, Calendar, Clock and Calculator. Each of them runs as a component of its own and gets only what it needs."),
+ "notes": ("notes component", "It is the Notes program. It sees only the folders Notes, Documents, Downloads and Trash of your data partition. PDF files are opened by hermos_pdf."),
+ "hermos_pdf": ("pdf component | pdf cell | which component opens pdf files", "It opens a PDF file for Notes and hands back pictures and text of the pages. It has no network, no files and no window. A fresh one is started for every PDF and destroyed afterwards, so a malicious PDF gets nowhere."),
+ "calendar": ("calendar component", "It is the Calendar program. It sees only the folder Calendar of your data partition."),
+ "clock": ("clock component", "It is the Clock program with stopwatch and timer. It sees no files."),
+ "calculator": ("calculator component", "It is the Calculator program. It sees no files."),
+ "hermos_folders": ("folders component", "It creates the folders of the programs on the data partition before a program starts, and then has nothing more to do."),
  # system services
  "timer": ("timer component", "It gives the other components their time and timeouts."),
  "report_rom": ("report rom component | what passes messages between components", "It passes messages between components: one writes a report, another one reads it as a ROM. Its rules say who may read what."),

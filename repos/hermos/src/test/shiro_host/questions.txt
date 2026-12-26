@@ -155,3 +155,18 @@ what is iris | iris shows
 what is the w1 browser | iris shows
 does javascript work | first version
 is nitpicker used here | nitpicker
+how do i change the keyboard layout | azerty
+my keyboard is azerty | azerty
+y and z are swapped | qwertz
+# the small programs
+how do i write a note | notes
+where are my notes saved | folder notes
+how do i make a pdf | save as pdf
+can i set a timer | stopwatch
+add an appointment to the calendar | press enter
+is there a calculator | brackets
+how do i start a program | icon row
+what does the calendar component do | folder calendar
+can hermos open pdf files | press pdf files
+can i write on a pdf | highlight, write or pen
+what does hermos_pdf do | opens a pdf

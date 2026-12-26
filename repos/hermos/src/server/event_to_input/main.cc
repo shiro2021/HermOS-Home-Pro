@@ -18,6 +18,7 @@
  */
 
 #include <base/component.h>
+#include <base/attached_rom_dataspace.h>
 #include <base/heap.h>
 #include <base/attached_ram_dataspace.h>
 #include <base/rpc_server.h>
@@ -27,71 +28,13 @@
 #include <input/root.h>
 #include <root/component.h>
 #include <util/misc_math.h>
+#include <util/reconstructible.h>
+
+#include <hermos_keyboard/layout.h>
 
 using namespace Genode;
 
 namespace Hermos::Event_to_input {
-
-/* US keyboard: map Linux keycodes to ASCII codepoints, honouring Shift.
- * The PC USB-HID stack emits raw keycodes with no codepoint, so the terminal
- * (and any text field) would otherwise never see typed characters. */
-static Genode::Codepoint _codepoint_for(Input::Keycode key, bool shift)
-{
-	switch (key) {
-		case Input::KEY_A: return Codepoint { unsigned(shift ? 'A' : 'a') };
-		case Input::KEY_B: return Codepoint { unsigned(shift ? 'B' : 'b') };
-		case Input::KEY_C: return Codepoint { unsigned(shift ? 'C' : 'c') };
-		case Input::KEY_D: return Codepoint { unsigned(shift ? 'D' : 'd') };
-		case Input::KEY_E: return Codepoint { unsigned(shift ? 'E' : 'e') };
-		case Input::KEY_F: return Codepoint { unsigned(shift ? 'F' : 'f') };
-		case Input::KEY_G: return Codepoint { unsigned(shift ? 'G' : 'g') };
-		case Input::KEY_H: return Codepoint { unsigned(shift ? 'H' : 'h') };
-		case Input::KEY_I: return Codepoint { unsigned(shift ? 'I' : 'i') };
-		case Input::KEY_J: return Codepoint { unsigned(shift ? 'J' : 'j') };
-		case Input::KEY_K: return Codepoint { unsigned(shift ? 'K' : 'k') };
-		case Input::KEY_L: return Codepoint { unsigned(shift ? 'L' : 'l') };
-		case Input::KEY_M: return Codepoint { unsigned(shift ? 'M' : 'm') };
-		case Input::KEY_N: return Codepoint { unsigned(shift ? 'N' : 'n') };
-		case Input::KEY_O: return Codepoint { unsigned(shift ? 'O' : 'o') };
-		case Input::KEY_P: return Codepoint { unsigned(shift ? 'P' : 'p') };
-		case Input::KEY_Q: return Codepoint { unsigned(shift ? 'Q' : 'q') };
-		case Input::KEY_R: return Codepoint { unsigned(shift ? 'R' : 'r') };
-		case Input::KEY_S: return Codepoint { unsigned(shift ? 'S' : 's') };
-		case Input::KEY_T: return Codepoint { unsigned(shift ? 'T' : 't') };
-		case Input::KEY_U: return Codepoint { unsigned(shift ? 'U' : 'u') };
-		case Input::KEY_V: return Codepoint { unsigned(shift ? 'V' : 'v') };
-		case Input::KEY_W: return Codepoint { unsigned(shift ? 'W' : 'w') };
-		case Input::KEY_X: return Codepoint { unsigned(shift ? 'X' : 'x') };
-		case Input::KEY_Y: return Codepoint { unsigned(shift ? 'Y' : 'y') };
-		case Input::KEY_Z: return Codepoint { unsigned(shift ? 'Z' : 'z') };
-		case Input::KEY_0: return Codepoint { unsigned(shift ? ')' : '0') };
-		case Input::KEY_1: return Codepoint { unsigned(shift ? '!' : '1') };
-		case Input::KEY_2: return Codepoint { unsigned(shift ? '@' : '2') };
-		case Input::KEY_3: return Codepoint { unsigned(shift ? '#' : '3') };
-		case Input::KEY_4: return Codepoint { unsigned(shift ? '$' : '4') };
-		case Input::KEY_5: return Codepoint { unsigned(shift ? '%' : '5') };
-		case Input::KEY_6: return Codepoint { unsigned(shift ? '^' : '6') };
-		case Input::KEY_7: return Codepoint { unsigned(shift ? '&' : '7') };
-		case Input::KEY_8: return Codepoint { unsigned(shift ? '*' : '8') };
-		case Input::KEY_9: return Codepoint { unsigned(shift ? '(' : '9') };
-		case Input::KEY_MINUS:      return Codepoint { unsigned(shift ? '_' : '-') };
-		case Input::KEY_EQUAL:      return Codepoint { unsigned(shift ? '+' : '=') };
-		case Input::KEY_LEFTBRACE:  return Codepoint { unsigned(shift ? '{' : '[') };
-		case Input::KEY_RIGHTBRACE: return Codepoint { unsigned(shift ? '}' : ']') };
-		case Input::KEY_SEMICOLON:  return Codepoint { unsigned(shift ? ':' : ';') };
-		case Input::KEY_APOSTROPHE: return Codepoint { unsigned(shift ? '"' : '\'') };
-		case Input::KEY_GRAVE:      return Codepoint { unsigned(shift ? '~' : '`') };
-		case Input::KEY_BACKSLASH:  return Codepoint { unsigned(shift ? '|' : '\\') };
-		case Input::KEY_COMMA:      return Codepoint { unsigned(shift ? '<' : ',') };
-		case Input::KEY_DOT:        return Codepoint { unsigned(shift ? '>' : '.') };
-		case Input::KEY_SLASH:      return Codepoint { unsigned(shift ? '?' : '/') };
-		case Input::KEY_ENTER:     return Codepoint { '\n' };
-		case Input::KEY_SPACE:     return Codepoint { ' ' };
-		case Input::KEY_TAB:       return Codepoint { '	' };
-		case Input::KEY_BACKSPACE: return Codepoint { '\b' };
-		default: return Codepoint { Codepoint::INVALID };
-	}
-}
 
 struct Distributor;
 
@@ -167,7 +110,28 @@ struct Event_session : Session_object<Event::Session, Event_session>
 	Distributor           &_distributor;
 	bool _keyboard_seen { false };
 	bool _pointer_seen  { false };
-	bool _shift         { false };
+
+	/*
+	 * The PC drivers emit key codes without characters. The layout chosen by the user (ROM
+	 * "keyboard") decides which character a key types.
+	 */
+	Hermos::Keyboard::Modifiers _mod { };
+	unsigned                    _layout { 0 };
+
+	void layout(unsigned l) { _layout = l; }
+
+	void _modifier(Input::Keycode key, bool pressed)
+	{
+		if (key == Input::KEY_LEFTSHIFT || key == Input::KEY_RIGHTSHIFT) _mod.shift = pressed;
+		if (key == Input::KEY_RIGHTALT)                                  _mod.altgr = pressed;
+		if (key == Input::KEY_CAPSLOCK && pressed)                       _mod.caps  = !_mod.caps;
+	}
+
+	Codepoint _codepoint_for(Input::Keycode key) const
+	{
+		unsigned const c = Hermos::Keyboard::character(_layout, key, _mod);
+		return Codepoint { c ? c : unsigned(Codepoint::INVALID) };
+	}
 
 	Event_session(Env &env, Distributor &distributor)
 	:
@@ -187,20 +151,14 @@ struct Event_session : Session_object<Event::Session, Event_session>
 
 			Input::Event ev = events[i];
 
-			/* track the Shift modifiers before translating */
-			ev.handle_press([&] (Input::Keycode key, Input::Codepoint) {
-				if (key == Input::KEY_LEFTSHIFT || key == Input::KEY_RIGHTSHIFT)
-					_shift = true;
-			});
-			ev.handle_release([&] (Input::Keycode key) {
-				if (key == Input::KEY_LEFTSHIFT || key == Input::KEY_RIGHTSHIFT)
-					_shift = false;
-			});
+			/* track the modifiers before translating */
+			ev.handle_press([&] (Input::Keycode key, Input::Codepoint) { _modifier(key, true); });
+			ev.handle_release([&] (Input::Keycode key) { _modifier(key, false); });
 
-			/* fill in the missing codepoint (shift-aware) for keyboard presses */
+			/* fill in the missing codepoint for keyboard presses */
 			ev.handle_press([&] (Input::Keycode key, Input::Codepoint cp) {
 				if (!cp.valid())
-					ev = Input::Event(Input::Press_char { key, _codepoint_for(key, _shift) });
+					ev = Input::Event(Input::Press_char { key, _codepoint_for(key) });
 			});
 
 			ev.handle_press([&] (Input::Keycode key, Input::Codepoint) {
@@ -295,8 +253,28 @@ struct Main : Input::Session_component::Action
 
 	void exclusive_input_requested(bool) override { }
 
+	/* only with config "keyboard_rom: yes", as not every scenario provides the ROM */
+	Attached_rom_dataspace                _config       { _env, "config" };
+	Constructible<Attached_rom_dataspace> _keyboard_rom { };
+	Signal_handler<Main>                  _keyboard_handler { _env.ep(), *this, &Main::_handle_keyboard };
+
+	void _handle_keyboard()
+	{
+		_keyboard_rom->update();
+		if (!_keyboard_rom->valid()) return;
+		String<8> const id = _keyboard_rom->node().attribute_value("layout", String<8>("us"));
+		unsigned const l = Hermos::Keyboard::index_of(id.string());
+		_event_session.layout(l);
+		log("HermOS keyboard layout: ", Hermos::Keyboard::layouts[l].title);
+	}
+
 	Main(Env &env) : _env(env)
 	{
+		if (_config.node().attribute_value("keyboard_rom", false)) {
+			_keyboard_rom.construct(_env, "keyboard");
+			_keyboard_rom->sigh(_keyboard_handler);
+			_handle_keyboard();
+		}
 		_env.parent().announce(_env.ep().manage(_input_root));
 		_env.parent().announce(_env.ep().manage(_event_root));
 		log("HermOS keyboard and pointer event bridge READY");
