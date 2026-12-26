@@ -28,7 +28,7 @@ static int interrupt(JSRuntime *, void *)
 {
 	timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
 	double const ms = (t.tv_sec - start.tv_sec)*1000.0 + (t.tv_nsec - start.tv_nsec)/1e6;
-	return ms > 4000;
+	return ms > (getenv("W1_TIME_MS") ? atof(getenv("W1_TIME_MS")) : 4000);
 }
 
 int main(int argc, char **argv)
@@ -58,7 +58,7 @@ int main(int argc, char **argv)
 	}
 
 	clock_gettime(CLOCK_MONOTONIC, &start);
-	W1_script::Engine e(128u << 20, interrupt, nullptr);
+	W1_script::Engine e((getenv("W1_MEM_MB") ? size_t(atoi(getenv("W1_MEM_MB"))) : 224u) << 20, interrupt, nullptr);
 	W1_script::Result r = e.run(dom.data(), dom.size(), html.data(), html.size(), argv[2],
 	                            scripts.data(), unsigned(scripts.size()), 5000);
 	/* requests of the scripts: answered from the files given, like the web reader would */

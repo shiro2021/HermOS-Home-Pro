@@ -10,6 +10,7 @@
 #ifndef _W1_SCRIPT__ENGINE_H_
 #define _W1_SCRIPT__ENGINE_H_
 
+#define CONFIG_TEMPORAL_INTL 1   /* Intl and Temporal are built (lib/mk/quickjs.mk) */
 extern "C" {
 #include "quickjs.h"
 }
@@ -177,6 +178,8 @@ namespace W1_script {
 				JS_SetInterruptHandler(_rt, _check, this);
 				JS_SetHostPromiseRejectionTracker(_rt, _rejected, nullptr);
 				_ctx = JS_NewContext(_rt);
+				/* web apps format dates and numbers with Intl (it needs Temporal's calendars) */
+				if (_ctx) { JS_AddIntrinsicTemporal(_ctx); JS_AddIntrinsicIntl(_ctx); }
 			}
 
 			~Engine()
