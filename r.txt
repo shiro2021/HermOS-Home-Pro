@@ -1,0 +1,104 @@
+run 51964830048
+total 1206252
+-rw-r--r-- 1 runner runner       419 Dec 26 15:59 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574832640 Dec 26 16:00 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 659947520 Dec 26 16:00 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 26 15:59 SHA256SUMS
+-rw-r--r-- 1 runner runner     16591 Dec 26 16:00 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392613 Dec 26 16:00 build-system-image.log
+0b9a1f7f2d1e932e1a9e7995673bafbf4c8def375ddaba400bb343683b977ce7  iso/HermOS-V10-beta.iso
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:75: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 30 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+PASS internet search: search 1: done, 3 pages, 4 sentences
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+audio: Could not create a backend for voice `adc'
+desktop messages after 30 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+  Device 0.3, Port 3, Speed 480 Mb/s, Product USB Redirection Device
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+pointer at (844, 714) wanted (840.0, 680.9)
+pointer at (840, 681) wanted (840.0, 680.9)
+PASS Wi-Fi stick: address over WPA2
+PASS password not in the log
+   0.02 host: qemu usb-redir guest 8.2.2
+   0.02 stick plugged in
+   0.81 reset
+   0.89 reset
+   0.89 configuration 1
+  31.83 reset
+  31.97 reset
+  31.97 reset
+  32.12 reset
+  36.50 firmware download starts
+  41.70 chip is on, receiver enabled, firmware bytes 15230
+  43.51 driver waits for frames
+  43.51 beacons delivered: 1
+  45.37 driver sends type 0 subtype 4, 86 bytes
+  48.92 beacons delivered: 50
+  96.12 beacons delivered: 500
+ 168.06 driver sends type 0 subtype 11, 30 bytes
+ 168.10 driver sends type 0 subtype 0, 88 bytes
+ 168.42 driver sends type 2 subtype 0, 153 bytes
+ 168.42 WPA2: passphrase correct
+ 168.72 WPA2: keys installed, connection is encrypted
+ 171.53 driver sends type 2 subtype 4, 24 bytes
+ 178.36 DHCP discover received
+ 178.37 DHCP request received
+ 216.44 closed
+ ROM: [000000007cae8000,000000007cb03d40) hermos_folders
+[init -> apps -> calculator2] hermos_app: calculator ready 560x340
+[init -> apps -> calendar2] hermos_app: calendar ready 560x340
+[init -> apps -> clock2] hermos_app: clock ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra ready 560x340
+[init -> apps -> notes2] hermos_app: notes ready 560x340
+[init -> apps -> wbcell2 -> js] w1_script: ok, 18 scripts ran, 1 missing, 2 requests (2 answered), 0 refused, 3 errors, 175224 bytes
+[init -> apps -> wbreader2] request 1: done, page for the browser, after its scripts
+[init -> apps -> wbreader2] request 1: scripts ok, 18 ran, 175224 bytes
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> app2 -> w1_browser'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calculator2 -> calculator'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calendar2 -> calendar'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> clock2 -> clock'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> files2 -> files'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> lyra2 -> lyra'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> notes2 -> notes'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> term2 -> '
+[init -> hermes_agent] Shiro: 162 topics known
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+[init -> web_reader] search 1: 6 places to look at
+[init -> web_reader] search 1: done, 3 pages, 4 sentences
+[init -> web_reader] search 1: page 1 read, 2 sentences
+[init -> web_reader] search 1: page 2 not read (blocked)
+[init -> web_reader] search 1: page 3 read, 1 sentences
+[init -> web_reader] search 1: page 4 not read (http_error)
+[init -> web_reader] search 1: page 5 read, 1 sentences
+[init -> web_reader] search 1: started
+mouse changed (552, 326, 788, 543) typing changed (248, 258, 1508, 1013)
