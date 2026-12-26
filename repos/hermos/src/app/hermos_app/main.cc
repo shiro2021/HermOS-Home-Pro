@@ -178,7 +178,6 @@ struct Hermos_app::Main
 	Heap                   _heap   { _env.ram(), _env.rm() };
 	Attached_rom_dataspace _config { _env, "config" };
 	Timer::Connection      _timer  { _env, "app" };
-	Timer::Connection      _repeat { _env, "keys" };
 
 	Attached_rom_dataspace _reg  { _env, "Inter-Regular.ttf" },
 	                       _med  { _env, "Inter-Medium.ttf" },
@@ -219,13 +218,11 @@ struct Hermos_app::Main
 	bool  _down = false, _ctrl = false, _shift = false, _logged = false;
 
 	Input::Keycode _held { Input::KEY_UNKNOWN };
-	App::Key_event _held_event { };
 
 	Signal_handler<Main> _info_handler   { _env.ep(), *this, &Main::_handle_info };
 	Signal_handler<Main> _input_handler  { _env.ep(), *this, &Main::_handle_input };
 	Signal_handler<Main> _timer_handler  { _env.ep(), *this, &Main::_handle_timer };
 	Signal_handler<Main> _redraw_handler { _env.ep(), *this, &Main::_render };
-	Signal_handler<Main> _repeat_handler { _env.ep(), *this, &Main::_handle_repeat };
 
 	void _handle_info()
 	{
@@ -284,14 +281,6 @@ struct Hermos_app::Main
 
 	void _handle_timer() { if (_program.tick()) _render(); }
 
-	void _handle_repeat()
-	{
-		if (_held == Input::KEY_UNKNOWN) { _repeat.trigger_periodic(0); return; }
-		_repeat.trigger_once(35*1000);
-		_program.key(_held_event);
-		_render();
-	}
-
 	bool _translate(Input::Keycode key, Input::Codepoint cp, App::Key_event &e)
 	{
 		using namespace Input;
@@ -346,11 +335,11 @@ struct Hermos_app::Main
 				if (key == KEY_LEFTSHIFT || key == KEY_RIGHTSHIFT) { _shift = true; return; }
 				App::Key_event e { };
 				if (!_translate(key, cp, e)) return;
+				/* the keyboard service repeats a held key: another press without a release */
+				e.repeat = key == _held;
+				_held = key;
 				_program.key(e);
 				dirty = true;
-				if (e.ctrl && e.key == App::Key::CHAR) { _held = KEY_UNKNOWN; return; }
-				_held = key; _held_event = e;
-				_repeat.trigger_once(450*1000);
 			});
 			ev.handle_release([&] (Keycode key) {
 				if (key == BTN_LEFT) { _down = false; _program.release(); dirty = true; }
@@ -368,7 +357,6 @@ struct Hermos_app::Main
 		_system._program = &_program;
 		_system.redraw   = _redraw_handler;
 		_timer.sigh(_timer_handler);
-		_repeat.sigh(_repeat_handler);
 		_gui.input.sigh(_input_handler);
 		_gui.info_sigh(_info_handler);   /* also delivers the first size */
 	}

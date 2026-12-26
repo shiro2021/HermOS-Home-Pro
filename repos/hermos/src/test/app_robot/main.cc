@@ -1,7 +1,7 @@
 /*
  * \brief  Types and clicks for the test of the small apps (run/hermos_app.run)
  *
- * Config: '+ type | text: ...', '+ click | x: | y: | mouse: yes', '+ key | code: 28 | ctrl: no', '+ wait | ms:', in order.
+ * Config: '+ type | text: ...', '+ click | x: | y: | mouse: yes', '+ key | code: 28 | ctrl: no', '+ hold | ms:' (keys), '+ wait | ms:', in order.
  * '+ drag | x: | y: | to_x: | to_y:' moves with the button held.
  * In a text, '~' presses Enter.
  */
@@ -21,10 +21,17 @@ struct Robot::Main
 	Event::Connection      _event  { _env };
 	Timer::Connection      _timer  { _env };
 
+	unsigned _hold_ms = 0;      /* how long a key is held, like a person does */
+
 	void _press(Input::Keycode key, unsigned cp)
 	{
 		_event.with_batch([&] (Event::Session_client::Batch &b) {
-			b.submit(Input::Press_char { key, Codepoint { cp } }); b.submit(Input::Release { key }); });
+			b.submit(Input::Press_char { key, Codepoint { cp } });
+			if (!_hold_ms) b.submit(Input::Release { key }); });
+		if (_hold_ms) {
+			_timer.msleep(_hold_ms);
+			_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Release { key }); });
+		}
 		_timer.msleep(25);
 	}
 
@@ -40,6 +47,7 @@ struct Robot::Main
 	Main(Env &env) : _env(env)
 	{
 		_config.node().for_each_sub_node([&] (Node const &n) {
+			if (n.has_type("hold")) _hold_ms = n.attribute_value("ms", 100u);
 			if (n.has_type("wait")) _timer.msleep(n.attribute_value("ms", 1000u));
 			if (n.has_type("say"))  log("robot: ", n.attribute_value("text", String<64>()));
 			if (n.has_type("click")) {

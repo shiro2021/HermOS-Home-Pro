@@ -17,6 +17,7 @@
  * component.
  */
 
+#include <timer_session/connection.h>
 #include <base/component.h>
 #include <base/attached_rom_dataspace.h>
 #include <base/heap.h>
@@ -104,8 +105,71 @@ struct Distributor
 };
 
 
+/**
+ * A held key types again and again (config "repeat: yes")
+ *
+ * Only here the time between press and release is right: a program may get the release late while the
+ * desktop is busy. The clients see further presses of the same key without a release in between.
+ */
+struct Key_repeat
+{
+	enum { DELAY_US = 450*1000, PERIOD_US = 33*1000 };
+
+	Distributor      &_distributor;
+	Timer::Connection _timer;
+	Input::Keycode    _key { Input::KEY_UNKNOWN };
+	Codepoint         _cp  { Codepoint::INVALID };
+	bool              _command = false;      /* Ctrl, Alt, or Meta is held: shortcuts do not repeat */
+	Signal_handler<Key_repeat> _handler;
+
+	static bool _wanted(Input::Keycode key, Codepoint cp)
+	{
+		using namespace Input;
+		switch (key) {
+		case KEY_ENTER: case KEY_KPENTER: case KEY_TAB: case KEY_ESC: return false;
+		case KEY_BACKSPACE: case KEY_DELETE: case KEY_LEFT: case KEY_RIGHT: case KEY_UP: case KEY_DOWN:
+		case KEY_PAGEUP: case KEY_PAGEDOWN: return true;
+		default: return cp.valid() && cp.value >= 32 && cp.value != 127;
+		}
+	}
+
+	static bool _is_command(Input::Keycode key)
+	{
+		using namespace Input;
+		return key == KEY_LEFTCTRL || key == KEY_RIGHTCTRL || key == KEY_LEFTALT || key == KEY_LEFTMETA || key == KEY_RIGHTMETA;
+	}
+
+	void _handle()
+	{
+		if (_key == Input::KEY_UNKNOWN) return;
+		_distributor.submit(Input::Event(Input::Press_char { _key, _cp }));
+		_timer.trigger_once(PERIOD_US);
+	}
+
+	void press(Input::Keycode key, Codepoint cp)
+	{
+		if (_is_command(key)) _command = true;
+		_key = Input::KEY_UNKNOWN;
+		if (_command || !_wanted(key, cp)) return;
+		_key = key; _cp = cp;
+		_timer.trigger_once(DELAY_US);
+	}
+
+	void release(Input::Keycode key)
+	{
+		if (_is_command(key)) _command = false;
+		if (key == _key) _key = Input::KEY_UNKNOWN;
+	}
+
+	Key_repeat(Env &env, Distributor &distributor)
+	: _distributor(distributor), _timer(env), _handler(env.ep(), *this, &Key_repeat::_handle) { _timer.sigh(_handler); }
+};
+
+
 struct Event_session : Session_object<Event::Session, Event_session>
 {
+	Constructible<Key_repeat> repeat { };
+
 	Attached_ram_dataspace _events;
 	Distributor           &_distributor;
 	bool _keyboard_seen { false };
@@ -198,6 +262,11 @@ struct Event_session : Session_object<Event::Session, Event_session>
 			});
 
 			_distributor.submit(ev);
+
+			if (repeat.constructed()) {
+				ev.handle_press([&] (Input::Keycode key, Input::Codepoint cp) { repeat->press(key, cp); });
+				ev.handle_release([&] (Input::Keycode key) { repeat->release(key); });
+			}
 		}
 	}
 };
@@ -275,6 +344,8 @@ struct Main : Input::Session_component::Action
 			_keyboard_rom->sigh(_keyboard_handler);
 			_handle_keyboard();
 		}
+		if (_config.node().attribute_value("repeat", false))
+			_event_session.repeat.construct(_env, _distributor);
 		_env.parent().announce(_env.ep().manage(_input_root));
 		_env.parent().announce(_env.ep().manage(_event_root));
 		log("HermOS keyboard and pointer event bridge READY");
