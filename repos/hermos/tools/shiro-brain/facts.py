@@ -10,8 +10,8 @@ FACTS = [
  # --- the system
  ("What is HermOS? | Tell me about HermOS | Explain HermOS | What are you running on | which operating system is this",
   "HermOS, \"A More Human Computer\", is an operating system of its own: you say what you want, HermOS proposes how, and you decide. It is built on the Genode framework and the NOVA microhypervisor. Every part runs in its own isolated cell and gets only the rights it needs. It is not Linux and not Windows."),
- ("Which version of HermOS is this? | HermOS version | What is new in V11 | what is new in V11.05 | current version",
-  "This is HermOS V11.05, built on Genode 26.11. New in V11.05: the icon row at the top with Notes, Calendar, Clock, Calculator and Lyra for films and music. New in V11: the W1 web reader, Iris, NetSurf as a second browser, and more Wi-Fi drivers. V11.03 repaired USB keyboards and mice. V11.04 lets Iris run the JavaScript of a page. The System Cell shows the version under Overview."),
+ ("Which version of HermOS is this? | HermOS version | What is new in V11 | what is new in V11.11 | current version",
+  "This is HermOS V11.11, built on Genode 26.11. New in V11.11: the icon row at the top with Notes, Calendar, Clock, Calculator and Lyra for films and music. New in V11: the W1 web reader, Iris, NetSurf as a second browser, and more Wi-Fi drivers. V11.03 repaired USB keyboards and mice. V11.04 lets Iris run the JavaScript of a page. The System Cell shows the version under Overview."),
  ("Which Genode version does HermOS use? | What is Genode? | What is the Genode framework | Genode release",
   "HermOS uses Genode 26.11. Genode is a framework for operating systems in which every component runs in its own sandbox and receives only the capabilities it is given."),
  ("What is NOVA? | What kernel does HermOS use? | which kernel | microhypervisor | microkernel",
