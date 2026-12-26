@@ -647,6 +647,35 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 
 /* ------------------------------------------------------ navigation rail (right) */
 
+/* ------------------------------------------------------------- icon family */
+
+enum class Pic { FILES, TERMINAL, IRIS, READER, INSTALL, AGENT, SYSTEM, NETWORK, DEVICES, SETTINGS,
+                 STORAGE, USERS, SECURITY, UPDATES, SOUND, HELP, CELLS, NONE };
+
+/* draw a picture of the family into a square of canvas pixels, false if the pictures are missing */
+static inline bool picture_px(Canvas &c, Assets const &a, Pic pic, float cx, float cy, float size, float alpha = 1.0f)
+{
+	Image const &all = a.app_icons;
+	int const n = all.h / 2, i = int(pic);
+	if (pic == Pic::NONE || !all.rgba || n <= 0 || all.w < (i + 1) * n) return false;
+	size_t const row = size < 26.0f ? size_t(n) * size_t(all.w) : 0;   /* the simpler drawing */
+	Image const im { all.rgba + (row + size_t(i) * size_t(n)) * 4, n, n, all.w };
+	draw_image_rect(c, im, cx - size / 2, cy - size / 2, size, size, alpha);
+	return true;
+}
+
+static inline bool picture(Ctx &g, Pic pic, float cx, float cy, float size, float alpha = 1.0f)
+{ return picture_px(g.c, g.a, pic, g.X(cx), g.Y(cy), g.L(size), alpha); }
+
+static inline Pic app_pic(int kind)
+{
+	switch (kind) {
+	case 0: return Pic::FILES;   case 1: return Pic::TERMINAL; case 2: return Pic::INSTALL;
+	case 3: return Pic::AGENT;   case 5: return Pic::READER;   case 6: return Pic::IRIS;
+	default: return Pic::NONE;
+	}
+}
+
 static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 {
 	float const x = 1090, y = 12, w = 92, h = 540;
@@ -683,7 +712,8 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 		bool const live = st.rail_live[i];
 		Rgba const ic = act ? Rgba { 255, 164, 64, 1.0f }
 		              : live ? Rgba { 236, 238, 240, 0.96f } : Rgba { 236, 238, 240, 0.34f };
-		switch (i) {
+		static Pic const pics[6] = { Pic::AGENT, Pic::SYSTEM, Pic::FILES, Pic::NETWORK, Pic::DEVICES, Pic::SETTINGS };
+		if (!picture(g, pics[i], 1128, cy, 31, act || live ? 1.0f : 0.34f)) switch (i) {
 		case 0: Icon::agents(g, 1128, cy, 1.0f, ic); break;
 		case 1: Icon::gear(g, 1128, cy, 0.95f, ic); break;
 		case 2: Icon::folder(g, 1128, cy, 1.0f, ic); break;
@@ -705,17 +735,6 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 }
 
 /* -------------------------------------------------- Agents & Workers panel */
-
-/* picture of an app from the icon family, false if there is none (cx, cy, size in canvas px) */
-static inline bool app_picture(Ctx &g, int kind, float cx, float cy, float size, float alpha = 1.0f)
-{
-	int const i = kind == 0 ? 0 : kind == 1 ? 1 : kind == 6 ? 2 : kind == 5 ? 3 : -1;
-	Image const &row = g.a.app_icons;
-	if (i < 0 || !row.rgba || row.w < (i + 1) * row.h) return false;
-	Image const im { row.rgba + size_t(i) * size_t(row.h) * 4, row.h, row.h, row.w };
-	draw_image_rect(g.c, im, g.X(cx - size / 2), g.Y(cy - size / 2), g.L(size), g.L(size), alpha);
-	return true;
-}
 
 static inline void app_icon(Ctx &g, int kind, float cx, float cy, float s, Rgba col)
 {
@@ -749,7 +768,7 @@ static inline void agent_icon_tile(Ctx &g, float x, float y, float s, int kind, 
 {
 	g.rr_fillg(x, y, s, s, 8, active ? Rgba { 30, 22, 16, 1.0f } : Rgba { 30, 29, 28, 1.0f });
 	g.rr_stroke(x, y, s, s, 8, 1.0f, active ? Rgba { 120, 80, 40, 0.9f } : Rgba { 82, 74, 64, 0.8f });
-	if (app_picture(g, kind, x + s / 2, y + s / 2, s * 0.84f)) return;
+	if (picture(g, app_pic(kind), x + s / 2, y + s / 2, s * 0.84f)) return;
 	app_icon(g, kind, x + s / 2, y + s / 2, s / 40.0f * 1.0f, active ? Rgba { 255, 170, 80, 1.0f } : Rgba { 232, 214, 190, 0.95f });
 }
 
@@ -906,7 +925,7 @@ static inline void draw_left_dock(Ctx &g, State const &st, Hits &hits)
 		float const cy = y + 40 + float(i) * 68, cx = x + tw_ / 2 - 3;
 		hex_tile(g, cx, cy, 48, 46, i == 2);
 		Rgba const ic { 236, 238, 240, 0.96f };
-		if (i > 1 || !app_picture(g, i, cx, cy, 30)) switch (i) {
+		if (!picture(g, app_pic(i), cx, cy, 30)) switch (i) {
 		case 0: Icon::folder(g, cx, cy, 1.0f, ic); break;
 		case 1: g.rr_stroke(cx - 9, cy - 7, 18, 14, 2.5f, 1.6f, ic); g.ln(cx - 5, cy - 2, cx - 2, cy + 1, 1.6f, ic); g.ln(cx - 2, cy + 1, cx - 5, cy + 4, 1.6f, ic); g.ln(cx + 1, cy + 4, cx + 5, cy + 4, 1.6f, ic); break;
 		default: Icon::arrow_right(g, cx, cy, 0.9f, Pal::white); break;
@@ -1008,7 +1027,7 @@ static inline void win_controls(Loc &l, float x_undo, float x_min, float x_max, 
 }
 
 static inline void nav_item(Loc &l, Font &fm, Font &fr, float icx, float tcx, float cy, float size, char const *name, bool active, int kind,
-                            float pill_x0 = 0, float pill_x1 = 0, float pill_h = 40)
+                            float pill_x0 = 0, float pill_x1 = 0, float pill_h = 40, Pic pic = Pic::NONE)
 {
 	Ctx s = l.sub(); float const k = l.wg.s;
 	if (active) {
@@ -1020,7 +1039,8 @@ static inline void nav_item(Loc &l, Font &fm, Font &fr, float icx, float tcx, fl
 	Rgba const ic = active ? Rgba { 255, 244, 232, 1.0f } : Rgba { 232, 234, 238, 0.92f };
 	float const sz = 0.62f * k;
 	float const x = l.X(icx), y = l.Y(cy);
-	switch (kind) {
+	/* the bronze pictures would drown in the orange pill of the selected entry */
+	if (active || !picture_px(l.g.c, l.g.a, pic, x, y, l.S(27))) switch (kind) {
 	case 0: Icon::small_square(s, x, y, sz * 1.0f, ic, true); break;
 	case 1: Icon::monitor(s, x, y, sz * 0.7f, ic, 1.8f); break;
 	case 2: Icon::folder(s, x, y, sz * 0.7f, ic, 1.8f); break;
