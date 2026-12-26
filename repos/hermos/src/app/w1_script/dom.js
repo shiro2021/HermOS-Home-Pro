@@ -930,12 +930,56 @@ G.__w1_continue = function (ms) {
 	return outstanding.size;
 };
 
+/* streams: enough for download bodies read chunk by chunk */
+class ReadableStream {
+	constructor(src) {
+		this._chunks = []; this._closed = false; this._waiting = [];
+		const self = this;
+		const ctl = { enqueue(c) { self._chunks.push(c); self._wake(); }, close() { self._closed = true; self._wake(); },
+		              error(e) { self._error = e; self._wake(); }, desiredSize: 1 };
+		if (src && src.start) safe(function () { src.start(ctl); });
+		this._pull = src && src.pull ? function () { return src.pull(ctl); } : null;
+		this.locked = false;
+	}
+	_wake() { const w = this._waiting; this._waiting = []; for (const f of w) f(); }
+	getReader() {
+		const self = this; this.locked = true;
+		return {
+			read() {
+				return new Promise(function (res, rej) {
+					const take = function () {
+						if (self._error) return rej(self._error);
+						if (self._chunks.length) return res({ value: self._chunks.shift(), done: false });
+						if (self._closed) return res({ value: undefined, done: true });
+						if (self._pull) { const p = self._pull(); if (p && p.then) p.then(take, rej); else take(); return; }
+						self._waiting.push(take);
+					};
+					take();
+				});
+			},
+			releaseLock() { self.locked = false; }, cancel() { self._closed = true; return Promise.resolve(); },
+			get closed() { return Promise.resolve(); }
+		};
+	}
+	cancel() { this._closed = true; return Promise.resolve(); }
+	pipeThrough(t) { return t && t.readable ? t.readable : this; }
+	pipeTo() { return Promise.resolve(); }
+	tee() { return [this, this]; }
+	async *[Symbol.asyncIterator]() { const r = this.getReader(); for (;;) { const x = await r.read(); if (x.done) return; yield x.value; } }
+}
+class WritableStream { constructor() { } getWriter() { return { write() { return Promise.resolve(); }, close() { return Promise.resolve(); }, releaseLock() {}, ready: Promise.resolve() }; } }
+class TransformStream { constructor() { this.readable = new ReadableStream(); this.writable = new WritableStream(); } }
+
 class Response {
 	constructor(status, text, url) {
 		this.status = status; this.ok = status >= 200 && status < 300; this.url = url;
 		this.statusText = this.ok ? "OK" : ""; this.redirected = false; this.type = "basic";
 		this._text = text || ""; this.bodyUsed = false;
 		this.headers = { get() { return null; }, has() { return false; }, forEach() {}, entries() { return [][Symbol.iterator](); } };
+	}
+	get body() {
+		const bytes = new TextEncoder().encode(this._text);
+		return new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } });
 	}
 	text() { this.bodyUsed = true; return Promise.resolve(this._text); }
 	json() { this.bodyUsed = true; const t = this._text; return new Promise(function (res) { res(JSON.parse(t)); }); }
@@ -989,6 +1033,112 @@ function w1_fetch(input, init) {
 	});
 }
 
+/*
+ * IndexedDB in memory, for this page only: web apps keep their state in it.
+ * Requests complete on the next timer turn, as in a browser.
+ */
+function idb_request(fn, tx) {
+	const req = new EventTarget();
+	req.readyState = "pending"; req.result = undefined; req.error = null; req.transaction = tx || null;
+	set_timer(function () {
+		try { req.result = fn(); req.readyState = "done"; req.dispatchEvent(new Event("success")); }
+		catch (e) { req.error = e; req.readyState = "done"; req.dispatchEvent(new Event("error")); }
+		if (tx) tx._done();
+	}, 0, [], false);
+	if (tx) tx._pending++;
+	return req;
+}
+
+class IDBKeyRange {
+	static only(v) { return Object.assign(new IDBKeyRange(), { lower: v, upper: v }); }
+	static lowerBound(v) { return Object.assign(new IDBKeyRange(), { lower: v }); }
+	static upperBound(v) { return Object.assign(new IDBKeyRange(), { upper: v }); }
+	static bound(a, b) { return Object.assign(new IDBKeyRange(), { lower: a, upper: b }); }
+	includes(k) { return (this.lower === undefined || k >= this.lower) && (this.upper === undefined || k <= this.upper); }
+}
+
+function idb_matches(q, k) { return q === undefined || q === null ? true : q instanceof IDBKeyRange ? q.includes(k) : q === k; }
+
+class IDBObjectStore {
+	constructor(store, tx) { this._s = store; this.transaction = tx; this.name = store.name;
+	                         this.keyPath = store.keyPath; this.autoIncrement = store.autoIncrement; this.indexNames = []; }
+	_key(value, key) {
+		if (key !== undefined) return key;
+		if (this.keyPath) return String(this.keyPath).split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, value);
+		if (this.autoIncrement) return ++this._s.seq;
+		throw new Error("DataError");
+	}
+	put(value, key) { const self = this; return idb_request(function () { const k = self._key(value, key);
+	                  self._s.data.set(JSON.stringify(k), { k: k, v: structuredClone(value) }); return k; }, this.transaction); }
+	add(value, key) { return this.put(value, key); }
+	get(q) { const d = this._s.data; return idb_request(function () {
+	         for (const e of d.values()) if (idb_matches(q, e.k)) return structuredClone(e.v); return undefined; }, this.transaction); }
+	getKey(q) { const d = this._s.data; return idb_request(function () { for (const e of d.values()) if (idb_matches(q, e.k)) return e.k; }, this.transaction); }
+	getAll(q, n) { const d = this._s.data; return idb_request(function () { const out = [];
+	         for (const e of d.values()) if (idb_matches(q, e.k) && (!n || out.length < n)) out.push(structuredClone(e.v)); return out; }, this.transaction); }
+	getAllKeys(q) { const d = this._s.data; return idb_request(function () { const out = []; for (const e of d.values()) if (idb_matches(q, e.k)) out.push(e.k); return out; }, this.transaction); }
+	count(q) { const d = this._s.data; return idb_request(function () { let n = 0; for (const e of d.values()) if (idb_matches(q, e.k)) n++; return n; }, this.transaction); }
+	delete(q) { const d = this._s.data; return idb_request(function () { for (const [s, e] of Array.from(d)) if (idb_matches(q, e.k)) d.delete(s); }, this.transaction); }
+	clear() { const d = this._s.data; return idb_request(function () { d.clear(); }, this.transaction); }
+	createIndex(name) { this.indexNames.push(name); return this; }
+	index() { return this; }
+	deleteIndex() {}
+	openCursor() { const req = new EventTarget(); const d = Array.from(this._s.data.values()); let i = 0;
+	               const step = function () { set_timer(function () {
+	                   req.result = i < d.length ? { key: d[i].k, primaryKey: d[i].k, value: d[i].v, continue() { i++; step(); },
+	                                                 delete() {}, update() {} } : null;
+	                   req.dispatchEvent(new Event("success")); }, 0, [], false); };
+	               step(); return req; }
+	openKeyCursor() { return this.openCursor(); }
+}
+
+class IDBTransaction extends EventTarget {
+	constructor(db, names, mode) { super(); this.db = db; this.mode = mode || "readonly"; this._names = names; this._pending = 0; this.error = null;
+	                               const self = this; set_timer(function () { if (!self._pending) self._finish(); }, 1, [], false); }
+	objectStore(n) { const st = this.db._stores.get(n); if (!st) throw new Error("NotFoundError"); return new IDBObjectStore(st, this); }
+	_done() { this._pending--; const self = this; if (!this._pending) set_timer(function () { if (!self._pending) self._finish(); }, 0, [], false); }
+	_finish() { if (this._finished) return; this._finished = true; this.dispatchEvent(new Event("complete")); }
+	abort() { this.dispatchEvent(new Event("abort")); }
+	commit() {}
+	get objectStoreNames() { return this._names; }
+}
+
+class IDBDatabase extends EventTarget {
+	constructor(name, version) { super(); this.name = name; this.version = version; this._stores = new Map(); }
+	get objectStoreNames() { const n = Array.from(this._stores.keys()); n.contains = function (x) { return n.indexOf(x) >= 0; }; return n; }
+	createObjectStore(name, opt) { const st = { name: name, keyPath: opt && opt.keyPath, autoIncrement: !!(opt && opt.autoIncrement), data: new Map(), seq: 0 };
+	                               this._stores.set(name, st); return new IDBObjectStore(st, null); }
+	deleteObjectStore(name) { this._stores.delete(name); }
+	transaction(names, mode) { return new IDBTransaction(this, [].concat(names), mode); }
+	close() {}
+}
+
+const idb_dbs = new Map();
+const indexedDB = {
+	open(name, version) {
+		const req = new EventTarget();
+		set_timer(function () {
+			let db = idb_dbs.get(name);
+			const old = db ? db.version : 0;
+			const want = version || old || 1;
+			if (!db) { db = new IDBDatabase(name, want); idb_dbs.set(name, db); }
+			req.result = db;
+			if (want > old) {
+				db.version = want;
+				req.transaction = new IDBTransaction(db, Array.from(db._stores.keys()), "versionchange");
+				const ev = new Event("upgradeneeded"); ev.oldVersion = old; ev.newVersion = want;
+				req.dispatchEvent(ev);
+			}
+			req.readyState = "done";
+			req.dispatchEvent(new Event("success"));
+		}, 0, [], false);
+		return req;
+	},
+	deleteDatabase(name) { idb_dbs.delete(name); return idb_request(function () { return undefined; }); },
+	databases() { return Promise.resolve(Array.from(idb_dbs.values()).map(function (d) { return { name: d.name, version: d.version }; })); },
+	cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+};
+
 const noop_observer = class { constructor(cb) { this.cb = cb; } observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
 
 /* all content counts as visible: lazy loaders show their content */
@@ -1008,6 +1158,10 @@ class IntersectionObserver {
  ***************************/
 
 G.__w1_errors = [];
+G.__w1_unhandled = function (e) {
+	const where = e && e.stack ? String(e.stack).split("\n").slice(0, 2).join(" ").trim() : "";
+	G.__w1_errors.push(("promise: " + String(e && e.message || e) + (where ? " @ " + where : "")).slice(0, 300));
+};
 G.__w1_blocked = 0;
 G.__w1_requested = 0;
 G.__w1_answered = 0;
@@ -1037,7 +1191,12 @@ function install(url) {
 		             languages: ["en-US", "en"], platform: "HermOS", onLine: false, cookieEnabled: false,
 		             hardwareConcurrency: 1, maxTouchPoints: 0, doNotTrack: "1", webdriver: false,
 		             sendBeacon() { G.__w1_blocked++; return false; }, vendor: "", mediaDevices: undefined,
-		             serviceWorker: undefined, clipboard: undefined, permissions: undefined },
+		             serviceWorker: undefined, clipboard: undefined,
+		             permissions: { query() { return Promise.resolve({ state: "denied", onchange: null,
+		                                                                addEventListener() {}, removeEventListener() {} }); } },
+		             geolocation: { getCurrentPosition(ok, err) { if (err) set_timer(function () { err({ code: 1, message: "denied" }); }, 0, [], false); },
+		                            watchPosition() { return 0; }, clearWatch() {} },
+		             storage: { estimate() { return Promise.resolve({ quota: 0, usage: 0 }); }, persist() { return Promise.resolve(false); } } },
 		screen: { width: 1280, height: 800, availWidth: 1280, availHeight: 800, colorDepth: 24, pixelDepth: 24 },
 		innerWidth: 1280, innerHeight: 800, outerWidth: 1280, outerHeight: 800, devicePixelRatio: 1,
 		scrollX: 0, scrollY: 0, pageXOffset: 0, pageYOffset: 0,
@@ -1054,7 +1213,9 @@ function install(url) {
 		requestIdleCallback(fn) { return set_timer(function () { fn({ didTimeout: false, timeRemaining() { return 10; } }); }, 1, [], false); },
 		cancelIdleCallback: clear_timer,
 		queueMicrotask(fn) { Promise.resolve().then(fn); },
-		fetch: w1_fetch, Response, Request: class { constructor(u, o) { this.url = resolve(u); this.method = (o && o.method) || "GET"; } },
+		fetch: w1_fetch, Response, ReadableStream, WritableStream, TransformStream,
+		TextDecoderStream: TransformStream, TextEncoderStream: TransformStream,
+		CompressionStream: TransformStream, DecompressionStream: TransformStream, Request: class { constructor(u, o) { this.url = resolve(u); this.method = (o && o.method) || "GET"; } },
 		WebSocket: class { constructor() { throw no_network("WebSocket"); } },
 		EventSource: class { constructor() { throw no_network("EventSource"); } },
 		Worker: class { constructor() { throw new Error("W1 runs no workers"); } },
@@ -1109,7 +1270,8 @@ function install(url) {
 		                        p2.postMessage = function (d) { set_timer(function () { p1.dispatchEvent(Object.assign(new Event("message"), { data: d })); }, 0, [], false); };
 		                        p1.start = p2.start = p1.close = p2.close = function () {}; } },
 		visualViewport: Object.assign(new EventTarget(), { width: 1280, height: 800, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0 }),
-		indexedDB: undefined, caches: undefined, isSecureContext: true, origin: loc.origin, name: "",
+		indexedDB, IDBKeyRange, IDBDatabase, IDBTransaction, IDBObjectStore, IDBRequest: EventTarget,
+		caches: undefined, isSecureContext: true, origin: loc.origin, name: "",
 		trustedTypes: undefined, reportError(e) { G.__w1_errors.push(String(e && e.message || e).slice(0, 200)); },
 		File: class { constructor(parts, name) { this.name = name; this._t = (parts || []).join(""); this.size = this._t.length; } },
 		FileReader: class extends EventTarget { readAsText() {} readAsDataURL() {} }

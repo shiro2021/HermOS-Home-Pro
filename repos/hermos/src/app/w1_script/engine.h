@@ -135,6 +135,23 @@ namespace W1_script {
 
 			static JSValue _log(JSContext *, JSValueConst, int, JSValueConst *) { return JS_UNDEFINED; }
 
+			/* a promise rejected without a handler: an error of the page's scripts */
+			static void _rejected(JSContext *ctx, JSValueConst, JSValueConst reason, JS_BOOL handled, void *)
+			{
+				if (handled) return;
+				JSValue global = JS_GetGlobalObject(ctx);
+				JSValue fn = JS_GetPropertyStr(ctx, global, "__w1_unhandled");
+				if (JS_IsFunction(ctx, fn)) {
+					JSValue arg = JS_DupValue(ctx, reason);
+					JSValue r = JS_Call(ctx, fn, global, 1, &arg);
+					JS_FreeValue(ctx, arg);
+					if (JS_IsException(r)) JS_FreeValue(ctx, JS_GetException(ctx));
+					JS_FreeValue(ctx, r);
+				}
+				JS_FreeValue(ctx, fn);
+				JS_FreeValue(ctx, global);
+			}
+
 			unsigned _uint(JSValue obj, char const *name)
 			{
 				JSValue v = JS_GetPropertyStr(_ctx, obj, name);
@@ -158,6 +175,7 @@ namespace W1_script {
 				JS_SetMemoryLimit(_rt, memory_limit);
 				JS_SetMaxStackSize(_rt, 640*1024);   /* below the component's stack: deep recursion ends as a JavaScript error */
 				JS_SetInterruptHandler(_rt, _check, this);
+				JS_SetHostPromiseRejectionTracker(_rt, _rejected, nullptr);
 				_ctx = JS_NewContext(_rt);
 			}
 
