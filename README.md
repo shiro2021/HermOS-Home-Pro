@@ -4,7 +4,7 @@
 
 HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-> **HermOS V11.13 is an early version for testing.** Please don't use it as your only system yet.
+> **HermOS V11.14 is an early version for testing.** Please don't use it as your only system yet.
 
 ![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
 
@@ -141,7 +141,7 @@ Meta is the key with the Windows logo.
 
 ## Install it
 
-**The installer has not been tested with V11.13.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
+**The installer has not been tested with V11.14.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
 
 1. **Back up your data.**
 2. Start **Install HermOS**.

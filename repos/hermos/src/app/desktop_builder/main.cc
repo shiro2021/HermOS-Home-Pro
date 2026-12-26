@@ -1310,7 +1310,9 @@ namespace Hermos {
 		}
 
 		/* app launcher: report_rom-driven config for the nested "apps" init */
-		Reporter _apps_report { _env, "config", "apps", 4096 };
+		/* with a data partition the file rules of six Cells alone need more than 6 KiB (V11.11 to V11.13
+		 * had 4 KiB here: no program started on a computer with a HermOS disk) */
+		Reporter _apps_report { _env, "config", "apps", 64*1024 };
 
 		/* AI engine bridge: ui_intent report -> Rust agent, ai_command ROM <- agent */
 		Reporter _ui_intent { _env, "ui_intent", "ui_intent", 4096 };
@@ -3810,7 +3812,7 @@ namespace Hermos {
 
 		void _emit_apps_config()
 		{
-			(void)_apps_report.generate([&] (Generator &g) {
+			Reporter::Result const result = _apps_report.generate([&] (Generator &g) {
 				g.node("parent-provides", [&] {
 					g.node("service", [&] { g.attribute("name", "ROM"); });
 					g.node("service", [&] { g.attribute("name", "CPU"); });
@@ -3856,6 +3858,8 @@ namespace Hermos {
 					});
 				}
 			});
+			result.with_error([&] (Genode::Buffer_error) {
+				Genode::error("HermOS: the configuration of the program Cells does not fit into its report, nothing starts"); });
 		}
 
 		/* printable, shortened excerpt for the log: prompts are private, replies are untrusted text */
@@ -3884,9 +3888,36 @@ namespace Hermos {
 			_render();
 		}
 
+		/* "open iris", "start the terminal": no question for anybody, the desktop does it */
+		bool _submit_open(char const *p)
+		{
+			static struct { char const *name; App_kind kind; } const programs[] {
+				{ "files", APP_FILES }, { "notes", APP_NOTES }, { "calendar", APP_CALENDAR }, { "clock", APP_CLOCK },
+				{ "calculator", APP_CALCULATOR }, { "lyra", APP_LYRA }, { "iris", APP_W1_BROWSER },
+				{ "browser", APP_W1_BROWSER }, { "terminal", APP_TERMINAL }, { "netsurf", APP_NETSURF } };
+			char w[32] { }; unsigned n = 0;
+			for (; p[n] && n < sizeof(w) - 1; ++n) w[n] = (p[n] >= 'A' && p[n] <= 'Z') ? char(p[n] + 32) : p[n];
+			if (p[n]) return false;
+			while (n && (w[n-1] == ' ' || w[n-1] == '.' || w[n-1] == '!')) w[--n] = 0;
+			char const *c = w; while (*c == ' ') ++c;
+			if      (!Genode::strcmp(c, "open ", 5))  c += 5;
+			else if (!Genode::strcmp(c, "start ", 6)) c += 6;
+			else return false;
+			if (!Genode::strcmp(c, "the ", 4)) c += 4;
+			for (auto const &e : programs) {
+				if (Genode::strcmp(c, e.name)) continue;
+				int const slot = _slot_of(e.kind);
+				if (slot < 0) _launch_app(e.kind);
+				else { _win_open[slot] = true; _bar_focused = false; _bring_to_front(slot); _dirty = true; }
+				return true;
+			}
+			return false;
+		}
+
 		void _submit_prompt()
 		{
 			if (_prompt_len == 0) return;
+			if (_submit_open(_prompt)) { _prompt_len = 0; _prompt[0] = 0; _dirty = true; return; }
 			if (_submit_web(_prompt)) {   /* a web address: W1 reads the page, the prompt stays out of the log */
 				_prompt_len = 0;
 				_prompt[0] = 0;
@@ -5138,7 +5169,7 @@ namespace Hermos {
 					bool stick = false;
 					for (char const *c = e.name; *c; ++c) if (!Genode::strcmp(c, "stick", 5)) stick = true;
 					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _radio_dev[stick ? STICK : BUILT_IN]);
-					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up (see driver log)", true); ++n; continue; }
+					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up (driver log below)", true); ++n; continue; }
 					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
 					++n;
 				}
@@ -5233,6 +5264,23 @@ namespace Hermos {
 					     ? "Wi-Fi chips by Intel, Atheros, Realtek, MediaTek; USB sticks with RTL8188, 8192, 8723."
 					     : "Cable networks work with Intel, Realtek and other common chips.");
 					_cpy(pg.note2, sizeof pg.note2, "No Wi-Fi? An Android phone on USB (USB tethering), a cable or a USB Ethernet adapter works too.");
+					/* the stick works, the built-in chip does not: its driver's last words, the rows are taken */
+					if (_radio_dev[STICK] && !_radio_dev[BUILT_IN]) {
+						char const *last[2] { };
+						for (int pass = 0; pass < 2 && !last[1]; ++pass) {
+							last[0] = last[1] = nullptr;
+							for (int i = 0; i < _drv_log_count; ++i) {
+								if (Genode::strcmp(_drv_log[i], "wifi: ", 6)) continue;
+								bool chip = pass == 1;   /* first choice: lines of the chip's own driver */
+								for (char const *c = _drv_log[i]; *c && !chip; ++c) chip = !Genode::strcmp(c, "rtw", 3) || !Genode::strcmp(c, "iwl", 3);
+								if (chip) { last[0] = last[1]; last[1] = _drv_log[i]; }
+							}
+						}
+						if (last[1]) {
+							_cpy(pg.note1, sizeof pg.note1, last[0] ? last[0] : "Built-in Wi-Fi, last message of its driver:");
+							_cpy(pg.note2, sizeof pg.note2, last[1]);
+						}
+					}
 				}
 				break;
 			}
@@ -5247,7 +5295,13 @@ namespace Hermos {
 				_cpy(pg.title, sizeof pg.title, "Audio");
 				_cpy(pg.intro, sizeof pg.intro, "Sound devices.");
 				devices("audio", nullptr, "no sound device reported");
-				_cpy(pg.note1, sizeof pg.note1, "No sound output yet: HermOS has no audio driver for this hardware.");
+				{
+					bool runs = false;
+					for (int i = 0; i < _sstate.hw_count; ++i)
+						if (!Genode::strcmp(_sstate.hw[i].category, "audio") && _sstate.hw[i].state[0] == 'w') runs = true;
+					_cpy(pg.note1, sizeof pg.note1, runs ? "The sound driver is running. Lyra plays through it."
+					                                     : "No sound output yet: HermOS has no audio driver for this hardware.");
+				}
 				break;
 			case 6:     /* Users */
 				_cpy(pg.title, sizeof pg.title, "Users");
@@ -5318,7 +5372,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V11.13 (Genode 26.11)");
+			_cpy(si.version, sizeof si.version, "HermOS V11.14 (Genode 26.11)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);
@@ -6373,6 +6427,7 @@ namespace Hermos {
 			if (_rtc.constructed()) {
 				Rtc::Timestamp const ts = _rtc->current_time();
 				log("HermOS RTC time: ", ts);
+				Scene::greeting = ts.hour < 5 ? "Good Evening" : ts.hour < 12 ? "Good Morning" : ts.hour < 17 ? "Good Afternoon" : "Good Evening";
 			}
 
 			log("HermOS desktop_builder owns framebuffer ", _w, "x", _h,

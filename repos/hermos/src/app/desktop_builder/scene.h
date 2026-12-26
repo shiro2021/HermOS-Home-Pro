@@ -142,7 +142,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V11.13" };
+	char version[56]  { "HermOS V11.14" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -600,6 +600,9 @@ static inline void octagon_button(Ctx &g, float cx, float cy, float d, Rgba fill
 	stroke_poly(g.c, o, g.L(1.0f), Solid { edge });
 }
 
+/* set once at the start, from the computer's clock */
+static char const *greeting = "Welcome";
+
 static inline void draw_greeting_search(Ctx &g, State const &st)
 {
 	CmdBarLayout const l = cmdbar_layout(st);
@@ -620,9 +623,9 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 				g.textc(fnt, cx + o[0] * r, y + o[1] * r + 1.0f, size, Rgba { 6, 10, 18, k ? 0.28f : 0.16f }, txt);
 		}
 	};
-	halo(g.f.med, ttl_top, l.greet_font, "Good Morning");
+	halo(g.f.med, ttl_top, l.greet_font, greeting);
 	halo(g.f.reg, sub_top, l.sub_font, "How can I help you today?");
-	g.textc(g.f.med, cx, ttl_top, l.greet_font, Pal::white, "Good Morning");
+	g.textc(g.f.med, cx, ttl_top, l.greet_font, Pal::white, greeting);
 	g.textc(g.f.reg, cx, sub_top, l.sub_font, Rgba { 245, 247, 250, 0.95f }, "How can I help you today?");
 
 	/* the ONE command bar: an octagon, glass fill, orange edge, and an orange glow in two layers (wide and soft, close and hot) */
