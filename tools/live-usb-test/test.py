@@ -52,12 +52,10 @@ try:
     W,H=shot().size; k=min(W/1536,H/1024); ox=(W-1536*k)/2; oy=(H-1024*k)/2
     keys={'notes':'h e r m o s spc n o t e ret minus spc o n e ret t w o'.split()+['ctrl-p'],'calendar':'c o f f e e ret'.split(),'calculator':'1 2 asterisk 1 2 ret'.split(),'lyra':['ret']}
     for i,name in enumerate(['files','notes','calendar','clock','calculator','lyra','iris','terminal']):
-        if name!='lyra': continue
         ok=goto(ox+(427+74*i)*k, oy+40*k); mon('mouse_button 1','mouse_button 0',wait=14)
         mon(*['sendkey '+x for x in keys.get(name,[])],wait=3)
         mon(f'screendump {o}-{3+i}.ppm'); print('icon',name,'pointer at',pos[0],'reached' if ok else 'NOT reached')
-        if name=='lyra':
-            for j in range(8): time.sleep(3); mon(f'screendump {o}-{j}.ppm',wait=1)
+        if name=='lyra': time.sleep(3); mon(f'screendump {o}-8.ppm',wait=1); time.sleep(12)
         if name=='iris':
             mon('sendkey ctrl-l','sendkey ctrl-a',wait=1)
             mon(*['sendkey '+x for x in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=60); mon(f'screendump {o}-iris.ppm')
