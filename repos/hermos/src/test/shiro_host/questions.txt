@@ -27,9 +27,9 @@ what is desktop_builder | draws the whole screen
 what draws the desktop | desktop_builder
 what is shiro_brain | small local ai model
 what does the brain component do | local ai model
-is there a browser | w1 browser
-do you have a web browser? | w1 browser
-how do i browse the web | w1 browser
+is there a browser | iris
+do you have a web browser? | iris
+how do i browse the web | iris
 does falkon work | no longer part
 can i watch youtube | video decoding
 play a youtube video | video decoding
@@ -92,7 +92,7 @@ how do i write my own component | target.mk
 what is a hid file | text format
 what is the dirigent | conductor
 waht is a cel | sandbox
-what is the bowser | w1 browser
+what is the bowser | iris
 how do i conect to wifi | passphrase
 what is the capital of france | -
 write a poem about the sea | -
@@ -151,3 +151,7 @@ calculate the area of a circle | -
 what is the best laptop to buy | -
 why is the sky blue | -
 how do i close a deal with a client | -
+what is iris | iris shows
+what is the w1 browser | iris shows
+does javascript work | first version
+is nitpicker used here | nitpicker
