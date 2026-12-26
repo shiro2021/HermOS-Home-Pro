@@ -543,11 +543,10 @@ static inline void draw_header(Ctx &g)
 
 /* ----------------------------------------------- greeting + the search bar */
 
-static inline Poly search_shape(Ctx &g, float x, float y, float w, float h, float tip)
+/* an octagon: a long bar whose four corners are cut */
+static inline Poly search_shape(Ctx &g, float x, float y, float w, float h, float cut)
 {
-	Poly p; p.n = 0;
-	p.add(g.X(x), g.Y(y + h / 2)); p.add(g.X(x + tip), g.Y(y)); p.add(g.X(x + w - tip), g.Y(y));
-	p.add(g.X(x + w), g.Y(y + h / 2)); p.add(g.X(x + w - tip), g.Y(y + h)); p.add(g.X(x + tip), g.Y(y + h)); p.finish();
+	Poly p; chamfer_poly(p, g.X(x), g.Y(y), g.L(w), g.L(h), g.L(cut), g.L(cut), g.L(cut), g.L(cut));
 	return p;
 }
 
@@ -582,6 +581,8 @@ static inline CmdBarLayout cmdbar_layout(State const &st)
 	l.font = b.font * u; l.pad_x = b.pad_x * u; l.spacing = b.spacing * u; l.tip = b.tip * u;
 	l.h = l.font + 2.0f * b.pad_y * u;                       /* ImGui::GetFrameHeight() */
 	l.btn = l.h - l.spacing;
+	/* the cut corners: 0.293 of the height makes the ends halves of a regular octagon */
+	l.tip = minf(l.tip, l.h * 0.293f);
 	l.greet_font = b.greet_font * u; l.sub_font = b.sub_font * u;
 	return l;
 }
@@ -592,13 +593,11 @@ static inline Rect search_rect(State const &st)
 	return { l.x, l.y, l.w, l.h };
 }
 
-static inline void hex_button(Ctx &g, float cx, float cy, float d, Rgba fill, Rgba edge)
+static inline void octagon_button(Ctx &g, float cx, float cy, float d, Rgba fill, Rgba edge)
 {
-	Poly hx; hx.n = 0;
-	for (int i = 0; i < 6; ++i) { float const a = PI_ / 6 + float(i) * PI_ / 3; hx.add(g.X(cx + cosf_(a) * d * 0.5f), g.Y(cy + sinf_(a) * d * 0.5f)); }
-	hx.finish();
-	fill_poly(g.c, hx, Solid { fill });
-	stroke_poly(g.c, hx, g.L(1.0f), Solid { edge });
+	Poly o = search_shape(g, cx - d * 0.5f, cy - d * 0.5f, d, d, d * 0.293f);
+	fill_poly(g.c, o, Solid { fill });
+	stroke_poly(g.c, o, g.L(1.0f), Solid { edge });
 }
 
 static inline void draw_greeting_search(Ctx &g, State const &st)
@@ -626,20 +625,21 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 	g.textc(g.f.med, cx, ttl_top, l.greet_font, Pal::white, "Good Morning");
 	g.textc(g.f.reg, cx, sub_top, l.sub_font, Rgba { 245, 247, 250, 0.95f }, "How can I help you today?");
 
-	/* the ONE command bar: hexagonal pill, glass fill, orange edge */
+	/* the ONE command bar: an octagon, glass fill, orange edge, and an orange glow in two layers (wide and soft, close and hot) */
 	Poly p = search_shape(g, l.x, l.y, l.w, l.h, l.tip);
-	glow_poly(g.c, p, g.L(22), g.L(7), Rgba { 255, 120, 24, st.search_focus ? 0.60f : 0.38f });
+	glow_poly(g.c, p, g.L(38), g.L(13), Rgba { 255, 112, 22, st.search_focus ? 0.62f : 0.46f });
+	glow_poly(g.c, p, g.L(12), g.L(4), Rgba { 255, 150, 56, st.search_focus ? 0.90f : 0.68f });
 	fill_poly(g.c, p, VGrad { g.Y(l.y), g.Y(l.y + l.h), Rgba { 24, 26, 30, 0.90f }, Rgba { 12, 13, 15, 0.92f } });
 	stroke_poly(g.c, p, g.L(st.search_focus ? 2.6f : 2.0f), VGrad { g.Y(l.y), g.Y(l.y + l.h), Rgba { 255, 190, 112, 1.0f }, Rgba { 232, 102, 24, 1.0f } });
 
 	/* content row, left to right, the way ImGui lays out a frame:
-	 *   [tip][spacing][icon button][spacing][text ...........][spacing][button][spacing][tip] */
+	 *   [cut][spacing][icon button][spacing][text ...........][spacing][button][spacing][cut] */
 	float const bx = l.x + l.tip + l.spacing + l.btn * 0.5f;
 	float const ax = l.x + l.w - l.tip - l.spacing - l.btn * 0.5f;
 	float const is = l.btn / 38.0f;                              /* icon scale relative to a 38-unit button */
-	hex_button(g, bx, cy, l.btn, Rgba { 34, 36, 40, 1.0f }, Rgba { 96, 98, 104, 0.9f });
+	octagon_button(g, bx, cy, l.btn, Rgba { 34, 36, 40, 1.0f }, Rgba { 96, 98, 104, 0.9f });
 	Icon::search(g, bx, cy, 0.78f * is, Pal::white);
-	hex_button(g, ax, cy, l.btn, Rgba { 24, 25, 28, 1.0f }, Rgba { 110, 108, 104, 0.9f });
+	octagon_button(g, ax, cy, l.btn, Rgba { 24, 25, 28, 1.0f }, Rgba { 110, 108, 104, 0.9f });
 	Icon::arrow_right(g, ax, cy, 0.72f * is, Pal::white);
 
 	/* text: starts one spacing after the icon button, vertically centred on its line box */
