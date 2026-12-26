@@ -1,0 +1,33 @@
+run 51915118451
+total 1202628
+-rw-r--r-- 1 runner runner       417 Dec 26 08:33 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 573583360 Dec 26 08:33 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 657498112 Dec 26 08:33 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 26 08:33 SHA256SUMS
+-rw-r--r-- 1 runner runner     16436 Dec 26 08:33 build-installer-iso.log
+-rw-r--r-- 1 runner runner    379158 Dec 26 08:33 build-system-image.log
+bfed07a1cfa32a433c04e2f8f34557bfb1c5ce5a52552563d7dc1c293de28d7d  iso/HermOS-V10-beta.iso
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:71: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 40 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon lyra pointer at (797, 45) reached
+FAIL notes
+FAIL calendar
+FAIL clock
+FAIL calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+ ROM: [000000007e4b9000,000000007e4d4d40) hermos_folders
+[init -> apps -> lyra2] hermos_app: lyra ready 560x340
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> lyra2 -> lyra'
+[init -> hermes_agent] Shiro: 161 topics known
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+mouse changed None typing changed None
