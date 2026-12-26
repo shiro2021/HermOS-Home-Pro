@@ -39,7 +39,7 @@ There are no pop-ups asking for permission. A Cell that was never given the netw
    |
   Shiro           answers and suggests, cannot change the system
    |
-  Programs        W1 Browser, web reader, Files, Terminal, NetSurf
+  Programs        Iris (web browser), web reader, Files, Terminal, NetSurf
    |
   Services        network router, reports, sound mixer
    |
@@ -99,7 +99,7 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 | `list all components` | shows what HermOS is made of |
 | `example.com what can i use this domain for` | reads the page and answers from it |
 
-**The Agents panel** on the right starts Files, Terminal and the W1 Browser with their play buttons.
+**The Agents panel** on the right starts Files, Terminal and Iris, the web browser, with their play buttons.
 
 **The left dock** appears when you move the mouse to the left edge. NetSurf is there too, a second browser for simple pages with images.
 
@@ -107,7 +107,7 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 
 **Internet:** plug in a network cable, or open System > Network, click your Wi-Fi and type its password.
 
-**The W1 Browser** shows web pages as clean text with links. Type an address, or words to search for.
+**Iris**, the HermOS web browser (W1 engine), shows web pages as clean text with links. Type an address, or words to search for. Pages that need JavaScript get their scripts run in a cell of their own; what the scripts load is downloaded for them.
 
 | Keys | Action |
 |---|---|
@@ -117,7 +117,7 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 | Meta + L | left dock |
 | Meta + B | bottom bar |
 | Meta + arrow keys | snap a Cell to half of the screen |
-| Ctrl + L, Alt + Left, F5 | W1 Browser: address, back, reload |
+| Ctrl + L, Alt + Left, F5 | Iris: address, back, reload |
 
 Meta is the key with the Windows logo.
 
@@ -134,7 +134,7 @@ Your files are not encrypted, and there is no login. Anyone with access to the c
 
 ## What doesn't work yet
 
-- **Web:** YouTube, online banking, webmail and other sites that need forms, logins or a lot of JavaScript. The W1 Browser shows no images.
+- **Web:** YouTube, online banking, webmail and other sites that need forms, logins or a lot of JavaScript. Iris shows no images.
 - **Input:** many laptop touchpads. Some built-in keyboards may not work.
 - **Programs:** Linux and Windows programs don't run on HermOS.
 - **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration.
@@ -156,7 +156,7 @@ Please add the model of the computer, and whether the USB mouse, the built-in ke
 
 | Path | Contents |
 |---|---|
-| `repos/hermos/src/` | the HermOS components: desktop, Shiro, W1, web reader, W1 Browser, installer |
+| `repos/hermos/src/` | the HermOS components: desktop, Shiro, W1, web reader, Iris (w1_browser), installer |
 | `repos/hermos/run/` | Genode run scripts, `hermos_monolith.run` builds the whole system |
 | `repos/hermos/doc/` | design documents, for example `W1.md` and `SECURITY.md` |
 | `tools/` | build and release scripts |

@@ -41,15 +41,16 @@ namespace W1b {
 	static inline void write_start_page(Document &doc)
 	{
 		Page_writer w { doc };
-		w.title("W1 Browser");
-		w.block(HEADING, "W1 Browser", 1);
+		w.title("Iris");
+		w.block(HEADING, "Iris", 1);
+		w.block(CAPTION, "The HermOS web browser, with the W1 engine");
 		w.block(PARA, "Type a web address or search words into the bar above and press Enter.");
 		w.block(PARA, "W1 shows the text of a page: headings, paragraphs, lists, tables, and links. "
 		              "It loads no images, trackers, or advertisements. "
 		              "Text that the page hides from people is removed.");
 		w.block(PARA, "Pages that are empty without JavaScript get their scripts run in a cell of their "
-		              "own, without network access. What the scripts build is shown; what they would "
-		              "load from the network is not.");
+		              "own. The cell has no network access: what its scripts load (GET requests, at most "
+		              "40 per page) is downloaded for them by the window's downloader.");
 		w.block(PARA, "Every page is downloaded by a component that only has the network, and read by "
 		              "a W1 cell that only has that one page. The browser itself never sees the page, "
 		              "only the text that W1 made of it.");
@@ -65,7 +66,7 @@ namespace W1b {
 		w.block(ROW, "F5 | Load again");
 		w.block(ROW, "Up, Down, Page Up, Page Down, Space | Scroll");
 		w.block(HEADING, "Limits", 2);
-		w.block(PARA, "Scripts that need the network, logins, forms, images, and video are not supported. "
+		w.block(PARA, "Logins, forms, POST requests, images, and video are not supported. "
 		              "Search goes to DuckDuckGo (its page without scripts).");
 		doc.finish();
 	}

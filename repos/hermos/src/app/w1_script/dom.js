@@ -3,11 +3,17 @@
  *
  * The cell gets the page and its scripts, nothing else: no network, no files,
  * no screen. It builds a document from the HTML, runs the scripts against it
- * with a virtual clock, and hands the resulting HTML back to W1. What scripts
- * would fetch from the network is answered with an error.
+ * with a virtual clock, and hands the resulting HTML back to W1.
  *
- * Entry: __w1_run(html, url, scripts) where scripts maps script URLs to their
- * text. Returns the HTML of the document after the scripts ran.
+ * What scripts load with fetch() or XMLHttpRequest (GET only) is requested
+ * from outside: the cell lists the requests (__w1_outstanding), the web reader
+ * lets page_fetch download them, and each answer comes back with __w1_deliver.
+ * The cell itself never reaches the network.
+ *
+ * Entry: __w1_run(html, url, scripts, virtual_ms) where scripts maps script
+ * URLs to their text. Returns the HTML of the document after the scripts ran,
+ * or null while requests are outstanding: then __w1_deliver for each answer,
+ * __w1_continue(ms), and __w1_finish() at the end.
  */
 "use strict";
 
@@ -865,23 +871,106 @@ function set_timer(fn, ms, args, repeat) {
 }
 function clear_timer(id) { const i = timers.findIndex(function (t) { return t.id === id; }); if (i >= 0) timers.splice(i, 1); }
 
-/* the network is not reachable from the script cell */
+/* what the script cell cannot do over the network */
 function no_network(what) {
 	G.__w1_blocked++;
-	return new Error(what + ": W1 runs scripts without network access");
+	return new TypeError(what + ": not available to page scripts in W1");
+}
+
+/*
+ * Requests: the cell lists them, the web reader downloads them (GET only,
+ * through page_fetch, at most MAX_REQUESTS per page) and delivers the answers
+ */
+const MAX_REQUESTS = 40;
+const outstanding = new Map();   /* seq -> { url, done(status, text) } */
+let request_seq = 0;
+
+function request(url, done) {
+	if (request_seq >= MAX_REQUESTS) return false;
+	const seq = ++request_seq;
+	outstanding.set(seq, { url: url, done: done });
+	G.__w1_requested++;
+	return true;
+}
+
+G.__w1_outstanding = function () {
+	const out = [];
+	for (const [seq, r] of outstanding) out.push([seq, r.url]);
+	return out;
+};
+
+G.__w1_deliver = function (seq, status, text) {
+	const r = outstanding.get(seq);
+	if (!r) return;
+	outstanding.delete(seq);
+	if (status) G.__w1_answered++;
+	safe(function () { r.done(status, text); });
+	G.__w1_jobs();
+};
+
+G.__w1_continue = function (ms) {
+	G.__w1_jobs();
+	run_timers(now + (ms || 2000));
+	return outstanding.size;
+};
+
+class Response {
+	constructor(status, text, url) {
+		this.status = status; this.ok = status >= 200 && status < 300; this.url = url;
+		this.statusText = this.ok ? "OK" : ""; this.redirected = false; this.type = "basic";
+		this._text = text || ""; this.bodyUsed = false;
+		this.headers = { get() { return null; }, has() { return false; }, forEach() {}, entries() { return [][Symbol.iterator](); } };
+	}
+	text() { this.bodyUsed = true; return Promise.resolve(this._text); }
+	json() { this.bodyUsed = true; const t = this._text; return new Promise(function (res) { res(JSON.parse(t)); }); }
+	arrayBuffer() { return Promise.resolve(new TextEncoder().encode(this._text).buffer); }
+	blob() { return Promise.resolve(new G.Blob([this._text])); }
+	clone() { return new Response(this.status, this._text, this.url); }
 }
 
 class XMLHttpRequest extends EventTarget {
-	constructor() { super(); this.readyState = 0; this.status = 0; this.responseText = ""; this.response = null; }
-	open(m, u) { this._url = u; this.readyState = 1; }
-	setRequestHeader() {} overrideMimeType() {} abort() {}
+	constructor() {
+		super(); this.readyState = 0; this.status = 0; this.statusText = ""; this.responseText = "";
+		this.response = null; this.responseType = ""; this.responseURL = ""; this.timeout = 0; this.withCredentials = false;
+		this.upload = new EventTarget();
+	}
+	open(m, u) { this._method = String(m || "GET").toUpperCase(); this._url = resolve(u); this.readyState = 1; }
+	setRequestHeader() {} overrideMimeType() {} abort() { this._aborted = true; }
 	getAllResponseHeaders() { return ""; } getResponseHeader() { return null; }
+	_end(type) {
+		this.readyState = 4;
+		this.dispatchEvent(new Event("readystatechange"));
+		this.dispatchEvent(new Event(type));
+		this.dispatchEvent(new Event("loadend"));
+	}
 	send() {
 		const x = this;
-		no_network("XMLHttpRequest");
-		set_timer(function () { x.readyState = 4; x.dispatchEvent(new Event("readystatechange"));
-		                        x.dispatchEvent(new Event("error")); x.dispatchEvent(new Event("loadend")); }, 1, [], false);
+		const fail = function () { set_timer(function () { x._end("error"); }, 1, [], false); };
+		if (this._method !== "GET" && this._method !== "HEAD") { no_network("XMLHttpRequest " + this._method); fail(); return; }
+		const ok = request(this._url, function (status, text) {
+			if (x._aborted) return;
+			if (!status) { x._end("error"); return; }
+			x.status = status; x.statusText = status === 200 ? "OK" : ""; x.responseURL = x._url;
+			x.responseText = text;
+			if (x.responseType === "json") { try { x.response = JSON.parse(text); } catch (e) { x.response = null; } }
+			else x.response = text;
+			x._end("load");
+		});
+		if (!ok) { no_network("XMLHttpRequest (request limit)"); fail(); }
 	}
+}
+
+function w1_fetch(input, init) {
+	const url = resolve(typeof input === "string" ? input : (input && input.url) || String(input));
+	const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+	if (method !== "GET" && method !== "HEAD") return Promise.reject(no_network("fetch " + method));
+	return new Promise(function (res, rej) {
+		const ok = request(url, function (status, text) {
+			if (!status) rej(new TypeError("fetch: the download failed"));
+			else res(new Response(status, text, url));
+		});
+		if (!ok) rej(no_network("fetch (request limit)"));
+	});
 }
 
 const noop_observer = class { constructor(cb) { this.cb = cb; } observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
@@ -904,6 +993,8 @@ class IntersectionObserver {
 
 G.__w1_errors = [];
 G.__w1_blocked = 0;
+G.__w1_requested = 0;
+G.__w1_answered = 0;
 
 function install(url) {
 	const loc = new URL(url);
@@ -947,7 +1038,7 @@ function install(url) {
 		requestIdleCallback(fn) { return set_timer(function () { fn({ didTimeout: false, timeRemaining() { return 10; } }); }, 1, [], false); },
 		cancelIdleCallback: clear_timer,
 		queueMicrotask(fn) { Promise.resolve().then(fn); },
-		fetch() { return Promise.reject(no_network("fetch")); },
+		fetch: w1_fetch, Response, Request: class { constructor(u, o) { this.url = resolve(u); this.method = (o && o.method) || "GET"; } },
 		WebSocket: class { constructor() { throw no_network("WebSocket"); } },
 		EventSource: class { constructor() { throw no_network("EventSource"); } },
 		Worker: class { constructor() { throw new Error("W1 runs no workers"); } },
@@ -1059,6 +1150,8 @@ G.__w1_run = function (html, url, scripts, virtual_ms) {
 	G.__w1_jobs();
 	run_timers(virtual_ms || 5000);
 
+	/* requests outstanding: the answers come with __w1_deliver */
+	if (outstanding.size) return null;
 	return G.__w1_finish();
 };
 
@@ -1073,6 +1166,7 @@ G.__w1_finish = function () {
 
 G.__w1_report = function () {
 	return { ran: G.__w1_ran, missing: G.__w1_missing, skipped: G.__w1_skipped, blocked: G.__w1_blocked,
+	         requested: G.__w1_requested, answered: G.__w1_answered,
 	         errors: G.__w1_errors.slice(0, 8), navigate: G.__w1_navigate };
 };
 

@@ -26,7 +26,9 @@ namespace W1_script {
 		char  *html     = nullptr;   /* owned by the engine, valid until the engine goes away */
 		size_t html_len = 0;
 		unsigned ran = 0, missing = 0, skipped = 0, blocked = 0, errors = 0;
+		unsigned requested = 0, answered = 0;
 		bool   out_of_time = false, out_of_memory = false, failed = false;
+		bool   pending = false;   /* requests outstanding: deliver, resume, finish */
 		char   error[200] { };
 	};
 
@@ -229,25 +231,110 @@ namespace W1_script {
 							res.failed = false;
 						} else JS_FreeValue(_ctx, JS_GetException(_ctx));
 					}
+				} else if (JS_IsNull(out)) {
+					res.pending = true;   /* requests outstanding */
 				} else {
 					_out = out;
 					res.html = (char *)JS_ToCStringLen(_ctx, &res.html_len, _out);
 				}
 
+				_collect(res);
+				JS_FreeValue(_ctx, global);
+				return res;
+			}
+
+			void _collect(Result &res)
+			{
+				JSValue global = JS_GetGlobalObject(_ctx);
 				JSValue rep_fn = JS_GetPropertyStr(_ctx, global, "__w1_report");
 				JSValue rep = JS_Call(_ctx, rep_fn, global, 0, nullptr);
 				if (!JS_IsException(rep)) {
-					res.ran     = _uint(rep, "ran");
-					res.missing = _uint(rep, "missing");
-					res.skipped = _uint(rep, "skipped");
-					res.blocked = _uint(rep, "blocked");
+					res.ran       = _uint(rep, "ran");
+					res.missing   = _uint(rep, "missing");
+					res.skipped   = _uint(rep, "skipped");
+					res.blocked   = _uint(rep, "blocked");
+					res.requested = _uint(rep, "requested");
+					res.answered  = _uint(rep, "answered");
 					JSValue errs = JS_GetPropertyStr(_ctx, rep, "errors");
 					res.errors = _uint(errs, "length");
 					JS_FreeValue(_ctx, errs);
-				}
+				} else JS_FreeValue(_ctx, JS_GetException(_ctx));
 				JS_FreeValue(_ctx, rep);
 				JS_FreeValue(_ctx, rep_fn);
 				JS_FreeValue(_ctx, global);
+			}
+
+			JSValue _call(char const *fn_name, int argc, JSValue *argv)
+			{
+				JSValue global = JS_GetGlobalObject(_ctx);
+				JSValue fn = JS_GetPropertyStr(_ctx, global, fn_name);
+				JSValue r = JS_Call(_ctx, fn, global, argc, argv);
+				for (int i = 0; i < argc; i++) JS_FreeValue(_ctx, argv[i]);
+				JS_FreeValue(_ctx, fn);
+				JS_FreeValue(_ctx, global);
+				return r;
+			}
+
+			/**
+			 * Call 'fn(seq, url, url_len)' for each request the scripts wait for
+			 */
+			template <typename FN>
+			unsigned outstanding(FN const &fn)
+			{
+				JSValue list = _call("__w1_outstanding", 0, nullptr);
+				unsigned n = 0;
+				if (!JS_IsException(list)) {
+					n = _uint(list, "length");
+					for (unsigned i = 0; i < n; i++) {
+						JSValue e = JS_GetPropertyUint32(_ctx, list, i);
+						JSValue seq_v = JS_GetPropertyUint32(_ctx, e, 0);
+						JSValue url_v = JS_GetPropertyUint32(_ctx, e, 1);
+						uint32_t seq = 0; JS_ToUint32(_ctx, &seq, seq_v);
+						size_t len = 0;
+						char const *url = JS_ToCStringLen(_ctx, &len, url_v);
+						if (url) { fn(seq, url, len); JS_FreeCString(_ctx, url); }
+						JS_FreeValue(_ctx, seq_v); JS_FreeValue(_ctx, url_v); JS_FreeValue(_ctx, e);
+					}
+				} else JS_FreeValue(_ctx, JS_GetException(_ctx));
+				JS_FreeValue(_ctx, list);
+				return n;
+			}
+
+			/* the answer to request 'seq': 'status' 0 means the download failed */
+			void deliver(unsigned seq, unsigned status, char const *text, size_t len)
+			{
+				JSValue args[3] = { JS_NewUint32(_ctx, seq), JS_NewUint32(_ctx, status),
+				                    JS_NewStringLen(_ctx, text ? text : "", text ? len : 0) };
+				JSValue r = _call("__w1_deliver", 3, args);
+				if (JS_IsException(r)) JS_FreeValue(_ctx, JS_GetException(_ctx));
+				JS_FreeValue(_ctx, r);
+			}
+
+			/* let timers run for 'ms' more page time; returns the requests still outstanding */
+			unsigned resume(unsigned ms)
+			{
+				JSValue args[1] = { JS_NewUint32(_ctx, ms) };
+				JSValue r = _call("__w1_continue", 1, args);
+				uint32_t n = 0;
+				if (JS_IsException(r)) JS_FreeValue(_ctx, JS_GetException(_ctx));
+				else JS_ToUint32(_ctx, &n, r);
+				JS_FreeValue(_ctx, r);
+				return n;
+			}
+
+			/* the page as it is now: when no request is outstanding, or time is up */
+			Result finish()
+			{
+				Result res { };
+				_finishing = true;
+				JSValue doc = _call("__w1_finish", 0, nullptr);
+				if (!JS_IsException(doc)) {
+					JS_FreeValue(_ctx, _out);
+					_out = doc;
+					res.html = (char *)JS_ToCStringLen(_ctx, &res.html_len, _out);
+				} else { JS_FreeValue(_ctx, JS_GetException(_ctx)); res.failed = true; }
+				_finishing = false;
+				_collect(res);
 				return res;
 			}
 

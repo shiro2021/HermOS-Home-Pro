@@ -2852,7 +2852,7 @@ namespace Hermos {
 			case APP_NETSURF:
 				return "+ manifest\n name: NetSurf\n kind: system\n + caps\n  vfs: /netsurf,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 192M\n  cpu: 50";
 			case APP_W1_BROWSER:   /* the browser has no network; its page_fetch child has */
-				return "+ manifest\n name: W1 Browser\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
+				return "+ manifest\n name: Iris\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
 			case APP_TESTNIT:
 				return "+ manifest\n name: TestNit\n kind: system\n + caps\n  vfs: /apps/testnit,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 16M\n  cpu: 25";
 			default:
@@ -3353,6 +3353,9 @@ namespace Hermos {
 					policy(cell,   "bundle",    reader, "bundle");
 					policy(reader, "js_result", Name(cell, " -> js"), "result");
 					policy(cell,   "rendered",  Name(cell, " -> js"), "rendered");
+					/* downloads for the scripts: listed by the script cell, answered by the reader */
+					policy(reader, "net_request",  Name(cell, " -> js"), "net_request");
+					policy(cell,   "net_response", reader, "net_response");
 				});
 				g.node("route", [&] { parent_rest(); });
 			});
@@ -3364,7 +3367,7 @@ namespace Hermos {
 				g.node("binary", [&] { g.attribute("name", "web_reader"); });
 				g.node("route", [&] {
 					route_rom("request"); route_rom("status"); route_rom("card");
-					route_rom("page"); route_rom("js_result");
+					route_rom("page"); route_rom("js_result"); route_rom("net_request");
 					route_report(); parent_rest();
 				});
 			});
@@ -3377,6 +3380,7 @@ namespace Hermos {
 				g.node("binary", [&] { g.attribute("name", "init"); });
 				g.node("route", [&] {
 					route_rom("config"); route_rom("page"); route_rom("bundle"); route_rom("rendered");
+					route_rom("net_response");
 					route_report(); parent_rest();
 				});
 			});
@@ -5053,7 +5057,7 @@ namespace Hermos {
 				bool const up = _gui_root.cells().at(i) != nullptr;
 				char const *const nm = _app_kind[i] == APP_TERMINAL ? "Terminal"
 				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf"
-				                     : _app_kind[i] == APP_W1_BROWSER ? "W1 Browser" : "Files";
+				                     : _app_kind[i] == APP_W1_BROWSER ? "Iris" : "Files";
 				add(nm, up ? "Running" : "Starting...", _app_kind[i] == APP_TERMINAL ? 1
 				                                        : _app_kind[i] == APP_W1_BROWSER ? 6 : 0, true, i);
 			}
@@ -5068,7 +5072,7 @@ namespace Hermos {
 			if (!files_up) add("Files", "Browse files", 0, false, -1);
 			if (!term_up)  add("Terminal", "Open a shell", 1, false, -1);
 			if (_web_enabled() && _w1_browser_enabled() && !w1b_up)
-				add("W1 Browser", "Web pages as text, no scripts", 6, false, -1);
+				add("Iris", "Web browser (W1 engine)", 6, false, -1);
 			if (_web_enabled())
 				add("W1 web reader", _web_working ? "Reading a page..." : "Type a web address and a question", 5, _web_working, -1);
 			if (_payload_ok()) add("Install HermOS", "From this live session", 2, false, -1);
