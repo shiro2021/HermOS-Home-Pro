@@ -546,11 +546,11 @@ jobs:
       - name: Online update (test builds; an installation, clicks, a power cut, a version that does not start)
         if: success() && github.ref_name == 'ci/test-update'
         continue-on-error: true
-        timeout-minutes: 60
+        timeout-minutes: 80
         run: |
           S="$RUNNER_TEMP/log/STATUS.txt"; img=$(ls release/V10-beta/HermOS-V10-beta*system.img | head -1)
           sudo chmod 666 /dev/kvm; python3 -c "import PIL" 2>/dev/null || sudo apt-get install -y -q python3-pil >/dev/null
-          timeout 3500 python3 tools/update-test/test.py "$img" "$RUNNER_TEMP/log/update" "$(ls release/V10-beta/*.iso | head -1)" 2>&1 | grep -v "^[0-9]*%" | tee -a "$S"
+          timeout 4500 python3 tools/update-test/test.py "$img" "$RUNNER_TEMP/log/update" "$(ls release/V10-beta/*.iso | head -1)" 2>&1 | grep -v "^[0-9]*%" | tee -a "$S"
 
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
         if: success() && env.HERMOS_PRIVATE == '1'

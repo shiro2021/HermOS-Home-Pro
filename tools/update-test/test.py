@@ -31,7 +31,7 @@ class Pc:
         Pc.n += 1; s.o = f'{W}/pc{Pc.n}'; s.M = s.o + '.sock'; s.L = f'{out}/serial-{Pc.n}.log'; s.pos = None; s.tip = None; s.shots = 0; s.mark = 0
         s.q = subprocess.Popen(['qemu-system-x86_64', '-machine', 'q35,i8042=off', '-m', '6144', '-smp', '2', '-cpu', 'host', '-accel', 'kvm',
             '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd', '-nic', 'user,model=e1000',
-            '-drive', f'file={D},format=raw,if=none,id=d,cache=writethrough', '-device', 'nvme,drive=d,serial=hermos,bootindex=2', *(['-drive', f'file={cd},format=raw,if=none,id=c,media=cdrom,readonly=on', '-device', 'ide-cd,drive=c,bootindex=1'] if cd else []),
+            '-drive', f'file={D},format=raw,if=none,id=d,cache={"writeback" if cd else "writethrough"}', '-device', 'nvme,drive=d,serial=hermos,bootindex=2', *(['-drive', f'file={cd},format=raw,if=none,id=c,media=cdrom,readonly=on', '-device', 'ide-cd,drive=c,bootindex=1'] if cd else []),
             '-device', 'qemu-xhci,id=x', '-device', 'usb-kbd,bus=x.0', '-device', 'usb-mouse,bus=x.0',
             '-monitor', f'unix:{s.M},server,nowait', '-display', 'none', '-serial', 'file:' + s.L])
     def log(s): return open(s.L, errors='replace').read()[s.mark:] if os.path.exists(s.L) else ''

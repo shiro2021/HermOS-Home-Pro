@@ -1043,6 +1043,9 @@ namespace Hermos {
 			e.kind = Where::ERASE;
 		}
 
+		/* two system areas, so that HermOS can update itself, if 4 GiB stay for the files (installer_disk.h) */
+		static unsigned _system_areas(uint64_t bytes) { return bytes > 2 * Installer::SYS_RESERVE + (4ull << 30) + (256ull << 20) ? 2 : 1; }
+
 		/* capacity limit of the chosen place: whole disk = disk minus 1 MiB in front, the boot
 		 * partitions and the backup GPT; a region = its size minus the boot and system copy */
 		void _select_where(int i)
@@ -1052,13 +1055,13 @@ namespace Hermos {
 			Where const &w = _where[_where_sel];
 			uint64_t usable = 0;
 			if (w.kind == Where::ERASE) {
-				uint64_t const reserve = Installer::SYS_RESERVE + 210ull * 1024 * 1024;
 				uint64_t const bytes = _disks[_disk_sel].bytes();
+				uint64_t const reserve = _system_areas(bytes) * Installer::SYS_RESERVE + 210ull * 1024 * 1024;
 				usable = bytes > reserve ? bytes - reserve : 0;
 			} else if (w.kind == Where::UPDATE) {
 				usable = 1ull << 30;                         /* not used: the data partition stays */
 			} else {
-				uint64_t const reserve = Installer::SYS_RESERVE + 8ull * 1024 * 1024;
+				uint64_t const reserve = _system_areas(w.bytes()) * Installer::SYS_RESERVE + 8ull * 1024 * 1024;
 				usable = w.bytes() > reserve ? w.bytes() - reserve : 0;
 			}
 			_max_gb   = usable / (1024ull * 1024 * 1024);
@@ -4460,7 +4463,10 @@ namespace Hermos {
 			_install_begin();
 		}
 		if (!_job.constructed()) return;
-		for (int i = 0; i < 4; ++i) if (!_job->step()) break;
+		/* work for a quarter of a second between two pictures: with four steps per picture (V11.14) the
+		 * drawing took most of the time, and a 477 GB disk more than half an hour in QEMU */
+		uint64_t const slice = _timer.elapsed_ms();
+		while (_job->step() && _timer.elapsed_ms() - slice < 250);
 		_install_pct = _job->percent();
 
 		using Installer::Phase;
@@ -4602,8 +4608,8 @@ namespace Hermos {
 				Genode::String<160> const plan(w->kind == Where::UPDATE
 					? Genode::String<160>("Plan: write this HermOS version over the installed one. Your files and the partition table stay.")
 					: Genode::String<160>(erase
-						? "Plan: new partition table; HermOS boot, system (3 GB reserved) and a "
-						: "Plan: HermOS boot, system (3 GB reserved) and a ",
+						? "Plan: new partition table; HermOS boot, system and update area (3 GB each) and a "
+						: "Plan: HermOS boot, system and update area (3 GB each) and a ",
 						(unsigned)_alloc_gb, " GB data partition", erase ? "." : ", added to the partition table."));
 				_clip_text(s, dx, 618, 12.5f, 560, _white(), plan.string());
 				if (!erase && win && w->kind != Where::UPDATE)
