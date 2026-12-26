@@ -4826,6 +4826,7 @@ namespace Hermos {
 			(void)_scene_load_image("/assets/compass.png",     _sassets.compass);
 			(void)_scene_load_image("/assets/hydro_thumb.png", _sassets.hydro_thumb);
 			(void)_scene_load_image("/assets/hydro_big.png",   _sassets.hydro_big);
+			(void)_scene_load_image("/assets/app_icons.png",   _sassets.app_icons);
 			try {
 				_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
 				_back_px  = (Pixel *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);

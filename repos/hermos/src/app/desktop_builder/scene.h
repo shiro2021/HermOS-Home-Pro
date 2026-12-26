@@ -98,6 +98,7 @@ struct Fonts  { Font reg, med, semi; };
 struct Assets
 {
 	Image wall, compass, hydro_thumb, hydro_big;
+	Image app_icons;   /* a row of square icons: Files, Terminal, Iris, web reader (tools/make-app-icons.py) */
 
 	/* the wallpaper scaled to the canvas, computed once (V10.1); optional, owned by the caller */
 	uint32_t     *wall_cache { nullptr };
@@ -705,6 +706,17 @@ static inline void draw_rail(Ctx &g, State const &st, Hits &hits)
 
 /* -------------------------------------------------- Agents & Workers panel */
 
+/* picture of an app from the icon family, false if there is none (cx, cy, size in canvas px) */
+static inline bool app_picture(Ctx &g, int kind, float cx, float cy, float size, float alpha = 1.0f)
+{
+	int const i = kind == 0 ? 0 : kind == 1 ? 1 : kind == 6 ? 2 : kind == 5 ? 3 : -1;
+	Image const &row = g.a.app_icons;
+	if (i < 0 || !row.rgba || row.w < (i + 1) * row.h) return false;
+	Image const im { row.rgba + size_t(i) * size_t(row.h) * 4, row.h, row.h, row.w };
+	draw_image_rect(g.c, im, g.X(cx - size / 2), g.Y(cy - size / 2), g.L(size), g.L(size), alpha);
+	return true;
+}
+
 static inline void app_icon(Ctx &g, int kind, float cx, float cy, float s, Rgba col)
 {
 	switch (kind) {
@@ -737,6 +749,7 @@ static inline void agent_icon_tile(Ctx &g, float x, float y, float s, int kind, 
 {
 	g.rr_fillg(x, y, s, s, 8, active ? Rgba { 30, 22, 16, 1.0f } : Rgba { 30, 29, 28, 1.0f });
 	g.rr_stroke(x, y, s, s, 8, 1.0f, active ? Rgba { 120, 80, 40, 0.9f } : Rgba { 82, 74, 64, 0.8f });
+	if (app_picture(g, kind, x + s / 2, y + s / 2, s * 0.84f)) return;
 	app_icon(g, kind, x + s / 2, y + s / 2, s / 40.0f * 1.0f, active ? Rgba { 255, 170, 80, 1.0f } : Rgba { 232, 214, 190, 0.95f });
 }
 
@@ -893,7 +906,7 @@ static inline void draw_left_dock(Ctx &g, State const &st, Hits &hits)
 		float const cy = y + 40 + float(i) * 68, cx = x + tw_ / 2 - 3;
 		hex_tile(g, cx, cy, 48, 46, i == 2);
 		Rgba const ic { 236, 238, 240, 0.96f };
-		switch (i) {
+		if (i > 1 || !app_picture(g, i, cx, cy, 30)) switch (i) {
 		case 0: Icon::folder(g, cx, cy, 1.0f, ic); break;
 		case 1: g.rr_stroke(cx - 9, cy - 7, 18, 14, 2.5f, 1.6f, ic); g.ln(cx - 5, cy - 2, cx - 2, cy + 1, 1.6f, ic); g.ln(cx - 2, cy + 1, cx - 5, cy + 4, 1.6f, ic); g.ln(cx + 1, cy + 4, cx + 5, cy + 4, 1.6f, ic); break;
 		default: Icon::arrow_right(g, cx, cy, 0.9f, Pal::white); break;
