@@ -97,7 +97,9 @@ def data(eth_type, payload, dst=MAC):
     air.append((head + body, True) if secured else head + body)
 
 # --- WPA2: the access point's side of the 4-way handshake
-secured = False; anonce = os.urandom(32); gtk = os.urandom(16); ptk = None; step = 0
+waiting = None                                                        # message 1 repeats until it is answered: [number, time]
+replay = 0
+secured = False; anonce = os.urandom(32); gtk = os.urandom(16); ptk = None
 def eapol(info, nonce, body=b"", replay=1):
     m = bytes([2, 3]) + struct.pack(">H", 95 + len(body)) + struct.pack(">BHHQ", 2, info, 16, replay) + nonce + b"\0"*32
     mic = b"\0"*16
@@ -105,7 +107,7 @@ def eapol(info, nonce, body=b"", replay=1):
     data(0x888e, m + mic + struct.pack(">H", len(body)) + body)
 
 def handshake(m):
-    global ptk, secured, step
+    global ptk, secured, waiting, replay
     info = struct.unpack(">H", m[5:7])[0]; snonce, mic = m[17:49], m[81:97]
     if not info & 0x200:                                              # message 2
         pmk = hashlib.pbkdf2_hmac("sha1", PSK.encode(), SSID, 4096, 32)
@@ -114,10 +116,11 @@ def handshake(m):
         good = hmac.new(ptk[:16], m[:81] + b"\0"*16 + m[97:], hashlib.sha1).digest()[:16] == mic
         log("WPA2: passphrase", "correct" if good else "WRONG")
         if not good: return
+        waiting = None; replay = struct.unpack(">Q", m[9:17])[0]
         from cryptography.hazmat.primitives.keywrap import aes_key_wrap
         kde = RSN + bytes([0xdd, 22, 0, 0x0f, 0xac, 1, 1, 0]) + gtk
         kde += b"\xdd" + b"\0" * ((-len(kde) - 1) % 8)
-        eapol(0x13ca, anonce, aes_key_wrap(ptk[16:32], kde), 2)
+        eapol(0x13ca, anonce, aes_key_wrap(ptk[16:32], kde), replay + 1)
     elif ptk: secured = True; log("WPA2: keys installed, connection is encrypted")
 
 def ip(proto, src, dst, body):
@@ -145,8 +148,8 @@ def tx(ep, d):
     if typ == 0 and sub == 11: mgmt(11, struct.pack("<HHH", 0, 2, 0))
     if typ == 0 and sub in (0, 2):
         mgmt(sub + 1, struct.pack("<HHH", 1, 0, 0xc001) + bytes([1, 8, 0x82, 0x84, 0x8b, 0x96, 12, 18, 24, 36]))
-        global secured; secured = False
-        if PSK: eapol(0x008a, anonce)
+        global secured, waiting; secured = False
+        if PSK and sub in (0, 2): waiting = [1, time.time() + .2]
     if typ == 2 and not sub & 4:
         b = f[26 if sub & 8 else 24:]
         if fc & 0x4000: b = b[8:]                                     # CCMP header, the chip encrypts
@@ -206,6 +209,9 @@ while True:
             for w in rx_wait:
                 if w[0] == id: rx_wait.remove(w); send(101, struct.pack("<BBHIH", w[1], 1, 0, 0, 0), id); break
         else: once(("t", t), "message", t, l)
+    if waiting and time.time() > waiting[1]:
+        if waiting[0] > 1: log('router repeats key message 1')
+        eapol(0x008a, anonce, b'', waiting[0]); waiting = [waiting[0] + 1, time.time() + 1] if waiting[0] < 10 else None
     if rx_wait and radio and air:
         id, ep, ln = rx_wait.pop(0); f = air.pop(0); d = (rx(*f) if isinstance(f, tuple) else rx(f))[:ln]
         send(101, struct.pack("<BBHIH", ep, 0, len(d), 0, 0) + d, id)
