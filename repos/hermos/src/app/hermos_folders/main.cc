@@ -18,6 +18,7 @@
 #include <rom_session/rom_session.h>
 #include <os/static_root.h>
 #include <util/reconstructible.h>
+#include <hermos_compat/vfs.h>
 
 namespace Hermos_folders { using namespace Genode; struct Ready; struct Main; }
 
@@ -50,7 +51,7 @@ struct Hermos_folders::Main
 		_config.node().for_each_sub_node("folder", [&] (Node const &node) {
 			Directory::Path const name = node.attribute_value("name", Directory::Path());
 			if (name.length() <= 1 || _vfs->directory_exists(name)) return;
-			_vfs->create_sub_directory(name);
+			Hermos::create_directory(*_vfs, name);
 			if (_vfs->directory_exists(name)) log("hermos_folders: created ", name);
 			else                             error("hermos_folders: cannot create ", name);
 		});

@@ -13,7 +13,7 @@ Made by the configure script of FFmpeg n7.1 with these options, then adapted to 
   --disable-programs
   --disable-doc
   --disable-network
-  --disable-autodetect
+  --disable-autodetect --disable-iconv
   --disable-avdevice
   --disable-avfilter
   --disable-debug

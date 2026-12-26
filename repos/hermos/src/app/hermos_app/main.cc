@@ -114,7 +114,7 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 		try {
 			_files->rename(from, to);
 			if (_files->file_exists(from) || !_files->file_exists(to)) return false;
-			Append_file { *_files, to };   /* closing it writes everything to the disk */
+			Hermos::sync_file(*_files, to);
 			return true;
 		} catch (...) { return false; }
 	}
