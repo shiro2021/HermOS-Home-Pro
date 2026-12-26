@@ -10,6 +10,7 @@
 #ifndef _W1_SCRIPT__ENGINE_H_
 #define _W1_SCRIPT__ENGINE_H_
 
+#define CONFIG_TEMPORAL_INTL 1   /* Intl and Temporal are built (lib/mk/quickjs.mk) */
 extern "C" {
 #include "quickjs.h"
 }
@@ -191,6 +192,8 @@ namespace W1_script {
 				JS_SetInterruptHandler(_rt, _check, this);
 				JS_SetHostPromiseRejectionTracker(_rt, _rejected, nullptr);
 				_ctx = JS_NewContext(_rt);
+				/* web apps format dates and numbers with Intl (it needs Temporal's calendars) */
+				if (_ctx) { JS_AddIntrinsicTemporal(_ctx); JS_AddIntrinsicIntl(_ctx); }
 			}
 
 			~Engine()
@@ -331,6 +334,17 @@ namespace W1_script {
 				} else JS_FreeValue(_ctx, JS_GetException(_ctx));
 				JS_FreeValue(_ctx, list);
 				return n;
+			}
+
+			/* evaluate an expression to a string (host tests) */
+			char const *eval_string(char const *expr, size_t &len)
+			{
+				len = 0;
+				JSValue r = JS_Eval(_ctx, expr, strlen(expr), "<test>", JS_EVAL_TYPE_GLOBAL);
+				if (JS_IsException(r)) { JS_FreeValue(_ctx, JS_GetException(_ctx)); return nullptr; }
+				JS_FreeValue(_ctx, _errors);
+				_errors = r;
+				return JS_ToCStringLen(_ctx, &len, _errors);
 			}
 
 			/* the first script errors as one string, for tests and logs */

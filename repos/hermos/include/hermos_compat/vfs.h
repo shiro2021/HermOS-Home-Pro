@@ -18,11 +18,26 @@ namespace Hermos {
 		return node;
 	}
 
-	/* Genode 26.11: New_file takes the modification time ({ } = unknown, as fs_tool does) */
+	/* Genode 26.11 passes the modification time of a new file or directory ({ } = unknown, as fs_tool does) */
 	template <typename DIR>
 	static inline Genode::New_file new_file(DIR &dir, Genode::Directory::Path const &path)
 	{
 		if constexpr (requires { Genode::New_file(dir, path, { }); }) return Genode::New_file(dir, path, { });
 		else                                                          return Genode::New_file(dir, path);
+	}
+
+	template <typename DIR>
+	static inline void create_directory(DIR &dir, Genode::Directory::Path const &path)
+	{
+		if constexpr (requires { dir.create_sub_directory(path, { }); }) dir.create_sub_directory(path, { });
+		else                                                             dir.create_sub_directory(path);
+	}
+
+	/* opening a file for appending and closing it again writes everything to the disk */
+	template <typename DIR>
+	static inline void sync_file(DIR &dir, Genode::Directory::Path const &path)
+	{
+		if constexpr (requires { Genode::Append_file(dir, path, { }); }) Genode::Append_file { dir, path, { } };
+		else                                                             Genode::Append_file { dir, path };
 	}
 }

@@ -10,4 +10,4 @@ no malloc_usable_size and no <malloc_np.h> (the W1 script cell brings its own
 allocator; the Genode tool chain defines __FreeBSD__), and JS_FreeRuntime
 does not call the atomics code that is not built (upstream bug without
 CONFIG_ATOMICS).
-Intl and Temporal are not built.
+intl/ and temporal/ are QuickJS's Intl and Temporal, unchanged.

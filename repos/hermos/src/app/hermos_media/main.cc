@@ -48,7 +48,7 @@ struct Media_cell::Main
 				                  *_stream.local_addr<Hermos_media::Stream>(),
 				                  int(min(16u, max(1u, _config.node().attribute_value("threads", 3u)))));
 
-			uint64_t const start = _timer.elapsed_ms();
+			Genode::uint64_t const start = _timer.elapsed_ms();
 			do { more = _engine->step(); } while (more && _timer.elapsed_ms() - start < 12);
 		});
 

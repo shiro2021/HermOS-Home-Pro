@@ -4,7 +4,7 @@
 
 HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-> **HermOS V11.04 is an early version for testing.** Please don't use it as your only system yet.
+> **HermOS V11.11 is an early version for testing.** Please don't use it as your only system yet.
 
 ![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
 
@@ -39,7 +39,8 @@ There are no pop-ups asking for permission. A Cell that was never given the netw
    |
   Shiro           answers and suggests, cannot change the system
    |
-  Programs        Iris (web browser), web reader, Files, Terminal, NetSurf
+  Programs        Files, Notes, Calendar, Clock, Calculator, Lyra (films and
+                  music), Iris (web browser), Terminal, web reader, NetSurf
    |
   Services        network router, reports, sound mixer
    |
@@ -99,7 +100,22 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 | `list all components` | shows what HermOS is made of |
 | `example.com what can i use this domain for` | reads the page and answers from it |
 
-**The Agents panel** on the right starts Files, Terminal and Iris, the web browser, with their play buttons.
+**The icon row** at the top starts the programs. A small orange line marks a running one; one more click brings it to the front.
+
+| Program | What it does |
+|---|---|
+| Files | shows your folders |
+| Notes | writes notes and saves them as PDF; reads PDFs, highlights, writes and draws on them |
+| Calendar | days and appointments, without reminders |
+| Clock | clock, stopwatch, timer (without a sound) |
+| Calculator | brackets, percent, roots, last results |
+| Lyra | plays films (MP4, MKV, WebM, AVI) and music (MP3, FLAC, OGG, Opus, M4A, WAV) |
+| Iris | the web browser |
+| Terminal | a shell for your files |
+
+Every program runs in a Cell of its own. PDFs, films and music are opened by another, locked Cell without network and window, because such files are often used for attacks.
+
+**The Agents panel** on the right shows what is running.
 
 **The left dock** appears when you move the mouse to the left edge. NetSurf is there too, a second browser for simple pages with images.
 
@@ -125,7 +141,7 @@ Meta is the key with the Windows logo.
 
 ## Install it
 
-**The installer has not been tested with V11.04.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
+**The installer has not been tested with V11.11.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
 
 1. **Back up your data.**
 2. Start **Install HermOS**.
@@ -139,7 +155,8 @@ Your files are not encrypted, and there is no login. Anyone with access to the c
 - **Web:** YouTube, online banking, webmail and other sites that need forms or logins. JavaScript is a first version: some pages work, others stay empty. Iris shows no images.
 - **Input:** many laptop touchpads. Some built-in keyboards may not work.
 - **Programs:** Linux and Windows programs don't run on HermOS.
-- **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration.
+- **Getting files in:** Iris can't download files yet and USB sticks can't be opened, so Notes and Lyra mostly have only what you made in HermOS, and a welcome film.
+- **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration. Films are decoded by the processor, so large ones may stutter.
 - **System:** updates over the internet, sleep, and switching off from the menu. To switch off, hold the power button.
 - **Not confirmed on real computers with V11:** Wi-Fi and sound. Both have drivers.
 

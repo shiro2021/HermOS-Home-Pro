@@ -143,7 +143,7 @@ class Node extends EventTarget {
 		return [n];
 	}
 	appendChild(n) {
-		for (const k of this._adopt(n)) { k.parentNode = this; this.childNodes.push(k); }
+		for (const k of this._adopt(n)) { k.parentNode = this; this.childNodes.push(k); inserted(k); }
 		return n;
 	}
 	insertBefore(n, ref) {
@@ -153,6 +153,7 @@ class Node extends EventTarget {
 		if (i < 0) throw new Error("NotFoundError");
 		for (const k of kids) k.parentNode = this;
 		this.childNodes.splice(i, 0, ...kids);
+		for (const k of kids) inserted(k);
 		return n;
 	}
 	removeChild(n) {
@@ -377,6 +378,24 @@ class Element extends Node {
 	get clientWidth() { return 1024; } get clientHeight() { return 20; }
 	get scrollWidth() { return 1024; } get scrollHeight() { return 20; }
 	get offsetTop() { return 0; } get offsetLeft() { return 0; } get offsetParent() { return this.parentElement; }
+	/* audio and video: nothing plays in the script cell, but pages can use the elements */
+	play() { return Promise.resolve(); } pause() { this._paused = true; } load() {} fastSeek() {}
+	canPlayType() { return ""; } addTextTrack() { return { cues: [], mode: "disabled", addCue() {}, removeCue() {} }; }
+	get textTracks() { const t = []; t.addEventListener = t.removeEventListener = function () {}; return t; }
+	get audioTracks() { return []; } get videoTracks() { return []; }
+	get paused() { return this._paused !== false; } get ended() { return false; } get readyState() { return 0; }
+	get currentTime() { return this._t || 0; } set currentTime(v) { this._t = +v || 0; }
+	get duration() { return NaN; } get buffered() { return { length: 0, start() { return 0; }, end() { return 0; } }; }
+	get muted() { return this.hasAttribute("muted"); } set muted(v) { this.toggleAttribute("muted", !!v); }
+	get volume() { return 1; } set volume(v) {} get playbackRate() { return 1; } set playbackRate(v) {}
+	get videoWidth() { return 0; } get videoHeight() { return 0; }
+	scroll() {} scrollTo() {} scrollBy() {}
+	get scrollTop() { return this._st || 0; } set scrollTop(v) { this._st = +v || 0; }
+	get scrollLeft() { return this._sl || 0; } set scrollLeft(v) { this._sl = +v || 0; }
+	get clientTop() { return 0; } get clientLeft() { return 0; }
+	checkVisibility() { return true; } requestFullscreen() { return Promise.reject(new Error("no")); }
+	hasPointerCapture() { return false; } getAnimations() { return []; }
+	computedStyleMap() { return new Map(); }
 	scrollIntoView() {} focus() {} blur() {} click() { this.dispatchEvent(new Event("click", { bubbles: true })); }
 	attachShadow() { const f = new DocumentFragment(); this._shadow = f; f.host = this; return f; }
 	get shadowRoot() { return this._shadow || null; }
@@ -499,11 +518,48 @@ function parse_into(root, html, on_script) {
 			const body = html.slice(i, end);
 			if (body) el.appendChild(new Text(name === "textarea" || name === "title" ? decode(body) : body));
 			i = e ? end + e[0].length : n;
-			if (name === "script" && on_script) on_script(el);
+			if (name === "script") {
+				if (on_script) on_script(el);
+				else el._w1_done = true;   /* scripts that come with innerHTML do not run */
+			}
 			continue;
 		}
 		stack.push(el);
 	}
+}
+
+/*
+ * Scripts that scripts insert while the page runs (code split into parts that
+ * are loaded later) run as in a browser: fetched like any other request, then
+ * run, then their load event
+ */
+let dynamic_scripts = false;
+
+function inserted(n) {
+	if (!dynamic_scripts || n.nodeType !== 1) return;
+	if (n.localName === "script" && !n._w1_done && n.isConnected) load_script(n);
+	for (const c of n.childNodes) if (c.nodeType === 1) inserted(c);
+}
+
+function load_script(el) {
+	el._w1_done = true;
+	if (!script_runs(el)) return;
+	const src = el.getAttribute("src");
+	const run = function (code, name) {
+		G.__w1_current_script = el;
+		safe(function () { G.__w1_eval(code, name); G.__w1_ran++; });
+		G.__w1_current_script = null;
+		el.dispatchEvent(new Event("load"));
+	};
+	if (!src) { const code = el.textContent; if (code && code.trim()) run(code, "inline"); return; }
+	const url = resolve(src);
+	const known = G.__w1_scripts && Object.prototype.hasOwnProperty.call(G.__w1_scripts, url) ? G.__w1_scripts[url] : null;
+	if (known !== null) { set_timer(function () { run(known, url); }, 0, [], false); return; }
+	const ok = request(url, function (status, text) {
+		if (status >= 200 && status < 300 && text) run(text, url);
+		else el.dispatchEvent(new Event("error"));
+	});
+	if (!ok) set_timer(function () { el.dispatchEvent(new Event("error")); }, 0, [], false);
 }
 
 function parse_fragment(html, context) {
@@ -1323,6 +1379,30 @@ function install(url) {
 		File: class { constructor(parts, name) { this.name = name; this._t = (parts || []).join(""); this.size = this._t.length; } },
 		FileReader: class extends EventTarget { readAsText() {} readAsDataURL() {} }
 	});
+	/* console.error of a page goes into the errors: frameworks report caught errors there */
+	const c = G.console;
+	if (c && !c.__w1) {
+		const keep = function (args) {
+			const parts = [];
+			for (const x of args) parts.push(x && x.stack ? String(x.message) + " @ " + String(x.stack).split("\n").slice(0, 3).join(" ") : String(x));
+			G.__w1_errors.push(("console: " + parts.join(" ")).slice(0, 600));
+		};
+		G.console = Object.assign({}, c, { __w1: true, error() { keep(arguments); } });
+	}
+	/* errors a page shows as text (error screens): their place goes into the errors too */
+	if (!Error.prototype.__w1) {
+		const to_string = Error.prototype.toString;
+		const seen = new Set();
+		Object.defineProperty(Error.prototype, "toString", { configurable: true, writable: true, value: function () {
+			const t = to_string.call(this);
+			if (this && this.stack && !seen.has(this.stack) && seen.size < 8) {
+				seen.add(this.stack);
+				G.__w1_errors.push(("shown: " + t + " @ " + String(this.stack).split("\n").slice(0, 3).join(" ")).slice(0, 600));
+			}
+			return t;
+		} });
+		Error.prototype.__w1 = true;
+	}
 	G.addEventListener = EventTarget.prototype.addEventListener;
 	G.removeEventListener = EventTarget.prototype.removeEventListener;
 	G.dispatchEvent = EventTarget.prototype.dispatchEvent;
@@ -1380,6 +1460,8 @@ G.__w1_run = function (html, url, scripts, virtual_ms) {
 
 	/* parse the whole page; scripts run in document order afterwards (like defer) */
 	const order = [];
+	G.__w1_scripts = scripts;
+	dynamic_scripts = false;
 	parse_into(doc, html, function (el) { order.push(el); });
 	if (!doc.documentElement) { const h = new Element("html"); doc.appendChild(h); }
 	if (!doc.head) doc.documentElement.insertBefore(new Element("head"), doc.documentElement.firstChild);
@@ -1389,6 +1471,7 @@ G.__w1_run = function (html, url, scripts, virtual_ms) {
 		doc.documentElement.appendChild(b);
 	}
 
+	dynamic_scripts = true;   /* from now on, inserted scripts load and run */
 	for (const el of order) { run_script(el, scripts); G.__w1_jobs(); }
 
 	/* scripts that scripts added */
@@ -1421,6 +1504,10 @@ G.__w1_finish = function () {
 	for (const s of doc.getElementsByTagName("script")) s.remove();
 	for (const s of doc.getElementsByTagName("noscript")) s.remove();
 	return "<!DOCTYPE html>" + serialize(doc);
+};
+
+G.__w1_timers = function () {
+	return { now: now, pending: timers.map(function (t) { return [t.at - now, t.every, String(t.fn).slice(0, 80)]; }) };
 };
 
 G.__w1_report = function () {
