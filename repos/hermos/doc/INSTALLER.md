@@ -103,3 +103,17 @@ The legacy-BIOS path is Genode's original: BIOS GRUB, with GENODE as partition 3
   - Booting HermOS's partition shows the GRUB menu (HermOS, Windows Boot Manager). HermOS boots, finds its data partition (entry 7), and Terminal works.
   - Choosing Windows in the menu chainloads the stand-in (an earlier test with the same GRUB).
 - **Bare metal:** NOT TESTED.
+
+## Two system areas and the start choice (V11.15)
+
+If at least 4 GiB stay for the files, an installation creates a second system area, `GENODE-B`
+(3 GiB). An online update writes the area that is not in use. `/boot/grub/grubenv` on the boot
+partition holds `active` (a or b), `try` (for the next start only) and the two partition numbers.
+GRUB removes `try` before it starts that system, so a version that does not come up is not
+started a second time by itself; "HermOS, the other version" is in the start menu for 3 seconds.
+
+Tested in QEMU/OVMF with a small stand-in system: fresh, area B written but not chosen,
+`try=b`, the start after an unconfirmed `try`, `active=b`, and HermOS at partition 5.
+
+Fixed with this: the boot script from V10.6 to V11.14 did not parse (`"^efi$"` in double quotes),
+so it always loaded partition 3. A HermOS installed next to another system did not start.

@@ -141,6 +141,13 @@ class Job
 		uint64_t _pl_esp_lo { 0 }, _pl_esp_hi { 0 }, _pl_sys_lo { 0 }, _pl_sys_hi { 0 }, _pl_bios_lo { 0 }, _pl_bios_hi { 0 };
 		uint64_t _sys_dst_lo { 0 };                       /* where the GENODE partition starts on the target */
 
+		/* the second system area (GENODE-B, V11.15), 0: none. An online update writes the area
+		 * that is not in use. Numbers are GPT entries, as GRUB counts them (gptN). */
+		uint64_t _sys_b_lo { 0 };
+		uint32_t _nr_a { 0 }, _nr_b { 0 };
+		uint64_t _esp_dst_lo { 0 };
+		bool     _write_grubenv();
+
 		bool _update() const { return _p.mode == Params::Mode::UPDATE; }
 		bool _start_update();
 
@@ -347,6 +354,11 @@ inline bool Job::start()
 	uint64_t const sys_end = _sys_dst_lo + (sys_len > SYS_RESERVE / SECTOR ? sys_len : SYS_RESERVE / SECTOR);
 	uint64_t const copy_end = _dst_lo + (_src_hi - _src_lo);
 	_data_first = align_up(sys_end > copy_end ? sys_end : copy_end, ALIGN);
+	_esp_dst_lo = _pl_esp_lo - _src_lo + _dst_lo;
+	/* a second system area if at least 4 GiB stay for the files */
+	uint64_t const b_len = SYS_RESERVE / SECTOR;
+	if (_data_first + b_len + (4ull << 30) / SECTOR <= last_usable + 1) {
+		_sys_b_lo = _data_first; _data_first = align_up(_sys_b_lo + b_len, ALIGN); }
 	if (_data_first > last_usable) return _fail("the install region is too small");
 	uint64_t want = _p.data_bytes / SECTOR;
 	if (_data_first + want - 1 > last_usable)
@@ -385,7 +397,8 @@ inline bool Job::_start_update()
 	for (uint32_t i = 0; i < 128; ++i) {
 		uint8_t const *e = _old_entries + i * 128;
 		if (gpt_name_is(e, "GRUB2"))       { esp_lo = get64(e + 32); esp_hi = get64(e + 40); }
-		if (gpt_name_is(e, "GENODE"))      { sys_lo = get64(e + 32); sys_hi = get64(e + 40); ++n_sys; }
+		if (gpt_name_is(e, "GENODE"))      { sys_lo = get64(e + 32); sys_hi = get64(e + 40); ++n_sys; _nr_a = i + 1; }
+		if (gpt_name_is(e, "GENODE-B"))    _nr_b = i + 1;
 		if (gpt_name_is(e, "HERMOS-DATA")) data = true;
 		if (same(e, BIOS_BOOT_TYPE, 16))   { bios_lo = get64(e + 32); bios_hi = get64(e + 40); }
 	}
@@ -395,6 +408,7 @@ inline bool Job::_start_update()
 	if (_pl_sys_hi - _pl_sys_lo > sys_hi - sys_lo)
 		return _fail("the installed system partition is too small for this version (installed before V10.7): install once more");
 
+	_esp_dst_lo = esp_lo;
 	_segs = 0;
 	_seg[_segs++] = Seg { _pl_esp_lo, _pl_esp_hi + 1, esp_lo };
 	_seg[_segs++] = Seg { _pl_sys_lo, _pl_sys_hi + 1, sys_lo };
@@ -470,12 +484,27 @@ inline bool Job::_write_gpt()
 		if (want_last > get64(e + 40) && want_last < _data_first) put64(e + 40, want_last);
 	}
 
+	/* the numbers of both system areas; the second one gets the entry after the data partition's */
+	for (uint32_t k = 0; k < 128; ++k)
+		if (gpt_name_is(entries + k * 128, "GENODE") && get64(entries + k * 128 + 32) == _sys_dst_lo) _nr_a = k + 1;
 	uint8_t *d = entries + free_slot * 128;
 	static uint8_t const linux_fs[16] = { 0xaf,0x3d,0xc6,0x0f, 0x83,0x84, 0x72,0x47, 0x8e,0x79, 0x3d,0x69, 0xd8,0x47, 0x7d,0xe4 };
 	copy(d, linux_fs, 16); copy(d + 16, _data_guid, 16);
 	put64(d + 32, _data_first); put64(d + 40, _data_last);
 	static char const name[] = "HERMOS-DATA";
 	for (int i = 0; name[i]; ++i) d[56 + 2 * i] = (uint8_t)name[i];
+
+	if (_sys_b_lo) {
+		int k = 0; while (k < 128 && is_used(entries + k * 128)) ++k;
+		if (k == 128) return _fail("no free GPT entry");
+		uint8_t *b = entries + k * 128;
+		zero(b, 128);
+		copy(b, linux_fs, 16); _guid(b + 16);
+		put64(b + 32, _sys_b_lo); put64(b + 40, _sys_b_lo + SYS_RESERVE / SECTOR - 1);
+		static char const bname[] = "GENODE-B";
+		for (int i = 0; bname[i]; ++i) b[56 + 2 * i] = (uint8_t)bname[i];
+		_nr_b = (uint32_t)k + 1;
+	}
 
 	uint32_t const ecrc = crc32(entries, 128 * 128);
 	uint64_t const total = _p.disk_sectors;
@@ -774,7 +803,7 @@ inline bool Job::step()
 			if (!same(_buf, _p.payload + g.src_lo * SECTOR + off, len)) return _fail("verify: boot area differs");
 			++_cursor; return true;
 		}
-		if (_update()) { _phase = Phase::DONE; return false; }   /* GPT and data partition were not written */
+		if (_update()) { if (!_write_grubenv()) return false; _phase = Phase::DONE; return false; }   /* GPT and data partition were not written */
 		if (_cursor == boot_chunks) {
 			uint8_t h[SECTOR], h2[SECTOR], e[128 * 128];
 			if (!_r(SECTOR, h, SECTOR) || !_r(2 * SECTOR, e, sizeof e)) return false;
@@ -790,6 +819,7 @@ inline bool Job::step()
 			if (!_r(_fs.start_byte, sb, BS)) return false;
 			zero(want, BS); _superblock(want + 1024, 0);
 			if (!same(sb, want, BS)) return _fail("verify: filesystem superblock differs");
+			if (!_write_grubenv()) return false;
 			_phase = Phase::DONE;
 			return false;
 		}
@@ -797,6 +827,73 @@ inline bool Job::step()
 
 	default: return false;
 	}
+}
+
+/* ------------------------------------------------ GRUB's environment block (V11.15) */
+
+enum { ENV_SIZE = 1024 };
+
+static inline bool is_grubenv(uint8_t const *p)
+{
+	static char const sig[] = "# GRUB Environment Block\n";
+	for (int i = 0; sig[i]; ++i) if (p[i] != (uint8_t)sig[i]) return false;
+	return true;
+}
+
+struct Grub_env
+{
+	char     active { 'a' };      /* the area that starts: 'a' or 'b' */
+	char     trying { 0 };        /* the area for the next start only, 0: none */
+	uint32_t a { 0 }, b { 0 };    /* GPT entry numbers, 0: unknown */
+
+	void write_to(uint8_t *p) const
+	{
+		uint32_t n = 0;
+		auto put = [&] (char const *s) { while (*s) p[n++] = (uint8_t)*s++; };
+		auto num = [&] (uint32_t v) { char t[12]; int k = 0; do t[k++] = char('0' + v % 10); while (v /= 10); while (k) p[n++] = (uint8_t)t[--k]; };
+		put("# GRUB Environment Block\nactive="); p[n++] = (uint8_t)active; put("\n");
+		if (trying) { put("try="); p[n++] = (uint8_t)trying; put("\n"); }
+		if (a) { put("a="); num(a); put("\n"); }
+		if (b) { put("b="); num(b); put("\n"); }
+		while (n < ENV_SIZE) p[n++] = '#';
+	}
+
+	/* false: no environment block */
+	bool read_from(uint8_t const *p)
+	{
+		*this = Grub_env();
+		if (!is_grubenv(p)) return false;
+		uint32_t i = 0;
+		while (i < ENV_SIZE && p[i] != '\n') ++i;
+		for (++i; i < ENV_SIZE && p[i] != '#'; ) {
+			uint32_t e = i; while (e < ENV_SIZE && p[e] != '\n') ++e;
+			auto is = [&] (char const *k) { uint32_t j = 0; for (; k[j]; ++j) if (i + j >= e || p[i + j] != (uint8_t)k[j]) return 0u; return j; };
+			auto num = [&] (uint32_t from) { uint32_t v = 0; for (uint32_t j = from; j < e && p[j] >= '0' && p[j] <= '9' && v < 1000; ++j) v = v * 10 + (p[j] - '0'); return v; };
+			if (uint32_t k = is("active=")) active = i + k < e && p[i + k] == 'b' ? 'b' : 'a';
+			else if (uint32_t t = is("try=")) trying = i + t < e && (p[i + t] == 'a' || p[i + t] == 'b') ? char(p[i + t]) : char(0);
+			else if (uint32_t x = is("a=")) a = num(i + x);
+			else if (uint32_t y = is("b=")) b = num(i + y);
+			i = e + 1;
+		}
+		return true;
+	}
+};
+
+/* after everything else was verified: tell GRUB where the two system areas are */
+inline bool Job::_write_grubenv()
+{
+	/* the payload's block, at the same place within the boot partition */
+	uint64_t at = 0;
+	for (uint64_t s = _pl_esp_lo; s + 1 <= _pl_esp_hi && !at; ++s)
+		if (is_grubenv(_p.payload + s * SECTOR)) at = s;
+	if (!at) return true;                 /* a payload without it: GRUB looks for the system itself */
+	Grub_env env { };
+	env.a = _nr_a; env.b = _nr_b;
+	uint8_t want[ENV_SIZE], got[ENV_SIZE];
+	env.write_to(want);
+	uint64_t const off = (_esp_dst_lo + at - _pl_esp_lo) * SECTOR;
+	if (!_w(off, want, ENV_SIZE) || !_r(off, got, ENV_SIZE)) return false;
+	return same(want, got, ENV_SIZE) ? true : _fail("verify: boot environment differs");
 }
 
 /* ------------------------------------------------ finding the data partition */

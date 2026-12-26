@@ -40,7 +40,7 @@ version=$(dpkg-deb -f "$work"/grub-efi-amd64-bin_*.deb Version)
 "$mkimage" -d "$mods" -O x86_64-efi -p /boot/grub -o "$work/bootx64.efi" \
 	part_gpt part_msdos fat ext2 normal configfile search search_fs_file regexp \
 	multiboot2 gzio all_video efi_gop efi_uga gfxterm gfxterm_background png font \
-	chain echo test sleep
+	chain echo test sleep loadenv
 
 # byte offset of the ESP (GPT partition named GRUB2)
 esp=$(python3 - "$img" <<'EOF'
@@ -60,6 +60,10 @@ EOF
 
 mcopy -o -i "$img@@$esp" "$work/bootx64.efi" ::efi/boot/bootx64.efi
 mcopy -o -i "$img@@$esp" "$cfg"              ::boot/grub/grub.cfg
+# GRUB's environment block, exactly 1024 bytes: which system area to start (see esp-grub.cfg).
+# The installer and the updater find it by its first line and rewrite it in place.
+python3 -c 'import sys; b=b"# GRUB Environment Block\nactive=a\n"; sys.stdout.buffer.write(b.ljust(1024,b"#"))' > "$work/grubenv"
+mcopy -o -i "$img@@$esp" "$work/grubenv"     ::boot/grub/grubenv
 
 # read back
 mcopy -i "$img@@$esp" ::efi/boot/bootx64.efi "$work/check.efi"
