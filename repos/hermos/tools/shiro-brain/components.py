@@ -72,6 +72,7 @@ COMPONENTS = {
  "event_filter": ("event filter | key layout component | what handles the keyboard", "It merges the input of all keyboards and pointers into one stream."),
  "nic": ("network card driver | ethernet driver | wired network driver", "It is the driver for wired network cards."),
  "usb_net": ("usb network driver | usb ethernet driver | tethering", "It is the driver for USB network adapters and for phones that share their connection by USB."),
+ "usb_wifi": ("usb wifi stick driver component | wifi stick driver", "It is the driver for USB Wi-Fi sticks with Realtek chips. It runs isolated and reaches only the stick, no other hardware."),
  "wifi": ("wifi driver component | wireless driver", "It is the Wi-Fi driver. The code comes from Linux and runs isolated here."),
  "mac_report_rom": ("mac address component", "It passes the hardware address of the network card on to the drivers."),
  "audio": ("sound driver | sound card driver", "It is the driver for the sound card."),

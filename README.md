@@ -4,7 +4,7 @@
 
 HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-> **HermOS V11.11 is an early version for testing.** Please don't use it as your only system yet.
+> **HermOS V11.12 is an early version for testing.** Please don't use it as your only system yet.
 
 ![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
 
@@ -123,7 +123,7 @@ Every program runs in a Cell of its own. PDFs, films and music are opened by ano
 
 **The System Cell** shows your hardware, storage, network and more.
 
-**Internet:** plug in a network cable, or open System > Network, click your Wi-Fi and type its password.
+**Internet:** plug in a network cable, or open System > Network, click your Wi-Fi and type its password. USB Wi-Fi sticks with common Realtek chips (RTL8188, 8192, 8723) work the same way; with a stick and a built-in chip, you choose which one to use.
 
 **Iris**, the HermOS web browser (W1 engine), shows web pages as clean text with links. Type an address, or words to search for. Pages that need JavaScript get their scripts run in a cell of their own; what the scripts load is downloaded for them.
 
@@ -141,7 +141,7 @@ Meta is the key with the Windows logo.
 
 ## Install it
 
-**The installer has not been tested with V11.11.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
+**The installer has not been tested with V11.12.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
 
 1. **Back up your data.**
 2. Start **Install HermOS**.
