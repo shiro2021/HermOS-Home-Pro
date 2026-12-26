@@ -37,7 +37,8 @@ jobs:
             for s in $(/tmp/w1js $p "$url" /dev/null 2>/dev/null | sed -n '/^external scripts:/,/^$/p' | grep '^http' | head -16); do
               n=$((n+1)); get "$s" /tmp/s$i-$n.js >/dev/null; args="$args $s=/tmp/s$i-$n.js"
             done
-            { echo "scripts fetched: $n"; W1_NET=1 /tmp/w1js $p "$url" /tmp/r$i.html $args > /tmp/run$i.txt 2>&1
+            mkdir -p $out/pages/$i
+            { echo "scripts fetched: $n"; W1_NET_DIR=$out/pages/$i W1_NET=1 /tmp/w1js $p "$url" /tmp/r$i.html $args > /tmp/run$i.txt 2>&1
               echo "script downloads: $(grep -c '^request' /tmp/run$i.txt)"; grep '^ran' /tmp/run$i.txt
               sed -n '/^errors:/,/bytes out/p' /tmp/run$i.txt | head -6
               grep '^request' /tmp/run$i.txt | head -12 | cut -c1-160
