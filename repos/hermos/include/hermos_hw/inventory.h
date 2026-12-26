@@ -94,6 +94,7 @@ namespace Hermos { namespace Hw {
 		switch (vendor) {
 		case 0x8086: case 0x8087: return "Intel";
 		case 0x10ec: case 0x0bda: return "Realtek";
+		case 0x2357: return "TP-Link";
 		case 0x14e4: case 0x0a5c: return "Broadcom";
 		case 0x1022:              return "AMD";
 		case 0x1002:              return "AMD/ATI";

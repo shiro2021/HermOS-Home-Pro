@@ -21,6 +21,7 @@
 #include <os/reporter.h>
 #include <util/string.h>
 
+#include <hermos_hw/usb_ids.h>
 #include <hermos_hw/inventory.h>
 
 namespace Hermos_hardware {
@@ -116,15 +117,18 @@ struct Hermos_hardware::Main
 			Value const pname   = dev.attribute_value("product",    Value());
 			bool  const held    = dev.attribute_value("acquired",   false);
 
-			Kind const k = usb_kind((unsigned)parse_hex(dev.attribute_value("class", Value()).string()),
-			                        ifaces, n);
+			bool const stick = is_wifi_stick((unsigned)parse_hex(vendor.string()), (unsigned)parse_hex(product.string()));
+			Kind const k = stick ? Kind { Category::WIFI, "USB Wi-Fi stick", "usb_wifi" }
+			                     : usb_kind((unsigned)parse_hex(dev.attribute_value("class", Value()).string()),
+			                                ifaces, n);
 			if (k.category == Category::IGNORED) return;
 
 			State const s = state_of(k, held);
 			_count(counts, s);
 
 			char name[64];
-			display_name(name, sizeof(name), (unsigned)parse_hex(vendor.string()), k, pname.string());
+			display_name(name, sizeof(name), (unsigned)parse_hex(vendor.string()), k,
+			             stick ? nullptr : pname.string());
 			_entry(g, "usb", Value(vendor, ":", product), k, s, name, label);
 		});
 	}

@@ -13,13 +13,15 @@ foreach f {acpi pci_decode pc_platform pc_usb_host usb usb_net nic_router pc_rtc
            vfs_jitterentropy.lib.so pc_wifi_firmware.tar} { copy_file $::env(WIFI_BIN)/$f [run_dir]/genode/$f }
 set fd [open [run_dir]/genode/sleep_states w]; puts $fd "sleep_states"; close $fd
 set fd [open [run_dir]/genode/system w]; puts $fd "system"; close $fd
+set network "protection: NONE"; set psk {}
+if {[info exists ::env(PSK)]} { set psk $::env(PSK); set network "protection: WPA2 | passphrase: [expr {[info exists ::env(TYPED)] ? $::env(TYPED) : $psk}]" }
 set fd [open [run_dir]/genode/wifi_config w]
-puts $fd "wifi_config | verbose: yes | scan_interval: 5 | update_quality_interval: 30 | rfkill: no\n+ network | ssid: HermOS Test | protection: NONE\n-"
+puts $fd "wifi_config | verbose: yes | scan_interval: 5 | update_quality_interval: 30 | rfkill: no\n+ network | ssid: HermOS Test | $network\n-"
 close $fd
 
 set usb_net_policy ""; set usb_net ""
 if {[info exists ::env(USB_NET)]} {
-	set usb_net_policy "    + policy | label_prefix: usb_net\n      + device | class: 0x2\n      + device | class: 0xe0\n      + device | class: 0xff"
+	set usb_net_policy "    + policy | label_prefix: usb_net\n      + device | class: 0x2\n      + device | class: 0xe0\n      + device | vendor_id: 0x0b95 | product_id: 0x1790"
 	set usb_net "+ start usb_net | ram: 20M\n  + config"
 }
 
@@ -84,7 +86,7 @@ config
   + config
     + report | devices: yes
 @USB_NET_POLICY@
-    + policy | label_prefix: wifi | + device | class: 0xff
+    + policy | label_prefix: wifi | + device | vendor_id: 0x2357 | product_id: 0x010c
   + route
     + service Dma | + child platform | label: usb
     + any-service
@@ -123,6 +125,6 @@ config
 build_boot_image [build_artifacts]
 
 append qemu_args " -display none -m 2000 -smp 2 -device qemu-xhci,id=x -chardev socket,path=[run_dir]/stick,server=on,wait=off,id=stick -device usb-redir,chardev=stick,bus=x.0,debug=2 "
-exec python3 [repository_contains src/test/fake_wifi_stick/stick.py]/src/test/fake_wifi_stick/stick.py [run_dir]/stick > [run_dir].stick.log 2>@1 &
+exec python3 [repository_contains src/test/fake_wifi_stick/stick.py]/src/test/fake_wifi_stick/stick.py [run_dir]/stick "HermOS Test" {*}$psk > [run_dir].stick.log 2>@1 &
 run_genode_until {dynamic IP config: interface 10\.0\.7\.55} 120
 puts "the simulated stick got its address: PASS"

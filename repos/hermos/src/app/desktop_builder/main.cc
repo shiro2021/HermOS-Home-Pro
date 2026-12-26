@@ -423,10 +423,18 @@ namespace Hermos {
 		 */
 		bool _wifi_enabled { false };
 		Constructible<Attached_rom_dataspace> _net_state_rom  { };
-		Constructible<Attached_rom_dataspace> _wifi_aps_rom   { };
-		Constructible<Attached_rom_dataspace> _wifi_state_rom { };
-		Constructible<Attached_rom_dataspace> _wifi_dev_rom   { };   /* <devices><nic mac_address/>: a device is driven */
-		bool     _wifi_dev         { false };
+		/*
+		 * Two radios: the built-in chip (driver 'wifi') and a USB stick ('usb_wifi'). Both scan, the
+		 * user picks a network of either, and only the radio of that network ever gets it: two
+		 * interfaces in the uplink domain would fight for its one address.
+		 */
+		enum { BUILT_IN = 0, STICK = 1, RADIOS = 2 };
+		Constructible<Attached_rom_dataspace> _wifi_aps_rom[RADIOS]   { };
+		Constructible<Attached_rom_dataspace> _wifi_state_rom[RADIOS] { };
+		Constructible<Attached_rom_dataspace> _wifi_dev_rom[RADIOS]   { };   /* <devices><nic mac_address/>: a device is driven */
+		bool     _radio_dev[RADIOS] { };
+		int      _radio            { BUILT_IN };   /* the one that joins */
+		bool     _wifi_dev         { false };      /* any of them */
 		Constructible<Attached_rom_dataspace> _drv_log_rom { };    /* log_tap: the Wi-Fi driver's messages */
 		Constructible<Attached_rom_dataspace> _drv_state_rom { };  /* drivers' init: RAM, caps, exit of each */
 		char     _wifi_proc[96]    { "" };     /* the wifi driver process, as init reports it */
@@ -478,8 +486,10 @@ namespace Hermos {
 		}
 
 		char _saved_ssid[100] { "" }, _saved_prot[8] { "" }, _saved_pass[200] { "" };
-		Constructible<Reporter>               _wifi_config    { };
-		struct Wifi_ap { char ssid[100]; char prot[8]; unsigned quality; };   /* ssid as reported (\xNN encoded) */
+		int  _saved_radio        { 0 };
+		bool _wifi_from_settings { false };   /* the join comes from the settings, not from a click */
+		Constructible<Reporter>               _wifi_config[RADIOS] { };
+		struct Wifi_ap { char ssid[100]; char prot[8]; unsigned quality; int radio; };   /* ssid as reported (\xNN encoded) */
 		enum { MAX_APS = 6 };
 		Wifi_ap  _aps[MAX_APS] { };
 		int      _ap_count     { 0 };
@@ -604,24 +614,34 @@ namespace Hermos {
 		}
 
 		/* ask the wifi driver to join one network (or, with an empty ssid, to leave it) */
-		void _wifi_report(char const *ssid, char const *prot, char const *pass)
+		void _wifi_report(int radio, char const *ssid, char const *prot, char const *pass)
 		{
 			char enc[200] { };
 			_wifi_encode(enc, sizeof enc, pass);
-			_wifi_report_enc(ssid, prot, enc);
+			_wifi_report_enc(radio, ssid, prot, enc);
 			_wipe(enc, sizeof enc);
 		}
 
 		/* same with the passphrase already in the driver's encoding (as the settings keep it) */
-		void _wifi_report_enc(char const *ssid, char const *prot, char const *enc)
+		void _wifi_report_enc(int radio, char const *ssid, char const *prot, char const *enc)
 		{
-			if (!_wifi_config.constructed()) return;
+			_radio = radio;
 			_cpy(_wifi_join, sizeof _wifi_join, ssid);
 			_cpy(_wifi_join_prot, sizeof _wifi_join_prot, prot);
 			_cpy(_wifi_join_pass, sizeof _wifi_join_pass, enc);
 			_wifi_saved = !ssid[0];
 			_wifi_auth_fail = false;
-			(void)_wifi_config->generate([&] (Generator &g) {
+			/* the other radio leaves its network first */
+			_wifi_generate(1 - radio, "", "", "");
+			_wifi_generate(radio, ssid, prot, enc);
+			log("HermOS Wi-Fi: ", ssid[0] ? "joining a network" : "leaving the network",
+			    radio == STICK ? " (USB stick)" : "");
+		}
+
+		void _wifi_generate(int radio, char const *ssid, char const *prot, char const *enc)
+		{
+			if (!_wifi_config[radio].constructed()) return;
+			(void)_wifi_config[radio]->generate([&] (Generator &g) {
 				g.attribute("scan_interval", 10);
 				g.attribute("update_quality_interval", 30);
 				g.attribute("rfkill", "no");
@@ -632,7 +652,6 @@ namespace Hermos {
 					if (prot[0] && Genode::strcmp(prot, "NONE")) g.attribute("passphrase", enc);
 				});
 			});
-			log("HermOS Wi-Fi: ", ssid[0] ? "joining a network" : "leaving the network");
 		}
 
 		void _handle_net()
@@ -661,22 +680,23 @@ namespace Hermos {
 					});
 				});
 			}
-			if (_wifi_aps_rom.constructed()) {
-				_wifi_aps_rom->update();
-				Node const n = _wifi_aps_rom->node();
-				_aps_known = n.has_type("accesspoints");
-				_ap_count = 0;
+			_ap_count = 0; _aps_known = false;
+			for (int radio = 0; radio < RADIOS; ++radio) {
+				if (!_wifi_aps_rom[radio].constructed()) continue;
+				_wifi_aps_rom[radio]->update();
+				Node const n = _wifi_aps_rom[radio]->node();
+				if (n.has_type("accesspoints")) _aps_known = true;
 				/* strongest first, one row per SSID */
 				n.for_each_sub_node("accesspoint", [&] (Node const &a) {
 					Genode::String<100> const ssid = a.attribute_value("ssid", Genode::String<100>());
 					if (!ssid.length() || ssid.length() <= 1) return;   /* hidden */
 					unsigned const q = a.attribute_value("quality", 0U);
 					int same = -1;
-					for (int i = 0; i < _ap_count; ++i) if (!Genode::strcmp(_aps[i].ssid, ssid.string())) same = i;
+					for (int i = 0; i < _ap_count; ++i) if (_aps[i].radio == radio && !Genode::strcmp(_aps[i].ssid, ssid.string())) same = i;
 					Wifi_ap ap { };
 					_cpy(ap.ssid, sizeof ap.ssid, ssid.string());
 					_cpy(ap.prot, sizeof ap.prot, a.attribute_value("protection", Genode::String<8>("NONE")).string());
-					ap.quality = q;
+					ap.quality = q; ap.radio = radio;
 					if (same >= 0) { if (q > _aps[same].quality) _aps[same] = ap; return; }
 					int pos = _ap_count;
 					while (pos > 0 && _aps[pos - 1].quality < q) --pos;
@@ -686,15 +706,27 @@ namespace Hermos {
 					if (_ap_count < MAX_APS) ++_ap_count;
 				});
 			}
-			if (_wifi_dev_rom.constructed()) {
-				_wifi_dev_rom->update();
-				_wifi_dev = false;
-				_wifi_dev_rom->node().for_each_sub_node("nic", [&] (Node const &) { _wifi_dev = true; });
+			for (int radio = 0; radio < RADIOS; ++radio) {
+				if (!_wifi_dev_rom[radio].constructed()) continue;
+				_wifi_dev_rom[radio]->update();
+				_radio_dev[radio] = false;
+				_wifi_dev_rom[radio]->node().for_each_sub_node("nic", [&] (Node const &) { _radio_dev[radio] = true; });
 			}
-			if (_wifi_state_rom.constructed()) {
-				_wifi_state_rom->update();
+			_wifi_dev = _radio_dev[BUILT_IN] || _radio_dev[STICK];
+
+			/* the stored network, but its radio is missing (stick unplugged): the other one sees it, so use that */
+			if (_wifi_from_settings && _wifi_join[0] && !_radio_dev[_radio] && _radio_dev[1 - _radio])
+				for (int i = 0; i < _ap_count; ++i)
+					if (_aps[i].radio != _radio && !Genode::strcmp(_aps[i].ssid, _saved_ssid)) {
+						_wifi_report_enc(1 - _radio, _saved_ssid, _saved_prot, _saved_pass);
+						_wifi_saved = true;
+						break;
+					}
+
+			if (_wifi_state_rom[_radio].constructed()) {
+				_wifi_state_rom[_radio]->update();
 				_wifi_state[0] = _wifi_cur[0] = 0;
-				_wifi_state_rom->node().with_optional_sub_node("accesspoint", [&] (Node const &a) {
+				_wifi_state_rom[_radio]->node().with_optional_sub_node("accesspoint", [&] (Node const &a) {
 					_cpy(_wifi_state, sizeof _wifi_state, a.attribute_value("state", Genode::String<16>()).string());
 					_cpy(_wifi_cur, sizeof _wifi_cur, a.attribute_value("ssid", Genode::String<100>()).string());
 					if (a.attribute_value("auth_failure", false)) _wifi_auth_fail = true;
@@ -704,7 +736,7 @@ namespace Hermos {
 				_drv_state_rom->update();
 				_wifi_proc[0] = 0; _wifi_proc_bad = false;
 				_drv_state_rom->node().for_each_sub_node("child", [&] (Node const &c) {
-					if (c.attribute_value("name", Genode::String<16>()) != "wifi") return;
+					if (c.attribute_value("name", Genode::String<16>()) != (_radio == STICK || (_radio_dev[STICK] && !_radio_dev[BUILT_IN]) ? "usb_wifi" : "wifi")) return;
 					Genode::String<16> ru, rq, rr, cu, cq, cr;
 					c.with_optional_sub_node("ram", [&] (Node const &r) {
 						ru = r.attribute_value("used",  Genode::String<16>());
@@ -747,6 +779,7 @@ namespace Hermos {
 				_cpy(_saved_ssid, sizeof _saved_ssid, _wifi_join);
 				_cpy(_saved_prot, sizeof _saved_prot, _wifi_join_prot);
 				_cpy(_saved_pass, sizeof _saved_pass, _wifi_join_pass);
+				_saved_radio = _radio;
 				_settings_save();
 			}
 			if (_sstate.sys_page == 3 || _sstate.sys_page == 8) _fill_sys_page();
@@ -797,6 +830,7 @@ namespace Hermos {
 					if (is("ssid")) _cpy(_saved_ssid, sizeof _saved_ssid, val);
 					if (is("prot")) _cpy(_saved_prot, sizeof _saved_prot, val);
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
+					if (is("radio")) _saved_radio = val[0] == '1' ? STICK : BUILT_IN;
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
 					_wipe(val, sizeof val);
 				}
@@ -813,7 +847,7 @@ namespace Hermos {
 			_wipe((char *)buf, sizeof buf);
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
-			                               "\nkbd=", Keyboard::layouts[_kbd].id, "\n");
+			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			_settings_seal(buf);
 			bool ok = false;
@@ -880,8 +914,9 @@ namespace Hermos {
 			(void)_mykee_key_report.generate([&] (Generator &g) {
 				if (_key[0]) g.attribute("key", (char const *)_key); });
 			_keyboard_apply();
-			if (_saved_ssid[0] && _wifi_config.constructed() && !_wifi_join[0]) {
-				_wifi_report_enc(_saved_ssid, _saved_prot, _saved_pass);
+			if (_saved_ssid[0] && _wifi_config[_saved_radio].constructed() && !_wifi_join[0]) {
+				_wifi_report_enc(_saved_radio, _saved_ssid, _saved_prot, _saved_pass);
+				_wifi_from_settings = true;
 				_wifi_saved = true;
 			}
 		}
@@ -3885,7 +3920,7 @@ namespace Hermos {
 
 			_fill_rrect_glass(px, py, pw, ph, 12, 22, 32, 44, 228);
 			_stroke_rrect(px, py, pw, ph, 12, _accent_r, _accent_g, _accent_b);
-			_draw_text(surface, px + 16, py + 16, _solar(), "Hermes AI");
+			_draw_text(surface, px + 16, py + 16, _solar(), "Shiro");
 
 			for (int k = 0; k < n_lines; ++k)
 				if (lines[k][0]) _draw_text(surface, px + 16, py + 40 + k * 18, _white(), lines[k]);
@@ -5038,7 +5073,10 @@ namespace Hermos {
 				for (int i = 0; i < _sstate.hw_count; ++i) {
 					Scene::HwEntry const &e = _sstate.hw[i];
 					if (Genode::strcmp(e.category, cat1) && (!cat2 || Genode::strcmp(e.category, cat2))) continue;
-					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _wifi_dev);
+					/* "TP-Link USB Wi-Fi stick" or the built-in chip: each has its own driver */
+					bool stick = false;
+					for (char const *c = e.name; *c; ++c) if (!Genode::strcmp(c, "stick", 5)) stick = true;
+					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _radio_dev[stick ? STICK : BUILT_IN]);
 					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up (see driver log)", true); ++n; continue; }
 					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
 					++n;
@@ -5109,9 +5147,10 @@ namespace Hermos {
 					Wifi_ap const &a = _aps[i];
 					char name[28] { }; _wifi_decode(name, sizeof name, a.ssid);
 					bool const open = !Genode::strcmp(a.prot, "NONE");
-					bool const here = !Genode::strcmp(a.ssid, _wifi_cur) && !Genode::strcmp(_wifi_state, "connected");
+					bool const here = a.radio == _radio && !Genode::strcmp(a.ssid, _wifi_cur) && !Genode::strcmp(_wifi_state, "connected");
 					char const *sig = a.quality >= 70 ? "strong" : a.quality >= 40 ? "good" : "weak";
-					Genode::String<88> const v(sig, " signal, ", open ? "open" : (char const *)a.prot,
+					Genode::String<88> const v(_radio_dev[STICK] && _radio_dev[BUILT_IN] ? a.radio == STICK ? "USB stick: " : "built-in: " : "",
+					                           sig, " signal, ", open ? "open" : (char const *)a.prot,
 					                           here ? "   connected" : open ? "   click to connect" : "   click, then type the passphrase");
 					row(name, v.string()); pg.rows[pg.row_count - 1].link = !here; _row_ap[pg.row_count - 1] = here ? -1 : i;
 				}
@@ -5130,7 +5169,7 @@ namespace Hermos {
 						for (int i = 0; i < _drv_log_count && pg.row_count < 11; ++i)
 							row(i == 0 ? "Driver log" : "", _drv_log[i], true);
 					_cpy(pg.note1, sizeof pg.note1, _wifi_enabled
-					     ? "Wi-Fi: Intel, Atheros, Realtek (rtlwifi, rtw88, rtw89), MediaTek (MT7921/7922/7925). No USB Wi-Fi sticks yet."
+					     ? "Wi-Fi: Intel, Atheros, Realtek (rtlwifi, rtw88, rtw89), MediaTek (MT7921/7922/7925). USB sticks: Realtek RTL8188, 8192, 8723."
 					     : "Cable networks work with Intel, Realtek and other common chips.");
 					_cpy(pg.note2, sizeof pg.note2, "No Wi-Fi? An Android phone on USB (USB tethering), a cable or a USB Ethernet adapter works too.");
 				}
@@ -5546,10 +5585,11 @@ namespace Hermos {
 						if (_row_ap[i] < 0) continue;
 						Scene::Rect const r = Scene::system_row_rect(wr, i);
 						if (!(float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h)) continue;
-						if (_row_ap[i] == 100) { _wifi_edit = false; _wifi_report("", "", ""); }
+						_wifi_from_settings = false;
+						if (_row_ap[i] == 100) { _wifi_edit = false; _wifi_report(_radio, "", "", ""); }
 						else {
 							Wifi_ap const &a = _aps[_row_ap[i]];
-							if (!Genode::strcmp(a.prot, "NONE")) { _wifi_edit = false; _wifi_report(a.ssid, "NONE", ""); }
+							if (!Genode::strcmp(a.prot, "NONE")) { _wifi_edit = false; _wifi_report(a.radio, a.ssid, "NONE", ""); }
 							else {
 								_wifi_edit_ap = a; _wifi_edit = true;
 								_wipe(_wifi_pass, sizeof _wifi_pass); _wifi_pass_len = 0;
@@ -6104,7 +6144,7 @@ namespace Hermos {
 							/* WPA passphrases have 8 to 63 characters */
 						} else if (key == Input::KEY_ENTER) {
 							_wifi_edit = false;
-							_wifi_report(_wifi_edit_ap.ssid, _wifi_edit_ap.prot, _wifi_pass);
+							_wifi_report(_wifi_edit_ap.radio, _wifi_edit_ap.ssid, _wifi_edit_ap.prot, _wifi_pass);
 							_wipe(_wifi_pass, sizeof _wifi_pass); _wifi_pass_len = 0;
 						} else if (key == Input::KEY_ESC) {
 							_wifi_edit = false;
@@ -6242,16 +6282,19 @@ namespace Hermos {
 			_wifi_enabled     = _config.node().attribute_value("wifi", false);
 			try { _net_state_rom.construct(_env, "network_state"); _net_state_rom->sigh(_net_sigh); } catch (...) { }
 			if (_wifi_enabled) {
-				try { _wifi_aps_rom.construct(_env, "wifi_accesspoints"); _wifi_aps_rom->sigh(_net_sigh); } catch (...) { }
-				try { _wifi_state_rom.construct(_env, "wifi_state");      _wifi_state_rom->sigh(_net_sigh); } catch (...) { }
-				try { _wifi_dev_rom.construct(_env, "wifi_devices");      _wifi_dev_rom->sigh(_net_sigh); } catch (...) { }
+				for (int r = 0; r < RADIOS; ++r) {
+					auto name = [&] (char const *n) { return Genode::String<32>(r == STICK ? "usb_" : "", n); };
+					try { _wifi_aps_rom[r].construct(_env, name("wifi_accesspoints").string()); _wifi_aps_rom[r]->sigh(_net_sigh); } catch (...) { }
+					try { _wifi_state_rom[r].construct(_env, name("wifi_state").string());      _wifi_state_rom[r]->sigh(_net_sigh); } catch (...) { }
+					try { _wifi_dev_rom[r].construct(_env, name("wifi_devices").string());      _wifi_dev_rom[r]->sigh(_net_sigh); } catch (...) { }
+					try {
+						_wifi_config[r].construct(_env, "wifi_config", name("wifi_config").string(), 4096);
+						_wifi_config[r]->enabled(true);
+					} catch (...) { }
+				}
 				try { _drv_log_rom.construct(_env, "driver_log");         _drv_log_rom->sigh(_net_sigh); } catch (...) { }
 				try { _drv_state_rom.construct(_env, "drivers_state");    _drv_state_rom->sigh(_net_sigh); } catch (...) { }
-				try {
-					_wifi_config.construct(_env, "wifi_config", "wifi_config", 4096);
-					_wifi_config->enabled(true);
-					_wifi_report("", "", "");   /* scan, join nothing until the user chooses */
-				} catch (...) { }
+				_wifi_report(BUILT_IN, "", "", "");   /* scan, join nothing until the user chooses */
 			}
 			_apply_settings();
 			_handle_net();

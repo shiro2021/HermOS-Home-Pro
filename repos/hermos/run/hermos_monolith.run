@@ -109,7 +109,7 @@ if {$netsurf} {
 set wifi [expr {[cmd_arg --hermos-wifi no] eq "yes"}]
 # USB network adapters (AX88179 and CDC ECM/NCM ones, e.g. most USB-C docks) and LTE modems with
 # MBIM, also as uplink-domain interfaces. Phones' USB tethering (RNDIS) has no Genode driver.
-if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi lib/libnl lib/wpa_driver_nl80211 lib/wpa_supplicant driver/usb_net server/log_tap }
+if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi lib/hermos_usb_wifi lib/libnl lib/wpa_driver_nl80211 lib/wpa_supplicant driver/usb_net server/log_tap }
 build $hermos_build
 
 set hermos_config {
@@ -209,6 +209,7 @@ config
   + config | verbose: no
     + policy | label: mykee_router -> mykee_key         | report: desktop_builder -> mykee_key
     + policy | label: drivers -> wifi -> wifi_config    | report: desktop_builder -> wifi_config
+    + policy | label: drivers -> usb_wifi -> wifi_config | report: desktop_builder -> usb_wifi_config
   + route | + any-service | + parent
 
 @PACKAGES_START@
@@ -252,7 +253,8 @@ config
     + service Framebuffer | + child hermos_fb
     + service Input       | + child event_to_input
     + service Report | label: mykee_key   | + child secret_rom
-    + service Report | label: wifi_config | + child secret_rom@WEB_DESKTOP_ROUTE@
+    + service Report | label: wifi_config | + child secret_rom
+    + service Report | label: usb_wifi_config | + child secret_rom@WEB_DESKTOP_ROUTE@
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
     + service ROM | label: theme_state | + child report_rom
@@ -612,11 +614,11 @@ if {$wifi} {
 "
 }
 if {$wifi} {
-	set hermos_config [string map {"+ start drivers | caps: 3600 | ram: 170M" "+ start drivers | caps: 4800 | ram: 346M"} $hermos_config]
+	set hermos_config [string map {"+ start drivers | caps: 3600 | ram: 170M" "+ start drivers | caps: 5800 | ram: 412M"} $hermos_config]
 	append desktop_preview " | wifi: yes"
-	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | + child log_tap"
-	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log\n    + policy | label: desktop_builder -> drivers_state | report: drivers -> state"
-	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom\n    + service ROM | label: driver_log | + child report_rom\n    + service ROM | label: drivers_state | + child report_rom"
+	set wifi_drivers_route "\n    + service ROM | label: wifi -> wifi_config | + child secret_rom\n    + service ROM | label: usb_wifi -> wifi_config | + child secret_rom\n    + service Rtc | + child pc_rtc\n    + service LOG | + child log_tap"
+	set wifi_report_policy "\n    + policy | label: desktop_builder -> wifi_accesspoints | report: drivers -> wifi -> accesspoints\n    + policy | label: desktop_builder -> wifi_state | report: drivers -> wifi -> state\n    + policy | label: desktop_builder -> wifi_devices | report: drivers -> wifi -> devices\n    + policy | label: desktop_builder -> usb_wifi_accesspoints | report: drivers -> usb_wifi -> accesspoints\n    + policy | label: desktop_builder -> usb_wifi_state | report: drivers -> usb_wifi -> state\n    + policy | label: desktop_builder -> usb_wifi_devices | report: drivers -> usb_wifi -> devices\n    + policy | label: desktop_builder -> driver_log | report: log_tap -> driver_log\n    + policy | label: desktop_builder -> drivers_state | report: drivers -> state"
+	set wifi_desktop_route "\n    + service ROM | label: wifi_accesspoints | + child report_rom\n    + service ROM | label: wifi_state | + child report_rom\n    + service ROM | label: wifi_devices | + child report_rom\n    + service ROM | label: usb_wifi_accesspoints | + child report_rom\n    + service ROM | label: usb_wifi_state | + child report_rom\n    + service ROM | label: usb_wifi_devices | + child report_rom\n    + service ROM | label: driver_log | + child report_rom\n    + service ROM | label: drivers_state | + child report_rom"
 }
 set hw_desktop_route ""; set hw_report_policy ""
 if {$hardware_cell} {
@@ -834,9 +836,20 @@ if {$hardware_cell} {
 set wifi_platform_policy ""; set wifi_child ""; set usb_net_policy ""
 if {$wifi} {
 	set wifi_platform_policy "\n    + policy | label_prefix: wifi | msix: false | info: yes | + pci | class: WIFI"
-	# by interface class: 0x02 CDC (ECM/NCM/MBIM docks, modems), 0xe0 RNDIS (Android tethering),
-	# 0xff vendor-specific (ASIX, AX88179, SMSC adapters); usb_net binds only what it has a driver for
-	set usb_net_policy "\n  | + policy | label_prefix: usb_net\n  |   + device | class: 0x2\n  |   + device | class: 0xe0\n  |   + device | class: 0xff"
+	# by interface class: 0x02 CDC (ECM/NCM/MBIM docks, modems), 0xe0 RNDIS (Android tethering). Vendor-specific
+	# devices (class 0xff) by id: ASIX and AX88179 Ethernet adapters for usb_net, Wi-Fi sticks for usb_wifi.
+	# A driver takes hold of every device its policy names, so both must never name the same one.
+	set usb_net_policy "\n  | + policy | label_prefix: usb_net\n  |   + device | class: 0x2\n  |   + device | class: 0xe0"
+	set fd [open [repository_contains include/hermos_hw/usb_ids.h]/include/hermos_hw/usb_ids.h]; set ids [read $fd]; close $fd
+	foreach {name client} {usb_ethernet usb_net wifi_sticks usb_wifi} {
+		if {$client eq "usb_wifi"} { append usb_net_policy "\n  | + policy | label_prefix: usb_wifi" }
+		regexp "${name}\\\[\\\] \\{(.*?)\n\t\\};" $ids -> list
+		set n 0
+		foreach {-> vendor product} [regexp -all -inline {\{ (0x\w+), (0x\w+) \}} $list] {
+			append usb_net_policy "\n  |   + device | vendor_id: $vendor | product_id: $product"; incr n }
+		puts "USB devices for $client by id: $n"
+		if {$n < 30} { puts stderr "Error: USB id list '$name' not read"; exit 1 }
+	}
 	set wifi_child {
 + start usb_net | caps: 200 | ram: 20M
   + config
@@ -844,6 +857,31 @@ if {$wifi} {
     + service Usb    | + child usb
     + service Uplink | + parent
     + any-service    | + parent
+
+# Wi-Fi sticks: the same program with HermOS' library for USB (lib/hermos_usb_wifi). It has no platform
+# session, so it reaches nothing but the stick that the USB server gives it.
++ start usb_wifi | caps: 800 | ram: 64M
+  + binary wifi
+  + config
+    + report | mac_address: true
+    + libc | stdout: /dev/log | stderr: /dev/log | rtc: /dev/rtc | rng: /dev/urandom
+    + vfs
+      + dir dev
+        + jitterentropy | name: random
+        + jitterentropy | name: urandom
+        + log
+        + null
+        + rtc
+      + dir firmware | + tar | name: wifi_firmware.tar
+  + route
+    + service ROM      | label: wifi_config       | + parent
+    + service ROM      | label: wifi.lib.so       | + parent | label: hermos_usb_wifi.lib.so
+    + service ROM      | label: wifi_firmware.tar | + parent | label: pc_wifi_firmware.tar
+    + service Usb      | + child usb
+    + service Report   | + parent
+    + service Uplink   | + parent
+    + service Rtc      | + parent
+    + any-service      | + parent
 
 + start wifi | caps: 800 | ram: 128M
   + config
@@ -1011,7 +1049,7 @@ config
     + service Platform | + child platform | label: usb
     + any-service      | + parent
 
-+ start usb | caps: 300 | ram: 4M
++ start usb | caps: 400 | ram: 5M
   + provides
   | + service Usb
   | + service Usb_host
@@ -1313,7 +1351,7 @@ if {$wifi} {
 	if {![file exists bin/wifi.lib.so]} { exec echo dummy > bin/wifi.lib.so }
 	# Genode 26.11: the wifi driver also loads libnl.lib.so and wpa_driver_nl80211.lib.so
 	# (wpa_supplicant's nl80211 back end)
-	foreach lib {pc_wifi.lib.so wifi libnl.lib.so wpa_driver_nl80211.lib.so wpa_supplicant.lib.so} {
+	foreach lib {pc_wifi.lib.so hermos_usb_wifi.lib.so wifi libnl.lib.so wpa_driver_nl80211.lib.so wpa_supplicant.lib.so} {
 		if {![file exists bin/$lib]} { puts stderr "Error: $lib was not built"; exit 1 }
 		if {[lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}

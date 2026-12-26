@@ -261,16 +261,16 @@ static inline void win_system(Loc &l, State const &st)
 	           [&](float px, float py) { return sd_rrect(px, py, l.X(449), l.Y(204), l.S(114), l.S(74), l.S(13)); });
 	stroke_rrect(c, l.X(335), l.Y(130), l.S(228), l.S(148), l.S(13), 1.2f * l.wg.s, Solid { Rgba { 220, 190, 160, 0.5f } });
 
-	l.text(f.med, 565, 122, 22, Pal::white, "HermOS");
-	l.text(f.reg, 565, 160, 17, Rgba { 196, 200, 206, 1.0f }, "A More Human Computer");
+	l.text(f.med, 583, 122, 22, Pal::white, "HermOS");
+	l.text(f.reg, 583, 160, 17, Rgba { 196, 200, 206, 1.0f }, "A More Human Computer");
 	/* every value below is measured at runtime (see desktop_builder::_sync_sysinfo) */
 	static char const *const k_[7] = { "Version", "Kernel", "Uptime", "Memory", "CPU", "Graphics", "Storage" };
 	char const *const v_[7] = { st.sys.version, st.sys.kernel, st.sys.uptime, st.sys.memory, st.sys.cpu, st.sys.graphics, st.sys.storage };
 	static float const ry[7] = { 215, 242, 270, 297, 325, 352, 379 };
 	for (int i = 0; i < 7; ++i) {
-		l.text(f.reg, 565, ry[i] - 10, 14, Rgba { 232, 234, 238, 0.97f }, k_[i]);
-		fit_text(l, f.reg, 690, ry[i] - 10, 14, 215, Rgba { 232, 234, 238, 0.97f }, v_[i]);
-		if (i < 6) l.ln(565, ry[i] + 13.5f, 895, ry[i] + 13.5f, 1.0f, Rgba { 92, 88, 84, 0.4f });
+		l.text(f.reg, 583, ry[i] - 10, 14, Rgba { 232, 234, 238, 0.97f }, k_[i]);
+		fit_text(l, f.reg, 694, ry[i] - 10, 14, 190, Rgba { 232, 234, 238, 0.97f }, v_[i]);
+		if (i < 6) l.ln(583, ry[i] + 13.5f, 895, ry[i] + 13.5f, 1.0f, Rgba { 92, 88, 84, 0.4f });
 	}
 	win_controls(l, 758, 0, 810, 853, 43, false);
 }
