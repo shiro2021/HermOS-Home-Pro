@@ -2916,7 +2916,9 @@ namespace Hermos {
 				_geom[slot]    = _work_area();
 				_maxed[slot]   = true;
 				_bring_to_front(slot);
+				_web_open = false; _ai_response = Genode::String<2048>();   /* no old answer over the page */
 			}
+			_bar_focused = false;   /* what is typed next goes to the new Cell, not to the ask bar */
 			log("HermOS: launching '", _app_binary(kind), "' into slot ", slot);
 			_emit_apps_config();
 			_dirty = true;
