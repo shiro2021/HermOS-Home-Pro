@@ -25,7 +25,7 @@ try:
     mon('screendump '+o+'-0.ppm')
     mon('mouse_move -220 -190','mouse_move 5 5',wait=4); mon('screendump '+o+'-1.ppm')
     # the icon row (V11.05): every program opens with a click, then Meta+K closes it
-    from PIL import Image, ImageChops
+    from PIL import Image, ImageChops, ImageStat
     n=[0]
     def shot():
         n[0]+=1; f=f'{o}-p{n[0]}.ppm'; mon('screendump '+f,wait=1); im=Image.open(f).convert('RGB'); im.load(); os.unlink(f); return im
@@ -49,7 +49,21 @@ try:
             else: pos[0]=(pos[0][0]+c(dx),pos[0][1]+c(dy))
         return False
     W,H=shot().size; k=min(W/1536,H/1024); ox=(W-1536*k)/2; oy=(H-1024*k)/2
-    click=lambda x,y,w=6: (print('click',x,y,goto(ox+x*k,oy+y*k)),mon('mouse_button 1','mouse_button 0',wait=w))
+    # the page redraws while the pointer moves, so look for the pointer's picture around the place it should be at
+    tip=[None]
+    def exact(x,y):
+        for _ in range(6):
+            im=shot(); X0,Y0=int(pos[0][0]),int(pos[0][1])
+            if tip[0] is None: tip[0]=im.crop((X0+4,Y0+4,X0+16,Y0+20)); return
+            best=None
+            for yy in range(max(0,Y0-60),Y0+61):
+                for xx in range(max(0,X0-60),X0+61):
+                    d=sum(ImageStat.Stat(ImageChops.difference(im.crop((xx+4,yy+4,xx+16,yy+20)),tip[0])).sum)
+                    if best is None or d<best[0]: best=(d,xx,yy)
+            pos[0]=best[1:]; dx,dy=x-pos[0][0],y-pos[0][1]; print('pointer at',pos[0],'wanted',(x,y))
+            if abs(dx)<=4 and abs(dy)<=4: return
+            mon(f'mouse_move {int(dx)} {int(dy)}',wait=1); pos[0]=(x,y)
+    click=lambda x,y,w=6: (goto(ox+x*k,oy+y*k),exact(ox+x*k,oy+y*k),mon('mouse_button 1','mouse_button 0',wait=w))
     ROW=lambda i: tuple(map(float,os.environ.get('ROWS','0,0,0').split(',')))[1]+i*tuple(map(float,os.environ.get('ROWS','0,0,0').split(',')))[2]
     X=float(os.environ.get('ROWS','0,0,0').split(',')[0])
     click(1140,334,8); mon(f'screendump {o}-n0.ppm')
