@@ -30,7 +30,8 @@ WIFI = {
     "enable": "RTW88 RTW88_8821CE RTW88_8822CE RTW88_8822BE RTW88_8723DE RTW88_8814AE "
               "RTW89 RTW89_8851BE RTW89_8852AE RTW89_8852BE RTW89_8852BTE RTW89_8852CE RTW89_8922AE "
               "MT7921E MT7925E "
-              "RTL8192DE RTL8192EE RTL8723AE RTL8723BE RTL8821AE RTL8192SE",
+              "RTL8192DE RTL8192EE RTL8723AE RTL8723BE RTL8821AE RTL8192SE "
+              "RTL8XXXU",   # USB sticks: compiled by HermOS' lib/hermos_usb_wifi, not by pc_wifi
     "disable": "RTW88_DEBUG RTW88_DEBUGFS RTW89_DEBUGMSG RTW89_DEBUGFS MT76_LEDS RTW88_LEDS",
     "dirs": ["drivers/net/wireless/realtek/rtw88", "drivers/net/wireless/realtek/rtw89",
              "drivers/net/wireless/realtek/rtlwifi", "drivers/net/wireless/mediatek/mt76"],
@@ -159,6 +160,8 @@ elif MODE == "sources":
     print("module names:", " ".join(sorted(set(MODNAME[x] for x in add if x in MODNAME))))
     add = add_sources(USBNET["source_list"], USBNET["files"])
     calls = add_initcalls(USBNET["files"], lx, USBNET["initcalls"], USBNET["anchors"])
+    calls = add_initcalls(["drivers/net/wireless/realtek/rtl8xxxu/core.c"], lx, WIFI["initcalls"], WIFI["anchors"])
+    print(f"hermos_usb_wifi: initcalls: {' '.join(calls)}")
     print(f"usb_net: +{' '.join(add)}; initcalls: {' '.join(calls)}")
 
 elif MODE == "stubs":

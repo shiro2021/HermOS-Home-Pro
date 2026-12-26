@@ -1,0 +1,128 @@
+#
+# \brief  Wi-Fi stick (hermos_usb_wifi.lib.so) at a simulated RTL8188EUS, see src/test/fake_wifi_stick
+#
+# WIFI_BIN names a directory with Genode's PC drivers, the wifi program, and pc_wifi_firmware.tar.
+# usb_net runs next to the Wi-Fi driver, as in HermOS: both must leave the other's devices alone.
+#
+assert {[have_spec x86_64]}
+build { core init timer lib/ld server/report_rom lib/hermos_usb_wifi }
+create_boot_directory
+
+foreach f {acpi pci_decode pc_platform pc_usb_host usb usb_net nic_router pc_rtc wifi wpa_supplicant.lib.so libc.lib.so libm.lib.so
+           libnl.lib.so wpa_driver_nl80211.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so vfs.lib.so
+           vfs_jitterentropy.lib.so pc_wifi_firmware.tar} { copy_file $::env(WIFI_BIN)/$f [run_dir]/genode/$f }
+set fd [open [run_dir]/genode/sleep_states w]; puts $fd "sleep_states"; close $fd
+set fd [open [run_dir]/genode/system w]; puts $fd "system"; close $fd
+set fd [open [run_dir]/genode/wifi_config w]
+puts $fd "wifi_config | verbose: yes | scan_interval: 5 | update_quality_interval: 30 | rfkill: no\n+ network | ssid: HermOS Test | protection: NONE\n-"
+close $fd
+
+set usb_net_policy ""; set usb_net ""
+if {[info exists ::env(USB_NET)]} {
+	set usb_net_policy "    + policy | label_prefix: usb_net\n      + device | class: 0x2\n      + device | class: 0xe0\n      + device | class: 0xff"
+	set usb_net "+ start usb_net | ram: 20M\n  + config"
+}
+
+install_config [string map [list @USB_NET_POLICY@ $usb_net_policy @USB_NET@ $usb_net] {
+config
++ parent-provides
+  + service LOG
+  + service PD
+  + service CPU
+  + service ROM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
+  + service RM
++ default-route
+  + any-service
+    + parent
+    + any-child
++ default | caps: 300 | ram: 8M
++ start timer | + provides | + service Timer
++ start report_rom
+  + provides
+    + service ROM
+    + service Report
+  + config | verbose: yes
+    + policy | label: pci_decode -> system | report: acpi -> acpi
+    + policy | label: platform -> devices  | report: pci_decode -> devices
++ start acpi
++ start pci_decode
+  + route
+    + service ROM | label: system | + child report_rom
+    + any-service
+      + parent
+      + any-child
++ start platform | managing_system: yes
+  + binary pc_platform
+  + provides
+    + service Platform
+    + service Dma
+  + route
+    + service ROM | label: devices | + child report_rom
+    + any-service
+      + parent
+      + any-child
+  + config
+    + policy | label_prefix: usb | info: yes | + pci | class: USB
++ start pc_rtc | + provides | + service Rtc
++ start usb_host | ram: 16M
+  + binary pc_usb_host
+  + config | bios_handoff: no
+  + route
+    + service Usb_host | + child usb
+    + service Dma      | + child platform | label: usb
+    + service Platform | + child platform | label: usb
+    + any-service
+      + parent
+      + any-child
++ start usb
+  + provides
+    + service Usb
+    + service Usb_host
+  + config
+    + report | devices: yes
+@USB_NET_POLICY@
+    + policy | label_prefix: wifi | + device | class: 0xff
+  + route
+    + service Dma | + child platform | label: usb
+    + any-service
+      + parent
+      + any-child
+@USB_NET@
++ start nic_router | ram: 10M
+  + provides
+    + service Uplink
+    + service Nic
+  + config | verbose_domain_state: yes
+    + policy | label_prefix: wifi    | domain: uplink
+    + policy | label_prefix: usb_net | domain: uplink
+    + domain uplink
++ start wifi | caps: 800 | ram: 128M
+  + config
+    + report | mac_address: true
+    + libc | stdout: /dev/log | stderr: /dev/log | rtc: /dev/rtc | rng: /dev/urandom
+    + vfs
+      + dir dev
+        + jitterentropy | name: random
+        + jitterentropy | name: urandom
+        + log
+        + null
+        + rtc
+      + dir firmware | + tar | name: wifi_firmware.tar
+  + route
+    + service ROM | label: wifi.lib.so       | + parent | label: hermos_usb_wifi.lib.so
+    + service ROM | label: wifi_firmware.tar | + parent | label: pc_wifi_firmware.tar
+    + any-service
+      + parent
+      + any-child
+-
+}]
+
+build_boot_image [build_artifacts]
+
+append qemu_args " -display none -m 2000 -smp 2 -device qemu-xhci,id=x -chardev socket,path=[run_dir]/stick,server=on,wait=off,id=stick -device usb-redir,chardev=stick,bus=x.0,debug=2 "
+exec python3 [repository_contains src/test/fake_wifi_stick/stick.py]/src/test/fake_wifi_stick/stick.py [run_dir]/stick > [run_dir].stick.log 2>@1 &
+run_genode_until {dynamic IP config: interface 10\.0\.7\.55} 120
+puts "the simulated stick got its address: PASS"
