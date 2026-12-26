@@ -636,7 +636,7 @@ if {$w1_browser} {
 	append netsurf_nic "\n    + policy | label_prefix: apps -> wbfetch | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 	set apps_caps [expr {$apps_caps + 3500}]
-	set apps_ram  "[expr {[string trimright $apps_ram M] + 720}]M"
+	set apps_ram  "[expr {[string trimright $apps_ram M] + 860}]M"
 }
 # the audio driver's quota (200 caps, 8M) on top of whatever the drivers subsystem has
 if {$audio} {

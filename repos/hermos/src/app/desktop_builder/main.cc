@@ -3519,7 +3519,7 @@ namespace Hermos {
 			g.node("start", [&] {
 				g.attribute("name", rom);
 				g.attribute("caps", 150);
-				g.attribute("ram", "24M");
+				g.attribute("ram", "128M");   /* keeps a copy of each report: page, bundle (up to 32 MB), answers */
 				g.node("binary", [&] { g.attribute("name", "report_rom"); });
 				g.node("provides", [&] {
 					g.node("service", [&] { g.attribute("name", "Report"); });
@@ -3550,7 +3550,7 @@ namespace Hermos {
 			g.node("start", [&] {
 				g.attribute("name", reader);
 				g.attribute("caps", 200);
-				g.attribute("ram", "48M");   /* page and scripts for the script cell (up to 32 MB) */
+				g.attribute("ram", "80M");   /* page and scripts for the script cell (up to 32 MB), twice */
 				g.node("binary", [&] { g.attribute("name", "web_reader"); });
 				g.node("route", [&] {
 					route_rom("request"); route_rom("status"); route_rom("card");
