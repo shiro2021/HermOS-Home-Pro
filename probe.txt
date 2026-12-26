@@ -1,0 +1,190 @@
+=== https://excalidraw.com/
+http: 200 6930
+W1 without scripts: page: needs_js
+scripts fetched: 1
+script downloads: 1
+ran 6, missing 0, skipped 0, blocked 0, requests 1 (1 answered), errors 1, failed 0 (), 160 ms
+errors:
+expecting '(' @ at https://excalidraw.com/assets/index-9_ZP4zcW.js:2:179     at __w1_eval (native)
+4143 bytes out
+request 1: https://scripts.simpleanalyticscdn.com/latest.js -> 200, 9627 bytes
+W1 after scripts:
+page: ok
+  title      Excalidraw Whiteboard
+  sha256     afa168670bfc2d72f180f20fbff0132a9ce06b705f2799448dd99771d108ea79
+heading: Excalidraw
+
+=== https://www.npmjs.com/package/react
+http: 403 5223
+W1 without scripts: page: blocked
+
+=== https://angular.dev/
+http: 200 102482
+W1 without scripts: page: ok
+
+=== https://react.dev/
+http: 200 252513
+W1 without scripts: page: ok
+
+=== https://bsky.app/profile/bsky.app
+http: 200 50412
+W1 without scripts: page: needs_js
+scripts fetched: 3
+script downloads: 12
+ran 5, missing 0, skipped 0, blocked 0, requests 12 (12 answered), errors 0, failed 0 (), 3962 ms
+request 1: https://ip.bsky.app/geolocation -> 200, 75 bytes
+request 2: https://live-events.workers.bsky.app/config -> 200, 12 bytes
+request 3: https://app-config.workers.bsky.app/config -> 200, 1313 bytes
+request 4: https://events.bsky.app/gb/api/features/sdk-7gkUkGy9wguUjyFe -> 200, 48484 bytes
+request 5: https://public.api.bsky.app/xrpc/app.bsky.ageassurance.getConfig -> 200, 3605 bytes
+request 6: https://web-cdn.bsky.app/static/_expo/static/js/web/messages-f19c78c02ac9b40708085e81e9c7b463.js -> 200, 213384 bytes
+request 7: https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=bsky.app -> 200, 42 bytes
+request 8: https://public.api.bsky.app/xrpc/app.bsky.unspecced.getConfig -> 200, 1586 bytes
+request 9: https://public.api.bsky.app/xrpc/app.bsky.labeler.getServices?dids=did%3Aplc%3Aar7c4by46qjdydhdevvrndac&dids=did%3Aplc%3Aekitcvx7uwnauoqy5oest3hm&did
+request 10: https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=did%3Aplc%3Az72i7hdynmk6r22z27h6tvur -> 200, 2265 bytes
+request 11: https://public.api.bsky.app/xrpc/app.bsky.graph.getSuggestedFollowsByActor?actor=did%3Aplc%3Az72i7hdynmk6r22z27h6tvur -> 200, 9382 bytes
+request 12: https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=did%3Aplc%3Az72i7hdynmk6r22z27h6tvur&filter=posts_and_author_threads&includePins=
+W1 after scripts:
+page: ok
+  title      @bsky.app — Bluesky
+  sha256     136b31cd5b836a516fd07d41e0b9685bcc768993534ae7cdca358aa77bc8230d
+para: Oh no!
+para: There was an unexpected issue in the application. Please let us know if this happened to you!
+para: TypeError: not a function
+
+=== https://www.reddit.com/r/genode/
+http: 403 190240
+W1 without scripts: page: ok
+
+=== https://twitter.com/genodelabs
+http: 403 5144
+W1 without scripts: page: blocked
+
+=== https://www.youtube.com/watch?v=dQw4w9WgXcQ
+http: 200 1480567
+W1 without scripts: page: needs_js
+scripts fetched: 10
+script downloads: 3
+ran 50, missing 0, skipped 0, blocked 2, requests 3 (3 answered), errors 7, failed 0 (), 3101 ms
+errors:
+not a function @ at <anonymous> (https://www.youtube.com/s/desktop/10f48ce7/jsbin/web-animations-next-lite.min.vflset/web-animations-next-lite.min.js:78:434)     at <anonymous> (https://www.youtube.com/s/desktop/10f48ce7/jsbin/web-animations-next-lite.min.vflset/web-animations-next-lite.min.js:79:69
+not a function @ at <anonymous> (https://www.youtube.com/s/desktop/10f48ce7/jsbin/webcomponents-all-noPatch.vflset/webcomponents-all-noPatch.js:17:301)     at <eval> (https://www.youtube.com/s/desktop/10f48ce7/jsbin/webcomponents-all-noPatch.vflset/webcomponents-all-noPatch.js:291:440)
+promise: fetch POST: not available to page scripts in W1 @ at no_network (dom.js:946:22)     at w1_fetch (dom.js:1100:77)
+    at <anonymous> (https://www.youtube.com/s/player/e03ac44d/player_ias_tcl.vflset/en_US/base.js:10889:382)
+    at <anonymous> (https://www.youtube.com/s/player/e03ac44d/player_ias_tcl.vflset/en_US/base.js:10889:208)
+request 1: https://www.youtube.com/s/player/e03ac44d/player_ias_tcl.vflset/en_US/offline.js -> 200, 146828 bytes
+request 2: https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.ezO2zNYZiOI.es5.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/rs=AGKMywG
+request 3: https://static.doubleclick.net/instream/ad_status.js -> 200, 29 bytes
+W1 after scripts:
+page: empty
+  title      Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)
+  published  2009-10-24T23:57:33-07:00
+  sha256     b5d3a84a64fa7e49a3a4cb214461811ab7090f86056428d96052af6c3452e017
+
+=== https://svelte.dev/
+http: 200 91656
+W1 without scripts: page: ok
+
+=== https://www.notion.so/
+http: 200 314653
+W1 without scripts: page: ok
+
+=== https://app.diagrams.net/
+http: 200 4134
+W1 without scripts: page: empty
+scripts fetched: 2
+script downloads: 1
+ran 1, missing 0, skipped 0, blocked 0, requests 1 (1 answered), errors 2, failed 0 (), 908 ms
+errors:
+'App' is not defined @ at <eval> (https://app.diagrams.net/js/main.js:20:3)     at __w1_eval (native)
+null or undefined are forbidden @ at toLowerCase (native)     at apply (native)
+3771 bytes out
+request 1: https://app.diagrams.net/js/app.min.js -> 200, 12525878 bytes
+W1 after scripts:
+page: empty
+  title      Flowchart Maker & Online Diagram Software
+  sha256     a0fc60bfefaa7e03fd802fe394ef7a797d6f375181b963ef262b1da28885f8c5
+
+=== https://github.com/genodelabs/genode
+http: 200 214864
+W1 without scripts: page: ok
+
+=== https://www.google.com/maps
+http: 200 229382
+W1 without scripts: page: needs_js
+scripts fetched: 1
+script downloads: 0
+ran 12, missing 0, skipped 0, blocked 0, requests 0 (0 answered), errors 1, failed 0 (), 178 ms
+errors:
+promise: not a function @ at Hla (https://www.google.com/maps/_/js/k=maps.m.en.B-4mzeq4fb0.es5.O/m=GfLzUe,tNOPW,cZ2KIb,Rq2f7d,MJcXSb,WEtKm,B863O,bEpRLd,ItB2Fd,P4xkRc,b/am=YABlBAAAAAY0AYg/rt=j/d=1/rs=ACT90oFYGyAvb-29DyaDMKAoyxEmHjmaGQ?wli=m.oOh-gGMcqCc.loadSv.O%3A%3Bm.W7nal0zrl2M.loadSvVtl.O%3A%3Bm.M96KADOE66Q.mapcore.O%3A%3Bm.xHmgDsAwiU0.mapcore_w3.O%3A%3B:237:216)     at <anonymous> (https://www.google.com/maps/_/js/k=maps.m.en.B-4mzeq4fb0.es5.O/m=GfLzUe,tNOPW,cZ2KIb,Rq2f7d,MJcXSb,WEtKm,B863O,bEpRLd,ItB2Fd,P4xkRc,b/am=YABlBAAAAAY0AYg/rt=j/d=1/rs=ACT90oFYGyAvb-29DyaDMKAoyxEmHjmaGQ?wli=m.oOh-gG
+27864 bytes out
+W1 after scripts:
+page: empty
+  title      Google Maps
+  sha256     9401e027b9c1cc49839d101469a132934561a1145aeff838b85ff3c691b32dc7
+
+=== https://codeberg.org/genodelabs/genode
+http: 200 63021
+W1 without scripts: page: ok
+
+=== https://www.speedtest.net/
+http: 200 205867
+W1 without scripts: page: needs_js
+scripts fetched: 3
+script downloads: 3
+ran 9, missing 0, skipped 1, blocked 0, requests 3 (3 answered), errors 1, failed 0 (), 398 ms
+errors:
+unexpected token: 'jsonFeed' @ at <input>:1:1     at parse (native)
+206785 bytes out
+request 1: https://cdn.cookielaw.org/consent/0e4c9041-0c35-490f-b926-1d99a6a6ecc0/0e4c9041-0c35-490f-b926-1d99a6a6ecc0.json -> 200, 6397 bytes
+request 2: https://cdn.ziffstatic.com/geo.js -> 200, 836 bytes
+request 3: https://geolocation.onetrust.com/cookieconsentpub/v1/geo/location -> 200, 79 bytes
+W1 after scripts:
+page: ok
+  title      Speedtest by Ookla - The Global Broadband Speed Test
+  sha256     bdb1b3d21e4112ea09b19e887c6bb2488dd29ea666bd6d0b0a5ecad1d74e77d0
+heading: Speedtest by Ookla
+heading: Finding provider
+heading: Finding optimal server...
+heading: Finding provider
+heading: Finding optimal server...
+para: Connections
+
+=== https://web.dev/
+http: 200 133566
+W1 without scripts: page: ok
+
+=== https://developer.mozilla.org/en-US/docs/Web/JavaScript
+http: 200 206444
+W1 without scripts: page: ok
+
+=== https://www.wolframalpha.com/
+http: 200 188222
+W1 without scripts: page: needs_js
+scripts fetched: 16
+script downloads: 2
+ran 19, missing 0, skipped 0, blocked 0, requests 2 (2 answered), errors 1, failed 0 (), 905 ms
+errors:
+promise: Route did not complete loading: /_error @ at <anonymous> (https://www.wolframalpha.com/_next/static/chunks/main-9c7afc91105fe70f.js:1:100913)     at u (https://www.wolframalpha.com/_next/static/chunks/main-9c7afc91105fe70f.js:1:98308)
+175224 bytes out
+request 1: https://www.wolframalpha.com/_next/static/chunks/pages/_error-578eb0fd9e2a0c7e.js -> 200, 15408 bytes
+request 2: https://www.wolframalpha.com/_next/static/css/3e5e2c10614026a5.css -> 200, 5777 bytes
+W1 after scripts:
+page: ok
+  title      Wolfram|Alpha: Computational Intelligence
+  sha256     fedd77f515c64946b621338ba17e71c94ef82b7f33ab621574c0633248bdc811
+para: Enter what you want to calculate or know about
+para: Compute verified, expert-level answers using Wolfram’s breakthrough algorithms and knowledgebase
+heading: Mathematics
+heading: Science & Technology
+heading: Society & Culture
+heading: Everyday Life
+
+=== https://www.windy.com/
+http: 200 7803
+W1 without scripts: page: ok
+
+=== https://lichess.org/
+http: 403 5113
+W1 without scripts: page: blocked
+
