@@ -25,6 +25,11 @@ try:
     mon('mouse_move -220 -190','mouse_move 5 5',wait=4); mon('screendump '+o+'-1.ppm')
     mon('mouse_button 1','mouse_button 0'); 
     mon(*['sendkey '+k for k in 'w h a t spc i s spc n i t p i c k e r'.split()],'sendkey ret',wait=12); mon('screendump '+o+'-2.ppm')
+    # the web browser: its play button in the Agents panel (pointer is near 553,327), then an address
+    mon(*['mouse_move 101 -4']*9, wait=3); mon('screendump '+o+'-3.ppm')
+    mon('mouse_button 1','mouse_button 0',wait=15); mon('screendump '+o+'-4.ppm')
+    mon('sendkey ctrl-l','sendkey ctrl-a',wait=1)
+    mon(*['sendkey '+k for k in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=75); mon('screendump '+o+'-5.ppm')
 finally:
     try: mon('quit')
     except Exception: pass

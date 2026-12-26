@@ -29,13 +29,13 @@ jobs:
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil 2>&1 | tail -2; sudo chmod 666 /dev/kvm
           O=/tmp/out; mkdir -p $O; iso=$(ls iso/*.iso | head -1); { echo "run $RUN_ID"; ls -l iso; sha256sum "$iso"; } > $O/r.txt
           timeout 700 python3 tools/live-usb-test/test.py "$iso" /tmp/live 300 >> $O/r.txt 2>&1
-          grep -aE "stop because|no route to|state: running|answered from|topics known" /tmp/live.log | grep -av "important\|recent" | sort -u | cut -c1-200 >> $O/r.txt
+          grep -aE "stop because|no route to|answered from|topics known|w1_script: ok|reader2?.*request [0-9]+: (scripts|done|failed)" /tmp/live.log | grep -av "important\|recent" | sort -u | cut -c1-200 >> $O/r.txt
           cp /tmp/live.log $O/
           /usr/bin/python3 - <<'P' >> $O/r.txt 2>&1
           from PIL import Image, ImageChops
-          a = [Image.open('/tmp/live-%d.ppm' % i).convert('RGB') for i in range(3)]
+          a = [Image.open('/tmp/live-%d.ppm' % i).convert('RGB') for i in range(6)]
           print('mouse changed', ImageChops.difference(a[0], a[1]).getbbox(), 'typing changed', ImageChops.difference(a[1], a[2]).getbbox())
-          for i in range(3): a[i].save('/tmp/out/%d.png' % i)
+          for i in range(6): a[i].save('/tmp/out/%d.png' % i)
           P
           cat $O/r.txt
           b="ci/live-usb-$RUN_ID-$GITHUB_RUN_ID"
