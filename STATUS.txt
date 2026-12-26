@@ -1,0 +1,155 @@
+run 51886297157 attempt 1, commit 32c7a1565f9dbb62e48a7437680016d061e0ed0a, started 2026-12-26T02:51:42Z
+W1 browser test image
+host packages
+genode source from the cache
+genode debb0cca6056ded5703cd6896def888bf5a67a21 Thu Nov 26 14:07:50 2026 +0100
+tool chain 25.05
+tool chain 25.05 from the cache
+genode-x86-gcc (GCC) 14.2.0
+shiro model: Qwen2.5-0.5B-Instruct Q4_K_M, sha256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+Wi-Fi config symbols not set by olddefconfig: none
+pc_wifi: +170 files; initcalls: __initcall_rtw_8822be_driver_init6 __initcall_rtw_8822ce_driver_init6 __initcall_rtw_8723de_driver_init6 __initcall_rtw_8821ce_driver_init6 __initcall_rtw_8814ae_driver_init6 __initcall_rtw89_8851be_driver_init6 __initcall_rtw89_8852ae_driver_init6 __initcall_rtw89_8852be_driver_init6 __initcall_rtw89_8852bte_driver_init6 __initcall_rtw89_8852ce_driver_init6 __initcall_rtw89_8922ae_driver_init6 __initcall_rtl92se_driver_init6 __initcall_rtl92de_module_init6 __initcall_rtl8723e_driver_init6 __initcall_rtl8723be_driver_init6 __initcall_rtl_btcoexist_module_init6 __initcall_rtl8821ae_driver_init6 __initcall_rtl92ee_driver_init6 __initcall_mt7925_pci_driver_init6
+module names: btcoexist mt7925_common mt7925e rtl8192d_common rtl8192de rtl8192ee rtl8192se rtl8723_common rtl8723ae rtl8723be rtl8821ae rtw88_8723d rtw88_8723de rtw88_8723x rtw88_8814a rtw88_8814ae rtw88_8821c rtw88_8821ce rtw88_8822b rtw88_8822be rtw88_8822c rtw88_8822ce rtw88_core rtw88_pci rtw89_8851b rtw89_8851be rtw89_8852a rtw89_8852ae rtw89_8852b rtw89_8852b_common rtw89_8852be rtw89_8852bt rtw89_8852bte rtw89_8852c rtw89_8852ce rtw89_8922a rtw89_8922ae rtw89_core rtw89_pci
+usb_net: +drivers/net/usb/rndis_host.c; initcalls: __initcall_rndis_driver_init6
+lib: 3 stub(s): _bcd2bin ieee80211_report_wowlan_wakeup pci_set_power_state
+drivers: pc_wifi built; unresolved beyond Genode's own: none
+drivers: usb_net built
+drivers: firmware 50M in 81 files (mediatek/ rtlwifi/ rtw88/ rtw89/ )
+netsurf: sources generated (pinned 3.11)
+-rwxr-xr-x 1 runner runner 21251384 Dec 26 03:07 /home/runner/work/_temp/genode/build/x86_64/app/netsurf/netsurf
+netsurf: app/netsurf build PASS
+compile check: all HermOS targets PASS
+build rc 0
+crw-rw-rw- 1 root kvm 10, 232 Dec 26 03:25 /dev/kvm
+boot test: qemu -accel kvm -cpu host
+W1 browser (apps -> app/wbreader/wbfetch/wbcell):
+143: ROM: [000000007d8b5000,000000007d8f0f58) w1_browser
+627:[init -> desktop_builder] HermOS W1 browser self-test: opening the W1 browser
+628:[init -> desktop_builder] HermOS broker: manifest ok 'w1_browser' nic=1 block=0 ram=256M cpu=50
+629:[init -> desktop_builder] HermOS: launching 'w1_browser' into slot 2
+654:[init -> report_rom]       + policy | label: wbreader2 -> request | report: app2 -> request
+655:[init -> report_rom]       + policy | label: app2 -> answer | report: wbreader2 -> answer
+656:[init -> report_rom]       + policy | label: app2 -> card | report: wbcell2 -> w1 -> card
+657:[init -> report_rom]       + policy | label: wbfetch2 -> web_request | report: wbreader2 -> fetch
+658:[init -> report_rom]       + policy | label: wbreader2 -> status | report: wbfetch2 -> status
+659:[init -> report_rom]       + policy | label: wbcell2 -> page | report: wbfetch2 -> page
+660:[init -> report_rom]       + policy | label: wbcell2 -> config | report: wbreader2 -> cell
+661:[init -> report_rom]       + policy | label: wbreader2 -> card | report: wbcell2 -> w1 -> card
+662:[init -> report_rom]       + policy | label: wbreader2 -> page | report: wbfetch2 -> page
+663:[init -> report_rom]       + policy | label: wbcell2 -> bundle | report: wbreader2 -> bundle
+664:[init -> report_rom]       + policy | label: wbreader2 -> js_result | report: wbcell2 -> js -> result
+665:[init -> report_rom]       + policy | label: wbcell2 -> rendered | report: wbcell2 -> js -> rendered
+666:[init -> report_rom]       + policy | label: wbreader2 -> net_request | report: wbcell2 -> js -> net_request
+667:[init -> report_rom]       + policy | label: wbcell2 -> net_response | report: wbreader2 -> net_response
+671:[init -> report_rom]   + start wbreader2 | caps: 200 | ram: 80M
+690:[init -> report_rom]   + start wbcell2 | caps: 800 | ram: 420M
+707:[init -> report_rom]   + start wbfetch2 | caps: 1500 | ram: 112M
+736:[init -> report_rom]     + binary w1_browser
+752:[init -> report_rom]   + child app2 | binary: w1_browser
+754:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+756:[init -> report_rom]   + child wbcell2 | binary: init
+758:[init -> report_rom]   + child wbreader2 | binary: web_reader
+765:[init -> report_rom]   + child app2 | binary: w1_browser
+767:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+769:[init -> report_rom]   + child wbcell2 | binary: init
+771:[init -> report_rom]   + child wbreader2 | binary: web_reader
+776:[init -> apps -> wbreader2] ready
+893:[init -> report_rom]   + child app2 | binary: w1_browser
+895:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+897:[init -> report_rom]   + child wbcell2 | binary: init
+899:[init -> report_rom]   + child wbreader2 | binary: web_reader
+906:[init -> report_rom]   + child app2 | binary: w1_browser
+908:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+910:[init -> report_rom]   + child wbcell2 | binary: init
+912:[init -> report_rom]   + child wbreader2 | binary: web_reader
+918:[init -> apps -> wbfetch2] lwIP Nic interface down
+919:[init -> apps -> wbfetch2] Using DHCP for interface configuration.
+925:[init -> report_rom]     + interface | label: apps -> wbfetch2 ->  | link_state: true
+933:[init -> report_rom]   + child app2 | binary: w1_browser
+935:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+937:[init -> report_rom]   + child wbcell2 | binary: init
+939:[init -> report_rom]   + child wbreader2 | binary: web_reader
+945:[init -> apps -> wbfetch2] lwIP Nic interface up address=10.0.3.3 netmask=255.255.255.0 gateway=10.0.3.1 nameserver=10.0.2.3
+955:[init -> report_rom]     + interface | label: apps -> wbfetch2 ->  | link_state: true
+1019:[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> app2 -> w1_browser'
+1022:[init -> report_rom]   + child app2 | binary: w1_browser
+1024:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+1026:[init -> report_rom]   + child wbcell2 | binary: init
+1028:[init -> report_rom]   + child wbreader2 | binary: web_reader
+1035:[init -> report_rom]   + child app2 | binary: w1_browser
+1037:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+1039:[init -> report_rom]   + child wbcell2 | binary: init
+1041:[init -> report_rom]   + child wbreader2 | binary: web_reader
+1046:[init -> apps -> wbfetch2] page_fetch: ready
+1049:[init -> report_rom]   + child app2 | binary: w1_browser
+1051:[init -> report_rom]   + child wbfetch2 | binary: page_fetch
+W1 web reader (page_fetch, web_reader, web_cell):
+163:[init -> web_reader] ready
+205:[init -> page_fetch] lwIP Nic interface down
+206:[init -> page_fetch] Using DHCP for interface configuration.
+542:[init -> desktop_builder] HermOS desktop_builder: web reader connected
+621:[init -> page_fetch] lwIP Nic interface up address=10.0.3.2 netmask=255.255.255.0 gateway=10.0.3.1 nameserver=10.0.2.3
+622:[init -> page_fetch] page_fetch: ready
+input devices in QEMU:
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) i[K[Din[K[D[Dinf[K[D[D[Dinfo[K[D[D[D[Dinfo [K[D[D[D[D[Dinfo m[K[D[D[D[D[D[Dinfo mi[K[D[D[D[D[D[D[Dinfo mic[K[D[D[D[D[D[D[D[Dinfo mice[K
+* Mouse #2: QEMU HID Mouse
+(qemu) i[K[Din[K[D[Dinf[K[D[D[Dinfo[K[D[D[D[Dinfo [K[D[D[D[D[Dinfo u[K[D[D[D[D[D[Dinfo us[K[D[D[D[D[D[D[Dinfo usb[K
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) 
+111: ROM: [0000000058489000,00000000585f8618) pc_usb_host
+141: ROM: [0000000058e74000,0000000058f87920) usb_hid
+263:[init -> report_rom]   + child usb_hid | binary: usb_hid
+269:[init -> report_rom]   + child usb_host | binary: pc_usb_host
+320:[init -> report_rom]   + child usb_hid | binary: usb_hid
+326:[init -> report_rom]   + child usb_host | binary: pc_usb_host
+371:[init -> log_tap] [usb_hid] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+372:[init -> log_tap] [usb_hid] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+373:[init -> log_tap] [usb_hid] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+385:[init -> log_tap] [usb_hid] usbcore: registered new interface driver usbfs
+386:[init -> log_tap] [usb_hid] usbcore: registered new interface driver hub
+387:[init -> log_tap] [usb_hid] usbcore: registered new device driver usb
+388:[init -> log_tap] [usb_hid] clocksource: Switched to clocksource dde_counter
+389:[init -> log_tap] [usb_hid] usbcore: registered new interface driver usbhid
+397:[init -> log_tap] [usb_hid] hid_core: USB HID core driver
+398:[init -> log_tap] [usb_hid] sched_clock: Marking stable (0, 122651000)->(124512000, -1861000)
+410:[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: found | driver: usb_host | source: 00:04.0
+419:[init -> log_tap] [usb_host] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+427:[init -> report_rom]   + device | bus: pci | id: 0x1b36:0xd | category: usb | name: QEMU USB 3 controller | state: found | driver: usb_host | source: 00:04.0
+435:[init -> log_tap] [usb_host] NR_IRQS: 4352, nr_irqs: 4352, preallocated irqs: 256
+436:[init -> log_tap] [usb_host] clocksource: dde_counter: mask: 0xffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+437:[init -> log_tap] [usb_host] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+458:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver usbfs
+459:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver hub
+460:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new device driver usb
+461:[init -> report_rom]   + important | text: usb_hid: clocksource: Switched to clocksource dde_counter
+462:[init -> report_rom]   + important | text: usb_hid: usbcore: registered new interface driver usbhid
+470:[init -> report_rom]   + important | text: usb_hid: hid_core: USB HID core driver
+471:[init -> report_rom]   + important | text: usb_hid: sched_clock: Marking stable (0, 122651000)->(124512000, -1861000)
+477:[init -> report_rom]   + important | text: usb_host: SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+cut: write error: Broken pipe
+Shiro test (installed system):
+component start check: PASS (serial-boot.log)
+component start check: PASS (serial-shiro.log)
+167:7455 MiB RAM and 63256 caps assigned to init
+217:[init -> hermes_agent] Shiro: 141 topics known
+750:[init -> shiro_brain] Shiro Brain: model ready (context 2048, 2 threads)
+3053:[init -> hermes_agent] Shiro: answered from the built-in knowledge (250 bytes)
+3882:[init -> hermes_agent] Shiro: answered from the built-in knowledge (355 bytes)
+4090:[init -> hermes_agent] Shiro: request 1 (910 bytes, about HermOS)
+4104:[init -> mykee_router] MyKee: skipping 'claude' (no key)
+4166:[init -> hermes_agent] HermOS: AI response (186 bytes): [I am not sure what you mean, and I do not want to guess. Closest topics I know:?...]
+4368:[init -> web_reader] request 1: fetching, with question
+4370:[init -> web_reader] request 1: reading 577 bytes in a cell of its own
+4371:[init -> web_reader] request 1: done, 1 facts, cell destroyed
+4413:[init -> hermes_agent] Shiro: request 2 (19 bytes)
+4419:[init -> mykee_router] MyKee: skipping 'claude' (no key)
+4420:[init -> mykee_router] MyKee: routing to 'shiro-local'
+4424:[init -> shiro_brain] Shiro Brain: request 1 (19 bytes): [why is the sky blue]
+4447:[init -> shiro_brain] Shiro Brain: answer (293 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+4459:[init -> hermes_agent] HermOS: AI response (343 bytes): [The sky appears blue because it reflects sunlight, which contains all colors of ...]
+Shiro test: PASS
+finished 2026-12-26T03:42:01Z, job status: success
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   56G   90G  39% /
