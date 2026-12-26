@@ -275,6 +275,7 @@ config
         + rom compass.png
         + rom hydro_thumb.png
         + rom hydro_big.png
+        + rom app_icons.png
         + rom icon_search.png
         + rom icon_folder.png
         + rom icon_mic.png
@@ -1171,7 +1172,7 @@ if {$payload ne ""} {
 # package the stb UI assets (font + icons) as ROMs mounted at /assets
 set asset_dir [genode_dir]/repos/hermos/src/app/desktop_builder/assets
 exec cp $asset_dir/Roboto-Regular.ttf bin/Roboto-Regular.ttf
-foreach scene_asset {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png} {
+foreach scene_asset {Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png} {
 	exec cp $asset_dir/$scene_asset bin/$scene_asset
 }
 exec cp $asset_dir/search.png bin/icon_search.png
@@ -1235,7 +1236,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 	file copy -force bin/kb_tmp/kb.txt bin/shiro_corpus.txt
 }
 
-set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
+set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list
