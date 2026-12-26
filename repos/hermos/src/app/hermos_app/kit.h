@@ -10,6 +10,7 @@
 #define _HERMOS_APP__KIT_H_
 
 #include "scene_gfx.h"
+#include <hermos_pdf/protocol.h>
 
 namespace App { struct At { void *p; }; }
 inline void *operator new(__SIZE_TYPE__, App::At at) noexcept { return at.p; }   /* construct in given memory */
@@ -63,6 +64,16 @@ struct Time { int year = 2026, month = 1, day = 1, hour = 0, minute = 0, second 
 
 using Name = Str<96>;
 
+/* the Cell that opens a PDF file: one request at a time, the answer arrives at Program::pdf_answer */
+struct Pdf_cell
+{
+	virtual ~Pdf_cell() { }
+	virtual bool open(char const *path) = 0;                 /* a fresh Cell for this file, the old one is destroyed */
+	virtual void close() = 0;
+	virtual Hermos_pdf::Request *request() = 0;
+	virtual void send() = 0;
+};
+
 struct Host
 {
 	virtual ~Host() { }
@@ -77,6 +88,7 @@ struct Host
 	virtual bool     persistent() = 0;      /* false: files are lost when the computer is switched off */
 	virtual void    *alloc(size_t) = 0;
 	virtual void     log(char const *) = 0;
+	virtual Pdf_cell *pdf() { return nullptr; }
 };
 
 enum class Key { CHAR, ENTER, BACKSPACE, DEL, LEFT, RIGHT, UP, DOWN, HOME, END, PGUP, PGDN, ESC, TAB };
@@ -156,6 +168,8 @@ struct Program
 	virtual void key(Key_event) { }
 	virtual void click(int /* id, -1 = none */, float, float) { }
 	virtual void drag(float, float) { }
+	virtual void release() { }
+	virtual void pdf_answer(Hermos_pdf::Answer const &, size_t) { }
 	virtual void wheel(int) { }
 	virtual bool tick() { return false; }              /* true: draw again */
 	virtual unsigned tick_ms() const { return 0; }     /* 0: no timer */

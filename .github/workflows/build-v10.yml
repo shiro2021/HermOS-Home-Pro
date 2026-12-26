@@ -202,7 +202,7 @@ jobs:
           # one port at a time, so one failure names itself and the others still get prepared
           failed=""
           for p in curl-minimal jitterentropy libc libpng linux lwip openssl-minimal stdcxx zlib \
-                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama \
+                   bash coreutils stb ttf-bitstream-vera x86emu nova grub2 dde_ipxe dde_rump acpica llama mupdf_hermos \
                    linux-firmware wpa_supplicant libnl libarchive libgcrypt xz gnupg \
                    libiconv jpeg freetype expat dde_bsd; do
             # mirrors fail now and then (ftpmirror.gnu.org, run 48673713090): three attempts;

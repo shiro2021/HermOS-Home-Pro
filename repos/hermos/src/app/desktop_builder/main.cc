@@ -2907,15 +2907,15 @@ namespace Hermos {
 		 * The small apps: one binary (hermos_app), but each runs as a component of its own that sees
 		 * only the folders named here. 'scene' is the kind number of Scene::AppEntry.
 		 */
-		struct Small_app { App_kind kind; char const *name, *title, *sub; int scene; char const *folders[4]; char const *ram; };
+		struct Small_app { App_kind kind; char const *name, *title, *sub; int scene; char const *folders[5]; char const *ram; unsigned caps; };
 
 		static Small_app const *_small_app(App_kind k)
 		{
 			static Small_app const all[] = {
-				{ APP_NOTES,      "notes",      "Notes",      "Write notes and PDF files", 7,  { "Notes", "Documents", "Trash", nullptr }, "40M" },
-				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar", nullptr, nullptr, nullptr },  "28M" },
-				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr, nullptr, nullptr, nullptr },     "28M" },
-				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr, nullptr, nullptr, nullptr },     "28M" },
+				{ APP_NOTES,      "notes",      "Notes",      "Notes and PDF files",      7,  { "Notes", "Documents", "Downloads", "Trash", nullptr }, "290M", 1200 },
+				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar" }, "28M", 400 },
+				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr },    "28M", 400 },
+				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr },    "28M", 400 },
 			};
 			for (Small_app const &a : all) if (a.kind == k) return &a;
 			return nullptr;
@@ -2981,7 +2981,7 @@ namespace Hermos {
 			case APP_W1_BROWSER:   /* the browser has no network; its page_fetch child has */
 				return "+ manifest\n name: Iris\n kind: system\n + caps\n  vfs: /apps/w1_browser,ro\n  nic: downlink\n  block: none\n  gui: cell\n + quotas\n  ram: 256M\n  cpu: 50";
 			case APP_NOTES:
-				return "+ manifest\n name: Notes\n kind: system\n + caps\n  vfs: /Notes,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 40M\n  cpu: 25";
+				return "+ manifest\n name: Notes\n kind: system\n + caps\n  vfs: /Notes,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 290M\n  cpu: 25";
 			case APP_CALENDAR:
 				return "+ manifest\n name: Calendar\n kind: system\n + caps\n  vfs: /Calendar,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
 			case APP_CLOCK:
@@ -3339,7 +3339,7 @@ namespace Hermos {
 			bool const files = a.folders[0] && _data_mounted();
 			g.node("start", [&] {
 				g.attribute("name", a.name);
-				g.attribute("caps", 400);
+				g.attribute("caps", a.caps);
 				g.attribute("ram", a.ram);
 				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
 				g.node("config", [&] {

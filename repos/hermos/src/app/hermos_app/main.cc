@@ -27,12 +27,13 @@
 #include "calendar.h"
 #include "clock.h"
 #include "notes.h"
+#include "pdf_cell.h"
 
 namespace Hermos_app { using namespace Genode; struct System; struct Main; }
 
 
 /* files, time, and memory for the program */
-struct Hermos_app::System : App::Host
+struct Hermos_app::System : App::Host, Pdf_child::Reader
 {
 	using Path = Directory::Path;
 
@@ -43,6 +44,10 @@ struct Hermos_app::System : App::Host
 	Rtc::Connection    _rtc { _env };
 	bool const         _persistent;
 
+	Constructible<Pdf_child> _pdf { };        /* Notes only */
+	App::Program            *_program = nullptr;
+	Signal_context_capability redraw { };
+
 	System(Env &env, Heap &heap, Timer::Connection &timer, Node const &config)
 	:
 		_env(env), _heap(heap), _timer(timer), _persistent(config.attribute_value("persistent", false))
@@ -51,6 +56,7 @@ struct Hermos_app::System : App::Host
 		if (config.attribute_value("ready", false)) Attached_rom_dataspace { env, "ready" };
 		config.with_optional_sub_node("vfs", [&] (Node const &vfs) { _files.construct(_env, _heap, vfs); });
 		if (!_files.constructed()) _files.construct(_env, _heap, Hermos::empty_vfs_config());
+		if (config.attribute_value("app", String<32>()) == "notes") _pdf.construct(_env, _heap, *this);
 	}
 
 	App::Time now() override
@@ -136,6 +142,19 @@ struct Hermos_app::System : App::Host
 		return n;
 	}
 
+	App::Pdf_cell *pdf() override { return _pdf.constructed() ? &*_pdf : nullptr; }
+
+	size_t pdf_size(char const *path) override
+	{ try { return _files->file_exists(Path(path)) ? size_t(_files->file_size(Path(path))) : 0; } catch (...) { return 0; } }
+
+	bool pdf_read(char const *path, char *to, size_t size) override { size_t got = 0; return read(path, to, size, got) && got == size; }
+
+	void pdf_answer(Hermos_pdf::Answer const &a, size_t n) override
+	{
+		if (_program) _program->pdf_answer(a, n);
+		if (redraw.valid()) Signal_transmitter(redraw).submit();
+	}
+
 	bool  persistent() override          { return _persistent; }
 	void *alloc(size_t size) override    { void *p = _heap.alloc(size); for (size_t i = 0; i < size; i++) ((char *)p)[i] = 0; return p; }
 	void  log(char const *text) override { Genode::log("hermos_app: ", text); }
@@ -194,6 +213,7 @@ struct Hermos_app::Main
 	Signal_handler<Main> _info_handler   { _env.ep(), *this, &Main::_handle_info };
 	Signal_handler<Main> _input_handler  { _env.ep(), *this, &Main::_handle_input };
 	Signal_handler<Main> _timer_handler  { _env.ep(), *this, &Main::_handle_timer };
+	Signal_handler<Main> _redraw_handler { _env.ep(), *this, &Main::_render };
 	Signal_handler<Main> _repeat_handler { _env.ep(), *this, &Main::_handle_repeat };
 
 	void _handle_info()
@@ -322,7 +342,7 @@ struct Hermos_app::Main
 				_repeat.trigger_once(450*1000);
 			});
 			ev.handle_release([&] (Keycode key) {
-				if (key == BTN_LEFT) _down = false;
+				if (key == BTN_LEFT) { _down = false; _program.release(); dirty = true; }
 				if (key == KEY_LEFTCTRL  || key == KEY_RIGHTCTRL)  _ctrl  = false;
 				if (key == KEY_LEFTSHIFT || key == KEY_RIGHTSHIFT) _shift = false;
 				if (key == _held) _held = KEY_UNKNOWN;
@@ -334,6 +354,8 @@ struct Hermos_app::Main
 	Main(Env &env) : _env(env)
 	{
 		if (!_fonts.reg.ok) error("hermos_app: Inter-Regular.ttf is missing");
+		_system._program = &_program;
+		_system.redraw   = _redraw_handler;
 		_timer.sigh(_timer_handler);
 		_repeat.sigh(_repeat_handler);
 		_gui.input.sigh(_input_handler);

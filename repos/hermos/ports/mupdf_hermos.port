@@ -1,0 +1,28 @@
+LICENSE   := AGPLv3
+VERSION   := 1.26.3
+DOWNLOADS := mupdf.git jbig2dec.git freetype.git libjpeg.git openjpeg.git zlib.git
+
+# MuPDF and, of its third-party libraries, those the PDF Cell needs, at the revisions MuPDF names
+URL(mupdf)    := https://github.com/ArtifexSoftware/mupdf.git
+REV(mupdf)    := ccf690fdf943bfbf9d568d097fc540306bf5b8fe
+DIR(mupdf)    := src/lib/mupdf
+
+URL(jbig2dec) := https://github.com/ArtifexSoftware/jbig2dec.git
+REV(jbig2dec) := 1d1347e38a55e657dcc4c8f1c77bb3a26bfc9ff3
+DIR(jbig2dec) := src/lib/thirdparty/jbig2dec
+
+URL(freetype) := https://github.com/ArtifexSoftware/thirdparty-freetype2.git
+REV(freetype) := 42608f77f20749dd6ddc9e0536788eaad70ea4b5
+DIR(freetype) := src/lib/thirdparty/freetype
+
+URL(libjpeg) := https://github.com/ArtifexSoftware/thirdparty-libjpeg.git
+REV(libjpeg) := 7fe42a89507fac623fadf0c68fd1b10ebef66a23
+DIR(libjpeg) := src/lib/thirdparty/libjpeg
+
+URL(openjpeg) := https://github.com/ArtifexSoftware/thirdparty-openjpeg.git
+REV(openjpeg) := 1ce59616cf705fc31b7d1d8a32f78aac6ebbdb0b
+DIR(openjpeg) := src/lib/thirdparty/openjpeg
+
+URL(zlib) := https://github.com/ArtifexSoftware/thirdparty-zlib.git
+REV(zlib) := 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf
+DIR(zlib) := src/lib/thirdparty/zlib

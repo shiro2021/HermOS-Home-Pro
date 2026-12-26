@@ -2,6 +2,7 @@
  * \brief  Types and clicks for the test of the small apps (run/hermos_app.run)
  *
  * Config: '+ type | text: ...', '+ click | x: | y:', '+ key | code: 28 | ctrl: no', '+ wait | ms:', in order.
+ * '+ drag | x: | y: | to_x: | to_y:' moves with the button held.
  * In a text, '~' presses Enter.
  */
 #include <base/attached_rom_dataspace.h>
@@ -38,6 +39,17 @@ struct Robot::Main
 				_timer.msleep(60);
 				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Press { Input::BTN_LEFT }); });
 				_timer.msleep(60);
+				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Release { Input::BTN_LEFT }); });
+				_timer.msleep(100);
+			}
+			if (n.has_type("drag")) {
+				int x = n.attribute_value("x", 0), y = n.attribute_value("y", 0);
+				int const tx = n.attribute_value("to_x", 0), ty = n.attribute_value("to_y", 0);
+				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Absolute_motion { x, y }); b.submit(Input::Press { Input::BTN_LEFT }); });
+				for (int i = 1; i <= 20; i++) {
+					_timer.msleep(20);
+					_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Absolute_motion { x + (tx - x)*i/20, y + (ty - y)*i/20 }); });
+				}
 				_event.with_batch([&] (Event::Session_client::Batch &b) { b.submit(Input::Release { Input::BTN_LEFT }); });
 				_timer.msleep(100);
 			}

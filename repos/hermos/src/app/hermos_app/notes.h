@@ -4,6 +4,7 @@
 #include "kit.h"
 #include "clock.h"
 #include "pdf_write.h"
+#include "pdf_view.h"
 
 namespace App {
 
@@ -32,10 +33,17 @@ struct Notes : Program
 
 	Pdf_writer *_pdf = nullptr;
 
+	/* the PDF files of the folders Documents and Downloads, and the open one */
+	Pdf_view _view { host, _f, nullptr, _clip_n, CAP };
+	bool     _show_pdfs = false; int _leave = 0;
+	Name    *_file; int _files = 0, _files_top = 0;
+	static constexpr int MAX_FILES = 300;
+
 	Notes(Host &h, Fonts &f) : Program(h), _f(f)
 	{
 		_item = (Item *)h.alloc(sizeof(Item)*MAX_NOTES); _t = (char *)h.alloc(CAP); _ln = (Line *)h.alloc(sizeof(Line)*MAX_LINES);
 		_clip = (char *)h.alloc(CAP); _op = (Op *)h.alloc(sizeof(Op)*MAX_OPS); _ub = (char *)h.alloc(UNDO);
+		_view._clip = _clip; _file = (Name *)h.alloc(sizeof(Name)*MAX_FILES);
 		Name *nm = (Name *)h.alloc(sizeof(Name)*MAX_NOTES);
 		unsigned const k = h.list("Notes", nm, MAX_NOTES);
 		for (unsigned i = 0; i < k; i++) {
@@ -111,6 +119,25 @@ struct Notes : Program
 		if (_items) _open(next); else _new();
 		_say("Moved to Home/Trash.");
 	}
+
+	/* ---- PDF files ---- */
+	void _list_pdfs()
+	{
+		static char const *const dirs[] = { "Documents", "Downloads" }; Name *nm = (Name *)_pdf_names; if (!nm) nm = (Name *)(_pdf_names = host.alloc(sizeof(Name)*MAX_FILES)); _files = 0;
+		for (char const *d : dirs) {
+			unsigned const k = host.list(d, nm, unsigned(MAX_FILES - _files));
+			for (unsigned i = 0; i < k && _files < MAX_FILES; i++) {
+				size_t const l = nm[i].n; if (l < 5 || nm[i].s[l - 4] != '.' || (nm[i].s[l - 3] | 32) != 'p' || (nm[i].s[l - 2] | 32) != 'd' || (nm[i].s[l - 1] | 32) != 'f') continue;
+				Name p(d); p.chr('/'); if (p.n + l + 1 >= sizeof p.s) continue;
+				p.add(nm[i].s); int j = _files++; while (j > 0 && less(p.s, _file[j - 1].s)) { _file[j] = _file[j - 1]; j--; } _file[j] = p;
+			}
+		}
+	}
+	void *_pdf_names = nullptr;
+	void _open_pdf(char const *p) { _save(); _leave = 0; _msg.clear(); _view.say.clear(); if (_view.start(p)) { _show_pdfs = true; _view.mode = Pdf_view::READ; _view._zoom = 1; } _told(); }
+	/* the view's messages appear in the same place as those of the notes */
+	void _told() { if (_view.say.n) { _say(_view.say.s, _view.say_warn); _view.say.clear(); } if (_view.saved) { _view.saved = false; _list_pdfs(); } }
+	bool _close_pdf() { if (_view._marks && !_leave) { _leave = 1; _say("Your marks are not saved. Press Close once more to drop them.", true); return false; } _leave = 0; _view.stop(); return true; }
 
 	/* ---- editing ---- */
 	size_t _sa() const { return _pos < _mark ? _pos : _mark; }
@@ -262,18 +289,36 @@ struct Notes : Program
 		if (!make_pdf(b, l)) { _say("The PDF could not be made: the note is too long.", true); return; }
 		Str<128> const base = _pdf_name(); Str<128> n;
 		for (int i = 1; i < 1000; i++) { n = base; if (i > 1) n.add(" (").num(i).chr(')'); n.add(".pdf"); size_t g; char c[1]; if (!host.read(n.s, c, 1, g)) break; }      /* never over an older one */
-		if (host.write(n.s, (char const *)b, l)) { Str<160> m("Saved: Home/"); m.add(n.s); _say(m.s); } else _say("The PDF could not be saved.", true);
+		if (host.write(n.s, (char const *)b, l)) { Str<160> m("Saved: Home/"); m.add(n.s); _say(m.s); _list_pdfs(); } else _say("The PDF could not be saved.", true);
 	}
 
 	/* ---- screen ---- */
 	void draw(Ui &u) override
 	{
 		float const m = 16, lw = u.w > 660 ? 226 : 0; _s = u.s;
+		if (_view.open) {
+			float const x = m + (lw ? lw + 14 : 0), W = u.w - x - m;
+			Rect const area { x, m + 88, W, u.h - 2*m - 88 - 26 }; _view.draw_page(u, area); u.hit(Pdf_view::ID_PAGE, area);
+			u.fill({ 0, 0, u.w, area.y }, 0, Col::bg); u.fill({ 0, area.y + area.h, u.w, u.h - area.y - area.h }, 0, Col::bg); u.fill({ 0, 0, x, u.h }, 0, Col::bg); u.fill({ x + W, 0, m, u.h }, 0, Col::bg);
+			u.stroke(area, 2, 1, Col::line); _view.draw_bar(u, { x, m, W, 76 }); _view.draw_notice(u); _told();
+		}
 		if (lw) {
 			Rect const p { m, m, lw, u.h - 2*m }; u.fill(p, 12, Col::panel); u.stroke(p, 12, 1, Col::line);
 			u.button(1, { p.x + 10, p.y + 10, lw - 20, 38 }, "+ New note", Ui::PRIMARY);
-			float y = p.y + 58; int const vis = int((p.h - 66)/50); if (_list_top > _items - vis) _list_top = _items - vis; if (_list_top < 0) _list_top = 0;
-			for (int i = _list_top; i < _items && i < _list_top + vis; i++, y += 50) {
+			u.button(6, { p.x + 10, p.y + 56, (lw - 26)/2, 32 }, "Notes", _show_pdfs ? Ui::PLAIN : Ui::SELECTED, 14); u.button(7, { p.x + 16 + (lw - 26)/2, p.y + 56, (lw - 26)/2, 32 }, "PDF files", _show_pdfs ? Ui::SELECTED : Ui::PLAIN, 14);
+			float y = p.y + 98; int const vis = int((p.h - 106)/50);
+			if (_show_pdfs) {
+				if (_files_top > _files - vis) _files_top = _files - vis;
+				if (_files_top < 0) _files_top = 0;
+				if (!_files) { u.text(u.f.reg, p.x + 16, y + 4, 13, Col::dim, "No PDF files in"); u.text(u.f.reg, p.x + 16, y + 22, 13, Col::dim, "Documents or Downloads."); }
+				for (int i = _files_top; i < _files && i < _files_top + vis; i++, y += 50) {
+					Rect const r { p.x + 8, y, lw - 16, 46 }; char const *n = _file[i].s; while (*n && *n != '/') n++;
+					if (_view.open && same(_file[i].s, _view.path.s)) { u.fill(r, 8, Rgba { 60, 36, 20, 1 }); u.stroke(r, 8, 1.2f, Col::accent); } else if (r.in(u.mx, u.my)) u.fill(r, 8, Col::raised);
+					u.textcut(u.f.med, r.x + 10, r.y + 6, 14, Col::text, *n ? n + 1 : n, r.w - 20); u.text(u.f.reg, r.x + 10, r.y + 26, 11.5f, Col::dim, Name().add(_file[i].s, size_t(n - _file[i].s)).s); u.hit(2000 + i, r);
+				}
+			}
+			 if (_list_top > _items - vis) _list_top = _items - vis; if (_list_top < 0) _list_top = 0;
+			for (int i = _list_top; !_show_pdfs && i < _items && i < _list_top + vis; i++, y += 50) {
 				Rect const r { p.x + 8, y, lw - 16, 46 };
 				if (i == _cur) { u.fill(r, 8, Rgba { 60, 36, 20, 1 }); u.stroke(r, 8, 1.2f, Col::accent); } else if (r.in(u.mx, u.my)) u.fill(r, 8, Col::raised);
 				u.textcut(u.f.med, r.x + 10, r.y + 6, 14, Col::text, _item[i].title.empty() ? "New note" : _item[i].title.s, r.w - 20);
@@ -282,6 +327,7 @@ struct Notes : Program
 			}
 		}
 		float const x = m + (lw ? lw + 14 : 0), W = u.w - x - m, bar = 38;
+		if (_view.open) { if (_msg.n && host.ms() < _msg_until) u.text(u.f.med, x + 4, u.h - m - 18, 13, _msg_warn ? Col::warn : Col::light, _msg.s); else u.textcut(u.f.reg, x + 4, u.h - m - 18, 13, Col::dim, _view.name.s, W - 8); return; }
 		if (!lw) u.button(1, { x, m, 60, bar }, "New"); 
 		u.button(2, { x + W - 128, m, 128, bar }, "Save as PDF", Ui::PRIMARY, 14.5f);
 		u.button(3, { x + W - 128 - 148, m, 140, bar }, _ask_delete ? "Really delete?" : "Delete", _ask_delete ? Ui::SELECTED : Ui::PLAIN, 14.5f);
@@ -320,6 +366,15 @@ struct Notes : Program
 	void click(int id, float x, float y) override
 	{
 		_typing = false;
+		if (_view.open) {
+			if (id == Pdf_view::ID_BACK) { _close_pdf(); return; }
+			if (id >= 200 && id < 300) { _leave = 0; _view.click(id, x, y); _told(); return; }
+		}
+		if (id == 7) { _list_pdfs(); _show_pdfs = true; return; }
+		if (id >= 2000) { if (id - 2000 < _files && (!_view.open || _close_pdf())) { Name const p = _file[id - 2000]; _open_pdf(p.s); } return; }
+		if (_view.open && (id == 6 || id == 1 || id >= 1000) && !_close_pdf()) return;
+		if (id == 6) { _show_pdfs = false; return; }
+		if (id == 1 || id >= 1000) _show_pdfs = false;
 		if (id != 3) _ask_delete = 0;
 		if (id == 1) _new();
 		if (id == 2) _export();
@@ -327,12 +382,17 @@ struct Notes : Program
 		if (id == 4) _undo();
 		if (id == 5) { _pos = _mark = _point(x, y); _goal = -1; }
 		if (id >= 1000) _switch(id - 1000);
+		_text_drag = id == 5;
 	}
-	void drag(float x, float y) override { _pos = _point(x, y); _reveal(); }
-	void wheel(int d) override { _top -= float(d)*60; if (_top < 0) _top = 0; }
+	bool _text_drag = false;
+	void release() override { _text_drag = false; if (_view.open) { _view.release(); _told(); } }
+	void pdf_answer(Hermos_pdf::Answer const &a, size_t n) override { if (_view.open) { _view.answer(a, n); _told(); } }
+	void drag(float x, float y) override { if (_view.open) { _view.drag(x, y); return; } if (_text_drag) { _pos = _point(x, y); _reveal(); } }
+	void wheel(int d) override { if (_view.open) { _view.wheel(d); return; } _top -= float(d)*60; if (_top < 0) _top = 0; }
 
 	void key(Key_event k) override
 	{
+		if (_view.open) { if (!_view.key(k) && k.key == Key::ESC) _close_pdf(); _told(); return; }
 		auto move = [&] (size_t p) { _pos = p; if (!k.shift) _mark = p; _typing = false; _reveal(); };
 		bool const sel = _sa() != _sb(); if (k.key != Key::UP && k.key != Key::DOWN && k.key != Key::PGUP && k.key != Key::PGDN) _goal = -1;
 		if (k.ctrl && k.key == Key::CHAR) switch (k.cp | 32) {
@@ -374,6 +434,7 @@ struct Notes : Program
 	bool tick() override
 	{
 		bool r = false; uint64_t const n = host.ms();
+		if (_view.tick()) { _told(); r = true; }
 		if (_dirty && n - _edited > 900) { _save(); r = true; }
 		if (_msg.n && n >= _msg_until) { _msg.clear(); r = true; }
 		return r;

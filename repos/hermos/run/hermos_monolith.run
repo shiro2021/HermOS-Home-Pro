@@ -40,7 +40,7 @@ set hermos_build {
 	app/bottom_dock
 	app/agents_sidebar
 	app/hermos_files
-	app/hermos_app app/hermos_folders
+	app/hermos_app app/hermos_pdf app/hermos_folders lib/sandbox
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
 	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl-minimal lib/libssl-minimal lib/libcrypto-minimal lib/zlib
@@ -625,9 +625,9 @@ if {$hardware_cell} {
 	set hw_desktop_route "\n    + service ROM | label: hardware | + child report_rom"
 	set hw_report_policy "\n    + policy | label: desktop_builder -> hardware | report: drivers -> hermos_hardware -> hardware"
 }
-set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 6000; set apps_ram 256M
+set netsurf_nic ""; set netsurf_apps_nic ""; set apps_caps 7500; set apps_ram 556M
 if {$netsurf} {
-	set apps_caps 8000; set apps_ram 512M
+	set apps_caps 9500; set apps_ram 812M
 	set netsurf_nic      "    + policy | label_prefix: apps -> netsurf | domain: downlink"
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 }

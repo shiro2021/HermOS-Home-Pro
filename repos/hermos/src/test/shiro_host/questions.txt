@@ -167,3 +167,6 @@ add an appointment to the calendar | press enter
 is there a calculator | brackets
 how do i start a program | icon row
 what does the calendar component do | folder calendar
+can hermos open pdf files | press pdf files
+can i write on a pdf | highlight, write or pen
+what does hermos_pdf do | opens a pdf

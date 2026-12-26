@@ -51,7 +51,7 @@ def entries(repo):
             if ram: extra += f" It has {ram[:-1]} {ram[-1]}B of memory."
             if name in NETWORK and name != "nic_router": extra += " It may use the internet."
             elif name in ("w1", "w1_script", "web_reader", "w1_browser", "hermes_agent", "shiro_brain", "hermos_files", "web_cell", "desktop_builder",
-                          "hermos_app", "notes", "calendar", "clock", "calculator", "hermos_folders"):
+                          "hermos_app", "hermos_pdf", "notes", "calendar", "clock", "calculator", "hermos_folders"):
                 extra += " It has no network access."
         q = f"What is {name}? | What does {name} do | {name} | what is the job of {name}" + (f" | {aliases}" if aliases else "")
         out.append((q, f"{name} is a component of HermOS. {text}{extra}"))
@@ -61,7 +61,7 @@ def entries(repo):
     drivers = {n for n in ("acpi acpica pci_decode platform usb usb_host usb_hid ps2 event_filter nic usb_net wifi audio ahci nvme hermos_hardware hermos_fb pc_rtc".split())}
     web = {n for n in ("w1 w1_browser w1_script web_reader page_fetch web_cell web_rom netsurf".split())}
     ai = {"hermes_agent", "mykee_router", "shiro_brain"}
-    desktop = {"desktop_builder", "theme_engine", "bottom_dock", "event_to_input", "apps", "hermos_files", "notes", "calendar", "clock", "calculator", "hermos_folders"}
+    desktop = {"desktop_builder", "theme_engine", "bottom_dock", "event_to_input", "apps", "hermos_files", "hermos_pdf", "notes", "calendar", "clock", "calculator", "hermos_folders"}
     system = {"nic_router", "report_rom", "secret_rom", "timer", "log_tap", "mixer"}
     out.append(("Which components does HermOS have? | list all components | list of components | which cells are there | "
                 "name the components | what components are running | all cells | what is a component",

@@ -13,6 +13,9 @@
 #include "calendar.h"
 #include "clock.h"
 #include "notes.h"
+#ifdef WITH_PDF
+#include "engine.h"
+#endif
 namespace fs = std::filesystem; using namespace App; using std::string;
 static int bad = 0; static void ck(bool ok, string const &w) { if (!ok) { bad++; printf("WRONG %s\n", w.c_str()); } }
 static std::vector<uint8_t> slurp(string p) { FILE *f = fopen(p.c_str(), "rb"); std::vector<uint8_t> v; if (!f) return v; int c; while ((c = fgetc(f)) != EOF) v.push_back(uint8_t(c)); fclose(f); return v; }
@@ -25,6 +28,14 @@ struct H : Host {
 	unsigned list(char const *d, Name *n, unsigned m) override { unsigned k = 0; if (fs::exists(root + d)) for (auto &e : fs::directory_iterator(root + d)) if (k < m) n[k++] = Name(e.path().filename().c_str()); return k; }
 	bool persistent() override { return pers; } void *alloc(size_t n) override { return calloc(1, n); } void log(char const *) override { }
 };
+#ifdef WITH_PDF
+/* the engine of the PDF Cell, called directly */
+struct P : Pdf_cell { H &h; std::vector<uint8_t> d; Hermos_pdf::Engine *e = nullptr; Hermos_pdf::Request *q = (Hermos_pdf::Request *)calloc(1, Hermos_pdf::REQUEST_BYTES); Hermos_pdf::Answer *a = (Hermos_pdf::Answer *)malloc(Hermos_pdf::ANSWER_BYTES); size_t n = 0; bool due = false, dead = false; P(H &x) : h(x) { }
+	bool open(char const *p) override { close(); d = slurp(h.root + p); if (d.empty()) return false; e = new Hermos_pdf::Engine(d.data(), d.size()); return true; }
+	void close() override { delete e; e = nullptr; due = false; } Hermos_pdf::Request *request() override { return e ? q : nullptr; }
+	void send() override { if (dead) return; n = e->handle(*q, *a, Hermos_pdf::ANSWER_BYTES); due = true; } };
+struct HP : H { P p { *this }; Pdf_cell *pdf() override { return &p; } };
+#endif
 static Fonts F;
 static Ui::Hit hits[Ui::MAX_HITS]; static int nh;
 static void shot(Program &p, string file, int W, int H_, float s, float mx = -1, float my = -1) { std::vector<uint32_t> px(size_t(W)*size_t(H_), 0x0d0f13); Canvas c { px.data(), W, H_ }; nh = 0; Ui u { c, F, s, float(W)/s, float(H_)/s, mx, my, hits, nh }; p.draw(u); if (file.empty()) return; FILE *f = fopen(file.c_str(), "wb"); fprintf(f, "P6\n%d %d\n255\n", W, H_); for (uint32_t v : px) { fputc(v >> 16 & 255, f); fputc(v >> 8 & 255, f); fputc(v & 255, f); } fclose(f); }
@@ -60,5 +71,24 @@ int main(int, char **a)
 	  shot(n, W + "/notes2.ppm", 1200, 760, 1.2f); press(n, 3); shot(n, "", 1200, 760, 1.2f); press(n, 3); ck(n._items == 1, "deleted"); ck(!fs::is_empty(h.root + "Trash"), "in the trash");
 	  press(n, 1); type(n, "Shop\n- milk\n- bread\n\nend"); ck(string(n._t, n._n) == "Shop\n- milk\n- bread\nend", string("list typed with dashes: ") + n._t); k(n, Key::CHAR, true, false, 'a'); k(n, Key::BACKSPACE); press(n, 3); shot(n, "", 1200, 760, 1.2f); press(n, 3);
 	  h.refuse = true; type(n, "x"); h.t += 2000; n.tick(); ck(n._dirty && n._failed, "refused save stays unsaved"); h.refuse = false; h.t += 2000; n.tick(); ck(!n._dirty, "saved later"); Notes q(h, F); ck(q._items == 1 && string(q._t, q._n) == string(n._t, n._n), "note after a restart"); h.pers = false; shot(q, W + "/notes3.ppm", 560, 520, 1); }
+#ifdef WITH_PDF
+	{ HP h; h.root = W + "/pdfhome/"; fs::create_directories(h.root + "Documents"); for (int i = 3; a[i]; i++) fs::copy_file(a[i], h.root + "Documents/" + fs::path(a[i]).filename().string());
+	  fs::copy_file(W + "/home/Documents/HermOS ideas.pdf", h.root + "Documents/HermOS ideas.pdf"); { FILE *f = fopen((h.root + "Documents/broken.pdf").c_str(), "wb"); fputs("%PDF-1.4 nonsense", f); fclose(f); }
+	  Notes n(h, F); auto pump = [&] (string f = "", float mx = -1, float my = -1) { for (int i = 0; i < 4; i++) { shot(n, i == 3 ? f : "", 1200, 760, 1.2f, mx, my); if (h.p.due) { h.p.due = false; n.pdf_answer(*h.p.a, h.p.n); } } };
+	  auto pick = [&] (string f) { press(n, 7); shot(n, "", 1200, 760, 1.2f); for (int i = 0; i < n._files; i++) if (string(n._file[i].s) == "Documents/" + f) { press(n, 2000 + i); return; } ck(false, "file missing " + f); };
+	  type(n, "Note"); shot(n, "", 1200, 760, 1.2f); pick("HermOS ideas.pdf"); pump(W + "/pdf1.ppm"); Pdf_view &v = n._view; ck(v.open && v.pages == 1 && v._chars > 200 && v._iw > 300, "pdf page shown");
+	  auto at = [&] (int c, bool right) { return std::pair<float, float>(v._x0 + (right ? v._ch[c].x1 : v._ch[c].x0)*v._want/v._s, v._y0 + (v._ch[c].y0 + v._ch[c].y1)/2*v._want/v._s); };
+	  auto [x0, y0] = at(0, false); auto [x1, y1] = at(11, true); n.click(200 + 12, x0, y0); n.drag(x1, y1); n.release(); k(n, Key::CHAR, true, false, 'c'); ck(string(n._clip, n._clip_n) == "HermOS ideas", "copied: " + string(n._clip, n._clip_n));
+	  press(n, Pdf_view::ID_MARK); n.click(200 + 12, x0, y0); n.drag(x1, y1); n.release(); ck(v._marks == 1 && v._mk[0].kind == Hermos_pdf::HIGHLIGHT, "highlighted");
+	  press(n, Pdf_view::ID_WRITE); shot(n, "", 1200, 760, 1.2f); press(n, Pdf_view::ID_COLOR + 1); n.click(212, v._area.x + 200, v._area.y + 370); type(n, "Grüße, Здравей!\nzweite Zeile"); ck(v._marks == 2 && v._typing, "written");
+	  press(n, Pdf_view::ID_PEN); n.click(212, v._area.x + 420, v._area.y + 420); for (int i = 0; i < 60; i++) n.drag(v._area.x + 420 + float(i)*3, v._area.y + 420 + float(i % 12)*3); n.release(); ck(v._marks == 3, "drawn"); pump(W + "/pdf2.ppm");
+	  press(n, Pdf_view::ID_BACK); ck(v.open, "unsaved marks: asks first"); press(n, Pdf_view::ID_SAVE); pump(); pump(W + "/pdf3.ppm"); ck(fs::exists(h.root + "Documents/HermOS ideas (edited).pdf") && string(v.path.s) == "Documents/HermOS ideas (edited).pdf" && v._marks == 0, string("saved: ") + n._msg.s + v.path.s); ck(slurp(h.root + "Documents/HermOS ideas.pdf") == slurp(W + "/home/Documents/HermOS ideas.pdf"), "the original is untouched");
+	  press(n, Pdf_view::ID_FIND); type(n, "hermos\n"); pump(); ck(v._hits == 2 || v._hits == 1, "found " + std::to_string(v._hits)); press(n, Pdf_view::ID_BACK); ck(!v.open, "closed");
+	  pick("broken.pdf"); pump(W + "/pdf4.ppm"); ck(v._broken, "broken file is said to be broken");
+	  if (a[3]) { string f = fs::path(a[3]).filename().string(); pick(f); pump(); ck(v.pages > 3, "long pdf " + std::to_string(v.pages)); for (int i = 0; i < 5; i++) { k(n, Key::PGDN); pump(); } ck(v._ipage == 5, "page 6"); press(n, Pdf_view::ID_PLUS); press(n, Pdf_view::ID_PLUS); pump(W + "/pdf5.ppm");
+	    for (int i = 0; i < 300; i++) { int const q = rand() % 12; if (q < 4) n.wheel(q < 2 ? -1 : 1); else if (q < 6) k(n, q == 4 ? Key::PGDN : Key::PGUP); else if (nh) { Ui::Hit c = hits[rand() % nh]; if (c.id != Pdf_view::ID_BACK && c.id < 1000 && c.id != 1 && c.id != 6 && c.id != Pdf_view::ID_SAVE) { n.click(c.id, c.r.x + float(rand() % 100)/100*c.r.w, c.r.y + float(rand() % 100)/100*c.r.h); if (rand() % 2) n.drag(float(rand() % 1000), float(rand() % 600)); n.release(); } } if (rand() % 3 == 0) type(n, "aж"); if (i % 6 == 0) pump(); }
+	    h.p.dead = true; k(n, Key::ESC); k(n, Key::ESC); k(n, Key::HOME); for (int i = 0; i < 3; i++) { k(n, Key::PGDN); shot(n, "", 1200, 760, 1.2f); } h.t += 200000; n.tick(); ck(v._broken || !v._wait, "a dead Cell is noticed"); }
+	}
+#endif
 	printf(bad ? "%d wrong\n" : "apps: all right\n", bad); return bad != 0;
 }
