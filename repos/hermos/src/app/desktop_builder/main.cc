@@ -5173,7 +5173,7 @@ namespace Hermos {
 						for (int i = 0; i < _drv_log_count && pg.row_count < 11; ++i)
 							row(i == 0 ? "Driver log" : "", _drv_log[i], true);
 					_cpy(pg.note1, sizeof pg.note1, _wifi_enabled
-					     ? "Wi-Fi: Intel, Atheros, Realtek (rtlwifi, rtw88, rtw89), MediaTek (MT7921/7922/7925). USB sticks: Realtek RTL8188, 8192, 8723."
+					     ? "Wi-Fi chips by Intel, Atheros, Realtek, MediaTek; USB sticks with RTL8188, 8192, 8723."
 					     : "Cable networks work with Intel, Realtek and other common chips.");
 					_cpy(pg.note2, sizeof pg.note2, "No Wi-Fi? An Android phone on USB (USB tethering), a cable or a USB Ethernet adapter works too.");
 				}
