@@ -6,7 +6,7 @@ for f in (M,L):
 q=subprocess.Popen(['qemu-system-x86_64','-machine','q35,i8042=off','-m','4096','-smp','2','-cpu','host','-accel','kvm',
  '-drive','if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd','-nic','user,model=e1000',
  '-device','qemu-xhci,id=x','-device','usb-kbd,bus=x.0','-device','usb-mouse,bus=x.0',
- '-monitor','unix:'+M+',server,nowait','-cdrom',iso,'-display','none','-serial','file:'+L,'-no-reboot'])
+ '-audiodev','wav,id=snd0,path='+o+'.wav','-device','ich9-intel-hda','-device','hda-duplex,audiodev=snd0','-monitor','unix:'+M+',server,nowait','-cdrom',iso,'-display','none','-serial','file:'+L,'-no-reboot'])
 def mon(*c,wait=2):
     s=socket.socket(socket.AF_UNIX); s.connect(M); time.sleep(.3)
     for x in c: s.sendall((x+'\n').encode()); time.sleep(.6)
@@ -50,18 +50,25 @@ try:
             else: pos[0]=(pos[0][0]+c(dx),pos[0][1]+c(dy))
         return False
     W,H=shot().size; k=min(W/1536,H/1024); ox=(W-1536*k)/2; oy=(H-1024*k)/2
-    keys={'notes':'h e r m o s spc n o t e ret minus spc o n e ret t w o'.split()+['ctrl-p'],'calendar':'c o f f e e ret'.split(),'calculator':'1 2 asterisk 1 2 ret'.split()}
-    for i,name in enumerate(['files','notes','calendar','clock','calculator','iris','terminal']):
-        ok=goto(ox+(464+74*i)*k, oy+40*k); mon('mouse_button 1','mouse_button 0',wait=14)
+    keys={'notes':'h e r m o s spc n o t e ret minus spc o n e ret t w o'.split()+['ctrl-p'],'calendar':'c o f f e e ret'.split(),'calculator':'1 2 asterisk 1 2 ret'.split(),'lyra':['ret']}
+    for i,name in enumerate(['files','notes','calendar','clock','calculator','lyra','iris','terminal']):
+        ok=goto(ox+(427+74*i)*k, oy+40*k); mon('mouse_button 1','mouse_button 0',wait=14)
         mon(*['sendkey '+x for x in keys.get(name,[])],wait=3)
         mon(f'screendump {o}-{3+i}.ppm'); print('icon',name,'pointer at',pos[0],'reached' if ok else 'NOT reached')
+        if name=='lyra': time.sleep(14)
         if name=='iris':
             mon('sendkey ctrl-l','sendkey ctrl-a',wait=1)
             mon(*['sendkey '+x for x in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=60); mon(f'screendump {o}-iris.ppm')
         mon('sendkey meta_l-k',wait=4)
     log=open(L,errors='replace').read()
-    for x in ['notes','calendar','clock','calculator']: print('PASS' if f'hermos_app: {x} ready' in log else 'FAIL',x)
+    for x in ['notes','calendar','clock','calculator','lyra']: print('PASS' if f'hermos_app: {x} ready' in log else 'FAIL',x)
 finally:
     try: mon('quit')
     except Exception: pass
     time.sleep(1); q.kill()
+import wave,audioop
+try:
+    w=wave.open(o+'.wav','rb'); d=w.readframes(w.getnframes()); n=w.getframerate()*w.getnchannels()*w.getsampwidth()
+    loud=[audioop.rms(d[i:i+n],w.getsampwidth()) for i in range(0,len(d),n)]; hit=[i for i,v in enumerate(loud) if v>100]
+    print('sound recorded:',len(loud),'s, loud in',len(hit),'s, highest level',max(loud or [0]))
+except Exception as e: print('sound: no recording',e)
