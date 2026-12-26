@@ -90,7 +90,7 @@ if {$audio_selftest} { lappend hermos_build app/waveform_player server/dynamic_r
 # web_reader has it read by a W1 cell without network and hands the answer to the desktop.
 set web_reader [expr {[cmd_arg --hermos-web-reader yes] eq "yes"}]
 if {$web_reader} {
-	lappend hermos_build app/w1 app/web_reader app/page_fetch lib/vfs_lwip lib/vfs_jitterentropy
+	lappend hermos_build app/w1 app/web_reader app/page_fetch app/update_fetch app/update_writer lib/vfs_lwip lib/vfs_jitterentropy
 }
 # W1 browser (--hermos-w1-browser yes|no, default: with the web reader): a browser window around W1.
 # Each window runs its own page_fetch, web_reader, W1 cell, and report_rom inside "apps" (doc/W1.md).
@@ -370,7 +370,7 @@ config
   + route
     + service Block | + child drivers
     + service ROM | label: config | + child report_rom
-    + service Report | + child report_rom
+@UPDATE_APPS_ROUTE@    + service Report | + child report_rom
     + service Timer | + child timer
     + service Gui | + child desktop_builder
     + service Rtc | + child pc_rtc
@@ -699,7 +699,7 @@ if {$audio} {
 
 # W1, the web reader. web_rom carries the pages, questions, and answers; unlike the main report_rom it
 # is not verbose, so nothing of it reaches the log.
-set web_start ""; set web_nic ""; set web_desktop_route ""
+set web_start ""; set web_nic ""; set web_desktop_route ""; set update_apps_route ""
 if {$audio} { append desktop_preview " | audio: yes" }
 if {$web_reader} {
 	append desktop_preview " | web_reader: yes"
@@ -708,7 +708,15 @@ if {$web_reader} {
 		append desktop_preview " | w1_browser_selftest: yes | w1_browser_start: [cmd_arg --hermos-w1-browser-start https://en.wikipedia.org/wiki/Genode]"
 	}
 	set web_nic "    + policy | label_prefix: page_fetch | domain: downlink"
-	set web_desktop_route "\n    + service Report | label: web_request | + child web_rom\n    + service ROM    | label: web_answer  | + child web_rom"
+	set web_desktop_route "\n    + service Report | label: web_request | + child web_rom\n    + service ROM    | label: web_answer  | + child web_rom\n    + service ROM    | label: update_info  | + child web_rom\n    + service ROM    | label: update_state | + child web_rom"
+	set update_apps_route "    + service Report | label: update_info  | + child web_rom\n    + service Report | label: update_state | + child web_rom\n"
+	# System > Updates (apps -> update_net<N>) looks for a new version and downloads it
+	append netsurf_nic "\n    + policy | label_prefix: apps -> update_net | domain: downlink"
+	if {$netsurf_apps_nic eq ""} { set netsurf_apps_nic "    + service Nic | + child nic_router" }
+	set apps_caps [expr {$apps_caps + 1600}]
+	set apps_ram  "[expr {[string trimright $apps_ram M] + 60}]M"
+	set update_url [cmd_arg --hermos-update-url ""]
+	if {$update_url ne ""} { append desktop_preview " | update_url: $update_url" }
 	set web_start {
 + start web_rom | caps: 200 | ram: 16M
   + binary report_rom
@@ -718,6 +726,8 @@ if {$web_reader} {
   + config | verbose: no
     + policy | label: web_reader -> request         | report: desktop_builder -> web_request
     + policy | label: desktop_builder -> web_answer | report: web_reader -> answer
+    + policy | label: desktop_builder -> update_info  | report: apps -> update_info
+    + policy | label: desktop_builder -> update_state | report: apps -> update_state
     + policy | label: page_fetch -> web_request     | report: web_reader -> fetch
     + policy | label: web_reader -> status          | report: page_fetch -> status
     + policy | label: web_cell -> page              | report: page_fetch -> page
@@ -788,7 +798,7 @@ proc hid_comments { text } {
 
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @APPS_AUDIO@ [expr {$audio ? "\n    + service Play | + child mixer" : ""}] @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
-                                 @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \
+                                 @UPDATE_APPS_ROUTE@ $update_apps_route @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \
                                  @NETSURF_NIC@ $netsurf_nic @NETSURF_APPS_NIC@ $netsurf_apps_nic @APPS_CAPS@ $apps_caps @APPS_RAM@ $apps_ram \
                                  @BROWSER_REPORT@ $browser_report @DESKTOP_PREVIEW@ $desktop_preview \
                                  @HW_DESKTOP_ROUTE@ $hw_desktop_route @HW_REPORT_POLICY@ $hw_report_policy \
@@ -1291,7 +1301,7 @@ if {$web_reader} {
 	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so zlib.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
-	set w1_files {w1 web_reader page_fetch}
+	set w1_files {w1 web_reader page_fetch update_fetch update_writer}
 	if {$w1_browser} { lappend w1_files w1_browser w1_script report_rom init }
 	foreach f $w1_files {
 		if {![file exists bin/$f]} { puts stderr "Error: $f was not built"; exit 1 }

@@ -38,7 +38,14 @@ jobs:
           mkdir out
           cp "$src" "out/$ISO_NAME"
           cp README.md out/README.md
-          (cd out && sha256sum "$ISO_NAME" > SHA256SUMS)
+          # a test build of the updater trusts a test server: never publish it
+          if [ -f iso/BUILD-INFO.txt ] && grep -q "UPDATE TEST BUILD" iso/BUILD-INFO.txt; then echo "test build"; exit 1; fi
+          # the two files of the online update (System > Updates)
+          sys=$(ls iso/*system.img 2>/dev/null | head -1)
+          if [ -n "${UPDATE_VERSION:-}" ]; then
+            bash tools/update-test/make-update.sh "$sys" "$UPDATE_VERSION" hermos-system.img .github/update-news.txt out
+          fi
+          (cd out && sha256sum "$ISO_NAME" $(ls | grep hermos-) > SHA256SUMS)
           [ -f iso/BUILD-INFO.txt ] && grep -vi model iso/BUILD-INFO.txt > out/BUILD-INFO.txt || true
           echo "built and boot-tested by GitHub Actions run $RUN_ID (QEMU, see ci/v10-log)" >> out/BUILD-INFO.txt
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && gh release delete "$TAG" -R "$GITHUB_REPOSITORY" -y --cleanup-tag

@@ -44,7 +44,7 @@ if [[ -e $out ]]; then
 	exit 2
 fi
 
-grep -q '"HermOS V11\.[0-9]* (Genode 26\.11)"' "$repo/repos/hermos/src/app/desktop_builder/main.cc" || {
+grep -q '#define HERMOS_VERSION "11\.[0-9]*"' "$repo/repos/hermos/src/app/desktop_builder/updates.h" || {
 	echo "error: the desktop's version string is not 'HermOS V11'; wrong branch?" >&2
 	exit 2
 }
@@ -72,6 +72,7 @@ cp "$work"/build-*.log "$out/"
 	else echo "ai route:    none (local AI only)"; fi
 	echo "brain model: ${HERMOS_BRAIN_MODEL:-none} $( [[ -n ${HERMOS_BRAIN_MODEL:-} ]] && sha256sum "$HERMOS_BRAIN_MODEL" | cut -d' ' -f1)"
 	echo "built:       $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -n)"
+	[[ ! -f $repo/.github/update-test ]] || echo "UPDATE TEST BUILD: trusts a test server, never publish"
 } > "$out/BUILD-INFO.txt"
 
 echo

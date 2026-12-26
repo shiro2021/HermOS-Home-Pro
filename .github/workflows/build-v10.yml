@@ -371,6 +371,8 @@ jobs:
         run: |
           set +e
           export HERMOS_GENODE_DIR="$GENODE"
+          # test build of the online update: asks a server inside QEMU, not GitHub (tools/update-test)
+          if [ -f .github/update-test ]; then . tools/update-test/build.env; echo "UPDATE TEST BUILD, not for publishing" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; fi
           for attempt in 1 2 3; do
             rm -rf "$GITHUB_WORKSPACE/release/V10-beta"
             tools/build-hermos-v9-beta.sh > "$RUNNER_TEMP/log/build-attempt-$attempt.log" 2>&1
@@ -540,6 +542,15 @@ jobs:
           grep -nE "assigned to init|exceeds available|topics known|Shiro Brain:|Shiro: (answered|request)|MyKee: (skip|rout)|AI response|web_reader\] request|requests resources" "$L" | cut -c1-200 | head -40 | tee -a "$S"
           [ "$(grep -c 'answered from the built-in knowledge' "$L")" -ge 2 ] && grep -q "Shiro Brain: answer" "$L" && grep -q "web_reader\] request 1: done" "$L" \
             && grep -q "bus: usb" "$L" && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
+
+      - name: Online update (test builds; an installation, clicks, a power cut, a version that does not start)
+        if: success() && hashFiles('.github/update-test') != ''
+        continue-on-error: true
+        timeout-minutes: 60
+        run: |
+          S="$RUNNER_TEMP/log/STATUS.txt"; img=$(ls release/V10-beta/HermOS-V10-beta*system.img | head -1)
+          sudo chmod 666 /dev/kvm; python3 -c "import PIL" 2>/dev/null || sudo apt-get install -y -q python3-pil >/dev/null
+          timeout 3300 python3 tools/update-test/test.py "$img" "$RUNNER_TEMP/log/update" 2>&1 | grep -v "^[0-9]*%" | tee -a "$S"
 
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
         if: success() && env.HERMOS_PRIVATE == '1'

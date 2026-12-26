@@ -42,6 +42,7 @@
 
 #include "scene.h"
 #include "installer_disk.h"
+#include "updates.h"
 #include <hermos_keyboard/layout.h>
 #include "font_renderer.h"
 #include "png_renderer.h"
@@ -801,6 +802,10 @@ namespace Hermos {
 			if (g.bytes() < (2ull << 30)) { log("HermOS settings: system partition too small (installed before V10.7)"); return 0; }
 			static uint8_t sb[1024];
 			if (!_inst_io.read(_inst_io.ctx, g.first * 512 + 1024, sb, sizeof sb)) return 0;
+			/* the block at the end of area A serves both system areas; during an update A can be empty */
+			Installer::PartInfo b;
+			if (Installer::find_partition(_inst_io, "GENODE-B", b) && b.found && g.bytes() >= Installer::SYS_RESERVE)
+				return (g.last + 1) * 512 - SET_BYTES;
 			if (sb[56] != 0x53 || sb[57] != 0xEF) { log("HermOS settings: system partition is not ext2"); return 0; }
 			uint32_t const lbs = _le32(sb + 24);
 			if (lbs > 6) return 0;
@@ -1137,6 +1142,7 @@ namespace Hermos {
 					Installer::PartInfo pi;
 					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
 					if (gpt && pi.found && !_set_off) _settings_scan(d.label);
+					if (gpt && pi.found) _areas_scan();
 					_block.destruct();
 					if (d.existing_known)
 						log("HermOS disk ", d.label.string(), ": ", d.existing.count, " partition(s)",
@@ -1154,6 +1160,214 @@ namespace Hermos {
 			}
 			if (!_data_part) log("HermOS data partition: none found, /home stays in RAM");
 			_apply_settings();
+		}
+
+		/* ---- online update (updates.h, V11.15) ----
+		 * The person clicks, three programs work: update_load fetches the file into the folder
+		 * Updates, update_write writes it into the system area that is not running and reads it
+		 * back, update_switch tells GRUB to try that area once. All of them run in "apps". */
+		Updates::Step  _upd         { Updates::IDLE };
+		Updates::Info  _upd_info    { };
+		Updates::State _upd_state   { };
+		char           _upd_error[24] { };
+		unsigned       _upd_run     { 0 };       /* reports of earlier starts are ignored */
+		bool           _upd_fresh   { false };   /* throw the damaged download away */
+		bool           _upd_failed_start { false };   /* the last update did not come up */
+		int            _upd_row     { -1 };
+		Installer::Grub_env _areas  { };         /* a, b: partition numbers, 0: installed without areas */
+		uint32_t       _part_boot   { 0 };
+		uint64_t       _area_bytes  { 0 };
+		Constructible<Attached_rom_dataspace> _upd_info_rom { }, _upd_state_rom { };
+		Signal_handler<Main> _upd_sigh { _env.ep(), *this, &Main::_handle_update };
+
+		bool _upd_works() const { return _upd == Updates::LOOK || _upd == Updates::LOAD || _upd == Updates::INSTALL || _upd == Updates::SWITCH; }
+		bool _upd_needs_disk() const { return _upd == Updates::LOAD || _upd == Updates::INSTALL || _upd == Updates::SWITCH; }
+		bool _upd_possible() const { return _areas.a && _areas.b && _areas.booted && _areas.active == _areas.booted && _data_part; }
+
+		/* on the open disk, at every start from a disk: this desktop runs, so the area that GRUB
+		 * started becomes the one that starts from now on. Never from a USB stick. */
+		void _areas_scan()
+		{
+			_areas = Installer::Grub_env(); _part_boot = 0;
+			if (_payload_ok()) return;
+			Installer::PartInfo esp, a, b;
+			if (!Installer::find_partition(_inst_io, "GRUB2", esp) || !esp.found
+			 || !Installer::find_partition(_inst_io, "GENODE", a) || !a.found
+			 || !Installer::find_partition(_inst_io, "GENODE-B", b) || !b.found) {
+				log("HermOS update: this installation has one system area"); return; }
+
+			static uint8_t buf[64*1024], check[Installer::ENV_SIZE];
+			uint64_t at = 0;
+			uint64_t const end = Genode::min(esp.bytes(), (uint64_t)(256u << 20)) & ~uint64_t(sizeof buf - 1);
+			for (uint64_t off = 0; !at && off < end; off += sizeof buf) {
+				if (!_inst_io.read(_inst_io.ctx, esp.first * 512 + off, buf, sizeof buf)) break;
+				for (size_t i = 0; i + Installer::ENV_SIZE <= sizeof buf; i += 512)
+					if (Installer::is_grubenv(buf + i)) { at = esp.first * 512 + off + i; break; }
+			}
+			Installer::Grub_env env;
+			if (!at || !_inst_io.read(_inst_io.ctx, at, buf, Installer::ENV_SIZE) || !env.read_from(buf)
+			 || env.a != a.number || env.b != b.number || !env.booted) {
+				log("HermOS update: no usable start settings on the boot partition"); return; }
+
+			_upd_failed_start = env.pending && env.pending != env.booted;
+			bool const was_update = env.pending == env.booted;
+			if (env.active != env.booted || env.pending || env.trying) {
+				Installer::Grub_env now = env;
+				now.active = env.booted; now.pending = now.trying = 0;
+				now.write_to(buf);
+				if (_inst_io.write(_inst_io.ctx, at, buf, Installer::ENV_SIZE)
+				 && _inst_io.read(_inst_io.ctx, at, check, Installer::ENV_SIZE)
+				 && !Genode::memcmp(buf, check, Installer::ENV_SIZE)) env = now;
+			}
+			_areas = env; _part_boot = esp.number;
+			_area_bytes = Genode::min(a.bytes(), b.bytes()) - SET_BYTES;
+			log("HermOS update: running from area ", Genode::Char(env.booted), was_update ? ", the update came up" : "",
+			    _upd_failed_start ? ", the updated system did not come up" : "",
+			    env.active == env.booted ? "" : ", start settings could not be written");
+		}
+
+		void _upd_start(Updates::Step step)
+		{
+			_upd = step; ++_upd_run; _upd_state = Updates::State(); _upd_error[0] = 0;
+			log("HermOS update: step ", (int)step, " run ", _upd_run);
+			_emit_apps_config();
+			if (_sstate.sys_page == 7) _fill_sys_page();
+			_dirty = true;
+		}
+
+		void _upd_end(Updates::Step step, char const *error)
+		{
+			_upd = step; _cpy(_upd_error, sizeof _upd_error, error);
+			log("HermOS update: ", step == Updates::FAILED ? "failed: " : "ended ", error);
+			_emit_apps_config();
+		}
+
+		/* a click on the action row of the Updates page */
+		void _upd_click()
+		{
+			switch (_upd) {
+			case Updates::IDLE: case Updates::CURRENT: _upd_start(Updates::LOOK); break;
+			case Updates::AVAILABLE: if (_upd_possible()) _upd_start(Updates::LOAD); break;
+			case Updates::FAILED:    _upd_start(_upd_info.valid && _upd_possible() ? Updates::LOAD : Updates::LOOK); break;
+			case Updates::READY:     _reboot(); break;
+			default: break;
+			}
+		}
+
+		void _handle_update()
+		{
+			if (!_upd_info_rom.constructed() || !_upd_state_rom.constructed()) return;
+			_upd_info_rom->update(); _upd_state_rom->update();
+			if (!_upd_works() || !_upd_state_rom->valid()) return;
+
+			/* reports end with a zero only by chance: copy with a limit */
+			static char text[8*1024];
+			auto copy = [&] (Attached_rom_dataspace const &rom) {
+				size_t const n = Genode::min(rom.size(), sizeof text - 1);
+				Genode::memcpy(text, rom.local_addr<char const>(), n); text[n] = 0; };
+			copy(*_upd_state_rom);
+			if (!_upd_state.read(text, _upd_run)) return;
+
+			if (_upd_state.done) {
+				if (!_upd_state.ok) {
+					_upd_fresh = !Genode::strcmp(_upd_state.arg, "damaged_file");
+					_upd_end(Updates::FAILED, _upd_state.arg);
+				}
+				else if (_upd == Updates::LOOK) {
+					copy(*_upd_info_rom);
+					unsigned run = 0; size_t i = Genode::ascii_to(text, run);
+					while (text[i] == ' ') ++i;
+					_upd_info = Updates::Info();
+					if (run == _upd_run && text[i] == '\n') _upd_info.read(text + i + 1);
+					if (!_upd_info.valid) _upd_end(Updates::FAILED, "not_found");
+					else _upd_end(Updates::number(_upd_info.version) > Updates::number(HERMOS_VERSION)
+					              ? Updates::AVAILABLE : Updates::CURRENT, _upd_info.version);
+				}
+				else if (_upd == Updates::LOAD)    { _upd_fresh = false; _upd_start(Updates::INSTALL); }
+				else if (_upd == Updates::INSTALL) _upd_start(Updates::SWITCH);
+				else if (_upd == Updates::SWITCH)  _upd_end(Updates::READY, _upd_info.version);
+			}
+			if (_sstate.sys_page == 7) _fill_sys_page();
+			_dirty = true;
+		}
+
+		/* the program of the current step; each sees only what its step needs */
+		void _emit_update(Generator &g)
+		{
+			if (!_upd_works()) return;
+			bool const net = _upd == Updates::LOOK || _upd == Updates::LOAD;
+			char const free_area = _areas.booted == 'a' ? 'b' : 'a';
+
+			auto to_parent = [&] (char const *s) { g.node("service", [&] { g.attribute("name", s); g.node("parent"); }); };
+			auto files = [&] (bool writeable) {
+				g.node("dir", [&] { g.attribute("name", "updates");
+					g.node("fs", [&] { g.attribute("label", "Updates -> /"); g.attribute("writeable", writeable ? "yes" : "no"); }); }); };
+			/* before the folder: the ROM comes from "folders" once the folder exists */
+			auto ready = [&] { g.node("rom", [&] { g.attribute("name", "ready"); g.attribute("binary", "no"); }); };
+			auto libc = [&] {
+				g.node("libc", [&] {
+					g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log"); g.attribute("rtc", "/dev/rtc");
+					if (net) { g.attribute("socket", "/socket"); g.attribute("rng", "/dev/random"); g.attribute("pipe", "/pipe"); }
+				}); };
+
+			g.node("start", [&] {
+				g.attribute("name", Genode::String<24>(net ? "update_net" : "update_disk", _upd_run));
+				g.attribute("caps", net ? 1500 : 300);
+				g.attribute("ram",  net ? "48M" : "12M");
+				g.node("binary", [&] { g.attribute("name", net ? "update_fetch" : "update_writer"); });
+				g.node("config", [&] {
+					g.attribute("run", _upd_run);
+					Genode::String<160> const base = _config.node().attribute_value("update_url",
+						Genode::String<160>("https://github.com/shiro2021/HermOS-Home-Pro/releases/"));
+					if (_upd == Updates::LOOK) {
+						g.attribute("url", Genode::String<256>(base, "latest/download/hermos-update.txt"));
+					} else if (_upd == Updates::LOAD) {
+						g.attribute("url",  Genode::String<256>(base, "download/", (char const *)_upd_info.file));
+						g.attribute("size", _upd_info.size);
+						g.attribute("name", (char const *)_upd_info.sha256);   /* a part of another file is thrown away */
+						g.attribute("fresh", _upd_fresh);
+					} else if (_upd == Updates::INSTALL) {
+						g.attribute("size",   _upd_info.size);
+						g.attribute("area",   _area_bytes);
+						g.attribute("sha256", (char const *)_upd_info.sha256);
+					} else
+						g.attribute("switch", free_area == 'a' ? "a" : "b");
+					libc();
+					g.node("vfs", [&] {
+						g.node("dir", [&] { g.attribute("name", "dev");
+							g.node("log"); g.node("null"); g.node("rtc");
+							if (net) g.node("jitterentropy", [&] { g.attribute("name", "random"); });
+							if (_upd == Updates::INSTALL) g.node("block", [&] { g.attribute("name", "area"); g.attribute("label", "area"); g.attribute("writeable", "yes"); g.attribute("io_buffer", "1M"); });
+							if (_upd == Updates::SWITCH)  g.node("block", [&] { g.attribute("name", "boot"); g.attribute("label", "boot"); g.attribute("writeable", "yes"); });
+						});
+						if (net) {
+							g.node("dir", [&] { g.attribute("name", "socket"); g.node("lwip", [&] { g.attribute("dhcp", "yes"); }); });
+							g.node("dir", [&] { g.attribute("name", "pipe"); g.node("pipe"); });
+							g.node("dir", [&] { g.attribute("name", "etc"); g.node("dir", [&] { g.attribute("name", "ssl");
+								g.node("rom", [&] { g.attribute("name", "ca-bundle.crt"); g.attribute("binary", "no"); }); }); });
+						}
+						if (_upd == Updates::LOAD) { ready(); files(true); }
+						if (_upd == Updates::INSTALL) { ready(); files(false); }
+					});
+				});
+				g.node("route", [&] {
+					if (_upd == Updates::LOAD || _upd == Updates::INSTALL) {
+						g.node("service", [&] { g.attribute("name", "File_system"); g.node("child", [&] { g.attribute("name", "data_fs"); }); });
+						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+							g.node("child", [&] { g.attribute("name", "folders"); }); });
+					}
+					if (_upd == Updates::INSTALL || _upd == Updates::SWITCH)
+						g.node("service", [&] { g.attribute("name", "Block"); g.node("child", [&] { g.attribute("name", "data_part"); }); });
+					if (net) to_parent("Nic");
+					/* one name for every run, so the route in the run script and report_rom find it */
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "info");
+						g.node("parent", [&] { g.attribute("label", "update_info"); }); });
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "state");
+						g.node("parent", [&] { g.attribute("label", "update_state"); }); });
+					static char const *const rest[] = { "ROM", "Timer", "Rtc", "PD", "CPU", "RM", "LOG" };
+					for (char const *s : rest) to_parent(s);
+				});
+			});
 		}
 
 		/* ask the platform driver to reset the machine (ACPI reset register) */
@@ -3708,6 +3922,7 @@ namespace Hermos {
 		bool _data_mounted() const
 		{
 			if (!_data_part || _data_hold) return false;
+			if (_upd_needs_disk()) return true;
 			for (int i = 0; i < MAX_APPS; ++i) if (_app_kind[i] != APP_NONE) return true;
 			return false;
 		}
@@ -3731,6 +3946,17 @@ namespace Hermos {
 						g.attribute("partition", _data_part);
 						g.attribute("writeable", "yes");
 					});
+					/* the updater reaches the area that is not running, never the running one */
+					if (_upd_possible()) {
+						auto area = [&] (char const *suffix, uint32_t part) {
+							g.node("policy", [&] {
+								g.attribute("label_prefix", "update_disk");
+								g.attribute("label_suffix", suffix);
+								g.attribute("partition", part);
+								g.attribute("writeable", "yes"); }); };
+						area(" -> area", _areas.booted == 'a' ? _areas.b : _areas.a);
+						area(" -> boot", _part_boot);
+					}
 				});
 				g.node("route", [&] {
 					g.node("service", [&] {
@@ -3767,6 +3993,8 @@ namespace Hermos {
 						policy(Genode::String<24>("vfs",   i, " ->").string(), "/");   /* the Terminal's /home */
 					}
 					policy("folders ->", "/");
+					policy("update_net",  "/Updates");
+					policy("update_disk", "/Updates", false);
 					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR, APP_LYRA };
 					for (App_kind k : list_2)
 						for (int i = 0; i < MAX_APPS; ++i)
@@ -3798,7 +4026,7 @@ namespace Hermos {
 				g.node("provides", [&] { g.node("service", [&] { g.attribute("name", "ROM"); }); });
 				g.node("config", [&] {
 					g.node("vfs", [&] { g.node("fs", [&] { g.attribute("writeable", "yes"); }); });
-					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Videos", "Music", "Notes", "Calendar", "Trash" };
+					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Videos", "Music", "Notes", "Calendar", "Trash", "Updates" };
 					for (char const * name : list_3)
 						g.node("folder", [&] { g.attribute("name", name); });
 				});
@@ -3823,6 +4051,7 @@ namespace Hermos {
 					g.node("service", [&] { g.attribute("name", "Timer"); });
 					g.node("service", [&] { g.attribute("name", "Rtc"); });
 					if (_audio_enabled()) g.node("service", [&] { g.attribute("name", "Play"); });
+					g.node("service", [&] { g.attribute("name", "Report"); });
 					g.node("service", [&] { g.attribute("name", "Block"); });
 					g.node("service", [&] { g.attribute("name", "Nic"); });
 				});
@@ -3835,6 +4064,7 @@ namespace Hermos {
 				});
 				g.node("report", [&] { g.attribute("child_ram", "yes"); });
 				if (_data_mounted()) { _emit_data_stack(g); _emit_folders(g); }
+				_emit_update(g);
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (_app_kind[i] == APP_NONE) continue;
 					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a, i); continue; }
@@ -5320,9 +5550,38 @@ namespace Hermos {
 				_cpy(pg.title, sizeof pg.title, "Updates");
 				_cpy(pg.intro, sizeof pg.intro, "Keeping HermOS up to date.");
 				row("Installed", si.version);
-				row("Automatic updates", "not implemented yet", true);
-				row("Rollback", "not implemented yet", true);
-				_cpy(pg.note1, sizeof pg.note1, "To update now: start a newer HermOS USB stick and install again (your data partition is replaced).");
+				_upd_row = -1;
+				{
+					auto action = [&] (char const *k, char const *v, bool warn = false) {
+						row(k, v, warn); _upd_row = pg.row_count - 1; pg.rows[_upd_row].link = true; };
+					using S = Genode::String<88>;
+					S const mb((unsigned)((_upd_info.size + (1u << 20) - 1) >> 20), " MB");
+					switch (_upd) {
+					case Updates::IDLE:    action("New version", "click to look for one"); break;
+					case Updates::LOOK:    row("New version", "looking..."); break;
+					case Updates::CURRENT: row("New version", "none, this is the newest one"); action("Look again", "click"); break;
+					case Updates::AVAILABLE:
+						row("New version", S("HermOS V", (char const *)_upd_info.version, ", ", mb).string());
+						for (int i = 0; i < _upd_info.news_count; ++i) row(i ? "" : "What is new", _upd_info.news[i]);
+						if (_upd_possible()) action("Update", "click to download and install it");
+						else row("Update", _payload_ok() ? "not on the USB stick: install HermOS first"
+						                                 : "needs one new installation from the USB stick first", true);
+						break;
+					case Updates::LOAD:    row("Downloading", S(_upd_state.percent, "% of ", mb).string()); break;
+					case Updates::INSTALL:
+						row(!Genode::strcmp(_upd_state.word, "write") ? "Installing" : !Genode::strcmp(_upd_state.word, "verify") ? "Checking the disk" : "Checking the file",
+						    S(_upd_state.percent, "%").string()); break;
+					case Updates::SWITCH:  row("Installing", "last step"); break;
+					case Updates::READY:
+						row("Installed next to it", S("HermOS V", (char const *)_upd_info.version).string());
+						action("Restart", "click to restart into the new version"); break;
+					case Updates::FAILED:
+						row("Not done", Updates::reason(_upd_error), true); action("Try again", "click"); break;
+					}
+					if (_upd_failed_start) row("Last update", "did not start, so HermOS went back to this version", true);
+				}
+				_cpy(pg.note1, sizeof pg.note1, "Nothing is downloaded or installed without your click. Your files and settings stay.");
+				_cpy(pg.note2, sizeof pg.note2, "The new version goes next to this one. If it does not start, restart: this one comes back.");
 				break;
 			case 8:     /* Security */
 				_cpy(pg.title, sizeof pg.title, "Security");
@@ -5372,7 +5631,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V11.14 (Genode 26.11)");
+			_cpy(si.version, sizeof si.version, "HermOS V" HERMOS_VERSION " (Genode 26.11)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);
@@ -5683,6 +5942,13 @@ namespace Hermos {
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
 						_keyboard_select(1); _settings_save();
 						_fill_sys_page(); return true;
+					}
+				}
+				/* Updates page: the one action that is possible now */
+				if (_sstate.sys_page == 7 && _upd_row >= 0) {
+					Scene::Rect const r = Scene::system_row_rect(wr, _upd_row);
+					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_upd_click(); _fill_sys_page(); _dirty = true; return true;
 					}
 				}
 				/* Security page: the Claude key row opens the key entry */
@@ -6462,6 +6728,13 @@ namespace Hermos {
 				} catch (...) {
 					log("HermOS desktop_builder: web_answer ROM unavailable");
 				}
+			}
+
+			if (_web_enabled()) {
+				try {
+					_upd_info_rom.construct(_env, "update_info");   _upd_info_rom->sigh(_upd_sigh);
+					_upd_state_rom.construct(_env, "update_state"); _upd_state_rom->sigh(_upd_sigh);
+				} catch (...) { log("HermOS desktop_builder: update ROMs unavailable"); }
 			}
 
 			/* Theme bridge: consume the theme_engine's report as a ROM */
