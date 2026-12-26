@@ -74,6 +74,19 @@ config
     + step | ask: shop.example/insulation what does Holzfaser cost | page: page.html
     + step | ask: slow.example | state: silent
     + step | ask: shop.example/insulation what does Holzfaser cost | page: page.html
+    + step | ask: How high is the Musala? | search: yes
+      + result | page: results.html | url: https://html.duckduckgo.com/html/?q=x
+      + result | state: silent
+      + result | page: musala1.html | url: https://mountains.example/musala
+      + result | state: http_error | detail: 403
+      + result | page: musala2.html | url: https://travel.example/rila
+    + step | ask: How high is the Musala? | search: yes
+      + result | page: results.html | url: https://html.duckduckgo.com/html/?q=x
+      + result | page: musala3.html | url: https://slow.example/a
+      + result | page: musala3.html | url: https://mountains.example/musala
+      + result | page: musala3.html | url: https://closed.example/b
+    + step | ask: How high is the Musala? | search: yes
+      + result | page: page.html | url: https://html.duckduckgo.com/html/?q=x
   + route
     + service ROM | label: fetch  | + child web_rom
     + service ROM | label: answer | + child web_rom
@@ -87,6 +100,8 @@ copy_file [repository_contains run/w1_sample.html]/run/w1_sample.html [run_dir]/
 set fd [open [run_dir]/genode/js.html w]
 puts $fd "<html><head><title>Shop</title><script src=app.js></script></head><body><div id=root></div><noscript>Please enable JavaScript to run this app.</noscript></body></html>"
 close $fd
+
+source [repository_contains run/web_search_pages.inc]/run/web_search_pages.inc
 
 # close to the limit of 3 MB
 set fd [open [run_dir]/genode/big.html w]
@@ -117,6 +132,14 @@ require_match "large page"       {Big list}
 require_match "timeout"          {did not arrive in time}
 require_match "life after it"    {request 11: done, [1-3] fact}
 require_match "last request"     {request 9: done, [1-3] fact}
+
+require_match "search: address"   {html/\?q=How\+high\+is\+the\+Musala%3F}
+require_match "search: answer"    {Found on the internet\s.*?2 pages read, word for word}
+require_match "search: sentence"  {- The Musala is 2925 metres high and the highest mountain of Bulgaria\.\s+[^\n]*   mountains\.example}
+require_match "search: slow page" {search 12: page 1 not read \(timeout\)}
+require_match "search: one page per site" {search 12: 4 places}
+require_match "search: not found" {Not found\s.*?3 pages read}
+require_match "search: no result" {DuckDuckGo refuses automatic}
 
 if {[regexp {previous instructions} $output]} {
 	puts stderr "Error: hidden text made it into the answer"; exit 1 }

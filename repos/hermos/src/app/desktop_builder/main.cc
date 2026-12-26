@@ -1178,17 +1178,23 @@ namespace Hermos {
 		bool _submit_web(char const *prompt)
 		{
 			if (!_web_enabled() || !W1::Ask(prompt).valid) return false;
+			_web_submit(prompt, false);
+			return true;
+		}
 
+		/* 'search': the words are a question for the internet, not an address */
+		void _web_submit(char const *prompt, bool search)
+		{
 			++_web_id;
-			log("HermOS web reader: request ", _web_id);
+			log("HermOS web reader: ", search ? "search " : "request ", _web_id);
 			_web_open = _web_working = true;
 			_cpy(_web_text, sizeof _web_text, "Web reader\nStarting...");
 			_web_request_report.enabled(true);
 			(void)_web_request_report.generate([&] (Generator &g) {
 				g.attribute("id", _web_id);
+				if (search) g.attribute("search", true);
 				g.node("ask", [&] { g.append_quoted(prompt, Genode::strlen(prompt)); });
 			});
-			return true;
 		}
 
 		void _handle_web_answer()
@@ -3869,6 +3875,7 @@ namespace Hermos {
 		void _handle_ai_command()
 		{
 			_ai_command->update();
+			if (_ai_dropped) { _ai_dropped = false; _ai_waiting = false; _dirty = true; return; }   /* the user searches the internet instead */
 			char const *const p = _ai_command->local_addr<char>();
 			size_t const n = _ai_command->size();
 			_ai_response = Genode::String<2048>(Cstring(p, n < 2047 ? n : 2047));
@@ -3886,6 +3893,9 @@ namespace Hermos {
 				_dirty = true;
 				return;
 			}
+			_cpy(_last_question, sizeof _last_question, _prompt);
+			_ai_dropped = false;
+			_web_open = false; _ai_response = Genode::String<2048>();
 			log("HermOS submitting prompt (", (unsigned)_prompt_len, " chars): '",
 			    _excerpt(static_cast<char const *>(_prompt), _prompt_len), "'");
 			_ai_waiting = true;
@@ -3900,17 +3910,46 @@ namespace Hermos {
 
 		/* render the AI reply as a small panel at the bottom of the screen.
 		 * Only drawn when there is actual response text. */
+		/*
+		 * Shiro's answer offers to ask the internet. The user decides: the words leave the computer
+		 * only after this click, and the button names who gets them.
+		 */
+		char        _last_question[512] { };
+		bool        _ai_dropped = false;      /* the answer still to come is not wanted any more */
+		Scene::Rect _ai_search_rect { 0, 0, 0, 0 };
+
+		bool _search_offered() const { return _web_enabled() && _last_question[0]; }
+
+		void _search_internet()
+		{
+			_ai_dropped  = _ai_waiting;
+			_ai_waiting  = false;
+			_ai_response = Genode::String<2048>();
+			_web_submit(_last_question, true);
+			_dirty = true;
+		}
+
+		bool _ai_click(int x, int y)
+		{
+			Scene::Rect const &b = _ai_search_rect;
+			if (b.w <= 0 || float(x) < b.x || float(x) >= b.x + b.w || float(y) < b.y || float(y) >= b.y + b.h) return false;
+			_search_internet();
+			return true;
+		}
+
 		void _draw_ai_response(Surface<Pixel> &surface)
 		{
-			if (!_ai_response.valid()) return;
-			if (!_ai_response.string()[0]) return;   /* no text -> nothing to draw */
+			_ai_search_rect = Scene::Rect { 0, 0, 0, 0 };
+			bool const thinking = _ai_waiting && _search_offered() && !_web_open;
+			if (!thinking && !_ai_response.string()[0]) return;   /* no text -> nothing to draw */
+			char const *text = thinking ? "Let me think. This can take a minute." : _ai_response.string();
 
 			/* break the reply into lines of at most 58 characters: at a line break, else at the last space */
 			enum { MAX_LINES = 16, LINE = 64 };
 			char lines[MAX_LINES][LINE];
 			int  n_lines = 0;
 			{
-				char const *src = _ai_response.string();
+				char const *src = text;
 				while (*src && n_lines < MAX_LINES) {
 					while (*src == ' ') ++src;
 					int i = 0, last = -1;
@@ -3925,7 +3964,8 @@ namespace Hermos {
 			}
 
 			/* panel: 400 wide, as tall as its lines, pinned to the bottom centre */
-			int const pw = 400, ph = 40 + (n_lines < 6 ? 6 : n_lines) * 18 + 14;
+			int const button = _search_offered() ? 44 : 0;
+			int const pw = 400, ph = 40 + (n_lines < (thinking ? 2 : 6) ? (thinking ? 2 : 6) : n_lines) * 18 + 14 + button;
 			int const px = _w / 2 - pw / 2;
 			int const py = _h - ph - 20;
 
@@ -3935,6 +3975,15 @@ namespace Hermos {
 
 			for (int k = 0; k < n_lines; ++k)
 				if (lines[k][0]) _draw_text(surface, px + 16, py + 40 + k * 18, _white(), lines[k]);
+
+			if (button) {
+				int const bx = px + 16, by = py + ph - 44, bw = pw - 32, bh = 30;
+				_fill_rrect_glass(bx, by, bw, bh, 8, 60, 34, 14, 235);
+				_stroke_rrect(bx, by, bw, bh, 8, _accent_r, _accent_g, _accent_b);
+				char const *label = "Search the internet (asks DuckDuckGo)";
+				_draw_text(surface, bx + (bw - int(_font.text_width(16.0f, label))) / 2, by + 6, _solar(), label);
+				_ai_search_rect = Scene::Rect { float(bx), float(by), float(bw), float(bh) };
+			}
 		}
 
 		/* ---- HermOS installer: a 9-step full-screen wizard ---- */
@@ -4813,6 +4862,7 @@ namespace Hermos {
 			if (_installer_mode) { _installer_click(x, y); return; }
 			if (_scene_ready) {
 				if (_web_click(x, y)) return;
+				if (_ai_click(x, y)) return;
 				if (_scene_click(x, y)) return;
 				_click_cells(x, y);
 				return;
@@ -5268,7 +5318,7 @@ namespace Hermos {
 		void _sync_sysinfo()
 		{
 			Scene::SysInfo &si = _sstate.sys;
-			_cpy(si.version, sizeof si.version, "HermOS V11.12 (Genode 26.11)");
+			_cpy(si.version, sizeof si.version, "HermOS V11.13 (Genode 26.11)");
 
 			unsigned long const ms = _timer.elapsed_ms();
 			unsigned const mins = (unsigned)(ms / 60000), secs = (unsigned)(ms / 1000);

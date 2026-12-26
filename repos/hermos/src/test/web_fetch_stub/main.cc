@@ -58,6 +58,7 @@ struct Main
 			String<512> const ask = n.attribute_value("ask", String<512>());
 			_request.generate([&] (Generator &g) {
 				g.attribute("id", _step);
+				if (n.attribute_value("search", false)) g.attribute("search", true);
 				g.node("ask", [&] { g.append_quoted(ask.string(), ask.length() - 1); }); });
 		});
 		if (!exists) log("all steps finished");
@@ -69,10 +70,25 @@ struct Main
 		if (!_fetch.valid()) return;
 		char const *s = _fetch.local_addr<char const>();
 		unsigned id = 0; size_t const n = ascii_to(s, id);
-		if (id != _step || !n) return;
+		if (!n) return;
 		log("fetch request: ", Cstring(s + n + 1));
 
-		_with_step([&] (Node const &node) {
+		/* a search downloads several pages: number of the step, then two digits for the page */
+		bool search = false;
+		_with_step([&] (Node const &node) { search = node.attribute_value("search", false); });
+		if (search) {
+			if (id/100 != _step) return;
+			unsigned i = 0;
+			_with_step([&] (Node const &node) {
+				node.for_each_sub_node("result", [&] (Node const &r) { if (i++ == id % 100) _deliver(id, r); }); });
+			return;
+		}
+		if (id != _step) return;
+		_with_step([&] (Node const &node) { _deliver(id, node); });
+	}
+
+	void _deliver(unsigned id, Node const &node)
+	{
 			using S = String<128>;
 			S const state = node.attribute_value("state", S("ok"));
 			if (state == "silent") return;   /* the page never arrives */
@@ -86,7 +102,6 @@ struct Main
 			String<512> const out { id, "\n", state, "\n", node.attribute_value("url", S("https://shop.example/x")),
 			                        "\n\n", node.attribute_value("detail", S()), "\n", bytes, "\n" };
 			_status.submit(out.string(), out.length() - 1);
-		});
 	}
 
 	void _handle_answer()

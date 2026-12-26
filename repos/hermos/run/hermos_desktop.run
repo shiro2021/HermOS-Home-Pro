@@ -10,7 +10,8 @@ if {[info exists ::env(KEYS)]}    { set keys $::env(KEYS) }
 
 build { core init timer lib/ld lib/vfs lib/sandbox lib/libc lib/libm server/vfs server/report_rom driver/rtc
         driver/framebuffer/hermos_fb server/event_to_input app/desktop_builder app/hermos_app app/hermos_pdf
-        server/record_play_mixer app/hermos_media app/hermos_folders test/app_robot }
+        server/record_play_mixer app/hermos_media app/hermos_folders test/app_robot
+        app/w1 app/web_reader test/web_fetch_stub }
 
 create_boot_directory
 
@@ -46,7 +47,7 @@ config
 + start pc_rtc
   + provides | + service Rtc
 
-+ start report_rom | caps: 1000 | ram: 16M
++ start report_rom | caps: 1000 | ram: 32M
   + provides
     + service Report
     + service ROM
@@ -60,6 +61,14 @@ config
     + policy | label: desktop_builder -> ahci_ports | report: none
     + policy | label: desktop_builder -> nvme_controller | report: none
     + policy | label: desktop_builder -> network_state | report: none
+    + policy | label: web_reader -> request         | report: desktop_builder -> web_request
+    + policy | label: desktop_builder -> web_answer | report: web_reader -> answer
+    + policy | label: web_net -> fetch              | report: web_reader -> fetch
+    + policy | label: web_net -> answer             | report: web_reader -> answer
+    + policy | label: web_reader -> status          | report: web_net -> status
+    + policy | label: web_cell -> page              | report: web_net -> page
+    + policy | label: web_cell -> config            | report: web_reader -> cell
+    + policy | label: web_reader -> card            | report: web_cell -> w1 -> card
 
 + start mixer | caps: 150 | ram: 4M
   + binary record_play_mixer
@@ -81,6 +90,38 @@ config
     + service Input
   + config | repeat: yes
 
++ start web_reader
+  + route
+    + service ROM | label: request | + child report_rom
+    + service ROM | label: status  | + child report_rom
+    + service ROM | label: card    | + child report_rom
+    + service Report | + child report_rom
+    + service Timer  | + child timer
+    + any-service    | + parent
+
++ start web_cell | caps: 500 | ram: 72M
+  + binary init
+  + route
+    + service ROM | label: config | + child report_rom
+    + service ROM | label: page   | + child report_rom
+    + service Report              | + child report_rom
+    + any-service                 | + parent
+
++ start web_net | ram: 16M
+  + binary test-web_fetch_stub
+  + config | passive: yes
+    + step | search: yes
+      + result | page: results.html | url: https://html.duckduckgo.com/html/?q=x
+      + result | state: http_error | detail: 403
+      + result | page: musala1.html | url: https://mountains.example/musala
+      + result | page: musala3.html | url: https://closed.example/b
+      + result | page: musala2.html | url: https://travel.example/rila
+  + route
+    + service ROM | label: fetch  | + child report_rom
+    + service ROM | label: answer | + child report_rom
+    + service Report              | + child report_rom
+    + any-service                 | + parent
+
 + start desktop_builder | caps: 1000 | ram: 160M
   + provides | + service Gui
   + route
@@ -90,10 +131,11 @@ config
     + service ROM | label: ahci_ports  | + child report_rom
     + service ROM | label: nvme_controller | + child report_rom
     + service ROM | label: network_state   | + child report_rom
+    + service ROM | label: web_answer      | + child report_rom
     + any-service
       + parent
       + any-child
-  + config | audio: yes
+  + config | audio: yes | web_reader: yes
     + vfs
       + dir dev
         + log
@@ -157,6 +199,8 @@ foreach {asset rom} {search.png icon_search.png folder.png icon_folder.png mic.p
 foreach stub {hermos-system.img files_menu theme.hid} {
 	if {![file exists [run_dir]/genode/$stub]} { set fd [open [run_dir]/genode/$stub w]; puts $fd "empty\n-"; close $fd }
 }
+
+source [repository_contains run/web_search_pages.inc]/run/web_search_pages.inc
 
 # the Terminal's programs come from a finished build: a directory with bash.tar, coreutils.tar, terminal ...
 if {[info exists ::env(TERM_BIN)]} {

@@ -10,8 +10,8 @@ FACTS = [
  # --- the system
  ("What is HermOS? | Tell me about HermOS | Explain HermOS | What are you running on | which operating system is this",
   "HermOS, \"A More Human Computer\", is an operating system of its own: you say what you want, HermOS proposes how, and you decide. It is built on the Genode framework and the NOVA microhypervisor. Every part runs in its own isolated cell and gets only the rights it needs. It is not Linux and not Windows."),
- ("Which version of HermOS is this? | HermOS version | What is new in V11 | what is new in V11.12 | current version",
-  "This is HermOS V11.12, built on Genode 26.11. New in V11.12: a driver for USB Wi-Fi sticks. New in V11.11: the icon row at the top with Notes, Calendar, Clock, Calculator and Lyra for films and music. New in V11: the W1 web reader, Iris, NetSurf as a second browser, and more Wi-Fi drivers. V11.03 repaired USB keyboards and mice. V11.04 lets Iris run the JavaScript of a page. The System Cell shows the version under Overview."),
+ ("Which version of HermOS is this? | HermOS version | What is new in V11 | what is new in V11.13 | current version",
+  "This is HermOS V11.13, built on Genode 26.11. New in V11.13: Shiro can search the internet when you say so, and the Terminal works again. New in V11.12: a driver for USB Wi-Fi sticks. New in V11.11: the icon row at the top with Notes, Calendar, Clock, Calculator and Lyra for films and music. New in V11: the W1 web reader, Iris, NetSurf as a second browser, and more Wi-Fi drivers. V11.03 repaired USB keyboards and mice. V11.04 lets Iris run the JavaScript of a page. The System Cell shows the version under Overview."),
  ("Which Genode version does HermOS use? | What is Genode? | What is the Genode framework | Genode release",
   "HermOS uses Genode 26.11. Genode is a framework for operating systems in which every component runs in its own sandbox and receives only the capabilities it is given."),
  ("What is NOVA? | What kernel does HermOS use? | which kernel | microhypervisor | microkernel",
@@ -145,7 +145,7 @@ FACTS = [
  ("What is NetSurf? | netsurf browser",
   "NetSurf is a small web browser that shows simple pages with images but hardly any JavaScript. HermOS builds it from source and runs it in a cell of its own."),
  ("Can HermOS search the web? | search the internet | google something | web search",
-  "In Iris, yes: type words instead of an address, and it shows the results of DuckDuckGo. The ask bar cannot search the web yet, it needs an address."),
+  "Yes. Ask me something and click 'Search the internet' under my answer. DuckDuckGo gets your question, W1 reads up to three pages, each in a cell of its own, and you see the sentences it found with their sources. In Iris you can type words instead of an address and get the list of results."),
  ("What happens when W1 reads a page? | how does the web reader work | how is a web page read | path of a web page through the cells | what happens to the cell after reading a page",
   "1. web_reader takes the address from the ask bar.\n2. page_fetch, the only part with network, downloads the page.\n3. web_reader starts a W1 cell that can read this one page and nothing else.\n4. W1 reports its findings as a card.\n5. The cell is destroyed and the answer appears."),
 

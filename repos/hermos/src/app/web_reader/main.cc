@@ -23,6 +23,11 @@
  * one after the other through page_fetch, and hands each answer to the
  * script cell. The script cell itself has no network access.
  *
+ * A request with "search: yes" holds a question instead of an address. The reader lets a W1 cell list the
+ * links of DuckDuckGo's result page, then reads the best pages one after the other, each in a fresh cell,
+ * and shows the sentences that answer the question, word for word, with their sources. Pages without an
+ * answer do not appear, and if there is none, it says so.
+ *
  * ROM    request  "request | id: N" with the user's words as quoted "ask" node,
  *                  "browse: yes" asks for the whole page and its links (W1 browser):
  *                  the reader of the card then shows the page itself
@@ -48,6 +53,7 @@
 #include <util/reconstructible.h>
 
 #include <w1/ask.h>
+#include <w1/search.h>
 #include <w1/url.h>
 
 namespace Web_reader {
@@ -166,6 +172,25 @@ struct Web_reader::Main
 
 	Id _id = 0;
 
+	/*
+	 * Search: number of the download and cell within the request. page_fetch and W1 know only this
+	 * number, so the answer for one page is never taken for that of another.
+	 */
+	static constexpr unsigned MAX_TRIES = 6, WANTED_PAGES = 3, MAX_HITS = 6;
+	static constexpr uint64_t PAGE_TIMEOUT_SEC = 25;
+
+	struct Hit { String<340> text { }; String<90> source { }; unsigned cover = 0; };
+
+	bool     _search   = false;
+	unsigned _step     = 0;      /* 0: result page, 1...: pages */
+	unsigned _found    = 0;      /* pages worth reading */
+	Line     _results[MAX_TRIES] { };
+	unsigned _pages_read = 0;
+	Hit      _hits[MAX_HITS] { };
+	unsigned _num_hits = 0;
+
+	Id _job() const { return _search ? _id*100 + _step : _id; }
+
 	bool _browse = false;   /* whole page and links for the W1 browser, no question */
 
 	/*
@@ -245,6 +270,7 @@ struct Web_reader::Main
 		_report_answer("working", t);
 	}
 
+	bool _timeout_again = false;
 	bool _in_timeout = false;   /* a timeout must not be discarded from its own handler */
 
 	void _finish(char const *state, Text const &text)
@@ -261,9 +287,15 @@ struct Web_reader::Main
 
 	void _fail(char const *reason, State const &state)
 	{
+		/* one page of a search that cannot be read does not matter, the next one may */
+		if (_search && _step) {
+			log("search ", _id, ": page ", _step, " not read (", state, ")");
+			_next_page();
+			return;
+		}
 		log("request ", _id, ": failed, ", state);
 		Text t { };
-		t.append(_host(_ask.constructed() ? _ask->url : "").string());
+		t.append(_search ? "Internet search" : _host(_ask.constructed() ? _ask->url : "").string());
 		t.append("\n");
 		t.append(reason);
 		_finish("failed", t);
@@ -274,6 +306,10 @@ struct Web_reader::Main
 		_in_timeout = true;
 		_handle_timeout_stage();
 		_in_timeout = false;
+		if (_timeout_again) {
+			_timeout_again = false;
+			_timeout.schedule(Microseconds { PAGE_TIMEOUT_SEC*1000*1000 });
+		}
 	}
 
 	void _handle_timeout_stage()
@@ -304,18 +340,22 @@ struct Web_reader::Main
 			if (_rendered) _js_start(g);
 			g.node("start", [&] {
 				g.attribute("name", "w1");
-				g.attribute("version", _id);
+				g.attribute("version", _job());
 				g.attribute("caps", 150);
-				g.attribute("ram", String<32>((_browse ? 24 : 16) + (_bytes >> 20)*(_browse ? 16 : 12), "M"));
+				g.attribute("ram", String<32>((_browse || _search ? 24 : 16) + (_bytes >> 20)*(_browse ? 16 : 12), "M"));
 				g.node("config", [&] {
-					g.attribute("id",          _id);
+					g.attribute("id",          _job());
 					g.attribute("url",         _url);
 					if (_rendered) {
 						g.attribute("rendered", true);   /* the scripts ran already */
 						g.attribute("charset",  "utf-8");
 					} else if (_charset.length() > 1) g.attribute("charset", _charset);
 					g.attribute("content",     true);
-					if (_browse) {
+					if (_search && !_step) {
+						g.attribute("max_facts",   0);
+						g.attribute("links",       true);
+						g.attribute("max_content", 1);
+					} else if (_browse) {
 						g.attribute("max_facts",   0);
 						g.attribute("links",       true);
 						g.attribute("max_content", 600000);
@@ -339,6 +379,118 @@ struct Web_reader::Main
 		});
 	}
 
+	void _fetch_url(char const *url)
+	{
+		String<Line::capacity() + 64> const out { _job(), "\n", Cstring(url), "\n" };
+		_fetch.submit(out.string(), out.length() - 1);
+	}
+
+	/************
+	 ** Search **
+	 ************/
+
+	void _start_search(char const *question)
+	{
+		_step = _found = _pages_read = _num_hits = 0;
+		_ask.construct("");
+		copy_cstring(_ask->question, question, sizeof(_ask->question));
+
+		static char url[Line::capacity()];
+		if (!_question() || !W1::Search::address(url, sizeof(url), question)) {
+			_fail("There is nothing to search for.", "no words");
+			return;
+		}
+		log("search ", _id, ": started");
+		_stage = Stage::FETCHING;
+		_timeout.schedule(Microseconds { 2*PAGE_TIMEOUT_SEC*1000*1000 });
+		_working("Searching with ", "DuckDuckGo");
+		_fetch_url(url);
+	}
+
+	/* the result page: remember the best places, one per site */
+	void _take_results(Node const &card)
+	{
+		card.with_optional_sub_node("links", [&] (Node const &links) {
+			links.for_each_sub_node("link", [&] (Node const &link) {
+				if (_found == MAX_TRIES) return;
+				Line const url = link.attribute_value("url", Line());
+				static char to[Line::capacity()];
+				if (!W1::Search::destination(to, sizeof(to), url.string())) return;
+				for (unsigned i = 0; i < _found; i++)
+					if (W1::Search::same_host(_results[i].string(), to)) return;
+				_results[_found++] = Line(Cstring(to));
+			});
+		});
+		log("search ", _id, ": ", _found, " places to look at");
+		if (!_found) { _fail("The search found nothing, or DuckDuckGo refuses automatic questions right now.", "no results"); return; }
+		_next_page();
+	}
+
+	void _next_page()
+	{
+		if (_step >= _found || _pages_read >= WANTED_PAGES) { _finish_search(); return; }
+		_step++;
+		_stage = Stage::FETCHING;
+		if (_in_timeout) _timeout_again = true;   /* scheduled when the handler returns */
+		else _timeout.schedule(Microseconds { PAGE_TIMEOUT_SEC*1000*1000 });
+		_working("Reading ", _host(_results[_step - 1].string()));
+		_fetch_url(_results[_step - 1].string());
+	}
+
+	/* a page was read: keep the sentences that cover most of the question */
+	void _take_facts(Node const &card)
+	{
+		_pages_read++;
+		unsigned taken = 0;
+		card.for_each_sub_node("fact", [&] (Node const &fact) {
+			unsigned const cover = fact.attribute_value("cover", 0u);
+			if (taken == 2 || _num_hits == MAX_HITS || cover < 50) return;
+			Hit h { };
+			h.cover = cover;
+			Text t { };
+			_with_text(fact, "text", [&] (char const *s) { t.excerpt(s, 320); });
+			if (!t.len) return;
+			h.text = Cstring(t.buf);
+			Text from { };
+			from.append(_host(_url.string()).string());
+			_with_text(card, "published", [&] (char const *s) { from.append(", "); from.excerpt(s, 10); });
+			h.source = Cstring(from.buf);
+			for (unsigned i = 0; i < _num_hits; i++) if (_hits[i].text == h.text) return;
+			_hits[_num_hits++] = h;
+			taken++;
+		});
+		log("search ", _id, ": page ", _step, " read, ", taken, " sentences");
+		_next_page();
+	}
+
+	void _finish_search()
+	{
+		Text t { };
+		t.append(_num_hits ? "Found on the internet\n" : "Not found\n");
+		t.append(String<64>(_pages_read, _pages_read == 1 ? " page read" : " pages read").string());
+		if (_num_hits) t.append(", word for word from them:");
+		t.append("\n");
+
+		/* best first: how much of the question a sentence covers, then the order of the search */
+		for (unsigned shown = 0; shown < _num_hits && shown < 4; shown++) {
+			unsigned best = MAX_HITS;
+			for (unsigned i = 0; i < _num_hits; i++)
+				if (_hits[i].cover && (best == MAX_HITS || _hits[i].cover > _hits[best].cover)) best = i;
+			if (best == MAX_HITS) break;
+			t.append("\n- "); t.append(_hits[best].text.string());
+			t.append("\n   "); t.append(_hits[best].source.string());
+			_hits[best].cover = 0;
+		}
+		if (!_num_hits) {
+			t.append("\nNo sentence on these pages answers the question, and I do not want to guess.\nI looked at:");
+			for (unsigned i = 0; i < _step; i++) {
+				t.append(i ? ", " : " "); t.append(_host(_results[i].string()).string()); }
+			t.append("\n\nOther words may help, or search with Iris.");
+		}
+		log("search ", _id, ": done, ", _pages_read, " pages, ", _num_hits, " sentences");
+		_finish("done", t);
+	}
+
 	void _handle_request()
 	{
 		_request.update();
@@ -360,6 +512,8 @@ struct Web_reader::Main
 
 		/* a new request replaces the current one */
 		_destroy_cell();
+		_search = node.attribute_value("search", false) && !_browse;
+		if (_search) { _start_search(words.string()); return; }
 		_ask.construct(words.string());
 
 		if (!_ask->valid) {
@@ -371,9 +525,7 @@ struct Web_reader::Main
 		_stage = Stage::FETCHING;
 		_timeout.schedule(Microseconds { FETCH_TIMEOUT_SEC*1000*1000 });
 		_working("Fetching ", _host(_ask->url));
-
-		String<W1::Ask::MAX + 64> const out { _id, "\n", Cstring(_ask->url), "\n" };
-		_fetch.submit(out.string(), out.length() - 1);
+		_fetch_url(_ask->url);
 	}
 
 	/**
@@ -399,7 +551,7 @@ struct Web_reader::Main
 		if (_stage == Stage::SCRIPTING && _net_fetching && _status.valid()) { _handle_net_status(); return; }
 		if (_stage != Stage::FETCHING || !_status.valid()) return;
 
-		if (_status_line<Name>(0) != Name(_id)) return;
+		if (_status_line<Name>(0) != Name(_job())) return;
 
 		State const state  = _status_line<State>(1);
 		Name  const detail = _status_line<Name>(4);
@@ -460,7 +612,7 @@ struct Web_reader::Main
 		if (_stage != Stage::READING) return;
 
 		Node const &card = _card.node();
-		if (!card.has_type("card") || card.attribute_value("id", 0ul) != _id) return;
+		if (!card.has_type("card") || card.attribute_value("id", 0ul) != _job()) return;
 
 		State const state = card.attribute_value("state", State());
 
@@ -482,6 +634,8 @@ struct Web_reader::Main
 
 		for (auto const &r : reasons)
 			if (state == r.state) { _fail(r.text, state); return; }
+
+		if (_search) { if (_step) _take_facts(card); else _take_results(card); return; }
 
 		Text t { };
 		_with_text(card, "title", [&] (char const *s) { t.excerpt(s, 160); });
