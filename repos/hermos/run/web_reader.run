@@ -80,6 +80,7 @@ config
       + result | page: musala1.html | url: https://mountains.example/musala
       + result | state: http_error | detail: 403
       + result | page: musala2.html | url: https://travel.example/rila
+      + result | page: musala1.html | url: https://en.wikipedia.org/wiki/Musala
     + step | ask: How high is the Musala? | search: yes
       + result | page: results.html | url: https://html.duckduckgo.com/html/?q=x
       + result | page: musala3.html | url: https://slow.example/a
@@ -134,10 +135,11 @@ require_match "life after it"    {request 11: done, [1-3] fact}
 require_match "last request"     {request 9: done, [1-3] fact}
 
 require_match "search: address"   {html/\?q=How\+high\+is\+the\+Musala%3F}
-require_match "search: answer"    {Found on the internet\s.*?2 pages read, word for word}
+require_match "search: answer"    {Found on the internet\s.*?3 pages read, word for word}
 require_match "search: sentence"  {- The Musala is 2925 metres high and the highest mountain of Bulgaria\.\s+[^\n]*   mountains\.example}
 require_match "search: slow page" {search 12: page 1 not read \(timeout\)}
-require_match "search: one page per site" {search 12: 4 places}
+require_match "search: one page per site" {search 12: 5 places}
+require_match "search: Wikipedia is last" {fetch request: https://travel.example/rila.*fetch request: https://en.wikipedia.org}
 require_match "search: not found" {Not found\s.*?3 pages read}
 require_match "search: no result" {DuckDuckGo refuses automatic}
 

@@ -410,6 +410,7 @@ struct Web_reader::Main
 	/* the result page: remember the best places, one per site */
 	void _take_results(Node const &card)
 	{
+		Line wiki { };   /* read last, only if the other places do not fill the three pages */
 		card.with_optional_sub_node("links", [&] (Node const &links) {
 			links.for_each_sub_node("link", [&] (Node const &link) {
 				if (_found == MAX_TRIES) return;
@@ -418,9 +419,17 @@ struct Web_reader::Main
 				if (!W1::Search::destination(to, sizeof(to), url.string())) return;
 				for (unsigned i = 0; i < _found; i++)
 					if (W1::Search::same_host(_results[i].string(), to)) return;
+				if (W1::Search::host_is(W1::Search::host(to), "wikipedia.org")) {
+					if (wiki.length() <= 1) wiki = Line(Cstring(to));
+					return;
+				}
 				_results[_found++] = Line(Cstring(to));
 			});
 		});
+		if (wiki.length() > 1) {
+			if (_found == MAX_TRIES) _found--;
+			_results[_found++] = wiki;
+		}
 		log("search ", _id, ": ", _found, " places to look at");
 		if (!_found) { _fail("The search found nothing, or DuckDuckGo refuses automatic questions right now.", "no results"); return; }
 		_next_page();
