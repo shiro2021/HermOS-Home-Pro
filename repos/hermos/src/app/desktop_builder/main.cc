@@ -3363,7 +3363,7 @@ namespace Hermos {
 			g.node("start", [&] {
 				g.attribute("name", reader);
 				g.attribute("caps", 200);
-				g.attribute("ram", "24M");   /* page and scripts for the script cell */
+				g.attribute("ram", "48M");   /* page and scripts for the script cell (up to 32 MB) */
 				g.node("binary", [&] { g.attribute("name", "web_reader"); });
 				g.node("route", [&] {
 					route_rom("request"); route_rom("status"); route_rom("card");
@@ -3376,7 +3376,7 @@ namespace Hermos {
 			g.node("start", [&] {
 				g.attribute("name", cell);
 				g.attribute("caps", 800);
-				g.attribute("ram", "240M");   /* W1, and the script cell when a page needs it */
+				g.attribute("ram", "420M");   /* W1, and the script cell when a page needs it */
 				g.node("binary", [&] { g.attribute("name", "init"); });
 				g.node("route", [&] {
 					route_rom("config"); route_rom("page"); route_rom("bundle"); route_rom("rendered");
@@ -3389,9 +3389,10 @@ namespace Hermos {
 			g.node("start", [&] {
 				g.attribute("name", fetch);
 				g.attribute("caps", 1500);
-				g.attribute("ram", "64M");
+				g.attribute("ram", "112M");   /* downloads of up to 16 MB (scripts of web apps) */
 				g.node("binary", [&] { g.attribute("name", "page_fetch"); });
 				g.node("config", [&] {
+					g.attribute("max_bytes", 16*1024*1024ul);
 					g.node("libc", [&] {
 						g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log");
 						g.attribute("socket", "/socket");  g.attribute("rng", "/dev/random");

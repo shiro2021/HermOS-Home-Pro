@@ -108,6 +108,19 @@ class Node extends EventTarget {
 	get nextSibling()     { const p = this.parentNode; if (!p) return null; return p.childNodes[p.childNodes.indexOf(this) + 1] || null; }
 	get previousSibling() { const p = this.parentNode; if (!p) return null; return p.childNodes[p.childNodes.indexOf(this) - 1] || null; }
 	hasChildNodes()       { return this.childNodes.length > 0; }
+	getRootNode()         { let n = this; while (n.parentNode) n = n.parentNode; return n; }
+	isSameNode(o)         { return this === o; }
+	isEqualNode(o)        { return !!o && serialize(this) === serialize(o); }
+	normalize()           {}
+	compareDocumentPosition(o) {
+		if (o === this) return 0;
+		if (this.contains(o)) return 20;   /* contained by, following */
+		if (o.contains && o.contains(this)) return 10;
+		const all = collect(G.document, function () { return true; }, []);
+		return all.indexOf(o) > all.indexOf(this) ? 4 : 2;
+	}
+	lookupNamespaceURI() { return null; }
+	get baseURI() { return G.location.href; }
 	contains(n)           { while (n) { if (n === this) return true; n = n.parentNode; } return false; }
 
 	get textContent() {
@@ -699,7 +712,10 @@ class Document extends Node {
 
 function safe(fn) {
 	try { return fn(); }
-	catch (e) { G.__w1_errors.push(String(e && e.message || e).slice(0, 200)); }
+	catch (e) {
+		const where = e && e.stack ? String(e.stack).split("\n").slice(0, 2).join(" ").trim() : "";
+		G.__w1_errors.push((String(e && e.message || e) + (where ? " @ " + where : "")).slice(0, 300));
+	}
 }
 
 function parse_url(s, base) {
@@ -1063,6 +1079,40 @@ function install(url) {
 		FormData: class { constructor() { this._d = []; } append(k, v) { this._d.push([k, v]); } get(k) { const e = this._d.find(function (p) { return p[0] === k; }); return e ? e[1] : null; } },
 		AbortController: class { constructor() { this.signal = { aborted: false, addEventListener() {}, removeEventListener() {} }; } abort() { this.signal.aborted = true; } },
 		Headers: class { constructor() { this._h = {}; } get(k) { return this._h[k] || null; } set(k, v) { this._h[k] = v; } has(k) { return k in this._h; } }
+	});
+	/* the element classes scripts test against (instanceof) or extend */
+	for (const n of ["HTMLButtonElement","HTMLFormElement","HTMLVideoElement","HTMLAudioElement","HTMLMediaElement",
+	                 "HTMLCanvasElement","HTMLSpanElement","HTMLParagraphElement","HTMLHeadingElement","HTMLLIElement",
+	                 "HTMLUListElement","HTMLOListElement","HTMLTableElement","HTMLTableRowElement","HTMLTableCellElement",
+	                 "HTMLSelectElement","HTMLOptionElement","HTMLTextAreaElement","HTMLLabelElement","HTMLLinkElement",
+	                 "HTMLMetaElement","HTMLStyleElement","HTMLBodyElement","HTMLHeadElement","HTMLHtmlElement",
+	                 "HTMLPreElement","HTMLSlotElement","HTMLUnknownElement","HTMLDialogElement","HTMLDetailsElement",
+	                 "HTMLPictureElement","HTMLSourceElement","HTMLObjectElement","HTMLEmbedElement","HTMLBRElement",
+	                 "HTMLHRElement","HTMLTitleElement","HTMLBaseElement","HTMLFieldSetElement","HTMLLegendElement",
+	                 "SVGSVGElement","SVGGraphicsElement","SVGPathElement","MathMLElement","CharacterData","Attr"])
+		if (!(n in G)) G[n] = Element;
+	Object.assign(G, {
+		ShadowRoot: DocumentFragment, HTMLDocument: Document, XMLDocument: Document,
+		NodeList: Array, HTMLCollection: Array, NamedNodeMap: Array, DOMTokenList: ClassList,
+		CSSStyleDeclaration: Object, CSSStyleSheet: class { constructor() { this.cssRules = []; } insertRule() { return 0; } deleteRule() {} replaceSync() {} replace() { return Promise.resolve(this); } },
+		StyleSheet: Object, MediaQueryList: Object, Selection: Object, Range: Object, DOMRect: class { constructor(x, y, w, h) { Object.assign(this, { x: x || 0, y: y || 0, width: w || 0, height: h || 0, top: y || 0, left: x || 0, right: (x || 0) + (w || 0), bottom: (y || 0) + (h || 0) }); } },
+		DOMParser: class { parseFromString(html) { const d = new Document(); parse_into(d, String(html), null); return d; } },
+		XMLSerializer: class { serializeToString(n) { return serialize(n); } },
+		PointerEvent: Event, TouchEvent: Event, WheelEvent: Event, InputEvent: Event, CompositionEvent: Event,
+		AnimationEvent: Event, TransitionEvent: Event, ErrorEvent: Event, PromiseRejectionEvent: Event,
+		StorageEvent: Event, HashChangeEvent: Event, PageTransitionEvent: Event, ProgressEvent: Event, DragEvent: Event,
+		ClipboardEvent: Event, BeforeUnloadEvent: Event, SubmitEvent: Event, SecurityPolicyViolationEvent: Event,
+		BroadcastChannel: class extends EventTarget { constructor() { super(); } postMessage() {} close() {} },
+		MessageChannel: class { constructor() { this.port1 = new EventTarget(); this.port2 = new EventTarget();
+		                        const p1 = this.port1, p2 = this.port2;
+		                        p1.postMessage = function (d) { set_timer(function () { p2.dispatchEvent(Object.assign(new Event("message"), { data: d })); if (p2.onmessage) {} }, 0, [], false); };
+		                        p2.postMessage = function (d) { set_timer(function () { p1.dispatchEvent(Object.assign(new Event("message"), { data: d })); }, 0, [], false); };
+		                        p1.start = p2.start = p1.close = p2.close = function () {}; } },
+		visualViewport: Object.assign(new EventTarget(), { width: 1280, height: 800, scale: 1, offsetLeft: 0, offsetTop: 0, pageLeft: 0, pageTop: 0 }),
+		indexedDB: undefined, caches: undefined, isSecureContext: true, origin: loc.origin, name: "",
+		trustedTypes: undefined, reportError(e) { G.__w1_errors.push(String(e && e.message || e).slice(0, 200)); },
+		File: class { constructor(parts, name) { this.name = name; this._t = (parts || []).join(""); this.size = this._t.length; } },
+		FileReader: class extends EventTarget { readAsText() {} readAsDataURL() {} }
 	});
 	G.addEventListener = EventTarget.prototype.addEventListener;
 	G.removeEventListener = EventTarget.prototype.removeEventListener;

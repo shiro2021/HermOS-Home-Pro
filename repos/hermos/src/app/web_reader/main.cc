@@ -172,7 +172,7 @@ struct Web_reader::Main
 	 * Scripts (W1 browser only): page and scripts go into one bundle for the
 	 * script cell; the W1 cell then reads the page the scripts made
 	 */
-	static constexpr size_t   MAX_BUNDLE = 8*1024*1024, MAX_SCRIPT = 1536*1024;
+	static constexpr size_t   MAX_BUNDLE = 32*1024*1024, MAX_SCRIPT = 16*1024*1024;   /* app bundles reach 10 MB */
 	static constexpr unsigned MAX_SCRIPTS = 16;
 	static constexpr uint64_t SCRIPT_TIMEOUT_SEC = 120;
 
@@ -683,13 +683,13 @@ struct Web_reader::Main
 			g.attribute("name", "js");
 			g.attribute("version", _id);
 			g.attribute("caps", 250);
-			g.attribute("ram", "150M");
+			g.attribute("ram", "300M");
 			g.node("binary", [&] { g.attribute("name", "w1_script"); });
 			g.node("config", [&] {
 				g.attribute("ld_verbose", true);   /* load addresses in the log, to find crashes */
 				g.attribute("id",         _id);
 				g.attribute("time_ms",    8000);
-				g.attribute("memory_mb",  112);
+				g.attribute("memory_mb",  224);
 				g.attribute("virtual_ms", 5000);
 				g.attribute("wall_ms",    45000);   /* with the downloads for its scripts */
 				/*

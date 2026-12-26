@@ -19,7 +19,8 @@
 
 namespace Page_fetch {
 
-	static constexpr size_t MAX_PAGE = 3*1024*1024;
+	/* config 'max_bytes': the W1 browser's downloaders take scripts of several MB */
+	inline size_t MAX_PAGE = 3*1024*1024;
 
 	struct Result
 	{
