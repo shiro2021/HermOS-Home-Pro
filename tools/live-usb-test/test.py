@@ -25,11 +25,42 @@ try:
     mon('mouse_move -220 -190','mouse_move 5 5',wait=4); mon('screendump '+o+'-1.ppm')
     mon('mouse_button 1','mouse_button 0'); 
     mon(*['sendkey '+k for k in 'w h a t spc i s spc n i t p i c k e r'.split()],'sendkey ret',wait=12); mon('screendump '+o+'-2.ppm')
-    # the web browser: its play button in the Agents panel (pointer is near 553,327), then an address
-    mon(*['mouse_move 101 -4']*9, wait=3); mon('screendump '+o+'-3.ppm')
-    mon('mouse_button 1','mouse_button 0',wait=15); mon('screendump '+o+'-4.ppm')
-    mon('sendkey ctrl-l','sendkey ctrl-a',wait=1)
-    mon(*['sendkey '+k for k in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=75); mon('screendump '+o+'-5.ppm')
+    # the icon row (V11.05): every program opens with a click, then Meta+K closes it
+    from PIL import Image, ImageChops
+    n=[0]
+    def shot():
+        n[0]+=1; f=f'{o}-p{n[0]}.ppm'; mon('screendump '+f,wait=1); im=Image.open(f).convert('RGB'); im.load(); os.unlink(f); return im
+    def boxes(a,b,old):          # where the pointer is now: changed pixels away from its old place
+        d=ImageChops.difference(a,b).convert('L').point(lambda v:255 if v>40 else 0)
+        d.paste(0,(0,d.height-30,d.width,d.height))
+        if old: d.paste(0,(int(old[0])-4,int(old[1])-4,int(old[0])+30,int(old[1])+34))
+        return d.getbbox()
+    pos=[None]
+    def goto(x,y):
+        a=shot()
+        if pos[0] is None:
+            mon('mouse_move 60 60',wait=1); b=shot(); r=boxes(a,b,None)      # both places, the new one is the lower right
+            pos[0]=(r[2]-22,r[3]-28); a=b
+        for _ in range(14):
+            dx,dy=x-pos[0][0],y-pos[0][1]
+            if abs(dx)<14 and abs(dy)<12: return True
+            c=lambda v:max(-100,min(100,int(v*0.9) or (1 if v>0 else -1)))
+            mon(f'mouse_move {c(dx)} {c(dy)}',wait=.6); b=shot(); r=boxes(a,b,pos[0]); a=b
+            if r and r[2]-r[0]<90 and r[3]-r[1]<90: pos[0]=(r[0],r[1])
+            else: pos[0]=(pos[0][0]+c(dx),pos[0][1]+c(dy))
+        return False
+    W,H=shot().size; k=min(W/1536,H/1024); ox=(W-1536*k)/2; oy=(H-1024*k)/2
+    keys={'notes':'h e r m o s spc n o t e ret minus spc o n e ret t w o'.split()+['ctrl-p'],'calendar':'c o f f e e ret'.split(),'calculator':'1 2 asterisk 1 2 ret'.split()}
+    for i,name in enumerate(['files','notes','calendar','clock','calculator','iris','terminal']):
+        ok=goto(ox+(464+74*i)*k, oy+40*k); mon('mouse_button 1','mouse_button 0',wait=14)
+        mon(*['sendkey '+x for x in keys.get(name,[])],wait=3)
+        mon(f'screendump {o}-{3+i}.ppm'); print('icon',name,'pointer at',pos[0],'reached' if ok else 'NOT reached')
+        if name=='iris':
+            mon('sendkey ctrl-l','sendkey ctrl-a',wait=1)
+            mon(*['sendkey '+x for x in 'w w w dot w o l f r a m a l p h a dot c o m'.split()],'sendkey ret',wait=60); mon(f'screendump {o}-iris.ppm')
+        mon('sendkey meta_l-k',wait=4)
+    log=open(L,errors='replace').read()
+    for x in ['notes','calendar','clock','calculator']: print('PASS' if f'hermos_app: {x} ready' in log else 'FAIL',x)
 finally:
     try: mon('quit')
     except Exception: pass
