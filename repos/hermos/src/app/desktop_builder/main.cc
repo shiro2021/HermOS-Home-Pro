@@ -42,6 +42,7 @@
 
 #include "scene.h"
 #include "installer_disk.h"
+#include <hermos_keyboard/layout.h>
 #include "font_renderer.h"
 #include "png_renderer.h"
 
@@ -455,6 +456,26 @@ namespace Hermos {
 		enum { SET_BYTES = 4096 };
 		Genode::String<16> _set_disk { };
 		uint64_t           _set_off  { 0 };
+		/* keyboard layout: chosen in the installer or in System > Users, applied by event_to_input */
+		Reporter _keyboard_report { _env, "keyboard", "keyboard" };
+		unsigned _kbd     { 0 };
+		int      _kbd_row { -1 };
+
+		void _keyboard_apply()
+		{
+			_keyboard_report.enabled(true);
+			(void)_keyboard_report.generate([&] (Generator &g) {
+				g.attribute("layout", Keyboard::layouts[_kbd].id); });
+		}
+
+		void _keyboard_select(int step)
+		{
+			int const n = int(Keyboard::num_layouts);
+			_kbd = unsigned((int(_kbd) + step + n) % n);
+			_keyboard_apply();
+			_dirty = true;
+		}
+
 		char _saved_ssid[100] { "" }, _saved_prot[8] { "" }, _saved_pass[200] { "" };
 		Constructible<Reporter>               _wifi_config    { };
 		struct Wifi_ap { char ssid[100]; char prot[8]; unsigned quality; };   /* ssid as reported (\xNN encoded) */
@@ -734,19 +755,27 @@ namespace Hermos {
 		/* ---- settings block (see _set_off) ---- */
 		static uint32_t _le32(uint8_t const *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
 
-		void _settings_scan(Genode::String<16> const &label)
+		/* offset of the settings block on the disk that is open now, or 0 */
+		uint64_t _settings_locate()
 		{
 			Installer::PartInfo g;
-			if (!Installer::find_partition(_inst_io, "GENODE", g) || !g.found) return;
-			if (g.bytes() < (2ull << 30)) { log("HermOS settings: system partition too small (installed before V10.7)"); return; }
+			if (!Installer::find_partition(_inst_io, "GENODE", g) || !g.found) return 0;
+			if (g.bytes() < (2ull << 30)) { log("HermOS settings: system partition too small (installed before V10.7)"); return 0; }
 			static uint8_t sb[1024];
-			if (!_inst_io.read(_inst_io.ctx, g.first * 512 + 1024, sb, sizeof sb)) return;
-			if (sb[56] != 0x53 || sb[57] != 0xEF) { log("HermOS settings: system partition is not ext2"); return; }
+			if (!_inst_io.read(_inst_io.ctx, g.first * 512 + 1024, sb, sizeof sb)) return 0;
+			if (sb[56] != 0x53 || sb[57] != 0xEF) { log("HermOS settings: system partition is not ext2"); return 0; }
 			uint32_t const lbs = _le32(sb + 24);
-			if (lbs > 6) return;
+			if (lbs > 6) return 0;
 			uint64_t const fs_bytes = (uint64_t)_le32(sb + 4) * (1024ull << lbs);
 			uint64_t const off = (g.last + 1) * 512 - SET_BYTES;
-			if (g.first * 512 + fs_bytes > off) { log("HermOS settings: no room after the filesystem"); return; }
+			if (g.first * 512 + fs_bytes > off) { log("HermOS settings: no room after the filesystem"); return 0; }
+			return off;
+		}
+
+		void _settings_scan(Genode::String<16> const &label)
+		{
+			uint64_t const off = _settings_locate();
+			if (!off) return;
 			_set_disk = label; _set_off = off;
 
 			static uint8_t buf[SET_BYTES];
@@ -767,6 +796,7 @@ namespace Hermos {
 					if (is("ssid")) _cpy(_saved_ssid, sizeof _saved_ssid, val);
 					if (is("prot")) _cpy(_saved_prot, sizeof _saved_prot, val);
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
+					if (is("kbd"))  _kbd = Keyboard::index_of(val);
 					_wipe(val, sizeof val);
 				}
 				line = *nl ? nl + 1 : nl;
@@ -781,11 +811,10 @@ namespace Hermos {
 			static uint8_t buf[SET_BYTES];
 			_wipe((char *)buf, sizeof buf);
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
-			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass, "\n");
+			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
+			                               "\nkbd=", Keyboard::layouts[_kbd].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
-			uint32_t const crc = Installer::crc32(buf, SET_BYTES - 4);
-			buf[SET_BYTES - 4] = uint8_t(crc); buf[SET_BYTES - 3] = uint8_t(crc >> 8);
-			buf[SET_BYTES - 2] = uint8_t(crc >> 16); buf[SET_BYTES - 1] = uint8_t(crc >> 24);
+			_settings_seal(buf);
 			bool ok = false;
 			try {
 				_block.construct(_env, &_block_alloc, 256 * 1024, Genode::Session_label(_set_disk.string()));
@@ -799,12 +828,57 @@ namespace Hermos {
 			return ok;
 		}
 
+		static void _settings_seal(uint8_t *buf)
+		{
+			uint32_t const crc = Installer::crc32(buf, SET_BYTES - 4);
+			for (int i = 0; i < 4; ++i) buf[SET_BYTES - 4 + i] = uint8_t(crc >> (8 * i));
+		}
+
+		/*
+		 * After an installation, with the target disk still open: write the keyboard layout into
+		 * the settings block of the new system. An update keeps the other stored settings.
+		 */
+		void _settings_after_install()
+		{
+			Genode::String<16> const label = _disks[_disk_sel].label;
+			bool const update = _where_count > 0 && _where[_where_sel].kind == Where::UPDATE;
+			uint64_t const off = _settings_locate();
+
+			/* the block found at the start may be gone or have moved: never write to the old place */
+			if (_set_off && _set_disk == label) _set_off = 0;
+			if (!off) { log("HermOS settings: keyboard layout not stored on the new system"); return; }
+
+			static uint8_t old[SET_BYTES], buf[SET_BYTES];
+			_wipe((char *)buf, SET_BYTES);
+			size_t n = 0;
+			auto put = [&] (char const *s, size_t len) {
+				if (n + len < SET_BYTES - 8) { Genode::memcpy(buf + n, s, len); n += len; } };
+			put("HERMOSSET1\n", 11);
+			if (update && _inst_io.read(_inst_io.ctx, off, old, SET_BYTES)
+			 && !Genode::strcmp((char const *)old, "HERMOSSET1\n", 11)
+			 && Installer::crc32(old, SET_BYTES - 4) == _le32(old + SET_BYTES - 4)) {
+				old[SET_BYTES - 5] = 0;
+				for (char const *l = (char const *)old + 11; *l; ) {
+					char const *nl = l; while (*nl && *nl != '\n') ++nl;
+					if (Genode::strcmp(l, "kbd=", 4)) { put(l, size_t(nl - l)); put("\n", 1); }
+					l = *nl ? nl + 1 : nl;
+				}
+			}
+			put("kbd=", 4); put(Keyboard::layouts[_kbd].id, Genode::strlen(Keyboard::layouts[_kbd].id)); put("\n", 1);
+			_settings_seal(buf);
+			bool const ok = _inst_io.write(_inst_io.ctx, off, buf, SET_BYTES);
+			if (ok) { _set_disk = label; _set_off = off; }
+			_wipe((char *)old, SET_BYTES); _wipe((char *)buf, SET_BYTES);
+			log("HermOS settings: keyboard layout '", Keyboard::layouts[_kbd].id, "' ", ok ? "stored" : "could not be stored", " on the new system");
+		}
+
 		/* hand the stored key to MyKee and rejoin the stored network */
 		void _apply_settings()
 		{
 			_mykee_key_report.enabled(true);
 			(void)_mykee_key_report.generate([&] (Generator &g) {
 				if (_key[0]) g.attribute("key", (char const *)_key); });
+			_keyboard_apply();
 			if (_saved_ssid[0] && _wifi_config.constructed() && !_wifi_join[0]) {
 				_wifi_report_enc(_saved_ssid, _saved_prot, _saved_pass);
 				_wifi_saved = true;
@@ -3663,7 +3737,7 @@ namespace Hermos {
 	bool _ihit_next(int x, int y) const
 	{ return x >= _w/2 + 240 && x < _w/2 + 420 && y >= _iby() && y < _iby() + 36; }
 	/* setup page rows (y, canvas px): disk 272-336, install-to 368-424, size 456-508,
-	 * AI 540-584, this computer 596, plan 618/636, confirmation 664 */
+	 * keyboard 540-584, this computer 596, plan 618/636, confirmation 664 */
 	bool _ihit_confirm(int x, int y) const
 	{ return x >= _w/2 - 280 && x < _w/2 + 280 && y >= 660 && y < 684; }
 	bool _ihit_minus(int x, int y) const
@@ -3674,6 +3748,10 @@ namespace Hermos {
 	{ return x >= _w/2 - 268 && x < _w/2 - 224 && y >= 378 && y < 414; }
 	bool _ihit_where_next(int x, int y) const
 	{ return x >= _w/2 + 224 && x < _w/2 + 268 && y >= 378 && y < 414; }
+	bool _ihit_kbd_prev(int x, int y) const
+	{ return x >= _w/2 - 268 && x < _w/2 - 224 && y >= 544 && y < 580; }
+	bool _ihit_kbd_next(int x, int y) const
+	{ return x >= _w/2 + 224 && x < _w/2 + 268 && y >= 544 && y < 580; }
 	bool _ihit_mykee(int x, int y) const
 	{ return x >= _w/2 - 280 && x < _w/2 + 280 && y >= 472 && y < 520; }
 	bool _ihit_disk_prev(int x, int y) const
@@ -3698,6 +3776,8 @@ namespace Hermos {
 			if (_ihit_where_next(x, y)) { _select_where(_where_sel + 1); _installer_confirm = false; _dirty = true; return; }
 			if (_ihit_minus(x, y)) { if (_alloc_gb > 1)      { --_alloc_gb; _dirty = true; } return; }
 			if (_ihit_plus(x, y))  { if (_alloc_gb < _max_gb) { ++_alloc_gb; _dirty = true; } return; }
+			if (_ihit_kbd_prev(x, y)) { _keyboard_select(-1); return; }
+			if (_ihit_kbd_next(x, y)) { _keyboard_select(+1); return; }
 			if (_ihit_mykee(x, y)) { _regenerate_mykee(); _dirty = true; return; }
 			if (_ihit_confirm(x, y)) { _installer_confirm = !_installer_confirm; _dirty = true; return; }
 			if (_ihit_next(x, y) && _installer_confirm && _install_ready()) {
@@ -3861,6 +3941,7 @@ namespace Hermos {
 		switch (_job->phase()) {
 		case Phase::DONE:
 			_install_phase = INST_DONE; _install_pct = 100; _installer_step = 2;
+			_settings_after_install();
 			log("HermOS installer: installed and verified (read back and compared) -> INST_COMPLETE");
 			break;
 		case Phase::FAILED:
@@ -3971,11 +4052,13 @@ namespace Hermos {
 			_text(s, _icx(15.0f, alloc.string()), 474, 15.0f, _white(), alloc.string());
 			_stepper_btn(s, _w / 2 + 196, 464, 44, 36, true);
 
-			/* AI: the truth about this image (D-022: MyKee is optional, no invented key) */
-			_text(s, dx, 520, 13.5f, _muted(), "AI");
+			/* keyboard layout: works at once, and is written to the new system */
+			_text(s, dx, 520, 13.5f, _muted(), "Keyboard");
 			_fill_rrect(dx, 540, 560, 44, 12, 24, 34, 48);
-			_stroke_rrect(dx, 540, 560, 44, 12, 96, 98, 104);
-			_text(s, dx + 20, 552, 15.0f, _white(), "Local AI (Shiro). A cloud AI key is optional.");
+			_stroke_rrect(dx, 540, 560, 44, 12, _accent_r, _accent_g, _accent_b);
+			_button(s, dx + 12, 544, 44, 36, "<", false);
+			_button(s, dx + 504, 544, 44, 36, ">", false);
+			_text(s, _icx(15.0f, Keyboard::layouts[_kbd].title), 552, 15.0f, _white(), Keyboard::layouts[_kbd].title);
 
 			/* this computer, from the hardware cell's report (only when the build runs it) */
 			_sync_hardware();
@@ -4900,6 +4983,11 @@ namespace Hermos {
 				_cpy(pg.intro, sizeof pg.intro, "Who uses this computer.");
 				row("Accounts", "one: the person at the computer");
 				row("Sign-in", "none (no passwords or PINs, decision D-021)");
+				{
+					Genode::String<88> const v(Keyboard::layouts[_kbd].title, ", click to change");
+					row("Keyboard", v.string());
+					_kbd_row = pg.row_count - 1; pg.rows[_kbd_row].link = true;
+				}
 				row("Per-Cell security levels", "designed (Low / Medium / High), not implemented yet", true);
 				_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
 				break;
@@ -5235,6 +5323,14 @@ namespace Hermos {
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
 						_wifi_edit = false; _key_edit = false;
 						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
+				}
+				/* Users page: the keyboard row switches to the next layout */
+				if (_sstate.sys_page == 6 && _kbd_row >= 0) {
+					Scene::Rect const r = Scene::system_row_rect(wr, _kbd_row);
+					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_keyboard_select(1); _settings_save();
+						_fill_sys_page(); return true;
+					}
 				}
 				/* Security page: the Claude key row opens the key entry */
 				if (_sstate.sys_page == 8 && _key_row >= 0) {
@@ -5755,6 +5851,8 @@ namespace Hermos {
 					if (_meta_down) {
 						_meta_down = false;   /* consumed */
 						shortcut_consumed = true;
+						if (cp.valid() && cp.value == 'a') key = Input::KEY_A;        /* AZERTY: A and Q are swapped */
+						else if (key == Input::KEY_A)      key = Input::KEY_UNKNOWN;
 						switch (key) {
 						case Input::KEY_L:        _sstate.left.toggle();   _dirty = true; return;
 						case Input::KEY_B:        _sstate.bottom.toggle(); _dirty = true; return;

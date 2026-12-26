@@ -103,6 +103,8 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 
 **The left dock** appears when you move the mouse to the left edge. NetSurf is there too, a second browser for simple pages with images.
 
+**Keyboard:** English (US), French (AZERTY) or German (QWERTZ). Open System > Users and click the Keyboard row, or choose it in the installer. NetSurf still uses the US layout.
+
 **The System Cell** shows your hardware, storage, network and more.
 
 **Internet:** plug in a network cable, or open System > Network, click your Wi-Fi and type its password.

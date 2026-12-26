@@ -155,3 +155,6 @@ what is iris | iris shows
 what is the w1 browser | iris shows
 does javascript work | first version
 is nitpicker used here | nitpicker
+how do i change the keyboard layout | azerty
+my keyboard is azerty | azerty
+y and z are swapped | qwertz
