@@ -80,7 +80,10 @@ class Pc:
     def off(s): s.q.kill(); s.q.wait()          # like pulling the plug
     def area(s): m = s.wait(r'HermOS update: running from area (.*)', 5); return m.group(1).strip() if m else 'unknown'
     def look(s):
-        s.page(); s.row(1); return s.wait(r'update: ended (\S+)', 60)
+        for _ in range(4):        # the relative mouse sometimes ends on the neighbouring menu entry
+            s.page(); s.row(1)
+            if s.wait(r'HermOS update: step 1', 8): break
+        return s.wait(r'update: ended (\S+)', 60)
 
 try:
     if iso:
