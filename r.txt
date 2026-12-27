@@ -1,0 +1,139 @@
+run 52014173670
+total 1206492
+-rw-r--r-- 1 runner runner       417 Dec 26 23:34 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574914560 Dec 26 23:34 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660103168 Dec 26 23:35 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 26 23:35 SHA256SUMS
+-rw-r--r-- 1 runner runner     16769 Dec 26 23:35 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392789 Dec 26 23:35 build-system-image.log
+8c9042bd5c37e95b8a0a64d7732aa8b55cf3546985447224506a4d24253a6c62  iso/HermOS-V10-beta.iso
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:77: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 30 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+PASS internet search: search 1: done, 3 pages, 4 sentences
+PASS files
+PASS iris
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+=== with a HermOS disk
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:77: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 30 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+PASS internet search: search 1: done, 3 pages, 4 sentences
+PASS files
+PASS iris
+PASS data partition in use
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+=== Wi-Fi stick
+audio: Could not create a backend for voice `adc'
+desktop messages after 30 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+  Device 0.3, Port 3, Speed 480 Mb/s, Product USB Redirection Device
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+pointer at (844, 714) wanted (840.0, 680.9)
+pointer at (840, 681) wanted (840.0, 680.9)
+PASS Wi-Fi stick: address over WPA2
+PASS password not in the log
+   0.01 host: qemu usb-redir guest 8.2.2
+   0.01 stick plugged in
+   0.80 reset
+   0.88 reset
+   0.88 configuration 1
+  31.55 reset
+  31.68 reset
+  31.69 reset
+  31.84 reset
+  35.79 firmware download starts
+  40.51 chip is on, receiver enabled, firmware bytes 15230
+  42.34 driver waits for frames
+  42.34 beacons delivered: 1
+  44.46 driver sends type 0 subtype 4, 86 bytes
+  47.55 beacons delivered: 50
+  94.65 beacons delivered: 500
+ 168.07 driver sends type 0 subtype 11, 30 bytes
+ 168.09 driver sends type 0 subtype 0, 88 bytes
+ 168.39 driver sends type 2 subtype 0, 153 bytes
+ 168.39 WPA2: passphrase correct
+ 168.72 WPA2: keys installed, connection is encrypted
+ 170.96 driver sends type 2 subtype 4, 24 bytes
+ 178.31 DHCP discover received
+ 178.32 DHCP request received
+ 216.43 closed
+ ROM: [000000007e4b8000,000000007e4d3d40) hermos_folders
+[init -> apps -> calculator2] hermos_app: calculator ready 560x340
+[init -> apps -> calendar2] hermos_app: calendar ready 560x340
+[init -> apps -> clock2] hermos_app: clock ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra ready 560x340
+[init -> apps -> notes2] hermos_app: notes ready 560x340
+[init -> apps -> wbcell2 -> js] w1_script: ok, 18 scripts ran, 1 missing, 2 requests (2 answered), 0 refused, 3 errors, 175224 bytes
+[init -> apps -> wbreader2] request 1: done, page for the browser, after its scripts
+[init -> apps -> wbreader2] request 1: scripts ok, 18 ran, 175224 bytes
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> app2 -> w1_browser'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calculator2 -> calculator'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calendar2 -> calendar'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> clock2 -> clock'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> files2 -> files'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> lyra2 -> lyra'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> notes2 -> notes'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> term2 -> '
+[init -> hermes_agent] Shiro: 162 topics known
+[init -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+[init -> web_reader] search 1: 6 places to look at
+[init -> web_reader] search 1: done, 3 pages, 4 sentences
+[init -> web_reader] search 1: page 1 not read (blocked)
+[init -> web_reader] search 1: page 2 read, 1 sentences
+[init -> web_reader] search 1: page 3 not read (http_error)
+[init -> web_reader] search 1: page 4 read, 1 sentences
+[init -> web_reader] search 1: page 5 read, 2 sentences
+[init -> web_reader] search 1: started
+mouse changed (552, 326, 788, 543) typing changed (248, 258, 1510, 1014)
