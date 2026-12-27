@@ -1,0 +1,39 @@
+run 52014173670
+boot sectors 1122840, data LBA 12589056..222304255
+DONE
+HERMOS-UPDATE 1
+version=11.98
+file=HermOS-V11.98/hermos-system.img
+size=572051456
+sha256=fb2a4597e192552ac080c4b0cb79ea034f46e871f2346ca9c1b39d9401c56504
+news=First line of the news
+news=Second line of the news
+PASS the live system starts
+PASS the stick leaves the start settings of the disk alone
+PASS the plan is the whole disk
+PASS installed over an older HermOS in 16 s: installed and verified
+PASS the installed system starts
+PASS it runs from area a: a
+FAIL it finds the new version
+PASS nothing is downloaded without a click
+FAIL the click starts the download
+FAIL the download is complete
+FAIL power cut in the middle of writing
+PASS after the power cut HermOS starts
+PASS still from area a: a
+FAIL it finds the new version again
+FAIL the finished download is used again
+FAIL written and read back
+FAIL ready to restart
+FAIL the new version starts
+FAIL from area b: unknown
+PASS it starts again
+FAIL and stays on area b: a
+HERMOS-UPDATE 1
+version=11.99
+file=HermOS-V11.99/hermos-system.img
+size=572051456
+sha256=fb2a4597e192552ac080c4b0cb79ea034f46e871f2346ca9c1b39d9401c56504
+news=First line of the news
+news=Second line of the news
+qemu-system-x86_64: terminating on signal 15 from pid 3717 (timeout)
