@@ -1212,11 +1212,11 @@ namespace Hermos {
 			 || env.a != a.number || env.b != b.number || !env.booted) {
 				log("HermOS update: no usable start settings on the boot partition"); return; }
 
-			_upd_failed_start = env.pending && env.pending != env.booted;
+			_upd_failed_start = (env.pending && env.pending != env.booted) || env.fell;
 			bool const was_update = env.pending == env.booted;
-			if (env.active != env.booted || env.pending || env.trying) {
+			if (env.active != env.booted || env.pending || env.trying || env.starting || env.fell) {
 				Installer::Grub_env now = env;
-				now.active = env.booted; now.pending = now.trying = 0;
+				now.active = env.booted; now.pending = now.trying = 0;   /* write_to leaves starting and fell out */
 				now.write_to(buf);
 				if (_inst_io.write(_inst_io.ctx, at, buf, Installer::ENV_SIZE)
 				 && _inst_io.read(_inst_io.ctx, at, check, Installer::ENV_SIZE)
@@ -1225,7 +1225,7 @@ namespace Hermos {
 			_areas = env; _part_boot = esp.number;
 			_area_bytes = Genode::min(a.bytes(), b.bytes()) - SET_BYTES;
 			log("HermOS update: running from area ", Genode::Char(env.booted), was_update ? ", the update came up" : "",
-			    _upd_failed_start ? ", the updated system did not come up" : "",
+			    env.fell ? ", the other area failed twice" : _upd_failed_start ? ", the updated system did not come up" : "",
 			    env.active == env.booted ? "" : ", start settings could not be written");
 		}
 

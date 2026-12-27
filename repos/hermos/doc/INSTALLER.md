@@ -129,7 +129,7 @@ so it always loaded partition 3. A HermOS installed next to another system did n
 
 `part_block` gives the writer the area that is not running and no other. GRUB notes the area it
 started in `booted`; the desktop of an installed system makes that area `active`. The settings block
-(keyboard, Wi-Fi) at the end of the first area serves both. The update does not change GRUB itself
+(keyboard, Wi-Fi) at the end of the first area serves both. GRUB counts starts that did not reach the desktop (`starting`); after two, the third takes the other area (`fell`). The update does not change GRUB itself
 or the partition table. The files are protected by HTTPS and SHA-256; they are not signed yet.
 
 Tests: `src/test/update_host` (host), `tools/update-test/test.py` (QEMU: installer, update by clicks,

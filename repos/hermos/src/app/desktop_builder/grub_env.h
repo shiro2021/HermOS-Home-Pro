@@ -27,6 +27,8 @@ struct Grub_env
 	char     active { 'a' };      /* the area that starts: 'a' or 'b' */
 	char     trying  { 0 };       /* the area for the next start only, 0: none */
 	char     pending { 0 };       /* the updated area, until its desktop has run once */
+	bool     starting { false };  /* written by GRUB: this start has not reached the desktop yet */
+	bool     fell     { false };  /* written by GRUB: the other area failed twice */
 	char     booted  { 0 };       /* written by GRUB: the area that it started last */
 	uint32_t a { 0 }, b { 0 };    /* GPT entry numbers, 0: unknown */
 
@@ -60,6 +62,8 @@ struct Grub_env
 			else if (uint32_t t = is("try="))     trying  = area(i + t, e);
 			else if (uint32_t q = is("pending=")) pending = area(i + q, e);
 			else if (uint32_t o = is("booted="))  booted  = area(i + o, e);
+			else if (uint32_t h = is("starting=")) starting = i + h < e;
+			else if (uint32_t f = is("fell="))     fell     = i + f < e;
 			else if (uint32_t x = is("a=")) a = num(i + x);
 			else if (uint32_t y = is("b=")) b = num(i + y);
 			i = e + 1;

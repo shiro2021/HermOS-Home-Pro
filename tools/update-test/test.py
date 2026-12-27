@@ -108,10 +108,20 @@ try:
     p.mon('quit'); p.q.wait()
 
     p = Pc(); result(p.up(), 'it starts again'); result(p.area() == 'b', 'and stays on area b: ' + p.area())
+    p.off()
+    # a system that breaks later: garbage over the kernel of area b, on the disk
+    first = int(subprocess.check_output("sgdisk -p %s | awk '$NF==\"GENODE-B\"{print $2}'" % D, shell=True))
+    with open(D, 'r+b') as f:
+        for mb in range(60, 540, 20): f.seek(first * 512 + (mb << 20)); f.write(os.urandom(1 << 20))
+    for i in (1, 2):
+        p = Pc(); result(not p.wait(r'running from area', 45), f'a destroyed system does not start ({i})'); p.off()
+    p = Pc(); result(p.up(), 'the third start takes the other area by itself'); result(p.area().startswith('a, the other area failed twice'), p.area())
     publish('11.99', broken=True)
-    p.look(); p.row(4); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
-    p.mark = len(p.log()); p.row(2); result(not p.wait(r'running from area', 90), 'its desktop does not come up'); p.pic('8-broken'); p.off()
-    p = Pc(); result(p.up(), 'after switching off and on the old version is back'); result(p.area().startswith('b, the updated system did not come up'), p.area())
+    result(p.look(), 'it finds the next version'); p.row(4); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
+    # switched off during the restart: after a warm restart, the good system of before can still be in the memory
+    p.row(2); result(p.wait(r'state: reset', 20), 'restart by click'); p.off()
+    p = Pc(); result(not p.wait(r'running from area', 60), 'its desktop does not come up'); p.pic('8-broken'); p.off()
+    p = Pc(); result(p.up(), 'after switching off and on the old version is back'); result(p.area().startswith('a, the updated system did not come up'), p.area())
     p.page(); p.pic('9-message'); p.mon('quit'); p.q.wait()
 finally:
     srv.kill()
