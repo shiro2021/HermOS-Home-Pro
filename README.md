@@ -4,7 +4,7 @@
 
 HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-> **HermOS V11.14 is an early version for testing.** Please don't use it as your only system yet.
+> **HermOS V11.15 is an early version for testing.** Please don't use it as your only system yet.
 
 ![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
 
@@ -141,7 +141,7 @@ Meta is the key with the Windows logo.
 
 ## Install it
 
-**The installer has not been tested with V11.14.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
+**The installer of V11.15 was only tested in the QEMU simulator, not on a real computer.** Only use a computer whose disk you can afford to lose. You need 8 GB of memory and a disk of at least 16 GB.
 
 1. **Back up your data.**
 2. Start **Install HermOS**.
@@ -150,7 +150,7 @@ Meta is the key with the Windows logo.
 
 ### Updates
 
-An installed HermOS (V11.15 or newer) looks for a new version when you click it on **System > Updates**. If there is one, you see its size and what is new. **Update** downloads it, checks it and writes it next to the running version; **Restart** starts it. Your files and settings stay. If the new version does not start, switch the computer off and on: the old one comes back. Older installations need one new installation first. The live USB cannot update itself.
+An installed HermOS (V11.15 or newer) looks for a new version when you click it on **System > Updates**. If there is one, you see its size and what is new. **Update** downloads it, checks it and writes it next to the running version; **Restart** starts it. Your files and settings stay. If the new version does not start, switch the computer off and on: the old one comes back. If a version breaks later, the third start takes the other one by itself. Older installations need one new installation first. The live USB cannot update itself.
 
 Your files are not encrypted, and there is no login. Anyone with access to the computer can read them.
 

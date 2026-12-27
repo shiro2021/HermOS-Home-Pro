@@ -123,8 +123,10 @@ try:
     result(p.look(), 'it finds the next version'); p.row(4); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
     # switched off during the restart: after a warm restart, the good system of before can still be in the memory
     p.row(2); result(p.wait(r'state: reset', 20), 'restart by click'); p.off()
-    p = Pc(); result(not p.wait(r'running from area', 60), 'its desktop does not come up'); p.pic('8-broken'); p.off()
-    p = Pc(); result(p.up(), 'after switching off and on the old version is back'); result(p.area().startswith('a, the updated system did not come up'), p.area())
+    # the plug can come out before or after GRUB has used up the one try: then this start is the old version already
+    p = Pc(); m = p.wait(r'running from area (.*)', 60); p.pic('8-broken')
+    if not m: result(True, 'its desktop does not come up'); p.off(); p = Pc()
+    result(p.up(), 'after switching off and on the old version is back'); result(p.area().startswith('a, the updated system did not come up'), p.area())
     p.page(); p.pic('9-message'); p.mon('quit'); p.q.wait()
 finally:
     srv.kill()
