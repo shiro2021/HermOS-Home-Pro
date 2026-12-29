@@ -114,7 +114,9 @@ if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi lib/hermos_usb_wifi li
 build $hermos_build
 
 set hermos_config {
-config
+config | prio_levels: 4
++ affinity-space | width: 4 | height: 1
+
 + parent-provides
   + service ROM
   + service CPU
@@ -253,6 +255,7 @@ config
     + dock | height: 100 | trigger: 2
 
 + start desktop_builder | caps: 1000 | ram: 160M
+  + affinity | xpos: 1 | width: 1
   + provides | + service Gui
   + route
     + service Framebuffer | + child hermos_fb
@@ -313,7 +316,7 @@ config
 # The components without a window that the user can start, hold and stop: hermes_agent, mykee_router,
 # the local model, and the web reader. Their configuration is the boot module services.config (below);
 # desktop_builder passes on the part that shall run.
-+ start services | caps: @SERVICES_CAPS@ | ram: @SERVICES_RAM@
++ start services | caps: @SERVICES_CAPS@ | ram: @SERVICES_RAM@ | priority: -2
   + binary init
   + route
     + service CPU | + child hold_cpu
@@ -330,7 +333,8 @@ config
     + service Nic   | + child nic_router
     + any-service   | + parent
 
-+ start apps | caps: @APPS_CAPS@ | ram: @APPS_RAM@
++ start apps | caps: @APPS_CAPS@ | ram: @APPS_RAM@ | priority: -1
+  + affinity | xpos: 2 | width: 2
   + binary init
   + route
     + service CPU | + child hold_cpu
@@ -629,10 +633,10 @@ if {$audio} {
     + mix right | + play | label_suffix: right
     + mix mic_left  | + play | label_suffix: mic_left
     + mix mic_right | + play | label_suffix: mic_right
-    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 5 | volume: 1.0
-    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 5 | volume: 1.0
-    + policy | label_suffix: mic_left  | record: mic_left  | period_ms: 12 | jitter_ms: 5 | volume: 1.0
-    + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 5 | volume: 1.0
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 10 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 10 | volume: 1.0
+    + policy | label_suffix: mic_left  | record: mic_left  | period_ms: 12 | jitter_ms: 10 | volume: 1.0
+    + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 10 | volume: 1.0
   + route
     + service Timer  | + child timer
     + service Report | + child report_rom
@@ -1001,6 +1005,7 @@ if {$audio} {
 + start audio | caps: 200 | ram: 8M
   + binary pci_audio
   + config | report_mixer: no | record_play: yes
+    + mixer | field: outputs.master | value: 230
   + route
     + service Platform | + child platform
     + service Dma      | + child platform

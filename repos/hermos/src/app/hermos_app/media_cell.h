@@ -101,7 +101,8 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 	bool const _device  { _config.attribute_value("sound", false) };
 	bool const _fs      { _config.attribute_value("fs",    false) };
 	bool const _demo    { _config.attribute_value("demo",  false) };
-	unsigned const _threads { _config.attribute_value("threads", 3u) };
+	unsigned const _wanted  { _config.attribute_value("threads", 0u) };
+	unsigned const _threads { _wanted ? _wanted : max(1u, min(8u, unsigned(_env.cpu().affinity_space().total()))) };
 
 	Attached_ram_dataspace _control { _env.ram(), _env.rm(), size_t(Hermos_media::CONTROL_BYTES) };
 	Constructible<Attached_ram_dataspace> _stream { };

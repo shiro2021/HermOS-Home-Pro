@@ -143,7 +143,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V11.16" };
+	char version[56]  { "HermOS V11.17" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -965,6 +965,7 @@ static inline void draw_left_dock(Ctx &g, State const &st, Hits &hits)
 	float const sh = st.left.shown();
 	float const tw_ = st.left.thickness;
 	hits.left_panel = { 0, 0, 0, 0 };
+	hits.launcher_count = 0;
 	if (sh <= 0.002f) return;
 	float const x = -(tw_ + 6) * (1.0f - sh);
 	float const y = 120, h = 40.0f + float(st.payload_ok ? 3 : 2) * 68.0f - 4.0f;
@@ -1257,12 +1258,17 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 		}
 	}
 	draw_taskbar(g, st);
-	draw_left_dock(g, st, hits);
-
-	hits.left_grip   = { 0, 120, 6, 220 };
+	/* at the screen's real left edge: on wide screens the design is centred, and the grip stood in
+	 * the middle of every maximized window (N97) */
+	float const off = g.ox / g.k;
+	Ctx gl = g; gl.ox = 0;
+	draw_left_dock(gl, st, hits);
+	hits.left_panel.x -= off;
+	for (int i = 0; i < hits.launcher_count && i < 4; ++i) hits.launcher[i].x -= off;
+	hits.left_grip   = { -off, 120, 6, 220 };
 	hits.bottom_grip = { DW * 0.5f - 165, DH - 20, 330, 20 };
 	if (!st.bottom.visible()) g.rr_fill(DW * 0.5f - 25, DH - 12, 50, 4, 2, Rgba { 255, 170, 80, 0.55f });
-	if (!st.left.visible())   g.rr_fill(3, 245, 4, 80, 2, Rgba { 255, 170, 80, 0.55f });
+	if (!st.left.visible())   gl.rr_fill(3, 245, 4, 80, 2, Rgba { 255, 170, 80, 0.55f });
 }
 
 /* whole frame in one call (host preview) */

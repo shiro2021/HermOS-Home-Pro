@@ -191,8 +191,11 @@ namespace Hermos {
 				return nullptr;
 			}
 
+			bool _fresh_picture { false };     /* new content since the desktop looked last */
+
 			void _notify()
 			{
+				_fresh_picture = true;
 				if (_render_sigh.valid())
 					Signal_transmitter(_render_sigh).submit();
 			}
@@ -210,6 +213,8 @@ namespace Hermos {
 			}
 
 		public:
+
+			bool take_fresh_picture() { bool const f = _fresh_picture; _fresh_picture = false; return f; }
 
 			Cell_session(Env &env, Resources const &resources, Label const &label,
 			             Signal_context_capability render_sigh)

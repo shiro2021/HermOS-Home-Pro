@@ -1,2 +1,3 @@
-Hold and stop buttons below every running program
-MyKee, Hermes, the local AI and the web reader have icons: start, hold, stop
+The picture reaches the screen much faster: films and the mouse move smoothly
+The work is spread over all processor cores
+Louder sound with fewer gaps

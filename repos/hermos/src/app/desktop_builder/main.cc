@@ -4063,7 +4063,7 @@ namespace Hermos {
 						g.attribute("sound", _audio_enabled() ? "yes" : "no");
 						g.attribute("fs",    files ? "yes" : "no");
 						g.attribute("demo",  "yes");
-						g.attribute("threads", Genode::max(1u, Genode::min(8u, unsigned(_env.cpu().affinity_space().total())))); });
+						g.attribute("threads", 0u); });      /* as many as Lyra has processors */
 				});
 				g.node("route", [&] {
 					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
@@ -6511,7 +6511,64 @@ namespace Hermos {
 
 		void _handle_render()
 		{
-			_render();
+			if (!_render_front_cell()) _render();
+		}
+
+		/*
+		 * A film or a clock changes one program's picture 30 times a second. If that program is in
+		 * front and nothing lies over it, only its area is drawn; the frame, the other windows and the
+		 * panels stay as they are. false: the whole picture has to be drawn.
+		 */
+		bool _render_front_cell()
+		{
+			int fresh = -1; bool several = false;
+			for (int i = 0; i < NUM_CELLS; ++i) {
+				Cell_session *const h = _gui_root.cells().at(i);
+				bool f = h && h->take_fresh_picture();
+				bool popups = false;
+				_gui_root.cells().for_each_popup(i, [&] (Cell_session &) { popups = true; });
+				if (popups) several = true;
+				if (f) { if (fresh >= 0) several = true; fresh = i; }
+			}
+			if (fresh < 0 || several || _dirty || !_clean_valid || !_back_px || !_scene_ready || _server_mode || _installer_mode
+			 || !_input_seen || _drag_mode != DRAG_NONE || _web_open || _ai_waiting || _ai_response.length() > 1
+			 || !_win_open[fresh] || (fresh < MAX_APPS && _app_held[fresh])) return false;
+			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) {
+				int const i = _draw_order[oi];
+				if (!_win_open[i]) continue;
+				if (i != fresh) return false;
+				break;
+			}
+			auto still = [] (Scene::Panel const &p) { return p.t <= 0.001f || p.t >= 0.999f; };
+			if (!still(_sstate.left) || !still(_sstate.right) || !still(_sstate.bottom) || _sstate.left.t > 0.5f) return false;
+			int const x0 = _max2(0, _win_x(fresh)), y0 = _max2(0, _win_y(fresh)),
+			          x1 = _min2(_w - _sb_w_live(), _win_x(fresh) + _cell_w(fresh)), y1 = _min2(_h, _win_y(fresh) + _cell_h(fresh));
+			if (_win_x(fresh) + _cell_w(fresh) > x1 || x1 <= x0 || y1 <= y0) return false;     /* under the rail */
+
+			/* the two reveal grips lie over the windows: keep their few pixels */
+			Scene::Map const m = Scene::map_for(_w, _h);
+			struct Keep { int x, y, w, h; uint32_t px[2600]; };
+			static Keep keep[2];
+			keep[0] = { 0, int(m.Y(243)), int(9*m.k) + 1, int(84*m.k) + 2, { } };
+			keep[1] = { int(m.X(Scene::DW/2 - 27)), int(m.Y(Scene::DH - 14)), int(54*m.k) + 2, int(8*m.k) + 2, { } };
+			auto each = [&] (auto const &fn) {
+				for (Keep &k : keep) for (int y = 0; y < k.h; ++y) for (int x = 0; x < k.w; ++x) {
+					int const X = k.x + x, Y = k.y + y; unsigned const n = unsigned(y*k.w + x);
+					if (X >= 0 && Y >= 0 && X < _w && Y < _h && n < 2600) fn(k.px[n], ((uint32_t *)_back_px)[Y*_w + X]); } };
+			each([] (uint32_t &store, uint32_t &pixel) { store = pixel; });
+
+			Pixel *const scanout = _px;
+			_px = _back_px;
+			_blit_cell(fresh, _gui_root.cells().at(fresh));
+			_px = scanout;
+			each([] (uint32_t &store, uint32_t &pixel) { pixel = store; });
+
+			/* with the pointer's old place, which is drawn again */
+			for (int y = y0; y < y1; ++y)
+				Genode::memcpy(_px + size_t(y)*size_t(_w) + x0, _back_px + size_t(y)*size_t(_w) + x0, size_t(x1 - x0) * 4);
+			_move_cursor();
+			_fb.refresh(Rect(Point(x0, y0), Area(unsigned(x1 - x0), unsigned(y1 - y0))));
+			return true;
 		}
 
 		void _handle_timer()

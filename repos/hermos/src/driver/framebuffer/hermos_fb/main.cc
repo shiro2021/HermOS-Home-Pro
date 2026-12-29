@@ -109,7 +109,9 @@ namespace Hermos {
 		Fb_info const _info = Fb_info::from(_platform_info.node());
 
 		Attached_io_mem_dataspace _fb_ds {
-			_env, _info.addr, Genode::size_t(_info.pitch) * _info.height };
+			_env, _info.addr, Genode::size_t(_info.pitch) * _info.height,
+			true /* write-combined: uncached, one full HD picture took so long on the N97 that films
+			        stuttered and the pointer lagged (V11.15) */ };
 
 		Fb_root _root {
 			_env, _heap,
