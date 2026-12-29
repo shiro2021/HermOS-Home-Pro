@@ -75,6 +75,15 @@ try:
     click(wr + STOP, Y2); result(wait('Web reader stopped', 5), 'the web reader stops')
     click(wr, 140, 8); result(wait('Web reader running', 5), 'the web reader starts again'); pic('7-end')
     click(560, 322); mon(*['sendkey ' + {' ': 'spc', '.': 'dot'}.get(ch, ch) for ch in 'example.com'], 'sendkey ret', wait=25); pic('8-web'); result(wait(r'web reader: answer \d+ shown', 20), 'and reads a page')
+    # the Terminal's command: it tests all parts by itself
+    click(945, 40, 15); mon(*['sendkey ' + ('spc' if c == ' ' else c) for c in 'hermos test'], 'sendkey ret', wait=5); pic('9-terminal')
+    done = wait(r'Done: \d+ passed', 600); time.sleep(4); pic('10-terminal-test')
+    lines = []
+    for l in re.findall(r'\]\s+((?:PASS|FAIL|----|HermOS V|Done:)[^\r\n]*)', log()):
+        if l not in lines: lines.append(l)
+    print('  what "hermos test" says:', *lines, sep='\n    '); m = re.search(r'Done: (\d+) passed, (\d+) failed', log())
+    result(m and int(m[1]) > 12, 'hermos test ran to its end'); result(m and not [l for l in lines if l.startswith('FAIL') and 'Hardware' not in l], 'and found no broken part')
+    mon(*['sendkey ' + ('spc' if c == ' ' else c) for c in 'hermos status'], 'sendkey ret', wait=6); pic('11-status')
     bad = re.findall(r'.*(?:Error|error|Warning).*(?:hold_cpu|services).*', log()); print('messages:', *bad[:8], sep='\n  ')
 finally:
     try: mon('quit')
