@@ -1,0 +1,68 @@
+name: HermOS in VirtualBox
+on:
+  push:
+    branches: [ "ci/vbox-test" ]
+permissions:
+  contents: write
+jobs:
+  vbox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: "Install VirtualBox (KVM modules unloaded, VirtualBox needs VT-x itself)"
+        run: |
+          set -x
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q virtualbox virtualbox-dkms linux-headers-$(uname -r) imagemagick > /tmp/apt.log 2>&1 || tail -40 /tmp/apt.log
+          sudo modprobe -r kvm_intel kvm_amd kvm || true
+          sudo /sbin/vboxconfig > /tmp/vboxconfig.log 2>&1 || tail -30 /tmp/vboxconfig.log
+          sudo modprobe vboxdrv || true
+          VBoxManage --version
+          grep -o -m1 -E 'vmx|svm' /proc/cpuinfo || echo "no VT-x/AMD-V in this runner"
+      - name: Download the HermOS ISO
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tag=$(cat .github/vbox-test-release 2>/dev/null || echo HermOS-V11.15)
+          gh release download "$tag" -R "${{ github.repository }}" -p '*.iso' -D /tmp/iso
+          ls -la /tmp/iso
+      - name: Boot it in four VirtualBox setups
+        run: |
+          set +e
+          out=$RUNNER_TEMP/log; mkdir -p $out
+          iso=$(ls /tmp/iso/*.iso)
+          run_vm() {   # name firmware ram_mb
+            n=$1; fw=$2; ram=$3
+            VBoxManage createvm --name $n --ostype Other_64 --register > /dev/null
+            VBoxManage modifyvm $n --memory $ram --cpus 2 --firmware $fw --ioapic on --chipset ich9 \
+              --graphicscontroller vmsvga --vram 64 --nic1 nat --nictype1 82540EM \
+              --audio-driver null --audio-enabled on --audio-controller hda \
+              --usb on --usbxhci on --mouse usbtablet \
+              --uart1 0x3F8 4 --uart-mode1 file $out/$n-serial.log --boot1 dvd
+            VBoxManage storagectl $n --name SATA --add sata --controller IntelAhci
+            VBoxManage storageattach $n --storagectl SATA --port 0 --device 0 --type dvddrive --medium "$iso"
+            VBoxManage startvm $n --type headless
+            for t in 20 60 120 240; do
+              sleep $(( t - ${last:-0} )); last=$t
+              VBoxManage controlvm $n screenshotpng $out/$n-$t.png
+              echo "$n at ${t}s: state $(VBoxManage showvminfo $n --machinereadable | grep '^VMState=')" >> $out/STATUS.txt
+            done
+            unset last
+            VBoxManage controlvm $n poweroff; sleep 3
+            cp ~/"VirtualBox VMs"/$n/Logs/VBox.log $out/$n-VBox.log 2>/dev/null
+            VBoxManage unregistervm $n --delete
+            echo "== $n: last serial lines" >> $out/STATUS.txt
+            tail -25 $out/$n-serial.log 2>/dev/null | cut -c1-200 >> $out/STATUS.txt
+            grep -n -i -m12 "guru\|triple fault\|VERR_\|error\|fatal" $out/$n-VBox.log 2>/dev/null | cut -c1-200 >> $out/STATUS.txt
+          }
+          VBoxManage --version > $out/STATUS.txt
+          run_vm bios-4g  bios 4096
+          run_vm efi-4g   efi  4096
+          run_vm bios-8g  bios 8192
+          run_vm efi-8g   efi  8192
+          cat $out/STATUS.txt
+      - name: Push the log
+        if: always()
+        run: |
+          cd $RUNNER_TEMP/log && git init -q -b ci/vbox-test-log && git add -A && \
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "vbox ${GITHUB_RUN_ID}" && \
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci/vbox-test-log
