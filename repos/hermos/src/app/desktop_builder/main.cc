@@ -4593,6 +4593,7 @@ namespace Hermos {
 		char        _last_question[512] { };
 		bool        _ai_dropped = false;      /* the answer still to come is not wanted any more */
 		Scene::Rect _ai_search_rect { 0, 0, 0, 0 };
+		Scene::Rect _ai_close_rect  { 0, 0, 0, 0 };
 
 		bool _search_offered() const { return _web_enabled() && _last_question[0]; }
 
@@ -4608,6 +4609,9 @@ namespace Hermos {
 
 		bool _ai_click(int x, int y)
 		{
+			Scene::Rect const &c = _ai_close_rect;
+			if (c.w > 0 && float(x) >= c.x && float(x) < c.x + c.w && float(y) >= c.y && float(y) < c.y + c.h) {
+				_ai_response = Genode::String<2048>(); _dirty = true; return true; }
 			Scene::Rect const &b = _ai_search_rect;
 			if (b.w <= 0 || float(x) < b.x || float(x) >= b.x + b.w || float(y) < b.y || float(y) >= b.y + b.h) return false;
 			_search_internet();
@@ -4616,7 +4620,7 @@ namespace Hermos {
 
 		void _draw_ai_response(Surface<Pixel> &surface)
 		{
-			_ai_search_rect = Scene::Rect { 0, 0, 0, 0 };
+			_ai_search_rect = _ai_close_rect = Scene::Rect { 0, 0, 0, 0 };
 			bool const thinking = _ai_waiting && _search_offered() && !_web_open;
 			if (!thinking && !_ai_response.string()[0]) return;   /* no text -> nothing to draw */
 			char const *text = thinking ? "Let me think. This can take a minute." : _ai_response.string();
@@ -4646,9 +4650,13 @@ namespace Hermos {
 			int const px = _w / 2 - pw / 2;
 			int const py = _h - ph - 20;
 
-			_fill_rrect_glass(px, py, pw, ph, 12, 22, 32, 44, 228);
+			_fill_rrect_glass(px, py, pw, ph, 12, 22, 32, 44, 255);   /* solid: a page below made it unreadable (N97) */
 			_stroke_rrect(px, py, pw, ph, 12, _accent_r, _accent_g, _accent_b);
 			_draw_text(surface, px + 16, py + 16, _solar(), "Shiro");
+			if (!thinking) {
+				_draw_text(surface, px + pw - 26, py + 14, _white(), "x");
+				_ai_close_rect = Scene::Rect { float(px + pw - 40), float(py), 40.0f, 38.0f };
+			}
 
 			for (int k = 0; k < n_lines; ++k)
 				if (lines[k][0]) _draw_text(surface, px + 16, py + 40 + k * 18, _white(), lines[k]);
