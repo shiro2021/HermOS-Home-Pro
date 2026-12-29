@@ -1,0 +1,73 @@
+6.1.50_Ubuntur161033
+bios-4g: memory=4096 firmware="BIOS" cpus=2 uartmode1="file,/home/runner/work/_temp/log/bios-4g-serial.log" 
+bios-4g at 20s: state VMState="gurumeditation"
+bios-4g at 60s: state VMState="gurumeditation"
+bios-4g at 120s: state VMState="gurumeditation"
+bios-4g at 240s: state VMState="gurumeditation"
+== bios-4g: last serial lines
+561:00:00:00.351766 TM: GIP - CPU: iCpuSet=0x0 idCpu=0x0 idApic=0x0 iGipCpu=0x2 i64TSCDelta=0 enmState=3 u64CpuHz=2596068722(*) cErrors=0
+562:00:00:00.351768 TM: GIP - CPU: iCpuSet=0x1 idCpu=0x1 idApic=0x1 iGipCpu=0x3 i64TSCDelta=0 enmState=3 u64CpuHz=2596078325(*) cErrors=0
+563:00:00:00.351770 TM: GIP - CPU: iCpuSet=0x2 idCpu=0x2 idApic=0x2 iGipCpu=0x1 i64TSCDelta=0 enmState=3 u64CpuHz=2596079610(*) cErrors=0
+564:00:00:00.351772 TM: GIP - CPU: iCpuSet=0x3 idCpu=0x3 idApic=0x3 iGipCpu=0x0 i64TSCDelta=0 enmState=3 u64CpuHz=2596079243(*) cErrors=0
+567:00:00:00.352144 EMR3Init: fIemExecutesAll=false fGuruOnTripleFault=true 
+1100:00:00:00.422822   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+1126:00:00:00.427795 Changing the VM state from 'RUNNING' to 'GURU_MEDITATION'
+1127:00:00:00.427803 Console: Machine state changed to 'GuruMeditation'
+1130:00:00:00.430474 !!         VCPU0: Guru Meditation -2708 (VERR_VMM_SET_JMP_ABORTED_RESUME)
+2280:00:00:00.435653   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+3284:00:00:00.436174 Error               1                               Idle     Fixed       0 (0x0)
+3292:00:00:00.436185 Error               1                               Idle     Fixed       0 (0x0)
+efi-4g: memory=4096 firmware="EFI" cpus=2 uartmode1="file,/home/runner/work/_temp/log/efi-4g-serial.log" 
+efi-4g at 20s: state VMState="gurumeditation"
+efi-4g at 60s: state VMState="gurumeditation"
+efi-4g at 120s: state VMState="gurumeditation"
+efi-4g at 240s: state VMState="gurumeditation"
+== efi-4g: last serial lines
+550:00:00:00.102471 TM: GIP - CPU: iCpuSet=0x0 idCpu=0x0 idApic=0x0 iGipCpu=0x2 i64TSCDelta=0 enmState=3 u64CpuHz=2596068722(*) cErrors=0
+551:00:00:00.102474 TM: GIP - CPU: iCpuSet=0x1 idCpu=0x1 idApic=0x1 iGipCpu=0x3 i64TSCDelta=0 enmState=3 u64CpuHz=2596078325(*) cErrors=0
+552:00:00:00.102476 TM: GIP - CPU: iCpuSet=0x2 idCpu=0x2 idApic=0x2 iGipCpu=0x1 i64TSCDelta=0 enmState=3 u64CpuHz=2596079610(*) cErrors=0
+553:00:00:00.102477 TM: GIP - CPU: iCpuSet=0x3 idCpu=0x3 idApic=0x3 iGipCpu=0x0 i64TSCDelta=0 enmState=3 u64CpuHz=2596079243(*) cErrors=0
+556:00:00:00.102857 EMR3Init: fIemExecutesAll=false fGuruOnTripleFault=true 
+1089:00:00:00.154900   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+1115:00:00:00.158261 Changing the VM state from 'RUNNING' to 'GURU_MEDITATION'
+1116:00:00:00.158270 Console: Machine state changed to 'GuruMeditation'
+1119:00:00:00.158890 !!         VCPU0: Guru Meditation -2708 (VERR_VMM_SET_JMP_ABORTED_RESUME)
+2270:00:00:00.163370   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+3279:00:00:00.163690 Error               1                               Idle     Fixed       0 (0x0)
+3287:00:00:00.163698 Error               1                               Idle     Fixed       0 (0x0)
+bios-8g: memory=8192 firmware="BIOS" cpus=2 uartmode1="file,/home/runner/work/_temp/log/bios-8g-serial.log" 
+bios-8g at 20s: state VMState="gurumeditation"
+bios-8g at 60s: state VMState="gurumeditation"
+bios-8g at 120s: state VMState="gurumeditation"
+bios-8g at 240s: state VMState="gurumeditation"
+== bios-8g: last serial lines
+561:00:00:00.084202 TM: GIP - CPU: iCpuSet=0x0 idCpu=0x0 idApic=0x0 iGipCpu=0x2 i64TSCDelta=0 enmState=3 u64CpuHz=2596068722(*) cErrors=0
+562:00:00:00.084205 TM: GIP - CPU: iCpuSet=0x1 idCpu=0x1 idApic=0x1 iGipCpu=0x3 i64TSCDelta=0 enmState=3 u64CpuHz=2596078325(*) cErrors=0
+563:00:00:00.084207 TM: GIP - CPU: iCpuSet=0x2 idCpu=0x2 idApic=0x2 iGipCpu=0x1 i64TSCDelta=0 enmState=3 u64CpuHz=2596079610(*) cErrors=0
+564:00:00:00.084208 TM: GIP - CPU: iCpuSet=0x3 idCpu=0x3 idApic=0x3 iGipCpu=0x0 i64TSCDelta=0 enmState=3 u64CpuHz=2596079243(*) cErrors=0
+567:00:00:00.084600 EMR3Init: fIemExecutesAll=false fGuruOnTripleFault=true 
+1100:00:00:00.134907   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+1126:00:00:00.137535 Changing the VM state from 'RUNNING' to 'GURU_MEDITATION'
+1127:00:00:00.137542 Console: Machine state changed to 'GuruMeditation'
+1130:00:00:00.138267 !!         VCPU0: Guru Meditation -2708 (VERR_VMM_SET_JMP_ABORTED_RESUME)
+2280:00:00:00.143070   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+3284:00:00:00.143381 Error               1                               Idle     Fixed       0 (0x0)
+3292:00:00:00.143391 Error               1                               Idle     Fixed       0 (0x0)
+efi-8g: memory=8192 firmware="EFI" cpus=2 uartmode1="file,/home/runner/work/_temp/log/efi-8g-serial.log" 
+efi-8g at 20s: state VMState="gurumeditation"
+efi-8g at 60s: state VMState="gurumeditation"
+efi-8g at 120s: state VMState="gurumeditation"
+efi-8g at 240s: state VMState="gurumeditation"
+== efi-8g: last serial lines
+550:00:00:00.088922 TM: GIP - CPU: iCpuSet=0x0 idCpu=0x0 idApic=0x0 iGipCpu=0x2 i64TSCDelta=0 enmState=3 u64CpuHz=2596068722(*) cErrors=0
+551:00:00:00.088925 TM: GIP - CPU: iCpuSet=0x1 idCpu=0x1 idApic=0x1 iGipCpu=0x3 i64TSCDelta=0 enmState=3 u64CpuHz=2596078325(*) cErrors=0
+552:00:00:00.088927 TM: GIP - CPU: iCpuSet=0x2 idCpu=0x2 idApic=0x2 iGipCpu=0x1 i64TSCDelta=0 enmState=3 u64CpuHz=2596079610(*) cErrors=0
+553:00:00:00.088928 TM: GIP - CPU: iCpuSet=0x3 idCpu=0x3 idApic=0x3 iGipCpu=0x0 i64TSCDelta=0 enmState=3 u64CpuHz=2596079243(*) cErrors=0
+556:00:00:00.089374 EMR3Init: fIemExecutesAll=false fGuruOnTripleFault=true 
+1089:00:00:00.139632   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+1114:00:00:00.142405 Changing the VM state from 'RUNNING' to 'GURU_MEDITATION'
+1115:00:00:00.142413 Console: Machine state changed to 'GuruMeditation'
+1118:00:00:00.142596 !!         VCPU0: Guru Meditation -2708 (VERR_VMM_SET_JMP_ABORTED_RESUME)
+2270:00:00:00.146996   XSaveErPtr - Save/restore error pointers (FXSAVE/RSTOR*) = 0 (1)
+3279:00:00:00.147528 Error               1                               Idle     Fixed       0 (0x0)
+3287:00:00:00.147538 Error               1                               Idle     Fixed       0 (0x0)
