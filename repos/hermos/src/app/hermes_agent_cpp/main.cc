@@ -230,6 +230,7 @@ void Libc::Component::construct(Libc::Env &env)
 				printf("HermOS: prompt received (%u bytes): [%s]\n", (unsigned)prompt.size(), log_safe(prompt).c_str());
 
 				seq = 0;          /* a new question replaces the one being answered */
+				if (prompt.empty()) write_file("/mykee/mykee_request", "\n");   /* taken back: MyKee was stopped or on hold */
 				if (!prompt.empty()) {
 					Plan const p = plan(prompt);
 					if (!p.answer.empty()) {

@@ -3724,6 +3724,10 @@ namespace Hermos {
 				for (int i = 0; i < _sstate.hw_count; ++i) {
 					auto const &h = _sstate.hw[i];
 					bool const works = !Genode::strcmp(h.state, "working"), none = !Genode::strcmp(h.state, "no_driver");
+					if (!works && !none && !Genode::strcmp(h.category, "display")) {
+						_test_say(-1, "Hardware: ", (char const *)h.name, ": the picture comes from the firmware, no own driver yet");
+						continue;
+					}
 					_test_say(works ? 1 : none ? -1 : 0, "Hardware: ", (char const *)h.name, works ? "" : none ? ": no driver yet" : ": found, but it does not run");
 				}
 				_test_next(); break;
@@ -6610,8 +6614,10 @@ namespace Hermos {
 				}
 			}
 			/* a question that nobody can answer: the agent knows HermOS itself, the rest needs MyKee */
-			if (_ai_waiting && _timer.elapsed_ms() - _ai_since > 3000 && (_service_asleep(12) || _service_asleep(14)))
+			if (_ai_waiting && _timer.elapsed_ms() - _ai_since > 3000 && (_service_asleep(12) || _service_asleep(14))) {
 				_ai_waiting = false;
+				(void)_ui_intent.generate([&] (Generator &) { });   /* taken back: not answered at the next start */
+			}
 			if (_agent_pause && !--_agent_pause) _emit_services();
 			_test_tick();
 			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
