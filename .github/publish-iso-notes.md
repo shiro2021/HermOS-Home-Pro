@@ -1,39 +1,28 @@
-HermOS V11.15 on Genode 26.11 (NOVA, x86_64), built by GitHub Actions run 52038282519 from commit 86e8190. This is the unchanged ISO of that run, which was also boot-tested in QEMU.
+HermOS V11.17 on Genode 26.11 (NOVA, x86_64), built by GitHub Actions run 52625608392 from commit c28aaef. This is the unchanged ISO of that run, which was also boot-tested in QEMU. V11.16 was not published; everything in it is here.
 
-**Start:** write it to a USB stick (this erases the stick). It needs UEFI (in legacy BIOS mode the screen stays black) and Secure Boot off. The live system changes no disk unless you start the installer and confirm it. The attached README explains how HermOS works and how to use it.
+**You have V11.15?** No USB stick needed: System > Updates, then Update, then Restart. Files and settings stay.
 
-**New: updates by click.** On an installed HermOS, System > Updates looks for a new version when you click it, shows what is new, downloads and checks it after a second click, and writes it next to the running version. Files and settings stay. If the new version does not start, the old one comes back at the next start. If a version breaks later, the third start takes the other one.
+**New installation:** write the ISO to a USB stick (this erases the stick). It needs UEFI (in legacy BIOS mode the screen stays black) and Secure Boot off. The live system changes no disk unless you start the installer and confirm it. "Whole disk" erases everything on the disk.
 
-**One new installation is needed for this**, because the disk now gets two system areas. Older installations cannot update themselves, and neither can the live USB. "Whole disk" erases everything on the disk.
+**New**
+- Icons for MyKee, Hermes, the local AI and the web reader. Below every running program and component are two buttons: hold and stop. Hold pauses it, a click on the icon starts it again.
+- Terminal: `hermos test` tests all parts one after another, `hermos status` lists them, `hermos start`, `hold` and `stop` with a name control them, `hermos wifi` shows the messages of the built-in Wi-Fi.
 
-**Fixed**
-- An installed HermOS starts from any place on the disk. From V10.6 to V11.14 the start menu always loaded partition 3, so a HermOS next to another system did not start.
-- The installer is much faster on large disks: in QEMU 477 GB took under half a minute; before, it was not finished after 25 minutes.
+**Changed after the first test of an installed V11.15 on an Intel N97 laptop** (films stuttered, the mouse lagged, sound was very low)
+- Pictures are written to the screen memory in a faster way (write-combined).
+- The work is spread over the processor cores; before, everything ran on the first one. The local AI and the programs give way to the desktop and the drivers.
+- A film redraws only its own area, not the whole desktop.
+- The sound chip's volume is set, and the sound has a larger reserve against gaps.
+- Maximized windows no longer reach under the navigation rail on wide screens. The handle of the left panel is at the edge of the screen.
+- Shiro's answer box is solid and has an x.
 
-**From V11.12 and V11.13:** USB Wi-Fi sticks with Realtek chips (RTL8188, 8192, 8723) on System > Network; internet search from the ask bar; the Terminal works again.
-
-**Seen on real hardware (Intel N97 laptop, V11.13):** starts from the stick; USB mouse and keyboard work; a TP-Link USB Wi-Fi stick (2357:010c) joined a home network and got an address. The built-in Realtek Wi-Fi did not come up.
-
-**Tested in QEMU, with a USB keyboard and mouse and no PS/2 devices**
-- Internet search with the real internet: "how high is musala" gave four sentences from three pages; two pages that refused automatic readers were skipped.
-- Terminal: the shell runs a command.
-- Wi-Fi stick: a simulated RTL8188EUS joins a simulated WPA2 network with its password.
-- Live ISO, once without a disk and once with a 477 GB disk that has a HermOS data partition: the mouse opens every program on the icon row except the installer. Notes saves a PDF, Calendar an entry, Lyra shows its film, and Iris loads wolframalpha.com with its scripts.
-- Installer: whole 477 GB disk over an older HermOS, by mouse, then a start from that disk.
-- Update, with a test build of the same source and a test server instead of GitHub: found, downloaded and installed by mouse clicks; power cut while the disk was written; a destroyed version; a broken update. HermOS started again each time.
-- Installed system on a computer with 8 GB: boots, answers from the built-in knowledge, reads example.com through W1, and the local AI answers.
+**Tested in QEMU:** start, hold and stop by mouse clicks; `hermos test`; every program on the icon row; a simulated USB Wi-Fi stick with WPA2; an installed system that answers questions and reads a web page. The update path was tested with a test build made one commit earlier: installation over an older HermOS, update by clicks, a power cut while writing, a destroyed version, a version that does not start.
 
 **Known problems**
+- Whether films, mouse and sound are really better can only be seen on a real computer. That has not been checked yet.
+- `hermos test` may report the graphics card as "found, but it does not run". The picture comes from the firmware; there is no own graphics driver yet.
+- A question asked while MyKee is stopped is answered after its next start.
 - Updates are protected by HTTPS and a checksum, but not signed yet.
-- Internet search: only one question was tried on the real internet. Many sites refuse automatic readers, and DuckDuckGo may do so too.  Sources cannot be clicked yet.
-- Iris has no forms, logins, images, videos or downloads. Notes and Lyra therefore only have the files that are already on the system.
-- USB sticks cannot be opened as storage.
-- USB network adapters without a standard USB class work only if they are ASIX or AX88179 models.
-- In the live system, notes and calendar entries are lost when you switch off.
-- The touchpad of the Intel N97 test laptop (I2C) has no driver yet: use a USB mouse.
-- HermOS shows the time of the computer's clock as it is; there is no time zone setting.
-- NetSurf always uses the US keyboard layout. The menu cannot switch the computer off.
-
-**Not tested with this version:** any real hardware, and an update from GitHub itself (this is the first version that can do it). Never tested at all: sound from a loudspeaker, VirtualBox, USB network adapters, phone tethering, and the installer on a real disk.
-
-**If you test it, these photos help:** System > Network after a minute, whether Wi-Fi works or not; the desktop; Lyra while the film plays; System > Hardware.
+- Iris has no forms, logins, images, videos or downloads. Video sites such as YouTube do not work.
+- USB sticks cannot be opened as storage. The built-in Realtek Wi-Fi and the touchpad of the N97 laptop do not work yet.
+- There is no time zone setting. The menu cannot switch the computer off.
