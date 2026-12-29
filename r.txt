@@ -1,0 +1,178 @@
+run 52618200003
+total 1206704
+-rw-r--r-- 1 runner runner       417 Dec 29 22:15 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574988288 Dec 29 22:16 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660246528 Dec 29 22:16 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 29 22:16 SHA256SUMS
+-rw-r--r-- 1 runner runner     16849 Dec 29 22:16 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392869 Dec 29 22:16 build-system-image.log
+ef644a75cf540a261d3f475e711d0ddcb70cd65952dc1b19a0bb8d8fa28a886d  iso/HermOS-V10-beta.iso
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:77: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 50 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+FAIL internet search: no result
+PASS files
+PASS iris
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+=== start, hold, stop
+PASS the live system starts
+PASS the clock runs
+PASS hold: its threads are paused
+PASS the clock stands still
+PASS continue
+PASS the clock runs again
+PASS stopped while on hold, and started again
+PASS MyKee passes a question on
+PASS MyKee stopped: the desktop says so
+PASS MyKee starts again
+FAIL no old question is sent again
+PASS and works
+PASS Hermes on hold: the desktop says so
+PASS Hermes continues
+PASS the web reader stops
+PASS the web reader starts again
+FAIL and reads a page
+  what "hermos test" says:
+    HermOS V11.17, test of all parts. Please leave the mouse alone, it takes a few minutes.
+    ----  Disk: this is the live system, nothing is stored
+    PASS  Network: address 10.0.2.15/24
+    FAIL  Hardware: QEMU graphics: found, but it does not run
+    PASS  Hardware: Intel Ethernet
+    PASS  Hardware: QEMU USB 3 controller
+    PASS  Hardware: Intel SATA controller
+    PASS  Hardware: QEMU USB Keyboard
+    PASS  Hardware: QEMU USB Mouse
+    PASS  Files: picture after 4.3 s, hold, continue, stop
+    PASS  Notes: picture after 3.6 s, hold, continue, stop
+    PASS  Calendar: picture after 1.4 s, hold, continue, stop
+    PASS  Clock: picture after 4.8 s, hold, continue, stop
+    PASS  Calculator: picture after 2.8 s, hold, continue, stop
+    PASS  Lyra: picture after 0.5 s, hold, continue, stop
+    PASS  Iris: picture after 0.5 s, hold, continue, stop
+    PASS  Hermes: stop, start, answers: No. HermOS does not use Genode's GUI server nitpicker. Its own compone
+    PASS  MyKee: stop, start, answers. The live system has no AI model
+    FAIL  Web reader: no page after a minute
+    PASS  Updates: this is the newest version
+    Done: 16 passed, 2 failed, 1 not tested
+PASS hermos test ran to its end
+FAIL and found no broken part
+messages:
+  [init -> web_rom] [34mWarning: no valid policy for ROM request 'services -> web_reader -> config'[0m
+  [init -> web_rom] [34mWarning: no valid policy for ROM request 'services -> web_reader -> config'[0m
+=== with a HermOS disk
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:77: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 50 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+FAIL internet search: no result
+PASS files
+PASS iris
+PASS data partition in use
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+=== Wi-Fi stick
+audio: Could not create a backend for voice `adc'
+desktop messages after 50 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+  Device 0.3, Port 3, Speed 480 Mb/s, Product USB Redirection Device
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+pointer at (844, 714) wanted (840.0, 680.9)
+pointer at (840, 681) wanted (840.0, 680.9)
+PASS Wi-Fi stick: address over WPA2
+PASS password not in the log
+   0.02 host: qemu usb-redir guest 8.2.2
+   0.02 stick plugged in
+   0.79 reset
+   0.87 reset
+   0.87 configuration 1
+  30.94 reset
+  31.34 reset
+  31.34 reset
+  31.49 reset
+  35.06 firmware download starts
+  40.30 chip is on, receiver enabled, firmware bytes 15230
+  42.30 driver waits for frames
+  42.30 beacons delivered: 1
+  44.48 driver sends type 0 subtype 4, 86 bytes
+  47.67 beacons delivered: 50
+  94.95 beacons delivered: 500
+ 188.00 driver sends type 0 subtype 11, 30 bytes
+ 188.03 driver sends type 0 subtype 0, 88 bytes
+ 188.39 driver sends type 2 subtype 0, 153 bytes
+ 188.39 WPA2: passphrase correct
+ 188.90 WPA2: keys installed, connection is encrypted
+ 191.13 driver sends type 2 subtype 4, 24 bytes
+ 198.31 DHCP discover received
+ 198.31 DHCP request received
+ 236.42 closed
+ ROM: [000000007e4b2000,000000007e4cdd40) hermos_folders
+[init -> apps -> calculator2] hermos_app: calculator ready 560x340
+[init -> apps -> calendar2] hermos_app: calendar ready 560x340
+[init -> apps -> clock2] hermos_app: clock ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+[init -> apps -> notes2] hermos_app: notes ready 560x340
+[init -> apps -> wbcell2 -> js] w1_script: ok, 18 scripts ran, 1 missing, 2 requests (2 answered), 0 refused, 3 errors, 175224 bytes
+[init -> apps -> wbreader2] request 1: done, page for the browser, after its scripts
+[init -> apps -> wbreader2] request 1: scripts ok, 18 ran, 175224 bytes
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> app2 -> w1_browser'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calculator2 -> calculator'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calendar2 -> calendar'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> clock2 -> clock'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> files2 -> files'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> lyra2 -> lyra'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> notes2 -> notes'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> term2 -> '
+[init -> services -> hermes_agent] Shiro: 162 topics known
+[init -> services -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+[init -> services -> web_reader] [31mError: stop because parent denied ROM-session: label="config", , ram_quota=6K, cap_quota=3[0m
+mouse changed (552, 326, 788, 543) typing changed (248, 258, 968, 1004)
