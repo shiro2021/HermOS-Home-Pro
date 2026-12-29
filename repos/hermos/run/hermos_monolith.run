@@ -709,6 +709,7 @@ if {$web_reader} {
 
 }
 	set web_services {+ start web_reader | caps: 150 | ram: 6M
+  + config
   + route
     + service ROM | label: request | + parent
     + service ROM | label: status  | + parent
