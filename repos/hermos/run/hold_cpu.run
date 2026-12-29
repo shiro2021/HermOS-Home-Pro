@@ -1,0 +1,99 @@
+#
+# hold_cpu: a component stops completely on hold, continues with its memory intact, and can be
+# stopped (removed) while it is on hold. The dynamic_rom steps are the test.
+#
+build { core lib/ld init timer server/hold_cpu server/dynamic_rom test/hold_ticker }
+create_boot_directory
+install_config {
+config
++ parent-provides
+  + service LOG
+  + service CPU
+  + service ROM
+  + service PD
+  + service RM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
++ default-route
+  + any-service
+    + parent
+    + any-child
++ default | caps: 200
++ start timer | ram: 1M
+  + provides | + service Timer
++ start dynamic_rom | ram: 4M
+  + provides | + service ROM
+  + config | verbose: yes
+    + rom | name: hold
+      + inline
+        + config
+      + sleep | milliseconds: 6000
+      + inline
+        + config
+          + hold | label: apps -> ticker
+      + sleep | milliseconds: 6000
+      + inline
+        + config
+      + sleep | milliseconds: 6000
+      + inline
+        + config
+          + hold | label: apps -> ticker
+      + sleep | milliseconds: 600000
+    + rom | name: apps
+      + inline
+        + config
+          + parent-provides
+            + service LOG
+            + service CPU
+            + service ROM
+            + service PD
+            + service Timer
+          + default-route
+            + any-service | + parent
+          + start ticker | caps: 100 | ram: 2M
+            + binary test-hold_ticker
+          + start other | caps: 100 | ram: 2M
+            + binary test-hold_ticker
+      + sleep | milliseconds: 21000
+      + inline
+        + config
+          + parent-provides
+            + service LOG
+            + service CPU
+            + service ROM
+            + service PD
+            + service Timer
+          + default-route
+            + any-service | + parent
+          + start other | caps: 100 | ram: 2M
+            + binary test-hold_ticker
+      + sleep | milliseconds: 600000
++ start hold_cpu | caps: 200 | ram: 4M
+  + provides | + service CPU
+  + route
+    + service ROM | label: config | + child dynamic_rom | label: hold
+    + any-service | + parent
++ start apps | caps: 1000 | ram: 10M
+  + binary init
+  + route
+    + service ROM | label: config | + child dynamic_rom | label: apps
+    + service CPU | + child hold_cpu
+    + service Timer | + child timer
+    + any-service | + parent
+-
+}
+build_boot_image [build_artifacts]
+append qemu_args " -nographic -m 512 "
+run_genode_until {other\] tick 48 } 90
+proc fail {why} { puts stderr "hold_cpu test: $why"; exit 1 }
+set t "" ; foreach line [split $output "\n"] {
+	if {[regexp {ticker(\] tick (\d+) spinner (\d+)|: on hold|: continues)} $line -> what n spin]} { lappend t [list $what $n $spin] } }
+set i [lsearch -glob $t "*on hold*"]
+if {$i < 5} { fail "never on hold" }
+set before [lindex $t [expr {$i - 1}]]; set next [lindex $t [expr {$i + 1}]]; set after [lindex $t [expr {$i + 2}]]
+if {![string match "*continues*" $next]} { fail "it ran while on hold: $next" }
+if {[lindex $after 1] != [lindex $before 1] + 1} { fail "it lost its memory: $before / $after" }
+if {[lindex $after 2] - [lindex $before 2] > 3 * ([lindex $before 2] - [lindex $t [expr {$i - 2}] 2])} { fail "its busy thread went on" }
+if {![string match "*on hold*" [lindex $t end]]} { fail "second hold missing" }
+puts "hold_cpu test: PASS (stopped at $before, continued with $after; removed on hold, the other one went on)"
