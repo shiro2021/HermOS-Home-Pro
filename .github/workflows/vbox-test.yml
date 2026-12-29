@@ -42,11 +42,23 @@ jobs:
           run_vm() {   # name firmware ram_mb
             n=$1; fw=$2; ram=$3
             VBoxManage createvm --name $n --ostype Other_64 --register > /dev/null
-            VBoxManage modifyvm $n --memory $ram --cpus 2 --firmware $fw --ioapic on --chipset ich9 \
-              --graphicscontroller vmsvga --vram 64 --nic1 nat --nictype1 82540EM \
-              --audio-driver null --audio-enabled on --audio-controller hda \
-              --usb on --usbxhci on --mouse usbtablet \
-              --uart1 0x3F8 4 --uart-mode1 file $out/$n-serial.log --boot1 dvd
+            m() { VBoxManage modifyvm $n "$@" 2>> $out/$n-settings.log || echo "setting failed: $*" >> $out/STATUS.txt; }
+            m --memory $ram
+            m --cpus 2
+            m --firmware $fw
+            m --ioapic on
+            m --chipset ich9
+            m --graphicscontroller vmsvga
+            m --vram 64
+            m --nic1 nat
+            m --nictype1 82540EM
+            m --usbxhci on
+            m --mouse usbtablet
+            m --boot1 dvd
+            m --uart1 0x3F8 4
+            VBoxManage modifyvm $n --uart-mode1 file $out/$n-serial.log 2>/dev/null || m --uartmode1 file $out/$n-serial.log
+            VBoxManage modifyvm $n --audio-driver null --audio-enabled on --audio-controller hda 2>/dev/null || m --audio null --audiocontroller hda
+            echo "$n: $(VBoxManage showvminfo $n --machinereadable | grep -E '^(memory|firmware|cpus|uartmode1)=' | tr '\n' ' ')" >> $out/STATUS.txt
             VBoxManage storagectl $n --name SATA --add sata --controller IntelAhci
             VBoxManage storageattach $n --storagectl SATA --port 0 --device 0 --type dvddrive --medium "$iso"
             VBoxManage startvm $n --type headless
