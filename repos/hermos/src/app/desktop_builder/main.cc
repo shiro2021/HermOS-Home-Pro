@@ -445,6 +445,8 @@ namespace Hermos {
 		enum { DRV_LOG = 14 };
 		char     _drv_log[DRV_LOG][100] { };
 		int      _drv_log_count    { 0 };
+		char     _chip_log[40][150] { };   /* the built-in Wi-Fi chip's driver: its first and last lines */
+		int      _chip_log_count   { 0 };
 		char     _wifi_join_pass[200] { "" };  /* encoded passphrase of the join, for the settings */
 		bool     _wifi_saved       { true };
 
@@ -772,6 +774,10 @@ namespace Hermos {
 					return !Genode::strcmp(t.string(), "wifi: ", 6) || !Genode::strcmp(t.string(), "usb_wifi: ", 10); };
 				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &l) { if (wifi_line(l)) ++n; });
 				int const skip = n > DRV_LOG ? n - DRV_LOG : 0;
+				_chip_log_count = 0;
+				_drv_log_rom->node().for_each_sub_node("wifi", [&] (Node const &l) {
+					if (_chip_log_count < 40)
+						_cpy(_chip_log[_chip_log_count++], sizeof _chip_log[0], l.attribute_value("text", Genode::String<150>()).string()); });
 				int i = 0; _drv_log_count = 0;
 				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &l) {
 					if (!wifi_line(l) || i++ < skip) return;
@@ -3578,6 +3584,11 @@ namespace Hermos {
 			auto is = [&] (char const *w) { return !Genode::strcmp(words, w); };
 			auto arg = [&] (char const *w) -> char const * { size_t const n = Genode::strlen(w); return Genode::strcmp(words, w, n) ? nullptr : words + n; };
 			if (is("test")) { _test = Test(); _test.on = true; return; }
+			if (is("wifi")) {
+				if (!_chip_log_count) _shell_say("The driver of the built-in Wi-Fi chip said nothing.");
+				for (int k = 0; k < _chip_log_count; ++k) _shell_say((char const *)_chip_log[k]);
+				_shell_say("end"); return;
+			}
 			if (is("status")) {
 				for (int k = 0; k < _sstate.top_count; ++k) {
 					auto const &t = _sstate.top[k];
@@ -5817,7 +5828,7 @@ namespace Hermos {
 					bool stick = false;
 					for (char const *c = e.name; *c; ++c) if (!Genode::strcmp(c, "stick", 5)) stick = true;
 					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _radio_dev[stick ? STICK : BUILT_IN]);
-					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up (driver log below)", true); ++n; continue; }
+					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up. Terminal: hermos wifi", true); ++n; continue; }
 					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
 					++n;
 				}
@@ -5906,8 +5917,8 @@ namespace Hermos {
 					devices("network", "wifi", "");
 					/* what the Wi-Fi driver said: why a chip did not come up */
 					if (_wifi_enabled && !_wifi_dev)
-						for (int i = 0; i < _drv_log_count && pg.row_count < 11; ++i)
-							row(i == 0 ? "Driver log" : "", _drv_log[i], true);
+						for (int i = Genode::max(0, _chip_log_count - 6), n = 0; i < _chip_log_count && pg.row_count < 11; ++i, ++n)
+							row(n == 0 ? "Driver log" : "", _chip_log[i], true);
 					_cpy(pg.note1, sizeof pg.note1, _wifi_enabled
 					     ? "Wi-Fi chips by Intel, Atheros, Realtek, MediaTek; USB sticks with RTL8188, 8192, 8723."
 					     : "Cable networks work with Intel, Realtek and other common chips.");
@@ -5917,11 +5928,10 @@ namespace Hermos {
 						char const *last[2] { };
 						for (int pass = 0; pass < 2 && !last[1]; ++pass) {
 							last[0] = last[1] = nullptr;
-							for (int i = 0; i < _drv_log_count; ++i) {
-								if (Genode::strcmp(_drv_log[i], "wifi: ", 6)) continue;
+							for (int i = 0; i < _chip_log_count; ++i) {
 								bool chip = pass == 1;   /* first choice: lines of the chip's own driver */
-								for (char const *c = _drv_log[i]; *c && !chip; ++c) chip = !Genode::strcmp(c, "rtw", 3) || !Genode::strcmp(c, "iwl", 3);
-								if (chip) { last[0] = last[1]; last[1] = _drv_log[i]; }
+								for (char const *c = _chip_log[i]; *c && !chip; ++c) chip = !Genode::strcmp(c, "rtw", 3) || !Genode::strcmp(c, "iwl", 3);
+								if (chip) { last[0] = last[1]; last[1] = _chip_log[i]; }
 							}
 						}
 						if (last[1]) {

@@ -1279,6 +1279,7 @@ hermos() {
 		echo "hermos start NAME      start or continue, for example: hermos start clock"
 		echo "hermos hold NAME       freeze it"
 		echo "hermos stop NAME       end it"
+		echo "hermos wifi            what the driver of the built-in Wi-Fi chip says"
 		return
 	fi
 	local id=$(( RANDOM * 32768 + RANDOM + 1 )) shown=1 a=() quiet=0

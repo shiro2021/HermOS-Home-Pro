@@ -5,7 +5,9 @@
  *         without a serial console.
  *
  * Lines that look important (errors, firmware, probe, PCI, stops) are kept in their own ring,
- * so periodic chatter (wpa_supplicant scans) does not push them out.
+ * so periodic chatter (wpa_supplicant scans) does not push them out. The driver of the built-in Wi-Fi
+ * chip has a place of its own, its first and its last lines: on the N97 the messages of a USB Wi-Fi
+ * stick had pushed out why the built-in chip did not come up (V11.15).
  */
 
 #include <base/component.h>
@@ -28,7 +30,7 @@ namespace Log_tap {
 
 struct Log_tap::Main
 {
-	enum { LINE = 150, KEEP = 40, RECENT = 16 };
+	enum { LINE = 150, KEEP = 40, RECENT = 16, FIRST = 24, LAST = 16 };
 
 	struct Line { char text[LINE]; };
 
@@ -40,9 +42,14 @@ struct Log_tap::Main
 	Line     _recent[RECENT] { };   /* every line, ring */
 	unsigned _recent_next    { 0 };
 	unsigned _recent_count   { 0 };
+	Line     _first[FIRST]   { };   /* the first lines of "wifi" that look important */
+	unsigned _first_count    { 0 };
+	Line     _last[LAST]     { };   /* and its last ones, ring */
+	unsigned _last_next      { 0 };
+	unsigned _last_count     { 0 };
 	bool     _dirty          { false };
 
-	Reporter _report { _env, "driver_log", "driver_log", 16 * 1024 };
+	Reporter _report { _env, "driver_log", "driver_log", 40 * 1024 };
 
 	Timer::Connection    _timer { _env };
 	Signal_handler<Main> _timer_sigh { _env.ep(), *this, &Main::_handle_timer };
@@ -81,7 +88,15 @@ struct Log_tap::Main
 		bool const input_label = _contains(label, "ps2") || _contains(label, "usb")
 		                      || _contains(label, "acpi") || _contains(label, "event_filter")
 		                      || _contains(label, "platform");
-		if (input_label || _important(text)) {
+		if (!strcmp(label, "wifi") && _important(text)) {
+			if (_first_count < FIRST) _first[_first_count++] = l;
+			else {
+				_last[_last_next] = l;
+				_last_next = (_last_next + 1) % LAST;
+				if (_last_count < LAST) ++_last_count;
+			}
+		}
+		else if (input_label || _important(text)) {
 			_keep[_keep_next] = l;
 			_keep_next = (_keep_next + 1) % KEEP;
 			if (_keep_count < KEEP) ++_keep_count;
@@ -97,6 +112,12 @@ struct Log_tap::Main
 			for (unsigned i = 0; i < _keep_count; ++i) {
 				Line const &l = _keep[(_keep_next + KEEP - _keep_count + i) % KEEP];
 				g.node("important", [&] { g.attribute("text", (char const *)l.text); });
+			}
+			for (unsigned i = 0; i < _first_count; ++i)
+				g.node("wifi", [&] { g.attribute("text", (char const *)_first[i].text); });
+			for (unsigned i = 0; i < _last_count; ++i) {
+				Line const &l = _last[(_last_next + LAST - _last_count + i) % LAST];
+				g.node("wifi", [&] { g.attribute("text", (char const *)l.text); });
 			}
 			for (unsigned i = 0; i < _recent_count; ++i) {
 				Line const &l = _recent[(_recent_next + RECENT - _recent_count + i) % RECENT];
