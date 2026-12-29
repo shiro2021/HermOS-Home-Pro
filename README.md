@@ -154,6 +154,10 @@ Below every running program at the top are two small buttons. **Hold** freezes t
 
 The second row shows the components behind the programs: **MyKee** (passes questions to Claude or to the local AI), **Hermes** (the agent that answers you), **Local AI** (only on an installed HermOS), and the **Web reader**. You can start, hold and stop them the same way. They all start again with the computer. The parts HermOS stands on, such as disk, screen, keyboard and network, have no icon: without them you could not click "start" again.
 
+### Test everything
+
+Open the Terminal and type `hermos test`. HermOS then opens every program, puts it on hold, lets it continue, and closes it again. It also restarts the components, asks a question, reads a web page, looks for an update, and lists your hardware. Every line says PASS, FAIL, or why something was not tested. `hermos test > /home/report.txt` keeps the list on an installed HermOS. `hermos` alone shows the other commands: `status`, `start`, `hold` and `stop`.
+
 ### Updates
 
 An installed HermOS (V11.15 or newer) looks for a new version when you click it on **System > Updates**. If there is one, you see its size and what is new. **Update** downloads it, checks it and writes it next to the running version; **Restart** starts it. Your files and settings stay. If the new version does not start, switch the computer off and on: the old one comes back. If a version breaks later, the third start takes the other one by itself. Older installations need one new installation first. The live USB cannot update itself.

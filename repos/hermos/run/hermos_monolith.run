@@ -227,6 +227,8 @@ config
     + policy | label: desktop_builder -> ai_command | report: services -> hermes_agent -> ai_command
     + policy | label: services -> config | report: desktop_builder -> services
     + policy | label: hold_cpu -> config | report: desktop_builder -> hold
+    + policy | label: desktop_builder -> shell_request | report: apps -> shell_request
+    + policy | label: apps -> shell_result | report: desktop_builder -> shell_result
     + policy | label: services -> mykee_router -> mykee_request | report: services -> hermes_agent -> mykee_request
 @BRAIN_POLICY@
     + policy | label: services -> hermes_agent -> mykee_response | report: services -> mykee_router -> mykee_response
@@ -260,6 +262,7 @@ config
     + service Report | label: usb_wifi_config | + child secret_rom@WEB_DESKTOP_ROUTE@
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
+    + service ROM | label: shell_request | + child report_rom
     + service ROM | label: theme_state | + child report_rom
     + service ROM | label: dock_state | + child report_rom
     + service ROM | label: ahci_ports | + child report_rom
@@ -333,6 +336,7 @@ config
     + service CPU | + child hold_cpu
     + service Block | + child drivers
     + service ROM | label: config | + child report_rom
+    + service ROM | label: shell_result | + child report_rom
 @UPDATE_APPS_ROUTE@    + service Report | + child report_rom
     + service Timer | + child timer
     + service Gui | + child desktop_builder
@@ -1266,6 +1270,34 @@ close $drivers_config_fd
 # (kept — referenced by desktop_builder's _emit_terminal_stack when the user
 #  launches the Terminal app from the dock)
 #
+set fd [open bin/hermos_shell.rc w]
+puts $fd {# read by the shell of the Terminal at its start: the command "hermos"
+hermos() {
+	if [ $# = 0 ]; then
+		echo "hermos test            test all parts, one after the other"
+		echo "hermos status          what runs"
+		echo "hermos start NAME      start or continue, for example: hermos start clock"
+		echo "hermos hold NAME       freeze it"
+		echo "hermos stop NAME       end it"
+		return
+	fi
+	local id=$(( RANDOM * 32768 + RANDOM + 1 )) shown=1 a=() quiet=0
+	echo "$id $*" > /hermos/request
+	while :; do
+		mapfile -t a < /hermos/result
+		if [ "${a[0]}" = "$id" ]; then
+			while (( shown < ${#a[@]} )); do
+				if [ "${a[shown]}" = end ]; then return; fi
+				echo "${a[shown]}"; (( ++shown )); quiet=0
+			done
+		fi
+		if (( ++quiet > 400 )); then echo "The desktop does not answer."; return 1; fi
+		sleep 1
+	done
+}
+echo "Type  hermos  for the commands of HermOS, help for those of the shell."
+}
+close $fd
 set term_config_fd [open "bin/hermos_terminal.config" "WRONLY CREAT TRUNC"]
 puts $term_config_fd {
 config
@@ -1360,7 +1392,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 	file copy -force bin/kb_tmp/kb.txt bin/shiro_corpus.txt
 }
 
-set boot_modules [list {*}[build_artifacts] hermos_drivers.config services.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png welcome.mp4 icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
+set boot_modules [list {*}[build_artifacts] hermos_drivers.config services.config hermos_shell.rc platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png welcome.mp4 icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list

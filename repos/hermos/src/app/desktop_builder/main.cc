@@ -29,6 +29,8 @@
 #include <timer_session/connection.h>
 #include <os/pixel_rgb888.h>
 #include <os/reporter.h>
+#include <report_session/connection.h>
+#include <base/attached_dataspace.h>
 #include <nitpicker_gfx/box_painter.h>
 #include <util/string.h>
 #include <util/hid.h>
@@ -2227,7 +2229,7 @@ namespace Hermos {
 		{
 			_fill_rrect(x, y, w, h, h / 2, accent ? 255 : 40, accent ? 150 : 48, accent ? 40 : 60);
 			_stroke_rrect(x, y, w, h, h / 2, accent ? 255 : 110, accent ? 170 : 135, accent ? 60 : 155);
-			_text(s, x + 10, y + h / 2 - 8, 16.0f, accent ? _white() : _muted(), label);
+			_text(s, x + 10, y + h / 2 - 8, 16.0f, accent ? Color::rgb(30, 16, 4) : _muted(), label);   /* dark on orange: white was not legible */
 		}
 
 		/* a round accent button with a crisp, centred +/- glyph (text glyphs are
@@ -2762,11 +2764,13 @@ namespace Hermos {
 		/* width the right group (pane or slim bar, plus the rail) takes right now: Cells keep clear of it */
 		int _sb_w_live() const
 		{
-			float const k    = float(_w) / Scene::DW;
-			float const slim = _sstate.right_slim * k;                      /* the slim bar stays */
-			float const rail = _sstate.right_rail * k;                      /* the rail leaves with the pane */
-			float const t    = _sstate.right.t;
-			return int(float(_sb_w) * t + slim * (1.0f - t) + rail * t);
+			/* the design is centred on wide screens (1920x1080): the rail's left edge (x 1082) has to be
+			 * taken from the same map, else a maximized window reaches under it (N97, V11.13) */
+			Scene::Map const m = Scene::map_for(_w, _h);
+			float const open   = float(_w) - m.X(1080.0f);                                    /* pane and rail */
+			float const closed = float(_w) - m.X(Scene::DW - _sstate.right_slim);             /* the slim bar stays */
+			float const t      = _sstate.right.t;
+			return int(open * t + closed * (1.0f - t));
 		}
 
 		/* Step 3: the normalized snap slots from the theme_state report */
@@ -3524,6 +3528,250 @@ namespace Hermos {
 			_text(s, (k.l + k.r) / 2 - 34, (k.t + k.b) / 2 - 10, 18.0f, _white(), "On hold");
 		}
 
+		/* ---- the command "hermos" of the Terminal (V11.16) ----
+		 * The shell writes "<number> <words>" as a report and prints the lines that come back under
+		 * that number. The desktop does the work, with the same functions as the mouse clicks. */
+		Constructible<Report::Connection>     _shell_out { };
+		Constructible<Attached_dataspace>     _shell_out_ds { };
+		Constructible<Attached_rom_dataspace> _shell_in { };
+		Signal_handler<Main> _shell_sigh { _env.ep(), *this, &Main::_handle_shell };
+		enum { SHELL_MAX = 8*1024 };
+		char     _shell_text[SHELL_MAX] { };
+		size_t   _shell_len { 0 };
+		unsigned _shell_id  { 0 };
+
+		void _init_shell()
+		{
+			try {
+				_shell_out.construct(_env, "shell_result", SHELL_MAX);
+				_shell_out_ds.construct(_env.rm(), _shell_out->dataspace());
+				_shell_in.construct(_env, "shell_request"); _shell_in->sigh(_shell_sigh);
+			} catch (...) { error("HermOS: no shell command"); }
+		}
+
+		void _shell_say(auto const &...args)
+		{
+			Genode::String<160> const line(args..., "\n");
+			size_t const n = line.length() - 1;
+			if (_shell_len + n >= SHELL_MAX) return;
+			Genode::memcpy(_shell_text + _shell_len, line.string(), n); _shell_len += n;
+			if (!_shell_out_ds.constructed()) return;
+			Genode::memcpy(_shell_out_ds->local_addr<char>(), _shell_text, _shell_len);
+			_shell_out->submit(_shell_len);
+		}
+
+		void _handle_shell()
+		{
+			_shell_in->update();
+			if (!_shell_in->valid()) return;
+			char text[120] { };
+			Genode::memcpy(text, _shell_in->local_addr<char const>(), Genode::min(_shell_in->size(), sizeof text - 1));
+			unsigned id = 0; size_t i = Genode::ascii_to(text, id);
+			if (!i || !id || id == _shell_id || text[i] != ' ') return;
+			char *const words = text + i + 1;
+			for (char *p = words; *p; ++p) { if (*p == '\n') { *p = 0; break; } if (*p >= 'A' && *p <= 'Z') *p = char(*p + 32); }
+			if (_test.on) _test_end("stopped by a new command");
+			_shell_id = id; _shell_len = 0;
+			_shell_say(id);
+			log("HermOS shell command: ", _excerpt(words, Genode::strlen(words)));
+
+			auto is = [&] (char const *w) { return !Genode::strcmp(words, w); };
+			auto arg = [&] (char const *w) -> char const * { size_t const n = Genode::strlen(w); return Genode::strcmp(words, w, n) ? nullptr : words + n; };
+			if (is("test")) { _test = Test(); _test.on = true; return; }
+			if (is("status")) {
+				for (int k = 0; k < _sstate.top_count; ++k) {
+					auto const &t = _sstate.top[k];
+					if (t.kind != 2) _shell_say(t.held ? "on hold   " : t.running ? "running   " : t.second_row ? "stopped   " : "not open  ", (char const *)t.name); }
+				_shell_say("end"); return;
+			}
+			struct { char const *word; Run_state state; } const verbs[] { { "start ", RUNNING }, { "hold ", HELD }, { "stop ", STOPPED } };
+			for (auto const &v : verbs) if (char const *name = arg(v.word)) {
+				for (int k = 0; k < _sstate.top_count; ++k) {
+					auto const t = _sstate.top[k];
+					char low[16] { }; for (int c = 0; t.name[c] && c < 15; ++c) low[c] = t.name[c] >= 'A' && t.name[c] <= 'Z' ? char(t.name[c] + 32) : t.name[c];
+					if (Genode::strcmp(low, name) || t.kind == 2) continue;
+					if (v.state == RUNNING && !t.running && !t.second_row) _open_program(t.kind);
+					else if (v.state != RUNNING && !t.running) { _shell_say((char const *)t.name, " is not running"); _shell_say("end"); return; }
+					else _set_state(t.kind, v.state);
+					_shell_say((char const *)t.name, v.state == RUNNING ? ": started" : v.state == HELD ? ": on hold" : ": stopped");
+					_shell_say("end"); return;
+				}
+				break;
+			}
+			_shell_say("I do not know that. Type: hermos"); _shell_say("end");
+		}
+
+		/* ---- the test of everything: one step after the other, driven by the timer ---- */
+		struct Test {
+			bool on { false };
+			int step { 0 }, phase { 0 }, good { 0 }, bad { 0 }, skipped { 0 };
+			uint64_t since { 0 }, ready_ms { 0 };
+			unsigned picture { 0 };
+		} _test { };
+
+		void _test_say(int result, auto const &...args)     /* 1 good, 0 bad, -1 not tested */
+		{
+			(result > 0 ? _test.good : result < 0 ? _test.skipped : _test.bad)++;
+			_shell_say(result > 0 ? "PASS  " : result < 0 ? "----  " : "FAIL  ", args...);
+		}
+		void _test_next()  { ++_test.step; _test.phase = 0; _test.since = _timer.elapsed_ms(); }
+		void _test_phase() { ++_test.phase; _test.since = _timer.elapsed_ms(); }
+		void _test_end(char const *why)
+		{
+			_shell_say(why, ": ", _test.good, " passed, ", _test.bad, " failed, ", _test.skipped, " not tested");
+			_shell_say("end"); _test.on = false;
+			int const term = _slot_of(APP_TERMINAL);
+			if (term >= 0) { _win_open[term] = true; _bar_focused = false; _bring_to_front(term); }
+			_dirty = true;
+		}
+
+		/* what a program shows, 0: nothing yet or one flat colour */
+		unsigned _test_picture(int slot)
+		{
+			Cell_session *const c = _gui_root.cells().at(slot);
+			if (!c || !c->fb_valid()) return 0;
+			Pixel const *const px = c->fb_pixels();
+			size_t const n = size_t(c->fb_w()) * size_t(c->fb_h());
+			if (!px || !n) return 0;
+			unsigned h = 2166136261u; bool flat = true;
+			for (size_t i = 0; i < n; ++i) {
+				if (px[i].pixel != px[0].pixel) flat = false;
+				h = (h ^ px[i].pixel) * 16777619u; }
+			return flat ? 0 : h | 1;
+		}
+
+		/* start, picture, hold, stand still, continue, stop */
+		void _test_program(char const *name, App_kind kind, bool moves)
+		{
+			uint64_t const ms = _timer.elapsed_ms() - _test.since;
+			int const slot = _slot_of(kind);
+			auto fail = [&] (char const *why) {
+				_test_say(0, name, ": ", why);
+				if (slot >= 0) { _win_open[slot] = false; _gui_root.close_cell(slot); _close_app(slot); }
+				_test_next(); };
+			if (_test.phase == 0) {
+				if (slot >= 0) { _test_say(-1, name, ": is open, I leave it alone"); _test_next(); return; }
+				_launch_app(kind); _test_phase(); return;
+			}
+			if (_test.phase < 6 && slot < 0) { fail(_test.phase == 1 ? "could not be opened" : "disappeared"); return; }
+			switch (_test.phase) {
+			case 1:
+				if (ms % 100 < 30 && _test_picture(slot)) { _test.ready_ms = ms; _test_phase(); }
+				else if (ms > 25000) fail("no picture after 25 seconds");
+				break;
+			case 2: if (ms > 1500) { _app_held[slot] = true; _emit_hold(); _dirty = true; _test_phase(); } break;
+			case 3: if (ms > 700)  { _test.picture = _test_picture(slot); _test_phase(); } break;
+			case 4:
+				if (ms < 1500) break;
+				if (_test_picture(slot) != _test.picture) { fail("moves although it is on hold"); break; }
+				_app_held[slot] = false; _emit_hold(); _dirty = true; _test_phase(); break;
+			case 5:
+				if (moves && _test_picture(slot) == _test.picture) { if (ms > 5000) fail("does not go on after the hold"); break; }
+				if (ms < 500) break;
+				_win_open[slot] = false; _gui_root.close_cell(slot); _close_app(slot); _test_phase(); break;
+			default:
+				if (ms < 1000) break;
+				_test_say(1, name, ": picture after ", _test.ready_ms / 1000, ".", (_test.ready_ms % 1000) / 100, " s, hold, continue, stop");
+				_test_next();
+			}
+		}
+
+		/* stop and start a component, then let it do its work */
+		bool _test_restarted(int scene, char const *name)
+		{
+			uint64_t const ms = _timer.elapsed_ms() - _test.since;
+			Service const *const s = _service(scene);
+			if (!s) { _test_next(); return false; }
+			if (_test.phase == 0) {
+				if (s->state != RUNNING) { _test_say(-1, name, ": you stopped it or put it on hold"); _test_next(); return false; }
+				_set_state(scene, STOPPED); _test_phase(); return false;
+			}
+			if (_test.phase == 1) { if (ms > 1500) { _set_state(scene, RUNNING); _test_phase(); } return false; }
+			if (_test.phase == 2) { if (ms > 5000) _test_phase(); return false; }
+			return true;
+		}
+
+		void _test_ask(char const *question) { _cpy(_prompt, sizeof _prompt, question); _prompt_len = int(Genode::strlen(_prompt)); _submit_prompt(); }
+
+		void _test_tick()
+		{
+			if (!_test.on || _installer_mode) return;
+			uint64_t const ms = _timer.elapsed_ms() - _test.since;
+			bool const net = _net_addr[0] != 0;
+			auto first_words = [&] (char const *s) { return _excerpt(s, Genode::min(Genode::strlen(s), size_t(70))); };
+			switch (_test.step) {
+			case 0:
+				_shell_say("HermOS V" HERMOS_VERSION ", test of all parts. Please leave the mouse alone, it takes a few minutes.");
+				_test_next(); break;
+			case 1:
+				if (_payload_ok()) _test_say(-1, "Disk: this is the live system, nothing is stored");
+				else _test_say(_data_part && _data_mounted(), "Disk: ", (char const *)_sstate.sys.storage, _data_mounted() ? "" : ", your files are not reachable");
+				if (net) _test_say(1, "Network: address ", (char const *)_net_addr);
+				else     _test_say(0, "Network: no address, see System > Network");
+				_test_next(); break;
+			case 2:
+				for (int i = 0; i < _sstate.hw_count; ++i) {
+					auto const &h = _sstate.hw[i];
+					bool const works = !Genode::strcmp(h.state, "working"), none = !Genode::strcmp(h.state, "no_driver");
+					_test_say(works ? 1 : none ? -1 : 0, "Hardware: ", (char const *)h.name, works ? "" : none ? ": no driver yet" : ": found, but it does not run");
+				}
+				_test_next(); break;
+			case 3: _test_program("Files",      APP_FILES,      false); break;
+			case 4: _test_program("Notes",      APP_NOTES,      false); break;
+			case 5: _test_program("Calendar",   APP_CALENDAR,   false); break;
+			case 6: _test_program("Clock",      APP_CLOCK,      true);  break;
+			case 7: _test_program("Calculator", APP_CALCULATOR, false); break;
+			case 8: _test_program("Lyra",       APP_LYRA,       false); break;
+			case 9: if (_web_enabled() && _w1_browser_enabled()) _test_program("Iris", APP_W1_BROWSER, false); else _test_next(); break;
+			case 10:
+				if (!_test_restarted(13, "Hermes")) break;
+				if (_test.phase == 3) { _test_ask("what is nitpicker"); _test_phase(); break; }
+				if (!_ai_waiting && _ai_response.length() > 1) { _test_say(1, "Hermes: stop, start, answers: ", first_words(_ai_response.string())); _test_next(); }
+				else if (ms > 20000) { _test_say(0, "Hermes: no answer after 20 seconds"); _ai_waiting = false; _test_next(); }
+				break;
+			case 11:
+				if (!_test_restarted(12, "MyKee")) break;
+				if (_test.phase == 3) {
+					if (_key[0]) _shell_say("      MyKee: your Claude key is set, so this one question goes to Claude");
+					else if (_service(14)) _shell_say("      MyKee: asking the local AI, this can take a few minutes");
+					_test_ask("What is bread?"); _test_phase(); break; }
+				if (!_ai_waiting && _ai_response.length() > 1) {
+					char const *const a = _ai_response.string();
+					bool const no_ai = !_key[0] && !_service(14);
+					bool const lost = !Genode::strcmp(a, "Shiro could not", 15) || !Genode::strcmp(a, "Shiro did not", 13);
+					if (no_ai) _test_say(1, "MyKee: stop, start, answers. The live system has no AI model");
+					else       _test_say(!lost, _key[0] ? "MyKee and Claude: " : "MyKee and local AI: ", first_words(a), " (", ms / 1000, " s)");
+					_test_next();
+				} else if (ms > 300000) { _test_say(0, "MyKee: no answer after 5 minutes"); _ai_waiting = false; _test_next(); }
+				break;
+			case 12:
+				if (!_web_enabled()) { _test_next(); break; }
+				if (!net) { _test_say(-1, "Web reader: needs the internet"); _test_next(); break; }
+				if (!_test_restarted(15, "Web reader")) break;
+				if (_test.phase == 3) { _web_submit("https://example.com", false); _test_phase(); break; }
+				if (!_web_working) {
+					bool found = false;
+					for (char const *p = _web_text; *p && !found; ++p) found = !Genode::strcmp(p, "Example Domain", 14);
+					_test_say(found, found ? "Web reader: stop, start, reads example.com" : "Web reader: ", found ? _excerpt("", 0) : first_words(_web_text));
+					_web_open = false; _test_next();
+				} else if (ms > 60000) { _test_say(0, "Web reader: no page after a minute"); _web_open = _web_working = false; _test_next(); }
+				break;
+			case 13:
+				if (!net) { _test_say(-1, "Updates: need the internet"); _test_next(); break; }
+				if (_test.phase == 0) {
+					if (_upd_needs_disk() || _upd == Updates::READY) { _test_say(-1, "Updates: one is being installed"); _test_next(); break; }
+					_upd_start(Updates::LOOK); _test_phase(); break; }
+				if (_upd == Updates::LOOK && ms < 90000) break;
+				if (_upd == Updates::CURRENT)        _test_say(1, "Updates: this is the newest version");
+				else if (_upd == Updates::AVAILABLE) _test_say(1, "Updates: HermOS V", (char const *)_upd_info.version, " is ready in System > Updates");
+				else                                 _test_say(0, "Updates: ", _upd == Updates::LOOK ? "no answer" : Updates::reason(_upd_error));
+				_test_next(); break;
+			default:
+				_shell_say("      I cannot hear or see: play the film in Lyra and listen.");
+				_test_end("Done");
+			}
+		}
+
 		/* map a registry stack name to an App_kind */
 		App_kind _kind_from_stack(char const *stack)
 		{
@@ -3675,6 +3923,13 @@ namespace Hermos {
 							g.attribute("name", "pipe");
 							g.node("pipe");
 						});
+						/* the command "hermos" (hermos_shell.rc): asks the desktop to test, start, hold, stop */
+						g.node("dir", [&] {
+							g.attribute("name", "hermos");
+							g.node("rom", [&] { g.attribute("name", "rc"); g.attribute("label", "hermos_shell.rc"); g.attribute("binary", "no"); });
+							g.node("report", [&] { g.attribute("name", "request"); g.attribute("label", "shell_request"); g.attribute("buffer", "4096"); });
+							g.node("rom", [&] { g.attribute("name", "result"); g.attribute("label", "shell_result"); g.attribute("binary", "no"); });
+						});
 						g.node("dir", [&] {
 							g.attribute("name", "tmp");
 							g.node("ram");
@@ -3696,6 +3951,11 @@ namespace Hermos {
 							g.attribute("name", "File_system");
 							g.node("child", [&] { g.attribute("name", "data_fs"); });
 						});
+					/* one name for every slot, so that report_rom finds it */
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "shell_request");
+						g.node("parent", [&] { g.attribute("label", "shell_request"); }); });
+					g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "shell_result");
+						g.node("parent", [&] { g.attribute("label", "shell_result"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
 			});
@@ -3735,6 +3995,8 @@ namespace Hermos {
 					});
 					g.node("vfs", [&] { g.node("fs"); });
 					g.node("arg", [&] { g.attribute("value", "bash"); });
+					g.node("arg", [&] { g.attribute("value", "--rcfile"); });
+					g.node("arg", [&] { g.attribute("value", "/hermos/rc"); });
 					g.node("env", [&] { g.attribute("key", "TERM"); g.attribute("value", "screen"); });
 					g.node("env", [&] { g.attribute("key", "PATH"); g.attribute("value", "/bin"); });
 				});
@@ -4691,17 +4953,27 @@ namespace Hermos {
 				}
 				Genode::String<128> line;
 				Genode::String<96>  sub;
+				/* a HermOS that stays on the disk has its own boot partition, and the firmware takes the first (N97) */
+				bool old_copies = false;
+				if (_disk_sel < _disk_count) {
+					auto const &d = _disks[_disk_sel];
+					unsigned n = 0;
+					for (unsigned i = 0; i < d.layout.part_count; ++i)
+						if (!Genode::strcmp(d.layout.parts[i].name, "GENODE")) ++n;
+					old_copies = n > 1 || (n && w->kind != Where::UPDATE);
+				}
 				if (w->kind == Where::UPDATE) {
 					line = Genode::String<128>("Update HermOS  -  keep your files");
 					sub  = w->blocked
-					     ? Genode::String<96>("Its system partition is too small for this version: install once more")
+					     ? Genode::String<96>(old_copies ? "Not possible with an old HermOS: \"<\" leads to the whole disk"
+					                                     : "Its system partition is too small for this version: install once more")
 					     : Genode::String<96>("Only HermOS's boot and system partitions are rewritten");
 				} else if (w->kind == Where::FREE) {
 					line = Genode::String<128>("Free space  -  ", gb(w->bytes()), " GB");
-					sub  = Genode::String<96>("No partition on this disk is changed");
+					sub  = Genode::String<96>(old_copies ? "The older HermOS on this disk may start instead of this one" : "No partition on this disk is changed");
 				} else if (w->kind == Where::REPLACE) {
 					line = Genode::String<128>("Replace partition ", w->entry, "  ", (char const *)w->name, "  -  ", gb(w->bytes()), " GB");
-					sub  = Genode::String<96>("Only this partition is erased");
+					sub  = Genode::String<96>(old_copies ? "Only this one is erased: the older HermOS may start instead" : "Only this partition is erased");
 				} else {
 					line = Genode::String<128>("Whole disk");
 					sub  = Genode::String<96>("Everything on this disk is erased");
@@ -4744,7 +5016,7 @@ namespace Hermos {
 				Disk const &d = _disks[_disk_sel];
 				bool win = false;
 				for (unsigned i = 0; i < d.layout.part_count; ++i)
-					if (d.layout.parts[i].esp || d.layout.parts[i].msr || d.layout.parts[i].windows_basic) win = true;
+					if (d.layout.parts[i].msr || d.layout.parts[i].windows_basic) win = true;   /* HermOS has a boot partition too */
 				Genode::String<160> const plan(w->kind == Where::UPDATE
 					? Genode::String<160>("Plan: write this HermOS version over the installed one. Your files and the partition table stay.")
 					: Genode::String<160>(erase
@@ -6266,6 +6538,7 @@ namespace Hermos {
 			if (_ai_waiting && _timer.elapsed_ms() - _ai_since > 3000 && (_service_asleep(12) || _service_asleep(14)))
 				_ai_waiting = false;
 			if (_agent_pause && !--_agent_pause) _emit_services();
+			_test_tick();
 			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
 			_timer.trigger_once(16 * 1000);   /* re-arm the next tick */
 		}
@@ -6880,6 +7153,7 @@ namespace Hermos {
 			_apps_report.enabled(true);
 			_emit_apps_config();
 			_init_services();
+			_init_shell();
 			log("HermOS desktop_builder launching app sandbox (2 cells)");
 
 			/* Phase 2 bridge: subscribe to the reply, then send the prompt */
