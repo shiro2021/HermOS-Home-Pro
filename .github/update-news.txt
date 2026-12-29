@@ -1,3 +1,2 @@
-Updates by click: no more reinstalling for a new version
-An installed HermOS starts from any place on the disk again
-Programs start on computers with a HermOS data partition
+Hold and stop buttons below every running program
+MyKee, Hermes, the local AI and the web reader have icons: start, hold, stop

@@ -109,7 +109,7 @@ struct Assets
 struct WinRect { float x, y, w, h; };
 
 static constexpr int MAX_APP_ENTRIES = 14;
-static constexpr int MAX_TOP_ICONS   = 10;
+static constexpr int MAX_TOP_ICONS   = 16;   /* programs in the first row, components behind them in the second */
 
 /* hit areas the desktop_builder uses for the panels */
 struct Hits
@@ -119,6 +119,7 @@ struct Hits
 	Rect pane_close;                    /* the X of the Agents & Workers pane (hides it) */
 	Rect rail[6];                       /* navigation rail tiles; tile 0 (Agents) toggles the pane */
 	Rect launcher[4];
+	Rect top_hold[MAX_TOP_ICONS], top_stop[MAX_TOP_ICONS];   /* below a running one: hold or continue, stop */
 	Rect top[MAX_TOP_ICONS];            /* the icon row between the logo and the navigation rail */
 	int  launcher_count { 0 };
 	Rect app_play[MAX_APP_ENTRIES];     /* launch (inactive) */
@@ -142,7 +143,7 @@ struct CmdBar
 /* what the desktop really knows about the system (filled by desktop_builder) */
 struct SysInfo
 {
-	char version[56]  { "HermOS V11.15" };
+	char version[56]  { "HermOS V11.16" };
 	char kernel[56]   { "" };
 	char uptime[32]   { "" };
 	char memory[64]   { "" };
@@ -212,7 +213,7 @@ struct State
 	AppEntry apps[MAX_APP_ENTRIES] { };
 	int      app_count { 0 };
 	/* the icon row: only programs that open and work */
-	struct TopIcon { char name[16]; int kind; bool running; } top[MAX_TOP_ICONS] { };
+	struct TopIcon { char name[16]; int kind; bool running, held, second_row; } top[MAX_TOP_ICONS] { };
 	int      top_count { 0 };
 	bool     payload_ok { false };   /* this medium can install HermOS */
 	bool     preview    { false };   /* show the mock-up preview windows */
@@ -659,7 +660,7 @@ static inline void draw_greeting_search(Ctx &g, State const &st)
 
 enum class Pic { FILES, TERMINAL, IRIS, READER, INSTALL, AGENT, SYSTEM, NETWORK, DEVICES, SETTINGS,
                  STORAGE, USERS, SECURITY, UPDATES, SOUND, HELP, CELLS,
-                 NOTES, CALENDAR, CLOCK, CALCULATOR, LYRA, NONE };
+                 NOTES, CALENDAR, CLOCK, CALCULATOR, LYRA, MYKEE, LOCAL_AI, NONE };
 
 /* draw a picture of the family into a square of canvas pixels, false if the pictures are missing */
 static inline bool picture_px(Canvas &c, Assets const &a, Pic pic, float cx, float cy, float size, float alpha = 1.0f)
@@ -685,6 +686,7 @@ static inline Pic app_pic(int kind)
 	case 3: return Pic::AGENT;   case 5: return Pic::READER;   case 6: return Pic::IRIS;
 	case 7: return Pic::NOTES;   case 8: return Pic::CALENDAR; case 9: return Pic::CLOCK;
 	case 10: return Pic::CALCULATOR; case 11: return Pic::LYRA;
+	case 12: return Pic::MYKEE;  case 13: return Pic::AGENT;   case 14: return Pic::LOCAL_AI; case 15: return Pic::READER;
 	default: return Pic::NONE;
 	}
 }
@@ -692,19 +694,42 @@ static inline Pic app_pic(int kind)
 /* the icon row at the top, centred between the logo and the navigation rail */
 static inline void draw_top_icons(Ctx &g, State const &st, Hits &hits)
 {
-	float const left = 372, right = 1074, step = minf(74.0f, (right - left) / float(st.top_count ? st.top_count : 1));
-	float const x0 = (left + right) * 0.5f - step * float(st.top_count - 1) * 0.5f, cy = 40;
-	for (int i = 0; i < MAX_TOP_ICONS; ++i) hits.top[i] = { 0, 0, 0, 0 };
+	float const left = 372, right = 1074;
+	int in_row[2] { }, at[2] { };
+	for (int i = 0; i < st.top_count; ++i) ++in_row[st.top[i].second_row];
+	for (int i = 0; i < MAX_TOP_ICONS; ++i) hits.top[i] = hits.top_hold[i] = hits.top_stop[i] = { 0, 0, 0, 0 };
 	for (int i = 0; i < st.top_count; ++i) {
-		float const cx = x0 + step * float(i);
 		State::TopIcon const &t = st.top[i];
-		if (!picture(g, app_pic(t.kind), cx, cy, 48)) app_icon(g, t.kind, cx, cy, 1.5f, Pal::white);
+		int const row = t.second_row, n = in_row[row];
+		float const step = minf(row ? 84.0f : 74.0f, (right - left) / float(n));
+		float const cx = (left + right) * 0.5f - step * float(n - 1) * 0.5f + step * float(at[row]++), y0 = row ? 104.0f : 0.0f;
+		float const size = row ? 40.0f : 48.0f, cy = y0 + (row ? 36.0f : 40.0f), ty = y0 + (row ? 59.0f : 67.0f), by = ty + 17.0f;
+		/* on hold or stopped: a pale picture, as a component of the second row has no window to show it */
+		bool const pale = t.held || (row && !t.running);
+		if (!picture(g, app_pic(t.kind), cx, cy, size, pale ? 0.45f : 1.0f)) app_icon(g, t.kind, cx, cy, 1.5f, Pal::white);
 		/* the name, legible over a bright sky */
 		for (int k = 0; k < 4; ++k)
-			g.textc(g.f.med, cx + (k == 0 ? 1.2f : k == 1 ? -1.2f : 0), 67 + (k == 2 ? 1.2f : k == 3 ? -1.2f : 0), 11.6f, Rgba { 6, 10, 18, 0.45f }, t.name);
-		g.textc(g.f.med, cx, 67, 11.6f, Pal::white, t.name);
-		if (t.running) g.rr_fill(cx - 9, 84, 18, 2.6f, 1.3f, Pal::orange);
-		hits.top[i] = { cx - step * 0.5f, 12, step, 74 };
+			g.textc(g.f.med, cx + (k == 0 ? 1.2f : k == 1 ? -1.2f : 0), ty + (k == 2 ? 1.2f : k == 3 ? -1.2f : 0), 11.6f, Rgba { 6, 10, 18, 0.45f }, t.name);
+		g.textc(g.f.med, cx, ty, 11.6f, Pal::white, t.name);
+		hits.top[i] = { cx - step * 0.5f, y0 + 12, step, ty + 15 - (y0 + 12) };
+		if (!t.running) continue;
+
+		/* two small buttons: hold (or continue), stop */
+		auto button = [&] (float bx) {
+			g.rr_fill(bx, by, 24, 17, 5, Rgba { 14, 14, 16, 0.88f });
+			g.rr_stroke(bx, by, 24, 17, 5, 1.0f, Rgba { 214, 120, 44, 0.9f }); };
+		button(cx - 26);
+		if (t.held) {
+			for (int k = 0; k < 9; ++k)      /* a triangle: continue */
+				g.rr_fill(cx - 17.5f + float(k), by + 4 + float(k) * 0.5f, 1.3f, 9 - float(k), 0.2f, Pal::orange);
+		} else {
+			g.rr_fill(cx - 17.5f, by + 4, 2.6f, 9, 0.6f, Pal::white);
+			g.rr_fill(cx - 13.0f, by + 4, 2.6f, 9, 0.6f, Pal::white);
+		}
+		button(cx + 2);
+		g.rr_fill(cx + 10, by + 4.5f, 8, 8, 1.0f, Pal::white);
+		hits.top_hold[i] = { cx - 28, by - 2, 28, 22 };
+		hits.top_stop[i] = { cx, by - 2, 28, 22 };
 	}
 }
 

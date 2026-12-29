@@ -206,6 +206,9 @@ void Libc::Component::construct(Libc::Env &env)
 		httpd_init();
 		Genode::log("hermes: loop");
 
+		/* the question of an agent before this one is not asked again (stop and start by the user) */
+		write_file("/mykee/mykee_request", "\n");
+
 		std::string last_intent;
 		unsigned    last_seq = 0;            /* counts up for the life of the agent: a number is never reused */
 		unsigned    seq = 0;                 /* the request being answered, 0 = none */

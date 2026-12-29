@@ -1395,6 +1395,7 @@ namespace Hermos {
 		bool _submit_web(char const *prompt)
 		{
 			if (!_web_enabled() || !W1::Ask(prompt).valid) return false;
+			if (_service_asleep(15)) return true;
 			_web_submit(prompt, false);
 			return true;
 		}
@@ -3116,6 +3117,7 @@ namespace Hermos {
 			Cell_session *h = _gui_root.cells().focused();
 			if (!h || _paused || !h->fb_valid() || _bar_focused) return;
 			int const idx = _gui_root.cells().focused_index();
+			if (idx >= 0 && idx < MAX_APPS && _app_held[idx]) return;   /* on hold: keys must not pile up */
 
 			/* pointer events go to a popup when the pointer is over it, keys to the main window */
 			auto pointer_to = [&] (int sx, int sy) {
@@ -3333,7 +3335,7 @@ namespace Hermos {
 				 * navigation rail, above the bottom bar */
 				float const k  = Scene::minf(float(_w)/1536.0f, float(_h)/1024.0f);
 				float const ox = (float(_w) - 1536.0f*k)*0.5f, oy = (float(_h) - 1024.0f*k)*0.5f;
-				int const x = int(8*k), y = int(oy + 94*k);
+				int const x = int(8*k), y = int(oy + 108*k);
 				Cell_geom g { x, y, int(ox + 1072*k) - x, int(oy + 990*k) - y };
 				/* the programs without files are small: in the middle of it */
 				if (!a->folders[0]) {
@@ -3366,8 +3368,10 @@ namespace Hermos {
 			if (_app_kind[slot] == APP_NONE) return;
 			_app_kind[slot] = APP_NONE;
 			_maxed[slot]    = false;
+			_app_held[slot] = false;
 			log("HermOS: slot ", slot, " released, init reconfigured (quota returned)");
 			_emit_apps_config();
+			_emit_hold();     /* after the program is gone from the list: it never runs on for a moment */
 		}
 
 		/* Kill Mode (Meta+K, from V4): tear down the focused Cell at once, destroying its sandbox and
@@ -3384,6 +3388,140 @@ namespace Hermos {
 			_cell_state[idx] = CELL_INACTIVE;
 			_dirty = true;
 			log("HermOS kill mode: Cell ", idx, " killed (sandbox destroyed, quota returned)");
+		}
+
+		/* ---- start, hold, stop (V11.16) ----
+		 * Programs live in the nested init "apps", the components behind them in "services". Stop
+		 * removes the component from its init's configuration, which gives everything back. Hold is
+		 * done by hold_cpu, their CPU service: all threads are paused, memory and sessions stay.
+		 * What HermOS itself stands on (disk, screen, input, network, timer) has no icon: without
+		 * it nobody could click "start" again. */
+		enum Run_state { STOPPED, RUNNING, HELD };
+		struct Service {
+			char const *title;
+			int         scene;             /* Scene::app_pic */
+			char const *starts[3];
+			bool        present;
+			Run_state   state;
+		} _services[4] {
+			{ "MyKee",      12, { "mykee_router" }, false, RUNNING },
+			{ "Hermes",     13, { "hermes_agent" }, false, RUNNING },
+			{ "Local AI",   14, { "shiro_brain"  }, false, RUNNING },
+			{ "Web reader", 15, { "web_reader", "web_cell", "page_fetch" }, false, RUNNING },
+		};
+		bool     _app_held[MAX_APPS] { };
+		unsigned _agent_pause { 0 };       /* ticks until the agent starts again after MyKee was stopped */
+		uint64_t _ai_since { 0 };
+		Reporter _services_report { _env, "config", "services", 64*1024 };
+		Reporter _hold_report     { _env, "config", "hold", 4096 };
+		Constructible<Attached_rom_dataspace> _services_rom { };
+
+		Service *_service(int scene) { for (Service &s : _services) if (s.scene == scene && s.present) return &s; return nullptr; }
+
+		Run_state _service_state(int scene) { Service const *s = _service(scene); return s ? s->state : RUNNING; }
+
+		/* true if the user stopped it or put it on hold; says so where the answer would be */
+		bool _service_asleep(int scene)
+		{
+			Service const *s = _service(scene);
+			if (!s || s->state == RUNNING) return false;
+			_ai_response = Genode::String<2048>(s->title, s->state == HELD ? " is on hold." : " is stopped.",
+			                                    " Click its icon at the top and ask again.");
+			log("HermOS: no answer, ", s->title, s->state == HELD ? " is on hold" : " is stopped");
+			_last_question[0] = 0;
+			_dirty = true;
+			return true;
+		}
+
+		void _init_services()
+		{
+			try { _services_rom.construct(_env, "services.config"); } catch (...) { }
+			if (!_services_rom.constructed() || !_services_rom->valid()) { error("HermOS: no services.config"); return; }
+			_services_rom->node().for_each_sub_node("start", [&] (Node const &n) {
+				Genode::String<32> const name = n.attribute_value("name", Genode::String<32>());
+				for (Service &s : _services) for (char const *st : s.starts) if (st && name == st) s.present = true; });
+			_services_report.enabled(true); _hold_report.enabled(true);
+			_emit_hold(); _emit_services();
+		}
+
+		void _emit_services()
+		{
+			if (!_services_rom.constructed()) return;
+			_services_report.generate([&] (Generator &g) {
+				_services_rom->node().for_each_sub_node([&] (Node const &n) {
+					if (n.has_type("start")) {
+						Genode::String<32> const name = n.attribute_value("name", Genode::String<32>());
+						if (_agent_pause && name == "hermes_agent") return;
+						for (Service const &s : _services) for (char const *st : s.starts)
+							if (st && s.state == STOPPED && name == st) return;
+					}
+					g.append_node(n); });
+			}).with_error([&] (Genode::Buffer_error) { error("HermOS: the services do not fit into their report"); });
+		}
+
+		void _emit_hold()
+		{
+			(void)_hold_report.generate([&] (Generator &g) {
+				auto hold = [&] (auto const &...label) {
+					g.node("hold", [&] { g.attribute("label", Genode::String<64>(label...)); }); };
+				for (int i = 0; i < MAX_APPS; ++i) {
+					if (!_app_held[i] || _app_kind[i] == APP_NONE) continue;
+					if (Small_app const *a = _small_app(_app_kind[i])) { hold("apps -> ", a->name, i); continue; }
+					switch (_app_kind[i]) {
+					case APP_TERMINAL: hold("apps -> term", i); hold("apps -> bash", i); break;
+					case APP_FILES:    hold("apps -> files", i); break;
+					case APP_NETSURF:  hold("apps -> netsurf", i); break;
+					case APP_W1_BROWSER:
+						hold("apps -> app", i); hold("apps -> wbreader", i); hold("apps -> wbcell", i); hold("apps -> wbfetch", i);
+						break;
+					default: hold("apps -> app", i); break;
+					}
+				}
+				for (Service const &s : _services) if (s.present && s.state == HELD)
+					for (char const *st : s.starts) if (st) hold("services -> ", st);
+			});
+		}
+
+		void _set_state(int scene, Run_state state)
+		{
+			static char const *const word[] = { "stopped", "running", "on hold" };
+			_dirty = true;
+			if (Service *s = _service(scene)) {
+				if (s->state == state) return;
+				log("HermOS: ", s->title, " ", word[state]);
+				s->state = state;
+				if (state == STOPPED && scene != 15) {
+					/* nobody answers any more; an old question must not be asked again after the next start.
+					 * The agent passes the question to MyKee, so it starts afresh with it. */
+					_ai_waiting = false;
+					(void)_ui_intent.generate([&] (Generator &) { });
+					if (scene == 12) _agent_pause = 30;
+				}
+				if (state == STOPPED && scene == 15) _web_open = _web_working = false;
+				_emit_services();
+				_emit_hold();
+				return;
+			}
+			App_kind const kind = _kind_of_scene(scene);
+			int const slot = kind == APP_NONE ? -1 : _slot_of(kind);
+			if (slot < 0) return;
+			log("HermOS: ", _app_binary(kind), " ", word[state]);
+			if (state == STOPPED) { _win_open[slot] = false; _gui_root.close_cell(slot); _close_app(slot); return; }
+			_app_held[slot] = state == HELD;
+			_emit_hold();
+		}
+
+		/* a veil and two words over the frozen picture of a program */
+		void _draw_held(int idx)
+		{
+			Content const k = _content(idx);
+			for (int y = k.t; y < k.b; ++y) for (int x = k.l; x < k.r; ++x) {
+				if (x < 0 || y < 0 || x >= _w || y >= _h) continue;
+				Pixel &p = _px[y * _w + x];
+				p = Pixel(p.r() / 2, p.g() / 2, p.b() / 2);
+			}
+			Surface<Pixel> s(_px, Area(unsigned(_w), unsigned(_h)));
+			_text(s, (k.l + k.r) / 2 - 34, (k.t + k.b) / 2 - 10, 18.0f, _white(), "On hold");
 		}
 
 		/* map a registry stack name to an App_kind */
@@ -4160,9 +4298,10 @@ namespace Hermos {
 			_cpy(_last_question, sizeof _last_question, _prompt);
 			_ai_dropped = false;
 			_web_open = false; _ai_response = Genode::String<2048>();
+			if (_service_asleep(13)) { _prompt_len = 0; _prompt[0] = 0; _dirty = true; return; }
 			log("HermOS submitting prompt (", (unsigned)_prompt_len, " chars): '",
 			    _excerpt(static_cast<char const *>(_prompt), _prompt_len), "'");
-			_ai_waiting = true;
+			_ai_waiting = true; _ai_since = _timer.elapsed_ms();
 			(void)_ui_intent.generate([&] (Generator &g) {
 				g.attribute("id", ++_prompt_id);   /* the same question asked twice is a new one */
 				g.attribute("prompt", _prompt);    /* last: hermes_agent takes the rest of the line */
@@ -4186,6 +4325,7 @@ namespace Hermos {
 
 		void _search_internet()
 		{
+			if (_service_asleep(15)) return;
 			_ai_dropped  = _ai_waiting;
 			_ai_waiting  = false;
 			_ai_response = Genode::String<2048>();
@@ -5732,7 +5872,8 @@ namespace Hermos {
 				_cpy(a.name, sizeof a.name, name); _cpy(a.sub, sizeof a.sub, sub);
 				a.kind = kind; a.active = active; a.slot = slot;
 			};
-			add("Hermes Agent", _ai_waiting ? "Waiting for an answer..." : "Ready", 3, true, -1);
+			add("Hermes Agent", _service_state(13) == STOPPED ? "Stopped" : _service_state(13) == HELD ? "On hold"
+			                    : _ai_waiting ? "Waiting for an answer..." : "Ready", 3, true, -1);
 			for (int i = 0; i < MAX_APPS; ++i) {
 				if (_app_kind[i] == APP_NONE) continue;
 				bool const up = _gui_root.cells().at(i) != nullptr;
@@ -5740,7 +5881,7 @@ namespace Hermos {
 				char const *const nm = sa ? sa->title : _app_kind[i] == APP_TERMINAL ? "Terminal"
 				                     : _app_kind[i] == APP_NETSURF  ? "NetSurf"
 				                     : _app_kind[i] == APP_W1_BROWSER ? "Iris" : "Files";
-				add(nm, up ? "Running" : "Starting...", sa ? sa->scene : _app_kind[i] == APP_TERMINAL ? 1
+				add(nm, _app_held[i] ? "On hold" : up ? "Running" : "Starting...", sa ? sa->scene : _app_kind[i] == APP_TERMINAL ? 1
 				                                        : _app_kind[i] == APP_W1_BROWSER ? 6 : 0, true, i);
 			}
 			/* a launcher row only for what is not running yet: a running app is listed once,
@@ -5765,7 +5906,8 @@ namespace Hermos {
 				if (st.top_count >= Scene::MAX_TOP_ICONS) return;
 				Scene::State::TopIcon &t = st.top[st.top_count++];
 				_cpy(t.name, sizeof t.name, name); t.kind = kind;
-				t.running = _kind_of_scene(kind) != APP_NONE && _slot_of(_kind_of_scene(kind)) >= 0;
+				int const slot = _kind_of_scene(kind) == APP_NONE ? -1 : _slot_of(_kind_of_scene(kind));
+				t.running = slot >= 0; t.held = slot >= 0 && _app_held[slot]; t.second_row = false;
 			};
 			icon("Files", 0);
 			icon("Notes", 7);
@@ -5776,6 +5918,14 @@ namespace Hermos {
 			if (_web_enabled() && _w1_browser_enabled()) icon("Iris", 6);
 			icon("Terminal", 1);
 			if (_payload_ok()) icon("Install", 2);
+
+			/* the second row: components without a window that may be stopped without harm */
+			for (Service const &s : _services) {
+				if (!s.present || st.top_count >= Scene::MAX_TOP_ICONS) continue;
+				Scene::State::TopIcon &t = st.top[st.top_count++];
+				_cpy(t.name, sizeof t.name, s.title); t.kind = s.scene;
+				t.running = s.state != STOPPED; t.held = s.state == HELD; t.second_row = true;
+			}
 		}
 
 		void _sync_scene()
@@ -5808,7 +5958,7 @@ namespace Hermos {
 				mix(st.win_open[i]); mix(st.win_hosted[i]); mix(unsigned(st.order[i]));
 			}
 			mix(unsigned(st.active_win)); mix(st.search_focus); mix(st.payload_ok);
-			for (int i = 0; i < st.top_count; ++i) mix(unsigned(st.top[i].kind*2 + st.top[i].running));
+			for (int i = 0; i < st.top_count; ++i) mix(unsigned(st.top[i].kind*4 + st.top[i].running*2 + st.top[i].held));
 			for (char const *c = st.sys.uptime; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.memory; *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.sys.storage; *c; ++c) mix(unsigned(*c));
@@ -5848,6 +5998,7 @@ namespace Hermos {
 				                  [] (void *p, int i) {
 				                      Main *m = static_cast<Ctx *>(p)->m;
 				                      if (Cell_session *h = m->_gui_root.cells().at(i)) m->_blit_cell(i, h);
+				                      if (i < MAX_APPS && m->_app_held[i]) m->_draw_held(i);
 				                  }, &ctx);
 
 				/* the hideable panels are redrawn every frame (cheap) and sit above all Cells */
@@ -5920,7 +6071,16 @@ namespace Hermos {
 				bool covered = false;
 				for (int i = 0; i < NUM_CELLS; ++i) if (_win_open[i] && _in_cell(i, x, y)) covered = true;
 				if (!covered) for (int i = 0; i < _sstate.top_count; ++i)
-					if (m.hit(_shits.top[i], x, y)) { _open_program(_sstate.top[i].kind); return true; }
+				{
+					int const kind = _sstate.top[i].kind;
+					bool const held = _sstate.top[i].held;
+					if (m.hit(_shits.top_hold[i], x, y)) { _set_state(kind, held ? RUNNING : HELD); return true; }
+					if (m.hit(_shits.top_stop[i], x, y)) { _set_state(kind, STOPPED); return true; }
+					if (!m.hit(_shits.top[i], x, y)) continue;
+					if (_sstate.top[i].second_row || held) _set_state(kind, RUNNING);
+					if (!_sstate.top[i].second_row) _open_program(kind);
+					return true;
+				}
 			}
 
 			/* the Install button of the Welcome window */
@@ -6102,6 +6262,10 @@ namespace Hermos {
 					if (_panel_y != target) { _render(); _dirty = false; }
 				}
 			}
+			/* a question that nobody can answer: the agent knows HermOS itself, the rest needs MyKee */
+			if (_ai_waiting && _timer.elapsed_ms() - _ai_since > 3000 && (_service_asleep(12) || _service_asleep(14)))
+				_ai_waiting = false;
+			if (_agent_pause && !--_agent_pause) _emit_services();
 			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
 			_timer.trigger_once(16 * 1000);   /* re-arm the next tick */
 		}
@@ -6715,6 +6879,7 @@ namespace Hermos {
 
 			_apps_report.enabled(true);
 			_emit_apps_config();
+			_init_services();
 			log("HermOS desktop_builder launching app sandbox (2 cells)");
 
 			/* Phase 2 bridge: subscribe to the reply, then send the prompt */

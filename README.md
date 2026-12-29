@@ -148,6 +148,12 @@ Meta is the key with the Windows logo.
 3. Choose the disk, and then the whole disk, free space, or one partition to replace. **The whole disk means everything on it is erased.**
 4. Read the plan. Nothing is written before you confirm it.
 
+### Start, hold, stop
+
+Below every running program at the top are two small buttons. **Hold** freezes the program: it uses no processor time, keeps its memory and its window, and goes on exactly where it was when you click the button again. **Stop** ends it and gives its memory back. Save your work before you stop a program.
+
+The second row shows the components behind the programs: **MyKee** (passes questions to Claude or to the local AI), **Hermes** (the agent that answers you), **Local AI** (only on an installed HermOS), and the **Web reader**. You can start, hold and stop them the same way. They all start again with the computer. The parts HermOS stands on, such as disk, screen, keyboard and network, have no icon: without them you could not click "start" again.
+
 ### Updates
 
 An installed HermOS (V11.15 or newer) looks for a new version when you click it on **System > Updates**. If there is one, you see its size and what is new. **Update** downloads it, checks it and writes it next to the running version; **Restart** starts it. Your files and settings stay. If the new version does not start, switch the computer off and on: the old one comes back. If a version breaks later, the third start takes the other one by itself. Older installations need one new installation first. The live USB cannot update itself.

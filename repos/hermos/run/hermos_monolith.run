@@ -35,6 +35,7 @@ set hermos_build {
 	app/desktop_builder driver/framebuffer/hermos_fb
 	app/hermes_agent_cpp
 	app/mykee_router
+	server/hold_cpu
 	app/menu_view
 	app/theme_engine
 	app/bottom_dock
@@ -173,9 +174,9 @@ config
     + service Uplink
   + config | verbose_domain_state: yes
     + report | interval_sec: 10 | bytes: yes | stats: no | dropped_fragm_ipv4: no | quota: no | config: yes | config_triggers: yes | link_state: yes | link_state_triggers: yes
-    + policy | label_prefix: hermes_agent | domain: downlink
+    + policy | label_prefix: services -> hermes_agent | domain: downlink
     + policy | label_prefix: depot_download | domain: downlink
-    + policy | label_prefix: mykee_router | domain: ai
+    + policy | label_prefix: services -> mykee_router | domain: ai
 @BROWSER_NIC@
 @NETSURF_NIC@
 @WEB_NIC@
@@ -207,7 +208,7 @@ config
     + service Report
     + service ROM
   + config | verbose: no
-    + policy | label: mykee_router -> mykee_key         | report: desktop_builder -> mykee_key
+    + policy | label: services -> mykee_router -> mykee_key | report: desktop_builder -> mykee_key
     + policy | label: drivers -> wifi -> wifi_config    | report: desktop_builder -> wifi_config
     + policy | label: drivers -> usb_wifi -> wifi_config | report: desktop_builder -> usb_wifi_config
   + route | + any-service | + parent
@@ -222,11 +223,13 @@ config
     + policy | label: apps -> config | report: desktop_builder -> apps
     + policy | label: apps -> state  | report: apps -> state
 @BROWSER_REPORT@
-    + policy | label: hermes_agent -> ui_intent     | report: desktop_builder -> ui_intent
-    + policy | label: desktop_builder -> ai_command | report: hermes_agent -> ai_command
-    + policy | label: mykee_router -> mykee_request   | report: hermes_agent -> mykee_request
+    + policy | label: services -> hermes_agent -> ui_intent | report: desktop_builder -> ui_intent
+    + policy | label: desktop_builder -> ai_command | report: services -> hermes_agent -> ai_command
+    + policy | label: services -> config | report: desktop_builder -> services
+    + policy | label: hold_cpu -> config | report: desktop_builder -> hold
+    + policy | label: services -> mykee_router -> mykee_request | report: services -> hermes_agent -> mykee_request
 @BRAIN_POLICY@
-    + policy | label: hermes_agent -> mykee_response  | report: mykee_router -> mykee_response
+    + policy | label: services -> hermes_agent -> mykee_response | report: services -> mykee_router -> mykee_response
     + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state@HW_REPORT_POLICY@
     + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@@PKG_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
@@ -296,78 +299,38 @@ config
       + dir install
         + rom hermos-system.img
 
-+ start hermes_agent | caps: 1500 | ram: 64M
-  + binary hermes_agent_cpp
+# CPU service of the programs and of the components below: can put them on hold (src/server/hold_cpu)
++ start hold_cpu | caps: 400 | ram: 8M
+  + provides
+    + service CPU
   + route
-    + service ROM | label: ui_intent | + child report_rom
-    + service ROM | label: mykee_response | + child report_rom
-    + service Report | + child report_rom
-    + service ROM | label_suffix: .lib.so | + parent
-    + service Timer | + child timer
-    + service Rtc | + child pc_rtc
+    + service ROM | label: config | + child report_rom
     + any-service | + parent
-  + config
-    + libc | stdout: /dev/log | stderr: /dev/log | pipe: /pipe | rtc: /dev/rtc
-    + vfs
-      + dir dev
-        + log
-        + null
-        + rtc
-      + dir pipe
-        + pipe
-      + dir ui
-        + rom | name: ui_intent | label: ui_intent | binary: no
-      + dir ai
-        + report | name: ai_command | label: ai_command | buffer: 4096
-      + dir mykee
-        + report | name: mykee_request | label: mykee_request | buffer: 8192
-        + rom | name: mykee_response | label: mykee_response | binary: no
-      + dir corpus
-        + rom | name: shiro_corpus.txt | binary: no
 
-# The MyKee router is the only component that holds the AI key and speaks TLS to the AI service:
-# it verifies the server certificate (CA bundle), needs a real entropy source, and is not the
-# component that serves the :80 status page.
-+ start mykee_router | caps: 1500 | ram: 64M
-  + binary mykee_router
+# The components without a window that the user can start, hold and stop: hermes_agent, mykee_router,
+# the local model, and the web reader. Their configuration is the boot module services.config (below);
+# desktop_builder passes on the part that shall run.
++ start services | caps: @SERVICES_CAPS@ | ram: @SERVICES_RAM@
+  + binary init
   + route
-    + service ROM | label: mykee_request | + child report_rom
-    + service ROM | label: mykee_key     | + child secret_rom
-@BRAIN_ROUTER_ROUTE@
-    + service Report | + child report_rom
-    + service ROM | label_suffix: .lib.so | + parent
+    + service CPU | + child hold_cpu
+    + service ROM | label: config | + child report_rom
+    + service ROM | label: mykee_router -> mykee_key      | + child secret_rom
+    + service ROM | label: mykee_router -> mykee_request  | + child report_rom
+    + service ROM | label: mykee_router -> brain_response | + child report_rom
+    + service ROM | label: hermes_agent -> ui_intent      | + child report_rom
+    + service ROM | label: hermes_agent -> mykee_response | + child report_rom
+    + service ROM | label: shiro_brain -> brain_request   | + child report_rom
+@SERVICES_WEB_ROUTE@    + service Report | + child report_rom
     + service Timer | + child timer
-    + service Nic | + child nic_router
-    + service Rtc | + child pc_rtc
-    + any-service | + parent
-  + config
-    + libc | stdout: /dev/log | stderr: /dev/log |@MYKEE_LIBC_NET@ rng: /dev/random | pipe: /pipe | rtc: /dev/rtc
-    + vfs
-      + dir dev
-        + log
-        + null
-        + rtc
-        + jitterentropy | name: random@MYKEE_VFS_NET@
-      + dir pipe
-        + pipe
-      + dir etc
-        + dir ssl
-          + rom | name: ca-bundle.crt | binary: no
-      + dir config
-        + inline mykee.conf | : {"routes":[@MYKEE_ROUTES@]}
-      + dir ai
-        + rom | name: mykee.key | label: mykee_key | binary: no
-        + rom | name: shiro.system | label: shiro_claude.system | binary: no
-      + dir mykee
-        + rom | name: mykee_request | label: mykee_request | binary: no
-        + report | name: mykee_response | label: mykee_response | buffer: 8192
-@BRAIN_ROUTER_VFS@
-
-@BRAIN_CHILD@
+    + service Rtc   | + child pc_rtc
+    + service Nic   | + child nic_router
+    + any-service   | + parent
 
 + start apps | caps: @APPS_CAPS@ | ram: @APPS_RAM@
   + binary init
   + route
+    + service CPU | + child hold_cpu
     + service Block | + child drivers
     + service ROM | label: config | + child report_rom
 @UPDATE_APPS_ROUTE@    + service Report | + child report_rom
@@ -471,17 +434,17 @@ if {$brain_model ne ""} {
 	# was enough for the 16 MB shiro-mini; with Qwen2.5-0.5B (400 MB) shiro_brain asked init for
 	# another 615 MB and waited forever (V10.8 test).
 	set brain_ram [expr {2 * [file size $brain_model] / 1048576 + 1024}]
-	set brain_policy "    + policy | label: shiro_brain -> brain_request | report: mykee_router -> brain_request\n    + policy | label: mykee_router -> brain_response | report: shiro_brain -> brain_response"
-	set brain_route "    + service ROM | label: brain_response | + child report_rom"
+	set brain_policy "    + policy | label: services -> shiro_brain -> brain_request | report: services -> mykee_router -> brain_request\n    + policy | label: services -> mykee_router -> brain_response | report: services -> shiro_brain -> brain_response"
+	set brain_route "    + service ROM | label: brain_response | + parent"
 	set brain_vfs "      + dir brain\n        + report | name: brain_request | label: brain_request | buffer: 8192\n        + rom | name: brain_response | label: brain_response | binary: no"
 	set brain_local_route {{"name":"shiro-local","url":"local://shiro"},}
 	set brain_child_text "+ start shiro_brain | caps: 1500 | ram: ${brain_ram}M
   + binary shiro_brain
   + route
-    + service ROM | label: brain_request | + child report_rom
-    + service Report | + child report_rom
+    + service ROM | label: brain_request | + parent
+    + service Report | + parent
     + service ROM | label_suffix: .lib.so | + parent
-    + service Timer | + child timer
+    + service Timer | + parent
     + any-service | + parent
   + config
     + libc | stdout: /dev/log | stderr: /dev/log | pipe: /pipe
@@ -699,7 +662,7 @@ if {$audio} {
 
 # W1, the web reader. web_rom carries the pages, questions, and answers; unlike the main report_rom it
 # is not verbose, so nothing of it reaches the log.
-set web_start ""; set web_nic ""; set web_desktop_route ""; set update_apps_route ""
+set web_services ""; set web_start ""; set web_nic ""; set web_desktop_route ""; set update_apps_route ""
 if {$audio} { append desktop_preview " | audio: yes" }
 if {$web_reader} {
 	append desktop_preview " | web_reader: yes"
@@ -707,7 +670,7 @@ if {$web_reader} {
 	if {$w1_browser_selftest} {
 		append desktop_preview " | w1_browser_selftest: yes | w1_browser_start: [cmd_arg --hermos-w1-browser-start https://en.wikipedia.org/wiki/Genode]"
 	}
-	set web_nic "    + policy | label_prefix: page_fetch | domain: downlink"
+	set web_nic "    + policy | label_prefix: services -> page_fetch | domain: downlink"
 	set web_desktop_route "\n    + service Report | label: web_request | + child web_rom\n    + service ROM    | label: web_answer  | + child web_rom\n    + service ROM    | label: update_info  | + child web_rom\n    + service ROM    | label: update_state | + child web_rom"
 	set update_apps_route "    + service Report | label: update_info  | + child web_rom\n    + service Report | label: update_state | + child web_rom\n"
 	# System > Updates (apps -> update_net<N>) looks for a new version and downloads it
@@ -724,45 +687,46 @@ if {$web_reader} {
     + service Report
     + service ROM
   + config | verbose: no
-    + policy | label: web_reader -> request         | report: desktop_builder -> web_request
-    + policy | label: desktop_builder -> web_answer | report: web_reader -> answer
+    + policy | label: services -> web_reader -> request | report: desktop_builder -> web_request
+    + policy | label: desktop_builder -> web_answer | report: services -> web_reader -> answer
     + policy | label: desktop_builder -> update_info  | report: apps -> update_info
     + policy | label: desktop_builder -> update_state | report: apps -> update_state
-    + policy | label: page_fetch -> web_request     | report: web_reader -> fetch
-    + policy | label: web_reader -> status          | report: page_fetch -> status
-    + policy | label: web_cell -> page              | report: page_fetch -> page
-    + policy | label: web_cell -> config            | report: web_reader -> cell
-    + policy | label: web_reader -> card            | report: web_cell -> w1 -> card
+    + policy | label: services -> page_fetch -> web_request | report: services -> web_reader -> fetch
+    + policy | label: services -> web_reader -> status | report: services -> page_fetch -> status
+    + policy | label: services -> web_cell -> page | report: services -> page_fetch -> page
+    + policy | label: services -> web_cell -> config | report: services -> web_reader -> cell
+    + policy | label: services -> web_reader -> card | report: services -> web_cell -> w1 -> card
   + route
     + any-service | + parent
 
-+ start web_reader | caps: 150 | ram: 6M
+}
+	set web_services {+ start web_reader | caps: 150 | ram: 6M
   + route
-    + service ROM | label: request | + child web_rom
-    + service ROM | label: status  | + child web_rom
-    + service ROM | label: card    | + child web_rom
-    + service Report | + child web_rom
-    + service Timer  | + child timer
+    + service ROM | label: request | + parent
+    + service ROM | label: status  | + parent
+    + service ROM | label: card    | + parent
+    + service Report | + parent
+    + service Timer  | + parent
     + any-service    | + parent
 
 # hosts one W1 cell per page; the cell reaches that page and nothing else
 + start web_cell | caps: 500 | ram: 72M
   + binary init
   + route
-    + service ROM | label: config | + child web_rom
-    + service ROM | label: page   | + child web_rom
-    + service Report | + child web_rom
+    + service ROM | label: config | + parent
+    + service ROM | label: page   | + parent
+    + service Report | + parent
     + any-service    | + parent
 
 # the only part with network access; it sees neither files, keys, nor the desktop
 + start page_fetch | caps: 1500 | ram: 64M
   + route
-    + service ROM | label: web_request | + child web_rom
+    + service ROM | label: web_request | + parent
     + service ROM | label_suffix: .lib.so | + parent
-    + service Report | + child web_rom
-    + service Timer  | + child timer
-    + service Nic    | + child nic_router
-    + service Rtc    | + child pc_rtc
+    + service Report | + parent
+    + service Timer  | + parent
+    + service Nic    | + parent
+    + service Rtc    | + parent
     + any-service    | + parent
   + config
     + libc | stdout: /dev/log | stderr: /dev/log | socket: /socket | rng: /dev/random | pipe: /pipe | rtc: /dev/rtc
@@ -796,6 +760,116 @@ proc hid_comments { text } {
 	return $text
 }
 
+#
+# The configuration of the nested init "services" (see there). The desktop reads it, leaves out what the
+# user stopped, and reports the rest.
+#
+set services_caps [expr {1500 + 1500 + 300}]
+set services_ram  [expr {64 + 64 + 8}]
+set services_web_route ""
+if {$brain_child ne ""} { incr services_caps 1500; incr services_ram $brain_ram }
+if {$web_reader} {
+	incr services_caps 2200; incr services_ram [expr {6 + 72 + 64}]
+	set services_web_route "    + service ROM | label_prefix: web_reader -> | + child web_rom
+    + service ROM | label: web_cell -> config | + child web_rom
+    + service ROM | label: web_cell -> page | + child web_rom
+    + service ROM | label: page_fetch -> web_request | + child web_rom
+    + service Report | label_prefix: web_reader -> | + child web_rom
+    + service Report | label_prefix: web_cell -> | + child web_rom
+    + service Report | label_prefix: page_fetch -> | + child web_rom
+"
+}
+set services_config {
+config
++ parent-provides
+  + service ROM
+  + service CPU
+  + service PD
+  + service RM
+  + service LOG
+  + service Timer
+  + service Rtc
+  + service Nic
+  + service Report
++ default-route
+  + any-service | + parent
++ default | caps: 100 | ram: 2M
+
++ start hermes_agent | caps: 1500 | ram: 64M
+  + binary hermes_agent_cpp
+  + route
+    + service ROM | label: ui_intent | + parent
+    + service ROM | label: mykee_response | + parent
+    + service Report | + parent
+    + service ROM | label_suffix: .lib.so | + parent
+    + service Timer | + parent
+    + service Rtc | + parent
+    + any-service | + parent
+  + config
+    + libc | stdout: /dev/log | stderr: /dev/log | pipe: /pipe | rtc: /dev/rtc
+    + vfs
+      + dir dev
+        + log
+        + null
+        + rtc
+      + dir pipe
+        + pipe
+      + dir ui
+        + rom | name: ui_intent | label: ui_intent | binary: no
+      + dir ai
+        + report | name: ai_command | label: ai_command | buffer: 4096
+      + dir mykee
+        + report | name: mykee_request | label: mykee_request | buffer: 8192
+        + rom | name: mykee_response | label: mykee_response | binary: no
+      + dir corpus
+        + rom | name: shiro_corpus.txt | binary: no
+
+# The MyKee router is the only component that holds the AI key and speaks TLS to the AI service:
+# it verifies the server certificate (CA bundle), needs a real entropy source, and is not the
+# component that serves the :80 status page.
++ start mykee_router | caps: 1500 | ram: 64M
+  + binary mykee_router
+  + route
+    + service ROM | label: mykee_request | + parent
+    + service ROM | label: mykee_key     | + parent
+@BRAIN_ROUTER_ROUTE@
+    + service Report | + parent
+    + service ROM | label_suffix: .lib.so | + parent
+    + service Timer | + parent
+    + service Nic | + parent
+    + service Rtc | + parent
+    + any-service | + parent
+  + config
+    + libc | stdout: /dev/log | stderr: /dev/log |@MYKEE_LIBC_NET@ rng: /dev/random | pipe: /pipe | rtc: /dev/rtc
+    + vfs
+      + dir dev
+        + log
+        + null
+        + rtc
+        + jitterentropy | name: random@MYKEE_VFS_NET@
+      + dir pipe
+        + pipe
+      + dir etc
+        + dir ssl
+          + rom | name: ca-bundle.crt | binary: no
+      + dir config
+        + inline mykee.conf | : {"routes":[@MYKEE_ROUTES@]}
+      + dir ai
+        + rom | name: mykee.key | label: mykee_key | binary: no
+        + rom | name: shiro.system | label: shiro_claude.system | binary: no
+      + dir mykee
+        + rom | name: mykee_request | label: mykee_request | binary: no
+        + report | name: mykee_response | label: mykee_response | buffer: 8192
+@BRAIN_ROUTER_VFS@
+
+@BRAIN_CHILD@
+}
+append services_config $web_services "\n-\n"
+set services_config [hid_comments [string map [list @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
+	@MYKEE_ROUTES@ $mykee_routes @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
+	@BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $services_config]]
+set fd [open bin/services.config w]; puts $fd [string trim $services_config "\n"]; close $fd
+
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @APPS_AUDIO@ [expr {$audio ? "\n    + service Play | + child mixer" : ""}] @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
                                  @UPDATE_APPS_ROUTE@ $update_apps_route @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \
@@ -805,10 +879,9 @@ install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @B
                                  @WIFI_DRIVERS_ROUTE@ $wifi_drivers_route @WIFI_REPORT_POLICY@ $wifi_report_policy \
                                  @WIFI_DESKTOP_ROUTE@ $wifi_desktop_route @LOG_TAP_START@ $log_tap_start \
                                  @PACKAGES_START@ $packages_start @PKG_REPORT_POLICY@ $pkg_report_policy @PKG_DESKTOP_ROUTE@ $pkg_desktop_route \
-                                 @BRAIN_POLICY@ $brain_policy @BRAIN_ROUTER_ROUTE@ $brain_route @BRAIN_ROUTER_VFS@ $brain_vfs \
-                                 @MYKEE_LOCAL_ROUTE@ $brain_local_route @MYKEE_ROUTES@ $mykee_routes \
-                                 @MYKEE_LIBC_NET@ $mykee_libc_net @MYKEE_VFS_NET@ $mykee_vfs_net \
-                                 @BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $hermos_config]]
+                                 @BRAIN_POLICY@ $brain_policy @SERVICES_WEB_ROUTE@ $services_web_route \
+                                 @SERVICES_CAPS@ $services_caps @SERVICES_RAM@ ${services_ram}M \
+                                 ] $hermos_config]]
 
 #
 # drivers subsystem: the interactive driver stack without block/network.
@@ -1287,7 +1360,7 @@ if {[catch {exec python3 [genode_dir]/repos/hermos/tools/shiro-brain/build_kb.py
 	file copy -force bin/kb_tmp/kb.txt bin/shiro_corpus.txt
 }
 
-set boot_modules [list {*}[build_artifacts] hermos_drivers.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png welcome.mp4 icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
+set boot_modules [list {*}[build_artifacts] hermos_drivers.config services.config platform_sleep_states hermos_terminal.config Roboto-Regular.ttf Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf compass.png hydro_thumb.png hydro_big.png app_icons.png welcome.mp4 icon_search.png icon_folder.png icon_mic.png icon_user.png icon_terminal.png icon_close.png icon_minimize.png icon_pause.png wallpaper.png logo.png icon_leaf.png registry files_menu menu_view_style.tar theme.hid ca-bundle.crt mykee.key shiro_claude.system shiro_corpus.txt hermos-system.img]
 if {$packages} {
 	lappend boot_modules depot_download.config depot_selftest.install depot_genodelabs.pub depot_cproc.pub
 	# shared libraries of extract (and fetchurl/verify) that build_artifacts does not list
