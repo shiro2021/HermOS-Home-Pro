@@ -52,7 +52,7 @@ jobs:
             m --vram 64
             m --nic1 nat
             m --nictype1 82540EM
-            m --usbxhci on
+            m --usbohci on   # USB 3.0 needs the Extension Pack in VirtualBox 6.1
             m --mouse usbtablet
             m --boot1 dvd
             m --uart1 0x3F8 4
