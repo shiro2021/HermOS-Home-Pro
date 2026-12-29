@@ -13,7 +13,7 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - run: echo "RUN_ID=$(cat tools/live-usb-test/RUN_ID)" >> "$GITHUB_ENV"
@@ -28,11 +28,12 @@ jobs:
           set +e
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 qemu-system-modules-spice ovmf python3-pil python3-cryptography 2>&1 | tail -2; sudo chmod 666 /dev/kvm
           O=/tmp/out; mkdir -p $O; iso=$(ls iso/*.iso | head -1); { echo "run $RUN_ID"; ls -l iso; sha256sum "$iso"; } > $O/r.txt
-          [ -f tools/live-usb-test/ONLY_STICK ] || timeout 1150 python3 tools/live-usb-test/test.py "$iso" /tmp/live 300 >> $O/r.txt 2>&1
-          sudo apt-get install -y -q gdisk e2fsprogs >/dev/null; sh tools/live-usb-test/mkdisk.sh /tmp/disk.img
-          echo "=== with a HermOS disk" >> $O/r.txt; DISK=/tmp/disk.img timeout 1150 python3 tools/live-usb-test/test.py "$iso" /tmp/dk 300 >> $O/r.txt 2>&1; cp /tmp/dk.log $O/disk.log
+          [ -f tools/live-usb-test/ONLY_STICK ] || [ -f tools/live-usb-test/ONLY_CONTROL ] || timeout 1150 python3 tools/live-usb-test/test.py "$iso" /tmp/live 300 >> $O/r.txt 2>&1
+          echo "=== start, hold, stop" >> $O/r.txt; timeout 1150 python3 tools/live-usb-test/control_test.py "$iso" /tmp/ct >> $O/r.txt 2>&1; cp /tmp/ct.log $O/control.log; for f in /tmp/ct-*.png; do cp $f $O/control-$(basename $f | cut -c4-); done
+          sudo apt-get install -y -q gdisk e2fsprogs >/dev/null; [ -f tools/live-usb-test/ONLY_CONTROL ] || sh tools/live-usb-test/mkdisk.sh /tmp/disk.img
+          [ -f tools/live-usb-test/ONLY_CONTROL ] || { echo "=== with a HermOS disk" >> $O/r.txt; DISK=/tmp/disk.img timeout 1150 python3 tools/live-usb-test/test.py "$iso" /tmp/dk 300 >> $O/r.txt 2>&1; cp /tmp/dk.log $O/disk.log; }
           echo "=== Wi-Fi stick" >> $O/r.txt
-          STICK=$PWD/tools/live-usb-test/stick.py ROWS=840,626.5,13.6 timeout 600 python3 tools/live-usb-test/stick_test.py "$iso" /tmp/st 300 >> $O/r.txt 2>&1; cat /tmp/st.stick.log >> $O/r.txt; cp /tmp/st.log $O/stick.log
+          [ -f tools/live-usb-test/ONLY_CONTROL ] || STICK=$PWD/tools/live-usb-test/stick.py ROWS=840,626.5,13.6 timeout 600 python3 tools/live-usb-test/stick_test.py "$iso" /tmp/st 300 >> $O/r.txt 2>&1; cat /tmp/st.stick.log >> $O/r.txt; cp /tmp/st.log $O/stick.log
           grep -aE "search [0-9]+: |stop because|no route to|answered from|topics known|w1_script: ok|lyra: played|hermos_app: .*ready|HermOS: Cell .*hosting|broker: launch REJ|hermos_folders|reader2?.*request [0-9]+: (scripts|done|failed)" /tmp/live.log | grep -av "important\|recent" | sort -u | cut -c1-200 >> $O/r.txt
           cp /tmp/live.log $O/
           /usr/bin/python3 - <<'P' >> $O/r.txt 2>&1
