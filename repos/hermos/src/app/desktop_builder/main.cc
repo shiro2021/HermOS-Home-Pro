@@ -5937,11 +5937,8 @@ namespace Hermos {
 				for (int i = 0; i < _sstate.hw_count; ++i) {
 					Scene::HwEntry const &e = _sstate.hw[i];
 					if (Genode::strcmp(e.category, cat1) && (!cat2 || Genode::strcmp(e.category, cat2))) continue;
-					/* "TP-Link USB Wi-Fi stick" or the built-in chip: each has its own driver */
-					bool stick = false;
-					for (char const *c = e.name; *c; ++c) if (!Genode::strcmp(c, "stick", 5)) stick = true;
-					bool const w = e.state[0] == 'w' && (Genode::strcmp(e.category, "wifi") || _radio_dev[stick ? STICK : BUILT_IN]);
-					if (e.state[0] == 'w' && !w) { row(e.name, "Wi-Fi driver holds it, but no network interface came up. Terminal: hermos wifi", true); ++n; continue; }
+					bool const w = e.state[0] == 'w';
+					if (e.state[0] == 'f' && !Genode::strcmp(e.category, "wifi")) { row(e.name, "Wi-Fi driver holds it, but no network interface came up. Terminal: hermos wifi", true); ++n; continue; }
 					row(e.name, w ? "working" : e.state[0] == 'f' ? "found, not started" : "no HermOS driver yet", !w);
 					++n;
 				}
@@ -5967,7 +5964,7 @@ namespace Hermos {
 					Genode::String<88> const v(_data_label, " partition ", _data_part, ", ", gb(_data_bytes), " GB (ext2)");
 					row("Your files (/home)", v.string());
 				} else row("Your files (/home)", "in memory only: no HermOS data partition found (lost at power-off)", true);
-				_cpy(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
+				if (!_data_part) _cpy(pg.note1, sizeof pg.note1, "Install HermOS (Agents > Install HermOS) to keep files on a disk.");
 				break;
 			}
 			case 3: {   /* Network */
@@ -6129,7 +6126,7 @@ namespace Hermos {
 				_cpy(pg.intro, sizeof pg.intro, "What protects this system today, and what is still design.");
 				row("Isolation", "every Cell is a separate Genode component with its own memory and rights");
 				row("Kernel", si.kernel);
-				row("Disk access", "only the installer writes disks, after your confirmation");
+				row("Disk access", "programs see only their own folders; system areas: installer and updates, after your click");
 				_key_row = -1;
 				if (_key_edit) {
 					Genode::String<88> const v("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels)");
@@ -6145,7 +6142,7 @@ namespace Hermos {
 				                           : "until restart only (live USB or no installed HermOS found)", !_set_off);
 				row("AI", "Claude (through MyKee) when the key is set and online; else the local Shiro");
 				row("Security levels per Cell", "designed, not implemented yet", true);
-				row("Permission check on new Cells", "designed, not implemented yet", true);
+				row("Permission check", "designed, not implemented yet", true);
 				if (_key_edit) {
 					char stars[61] { }; unsigned k = 0;
 					for (; k < _key_buf_len && k < 60; ++k) stars[k] = '*';
@@ -6272,9 +6269,17 @@ namespace Hermos {
 				_cpy(e.name,     sizeof e.name,     d.attribute_value("name",     Genode::String<40>("?")).string());
 				_cpy(e.category, sizeof e.category, d.attribute_value("category", Genode::String<12>("")).string());
 				_cpy(e.state,    sizeof e.state,    d.attribute_value("state",    Genode::String<12>("")).string());
+				/* "working" means that a driver holds the device; that alone is not enough (N97, V11.17):
+				 * a Wi-Fi chip needs a network interface, and nothing uses Bluetooth yet */
+				if (e.state[0] == 'w' && !Genode::strcmp(e.category, "bluetooth")) _cpy(e.state, sizeof e.state, "no_driver");
+				if (e.state[0] == 'w' && !Genode::strcmp(e.category, "wifi")) {
+					bool stick = false;
+					for (char const *c = e.name; *c; ++c) if (!Genode::strcmp(c, "stick", 5)) stick = true;
+					if (!_radio_dev[stick ? STICK : BUILT_IN]) _cpy(e.state, sizeof e.state, "found");
+				}
 			});
-			unsigned const working = hw.attribute_value("working", 0U), found = hw.attribute_value("found", 0U),
-			               none = hw.attribute_value("no_driver", 0U);
+			unsigned working = 0, found = 0, none = 0;
+			for (int i = 0; i < st.hw_count; ++i) ++(st.hw[i].state[0] == 'w' ? working : st.hw[i].state[0] == 'f' ? found : none);
 			_cpy(st.hw_summary, sizeof st.hw_summary,
 			     Genode::String<72>(working, " working, ", found, " found but not started, ", none, " without a HermOS driver").string());
 		}
