@@ -1,7 +1,7 @@
 #
 # \brief  The small apps, each in its own component, with their files behind the policy the desktop uses
 #
-# Set APP to notes, calendar, clock, or calculator. Notes is started twice in a row by the desktop only;
+# Set APP to files, notes, calendar, clock, or calculator. Notes is started twice in a row by the desktop only;
 # here 'files' shows which files exist at the end.
 #
 set app notes
@@ -16,6 +16,10 @@ set dirs {}
 foreach d [expr {$app eq "notes" ? {Notes Documents Trash Downloads} : $app eq "calendar" ? {Calendar} : $app eq "lyra" ? {Videos Music Downloads} : {}}] {
 	append dirs "      + dir $d\n        + fs | label: [string tolower $d] -> /\n" }
 
+if {$app eq "files"} { set dirs "      + dir Home\n        + fs | writeable: yes\n" }
+
+# new folder by right click, into it, a new text, write, close, rename, up, copy, paste into Documents, look, trash, empty it
+set robot(files)      "    + wait | ms: 5000\n    + click | x: 700 | y: 300 | right: yes\n    + wait | ms: 400\n    + click | x: 740 | y: 332\n    + type | text: Projekt~\n    + wait | ms: 700\n    + key | code: 28\n    + wait | ms: 500\n    + click | x: 1140 | y: 41\n    + type | text: Ideen~\n    + wait | ms: 500\n    + key | code: 28\n    + wait | ms: 500\n    + type | text: Hallo Größe~Zeile zwei\n    + wait | ms: 1500\n    + key | code: 1\n    + wait | ms: 500\n    + key | code: 19 | cp: 114 | ctrl: yes\n    + type | text: Plan~\n    + wait | ms: 500\n    + key | code: 14\n    + wait | ms: 500\n    + key | code: 46 | cp: 99 | ctrl: yes\n    + click | x: 100 | y: 106\n    + wait | ms: 400\n    + key | code: 47 | cp: 118 | ctrl: yes\n    + wait | ms: 2500\n    + say | text: copied\n    + key | code: 45 | cp: 120 | ctrl: yes\n    + click | x: 100 | y: 316\n    + wait | ms: 400\n    + key | code: 47 | cp: 118 | ctrl: yes\n    + wait | ms: 1000\n    + key | code: 111\n    + wait | ms: 1000\n    + click | x: 100 | y: 54\n    + wait | ms: 1500"
 set robot(notes)      "    + wait | ms: 4000\n    + click | x: 700 | y: 400\n    + type | text: HermOS on NOVA~Größe, déjà vu, Здравей~- one~two~~The end.\n    + wait | ms: 2500\n    + key | code: 25 | cp: 112 | ctrl: yes\n    + wait | ms: 1500\n    + click | x: 250 | y: 118\n    + wait | ms: 500\n    + click | x: 180 | y: 185\n    + wait | ms: 4000\n    + click | x: 523 | y: 106\n    + drag | x: 476 | y: 257 | to_x: 745 | to_y: 257\n    + click | x: 637 | y: 106\n    + click | x: 480 | y: 500\n    + type | text: Written on NOVA, Привет!\n    + click | x: 730 | y: 106\n    + drag | x: 480 | y: 640 | to_x: 900 | to_y: 700\n    + click | x: 1197 | y: 47\n    + wait | ms: 6000"
 set robot(calendar)   "    + wait | ms: 4000\n    + click | x: 700 | y: 400\n    + type | text: Coffee with a friend~\n    + wait | ms: 1500"
 set robot(calculator) "    + wait | ms: 4000\n    + click | x: 20 | y: 20\n    + type | text: 1250*19%~\n    + wait | ms: 1500"
@@ -86,6 +90,7 @@ config
       + ram
     + policy | label_prefix: folders -> | root: / | writeable: yes
     + policy | label_prefix: show -> | root: / | writeable: no
+    + policy | label_prefix: files -> | root: / | writeable: yes
     + policy | label_prefix: notes -> notes | root: /Notes | writeable: yes
     + policy | label_prefix: notes -> documents | root: /Documents | writeable: yes
     + policy | label_prefix: notes -> downloads | root: /Downloads | writeable: yes
