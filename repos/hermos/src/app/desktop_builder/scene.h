@@ -232,6 +232,7 @@ struct State
 	bool  win_open[6]   { true, true, true, true, true, true };
 	WinRect win[6];                        /* pixel rects (already in canvas space) */
 	bool  win_hosted[6] { };               /* an app owns the content area       */
+	bool  win_app[6] { }, win_held[6] { }; /* a program that can be put on hold and stopped; it is on hold */
 	char const *win_title[6] { };          /* title of a hosted program that is no app entry */
 	bool  search_focus  { false };
 	int   rail_active   { 0 };             /* Agents */
@@ -1001,9 +1002,14 @@ struct WinGeom
 	float s;                    /* local scale (px per reference px) */
 };
 
-static inline Poly window_shape(float x, float y, float w, float h)
+/* The cut corners of a Cell. They grow only little with it: at 13.5 % of the height a maximized Cell
+ * lost a large triangle in every corner (N97, V11.19). Each upper corner has room for three buttons. */
+static inline float win_corner(float w, float h) { float const m = minf(w, h); return minf(clampf(m * 0.135f, 38.0f, 56.0f), m * 0.3f); }
+
+static inline Poly window_shape(float x, float y, float w, float h, float inset = 0)
 {
-	float const c = minf(w, h) * 0.135f;
+	/* 'inset': how much smaller than the Cell on each side; the diagonals stay parallel */
+	float const c = win_corner(w + 2 * inset, h + 2 * inset) - inset * 0.586f;
 	Poly p; chamfer_poly(p, x, y, w, h, c, c, c, c);
 	return p;
 }
@@ -1027,9 +1033,9 @@ static inline void window_frame(Ctx &g, WinGeom const &wg, bool active, bool hos
 	/* dark carbon bezel band inside the rim, closed by a fine inner line */
 	float const bz = fs.bezel * k;
 	if (bz > 1.0f) {
-		Poly q = window_shape(wg.x + bz * 0.5f, wg.y + bz * 0.5f, wg.w - bz, wg.h - bz);
+		Poly q = window_shape(wg.x + bz * 0.5f, wg.y + bz * 0.5f, wg.w - bz, wg.h - bz, bz * 0.5f);
 		stroke_poly(g.c, q, bz, Solid { Rgba { 4, 5, 6, fs.bezel_alpha } });
-		Poly r = window_shape(wg.x + bz, wg.y + bz, wg.w - 2 * bz, wg.h - 2 * bz);
+		Poly r = window_shape(wg.x + bz, wg.y + bz, wg.w - 2 * bz, wg.h - 2 * bz, bz);
 		stroke_poly(g.c, r, 1.0f * k, Solid { active ? Rgba { 255, 170, 90, 0.22f } : Rgba { 150, 155, 162, 0.12f } });
 	}
 	/* rim: bright orange, with a white-hot core line when active */
@@ -1074,15 +1080,6 @@ struct Loc
 
 /* generic pieces ----------------------------------------------------------- */
 
-static inline void win_controls(Loc &l, float x_undo, float x_min, float x_max, float x_close, float cy, bool have_min = true)
-{
-	Ctx s = l.sub(); float const k = l.wg.s * 0.9f;
-	Rgba const dim { 212, 214, 218, 0.92f };
-	if (x_undo > 0) Icon::undo(s, l.X(x_undo), l.Y(cy), k, dim);
-	if (have_min && x_min > 0) Icon::minus(s, l.X(x_min), l.Y(cy), k, dim);
-	if (x_max > 0) Icon::maximize(s, l.X(x_max), l.Y(cy), k, dim);
-	Icon::close_x(s, l.X(x_close), l.Y(cy), k * 1.1f, Rgba { 255, 160, 48, 1.0f }, 2.2f);
-}
 
 static inline void nav_item(Loc &l, Font &fm, Font &fr, float icx, float tcx, float cy, float size, char const *name, bool active, int kind,
                             float pill_x0 = 0, float pill_x1 = 0, float pill_h = 40, Pic pic = Pic::NONE)

@@ -144,6 +144,14 @@ int main(int argc, char **argv)
 		snprintf(st.hw_summary, sizeof st.hw_summary, "%u working, %u found but not started, %u without a HermOS driver",
 		         working, found, none);
 	}
+	/* HERMOS_PREVIEW_CELL=picture.ppm [HERMOS_PREVIEW_CELL_RECT=x,y,w,h]: a program in Cell 2 */
+	static unsigned char *cell_px = nullptr; static int cell_w = 0, cell_h = 0;
+	if (getenv("HERMOS_PREVIEW_CELL")) {
+		size_t cn; unsigned char *b = slurp(getenv("HERMOS_PREVIEW_CELL"), &cn); int at = 0; sscanf((char *)b, "P6 %d %d 255%n", &cell_w, &cell_h, &at); cell_px = b + at + 1;
+		float x = 380, y = 110, w = 1000, h = 700; if (getenv("HERMOS_PREVIEW_CELL_RECT")) sscanf(getenv("HERMOS_PREVIEW_CELL_RECT"), "%f,%f,%f,%f", &x, &y, &w, &h);
+		st.win[2] = { x, y, w, h }; st.win_open[2] = st.win_hosted[2] = st.win_app[2] = true; st.active_win = 2; st.order[2] = 5; st.order[5] = 2; setstr(st.apps[1].name, sizeof st.apps[1].name, "Files");
+		st.win_held[2] = getenv("HERMOS_PREVIEW_HELD") != nullptr;
+	}
 	if (argc > 6) { st.left.pinned = atoi(argv[6]) != 0; st.left.t = st.left.pinned ? 1.0f : 0.0f; }
 	if (argc > 7) { st.bottom.pinned = false; st.bottom.mode = atoi(argv[7]) ? Scene::Visibility::AlwaysVisible : Scene::Visibility::Hidden; st.bottom.t = atoi(argv[7]) ? 1.0f : 0.0f; }
 	else st.bottom.t = 1.0f;
@@ -166,7 +174,23 @@ int main(int argc, char **argv)
 		  fprintf(stderr, "wallpaper %.1f ms, header %.1f ms, greeting %.1f ms\n", (w1-w0)/10, (w2-w1)/10, (w3-w2)/10); }
 		fprintf(stderr, "per frame: base %.1f ms, top %.1f ms, panels %.1f ms\n", (t1-t0)/10, (t2-t1)/10, (t3-t2)/10);
 	}
-	Scene::render(c, fonts, assets, st, hits);
+	/* like the desktop: the program inside, the band up to the frame in its colour */
+	struct Blit { uint32_t *buf; int W, H; unsigned char *px; int w, h; Scene::WinRect r; } bl { buf, W, H, cell_px, cell_w, cell_h, st.win[2] };
+	if (cell_px) { st.right.pinned = true; st.right.t = 1.0f; }
+	Scene::render_base(c, fonts, assets, st, hits);
+	Scene::render_top(c, fonts, assets, st, [] (void *p, int i) {
+		Blit &b = *(Blit *)p; if (i != 2 || !b.px) return;
+		int const x0 = int(b.r.x), y0 = int(b.r.y), w = int(b.r.w), h = int(b.r.h), c0 = int(Scene::win_corner(b.r.w, b.r.h)), side = c0 + 20 - 38 > 14 ? c0 + 20 - 38 : 14;
+		int const l = x0 + side, t = y0 + 38, r = x0 + w - side, e = y0 + h - 38;
+		for (int y = t; y < y0 + h - 14; ++y) {
+			int const d = y - y0 < y0 + h - 1 - y ? y - y0 : y0 + h - 1 - y, ins = c0 + 14 - d > 14 ? c0 + 14 - d : 14;
+			for (int x = x0 + ins; x < x0 + w - ins; ++x) {
+				if (x < 0 || y < 0 || x >= b.W || y >= b.H) continue;
+				int u = x < l ? 2 : x >= r ? r - l - 3 : x - l, v = y >= e ? e - t - 3 : y - t; if (u >= b.w) u = b.w - 1; if (v >= b.h) v = b.h - 1; if (x < l || x >= r) v = 2;
+				unsigned char const *q = b.px + (v * b.w + u) * 3; b.buf[y * b.W + x] = uint32_t(q[0]) << 16 | uint32_t(q[1]) << 8 | q[2];
+			}
+		} }, &bl);
+	Scene::render_panels(c, fonts, assets, st, hits);
 	/* outline the Network page's clickable row rects: they must sit on the drawn rows */
 	if (getenv("HERMOS_PREVIEW_NETWORK"))
 		for (int i = 0; i < st.page.row_count; ++i) {

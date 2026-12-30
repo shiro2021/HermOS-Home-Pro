@@ -26,6 +26,7 @@
 #include "calculator.h"
 #include "calendar.h"
 #include "clock.h"
+#include "files.h"
 #include "notes.h"
 #include "pdf_cell.h"
 #include "media_cell.h"
@@ -149,6 +150,57 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 		return n;
 	}
 
+	unsigned entries(char const *dir, App::Entry *e, unsigned max) override
+	{
+		unsigned n = 0;
+		try {
+			Path const path(dir);
+			if (!_files->directory_exists(path)) return 0;
+			Directory const d(*_files, path);
+			d.for_each_entry([&] (Directory::Entry const &x) {
+				if (n == max) return;
+				e[n] = App::Entry(); e[n].name = App::Str<256>(x.name().string()); e[n].dir = x.dir(); n++; });
+			for (unsigned i = 0; i < n; i++)
+				if (!e[i].dir) try { e[i].size = _files->file_size(Path(dir, "/", (char const *)e[i].name.s)); } catch (...) { }
+		} catch (...) { }
+		return n;
+	}
+
+	bool exists(char const *path) override
+	{ try { return _files->directory_exists(Path(path)) || _files->file_exists(Path(path)); } catch (...) { return false; } }
+
+	bool make_dir(char const *path) override
+	{ try { Hermos::create_directory(*_files, Path(path)); return _files->directory_exists(Path(path)); } catch (...) { return false; } }
+
+	bool remove(char const *path) override
+	{ try { _files->unlink(Path(path)); return !exists(path); } catch (...) { return false; } }
+
+	bool move(char const *from, char const *to) override
+	{
+		if (exists(to)) return false;
+		try { _files->rename(Path(from), Path(to)); return !exists(from) && exists(to); } catch (...) { return false; }
+	}
+
+	bool read_at(char const *path, ::uint64_t at, char *buf, size_t size, size_t &got) override
+	{
+		got = 0;
+		try {
+			Readonly_file const file(*_files, Path(path));
+			while (got < size) {
+				size_t const n = file.read(Readonly_file::At { at + got }, Byte_range_ptr(buf + got, size - got));
+				if (!n) break;
+				got += n;
+			}
+			return true;
+		} catch (...) { return false; }
+	}
+
+	bool append(char const *path, char const *buf, size_t size) override
+	{
+		try { Append_file file = Hermos::append_file(*_files, Path(path)); return file.append(buf, size) == Append_file::Append_result::OK; }
+		catch (...) { return false; }
+	}
+
 	App::Media_cell *media() override { return _media.constructed() ? &*_media : nullptr; }
 	bool media_demo() override { return _demo; }
 
@@ -199,6 +251,7 @@ struct Hermos_app::Main
 		if (_name == "clock")    return *new (_heap) App::Clock(_system);
 		if (_name == "calendar") return *new (_heap) App::Calendar(_system);
 		if (_name == "lyra")     return *new (_heap) App::Player(_system);
+		if (_name == "files")    return *new (_heap) App::Files(_system, _fonts);
 		if (_name == "notes")    return *new (_heap) App::Notes(_system, _fonts);
 		return *new (_heap) App::Calculator(_system);
 	}
@@ -327,7 +380,14 @@ struct Hermos_app::Main
 				if (key == BTN_LEFT) {
 					int const i = _hit_index();
 					_down = true;
+					_program.ctrl = _ctrl; _program.shift = _shift;
 					_program.click(i < 0 ? -1 : _hits[i].id, _mx, _my);
+					dirty = true;
+					return;
+				}
+				if (key == BTN_RIGHT) {
+					int const i = _hit_index();
+					_program.menu(i < 0 ? -1 : _hits[i].id, _mx, _my);
 					dirty = true;
 					return;
 				}

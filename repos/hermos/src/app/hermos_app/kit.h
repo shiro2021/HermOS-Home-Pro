@@ -65,6 +65,9 @@ struct Time { int year = 2026, month = 1, day = 1, hour = 0, minute = 0, second 
 
 using Name = Str<96>;
 
+/* what Files sees in a folder; ext2 allows names of 255 bytes */
+struct Entry { Str<256> name; bool dir = false; uint64_t size = 0; };
+
 /* the Cell that opens a PDF file: one request at a time, the answer arrives at Program::pdf_answer */
 struct Pdf_cell
 {
@@ -104,6 +107,15 @@ struct Host
 	virtual bool     persistent() = 0;      /* false: files are lost when the computer is switched off */
 	virtual void    *alloc(size_t) = 0;
 	virtual void     log(char const *) = 0;
+	/* for Files only: folders, and large files piece by piece. Paths below "Home" */
+	virtual unsigned entries(char const *, Entry *, unsigned) { return 0; }
+	virtual bool     exists(char const *) { return false; }
+	virtual bool     make_dir(char const *) { return false; }
+	virtual bool     remove(char const *) { return false; }                    /* a file, or an empty folder */
+	virtual bool     move(char const *, char const *) { return false; }        /* never over something else */
+	virtual bool     read_at(char const *, uint64_t, char *, size_t, size_t &) { return false; }
+	virtual bool     append(char const *, char const *, size_t) { return false; }
+	virtual bool     open_with(char const * /* program */, char const * /* path */) { return false; }
 	virtual Pdf_cell *pdf() { return nullptr; }
 	virtual Media_cell *media() { return nullptr; }
 	virtual bool media_demo() { return false; }        /* is the welcome film there? */
@@ -179,12 +191,14 @@ struct Ui
 struct Program
 {
 	Host &host;
+	bool ctrl = false, shift = false;                  /* held while the mouse is clicked */
 	Program(Host &h) : host(h) { }
 	virtual ~Program() { }
 	virtual char const *title() const = 0;
 	virtual void draw(Ui &) = 0;
 	virtual void key(Key_event) { }
 	virtual void click(int /* id, -1 = none */, float, float) { }
+	virtual void menu(int /* id */, float, float) { }  /* right mouse button */
 	virtual void drag(float, float) { }
 	virtual void release() { }
 	virtual void pdf_answer(Hermos_pdf::Answer const &, size_t) { }

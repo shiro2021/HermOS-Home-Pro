@@ -25,7 +25,7 @@ static constexpr WinRef WIN_REF[6] = {
  * the frame and the close button lay under the edge (N97). Its content starts lower by the difference. */
 static inline float win_drop(WinRect const &r, WinRef const &ref)
 {
-	float const s = minf(r.w / ref.w, r.h / ref.h), d = (minf(r.w, r.h) - minf(ref.w, ref.h) * s) * 0.135f;
+	float const s = minf(r.w / ref.w, r.h / ref.h), d = win_corner(r.w, r.h) - minf(ref.w, ref.h) * s * 0.135f;
 	return d > 0 ? d : 0;
 }
 
@@ -153,7 +153,7 @@ static inline void win_welcome(Loc &l, State const &st)
 			}
 		}
 	}
-	win_controls(l, 780, 810, 843, 886, 41);
+
 }
 
 /* ------------------------------------------------------------------ 1: System */
@@ -236,14 +236,14 @@ static inline Rect system_row_rect(WinRect const &r, int i)
 static inline void win_system(Loc &l, State const &st)
 {
 	Fonts &f = l.g.f; Canvas &c = l.g.c;
-	l.text(f.med, 88, 62, 21, Pal::white, "System");
+	l.text(f.med, 88 + 22, 62, 21, Pal::white, "System");
 	static char const *const items[10] = { "Overview", "Hardware", "Storage", "Network", "Displays", "Audio", "Users", "Updates", "Security", "About" };
 	static float const ys[10] = { 122, 156, 189, 222, 255, 288, 321, 354, 387, 420 };
 	static Pic const pics[10] = { Pic::CELLS, Pic::SYSTEM, Pic::STORAGE, Pic::NETWORK, Pic::DEVICES, Pic::SOUND, Pic::USERS, Pic::UPDATES, Pic::SECURITY, Pic::HELP };
 	for (int i = 0; i < 10; ++i) nav_item(l, f.med, f.reg, 100, 124, ys[i], 14.5f, items[i], i == st.sys_page, i % 7, 78, 283, 34, pics[i]);
 	l.ln(295, 88, 295, 468, 1.0f, Rgba { 92, 78, 62, 0.7f });
 
-	if (st.sys_page == 1) { win_system_hardware(l, st); win_controls(l, 758, 0, 810, 853, 43, false); return; }
+	if (st.sys_page == 1) { win_system_hardware(l, st); return; }
 	if (st.sys_page >= 2) {
 		SysPage const &pg = st.page;
 		l.text(f.med, 333, 80, 20, Pal::white, pg.title);
@@ -259,7 +259,7 @@ static inline void win_system(Loc &l, State const &st)
 		}
 		fit_text(l, f.reg, 333, 432, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note1);
 		fit_text(l, f.reg, 333, 450, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note2);
-		win_controls(l, 758, 0, 810, 853, 43, false);
+
 		return;
 	}
 
@@ -280,7 +280,7 @@ static inline void win_system(Loc &l, State const &st)
 		fit_text(l, f.reg, 694, ry[i] - 10, 14, 190, Rgba { 232, 234, 238, 0.97f }, v_[i]);
 		if (i < 6) l.ln(583, ry[i] + 13.5f, 895, ry[i] + 13.5f, 1.0f, Rgba { 92, 88, 84, 0.4f });
 	}
-	win_controls(l, 758, 0, 810, 853, 43, false);
+
 }
 
 /* ------------------------------------------------------------------ 2: Files */
@@ -346,7 +346,7 @@ static inline void win_files(Loc &l)
 	/* scrollbar */
 	l.rr(918, 150, 4, 168, 2, Rgba { 70, 70, 74, 1.0f }, Rgba { 0, 0, 0, 0 });
 	l.rr(918, 160, 4, 90, 2, Rgba { 150, 150, 156, 1.0f }, Rgba { 0, 0, 0, 0 });
-	win_controls(l, 780, 810, 842, 885, 38);
+
 	(void)c;
 }
 
@@ -396,7 +396,7 @@ static inline void win_hydro(Loc &l)
 	button(l, 663, 353, 780, 392, "Pause", false, 0);
 	button(l, 796, 353, 913, 392, "Run Now", false, 1);
 	button(l, 929, 353, 1046, 392, "Settings", false, 2);
-	win_controls(l, 0, 950, 1000, 1045, 42);
+
 }
 
 /* ---------------------------------------------------------- 4: Create Worker */
@@ -469,7 +469,7 @@ static inline void win_updates(Loc &l)
 	Icon::arrow_right(s, l.X(928), l.Y(288), l.wg.s * 0.3f, Pal::orange, 2.0f);
 	l.rr(320, 346, 192, 39, 10, Rgba { 36, 37, 40, 1.0f }, Rgba { 74, 74, 80, 0.95f }, 1.0f);
 	l.textc(f.med, 416, 355, 15.5f, Pal::white, "Check for Updates");
-	win_controls(l, 872, 0, 925, 966, 43, false);
+
 	(void)c;
 }
 
@@ -485,48 +485,56 @@ static inline Rect welcome_install_rect(WinRect const &r)
 
 /* ------------------------------------------------- window control buttons */
 
-struct CtrlDef { float undo, mn, mx, close, cy; };    /* reference-sheet (1.9x) coordinates, 0 = absent */
-static constexpr CtrlDef CTRL[6] = {
-	{ 780, 810, 843, 886, 41 }, { 758,   0, 810, 853, 43 }, { 780, 810, 842, 885, 38 },
-	{   0, 950, 1000, 1045, 42 }, { 0, 0, 0, 705, 48 },     { 872,   0, 925, 966, 43 },
-};
-enum { CTRL_UNDO = 0, CTRL_MIN, CTRL_MAX, CTRL_CLOSE };
+/* They sit on the cut upper corners: minimise, maximise, close on the right one; hold and stop on the
+ * left one of a program, "back to its place" on the left one of the other Cells */
+enum { CTRL_UNDO = 0, CTRL_MIN, CTRL_MAX, CTRL_CLOSE, CTRL_HOLD, CTRL_STOP, CTRL_COUNT };
 
-struct Ctrls { float x[4]; float y; float r; bool has[4]; };
+struct Ctrls { float x[CTRL_COUNT], y[CTRL_COUNT]; float r; bool has[CTRL_COUNT]; };
 
-/* Title strip of a Cell that hosts an app. Everything derives from the Cell's own geometry
- * (chamfer = 13.5% of the shorter side, like the frame): buttons are right-aligned and kept
- * clear of the top-right diagonal. min / max / close; no reference-sheet coordinates. */
 static constexpr float HOSTED_STRIP = 38.0f;           /* title strip height, canvas px */
 
-static inline Ctrls hosted_ctrls(WinRect const &r)
+/* where the control buttons of a Cell sit (canvas px), for drawing and hit-testing */
+static inline Ctrls window_ctrls(WinRect const &r, bool hosted, bool app)
 {
-	float const ch = minf(r.w, r.h) * 0.135f;           /* chamfer */
-	Ctrls c {};
-	c.r = 8.5f;
-	c.y = r.y + HOSTED_STRIP * 0.5f + 2.0f;
-	float const clear = ch > HOSTED_STRIP ? ch - HOSTED_STRIP * 0.5f : 0.0f;   /* diagonal intrusion at strip centre */
-	float x = r.x + r.w - clear - 26.0f;
-	for (int k = CTRL_CLOSE; k >= CTRL_MIN; --k) { c.has[k] = true; c.x[k] = x; x -= c.r * 2.0f + 14.0f; }
-	return c;
+	float const c = win_corner(r.w, r.h), step = maxf(c * 0.45f, 19.0f) * 0.7071f;
+	Ctrls o {};
+	o.r = maxf(c * 0.18f, 8.0f);
+	auto put = [&] (int k, bool right, float n) {
+		o.has[k] = true;
+		o.x[k] = right ? r.x + r.w - c * 0.5f + n * step : r.x + c * 0.5f + n * step;
+		o.y[k] = right ? r.y + c * 0.5f + n * step       : r.y + c * 0.5f - n * step; };
+	put(CTRL_MIN, true, -1.0f); put(CTRL_MAX, true, 0.0f); put(CTRL_CLOSE, true, 1.0f);
+	if (app)          { put(CTRL_HOLD, false, -0.55f); put(CTRL_STOP, false, 0.55f); }
+	else if (!hosted) put(CTRL_UNDO, false, 0.0f);
+	return o;
 }
 
-/* where the control buttons of window i sit (canvas px), for drawing and hit-testing */
-static inline Ctrls window_ctrls(int i, WinRect const &r, bool hosted = false)
+static inline void draw_ctrls(Ctx &g, Ctrls const &c, bool active, bool held)
 {
-	if (hosted) return hosted_ctrls(r);
-	WinRef const &ref = WIN_REF[i]; CtrlDef const &d = CTRL[i];
-	float const s = minf(r.w / ref.w, r.h / ref.h);
-	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * s; };
-	Ctrls c {};
-	float const v[4] = { d.undo, d.mn, d.mx, d.close };
-	for (int k = 0; k < 4; ++k) { c.has[k] = v[k] > 0; c.x[k] = c.has[k] ? X(v[k]) : 0; }
-	c.y = r.y + win_drop(r, ref) + (d.cy / 1.9f - ref.oy) * s;
-	c.r = 9.0f * s;
-	return c;
+	Rgba const ink { 255, 236, 214, active ? 1.0f : 0.8f }, rim = active ? Rgba { 255, 176, 100, 1.0f } : Rgba { 120, 124, 130, 1.0f };
+	float const u = c.r * 0.42f, t = maxf(c.r * 0.17f, 1.3f);
+	for (int k = 0; k < CTRL_COUNT; ++k) {
+		if (!c.has[k]) continue;
+		float const x = c.x[k], y = c.y[k];
+		bool const red = k == CTRL_CLOSE;
+		fill_circle(g.c, x, y, c.r + 1.0f, Rgba { 0, 0, 0, 0.55f });
+		fill_circle(g.c, x, y, c.r, red ? (active ? Rgba { 226, 78, 34, 1.0f } : Rgba { 122, 58, 40, 1.0f }) : Rgba { 30, 27, 26, 1.0f });
+		ring(g.c, x, y, c.r - 0.4f, 1.3f, rim);
+		switch (k) {
+		case CTRL_MIN:   line(g.c, x - u, y + u * 0.55f, x + u, y + u * 0.55f, t, ink); break;
+		case CTRL_MAX:   stroke_rrect(g.c, x - u, y - u, u * 2, u * 2, 1.2f, t, Solid { ink }); break;
+		case CTRL_CLOSE: line(g.c, x - u, y - u, x + u, y + u, t, ink); line(g.c, x - u, y + u, x + u, y - u, t, ink); break;
+		case CTRL_STOP:  fill_rrect(g.c, x - u * 0.95f, y - u * 0.95f, u * 1.9f, u * 1.9f, 1.0f, Solid { ink }); break;
+		case CTRL_UNDO:  arc(g.c, x, y, u * 1.05f, -2.2f, 2.6f, t, ink); line(g.c, x - u * 1.2f, y - u * 1.1f, x - u * 0.5f, y - u * 0.85f, t, ink); line(g.c, x - u * 0.6f, y - u * 1.55f, x - u * 0.5f, y - u * 0.85f, t, ink); break;
+		case CTRL_HOLD:
+			if (held) { Poly p; p.add(x - u * 0.7f, y - u * 1.1f); p.add(x + u * 1.15f, y); p.add(x - u * 0.7f, y + u * 1.1f); p.finish(); fill_poly(g.c, p, Solid { ink }); }
+			else { fill_rrect(g.c, x - u * 0.95f, y - u, u * 0.65f, u * 2, 0.6f, Solid { ink }); fill_rrect(g.c, x + u * 0.3f, y - u, u * 0.65f, u * 2, 0.6f, Solid { ink }); }
+			break;
+		}
+	}
 }
 
-/* title + controls on the strip of a hosted Cell */
+/* title on the strip of a hosted Cell */
 static inline void draw_hosted_strip(Ctx &g, int i, WinRect const &r, bool active, State const &st)
 {
 	char const *title = "App";
@@ -535,24 +543,8 @@ static inline void draw_hosted_strip(Ctx &g, int i, WinRect const &r, bool activ
 	if (title[0] == 'A' && title[1] == 'p' && title[2] == 'p' && !title[3] && st.win_title[i])
 		title = st.win_title[i];
 
-	float const ch = minf(r.w, r.h) * 0.135f;
-	float const tx = r.x + (ch > HOSTED_STRIP * 0.5f ? ch - HOSTED_STRIP * 0.5f : 0.0f) + 22.0f;
 	Rgba const ink { 238, 238, 244, active ? 0.96f : 0.62f };
-	draw_text(g.c, g.f.semi, tx, r.y + 9.0f, 15.0f, ink, title, 0.2f, 0);
-
-	Ctrls const c = hosted_ctrls(r);
-	Rgba const line_c { 255, 214, 160, 0.92f };
-	float const u = c.r * 0.46f;
-	/* minimise */
-	fill_circle(g.c, c.x[CTRL_MIN], c.y, c.r, Rgba { 255, 255, 255, 0.07f });
-	line(g.c, c.x[CTRL_MIN] - u, c.y + u * 0.6f, c.x[CTRL_MIN] + u, c.y + u * 0.6f, 1.6f, line_c);
-	/* maximise */
-	fill_circle(g.c, c.x[CTRL_MAX], c.y, c.r, Rgba { 255, 255, 255, 0.07f });
-	stroke_rrect(g.c, c.x[CTRL_MAX] - u, c.y - u, u * 2, u * 2, 1.5f, 1.6f, Solid { line_c });
-	/* close */
-	fill_circle(g.c, c.x[CTRL_CLOSE], c.y, c.r, Rgba { 232, 84, 40, 0.85f });
-	line(g.c, c.x[CTRL_CLOSE] - u, c.y - u, c.x[CTRL_CLOSE] + u, c.y + u, 1.7f, Rgba { 255, 255, 255, 1.0f });
-	line(g.c, c.x[CTRL_CLOSE] - u, c.y + u, c.x[CTRL_CLOSE] + u, c.y - u, 1.7f, Rgba { 255, 255, 255, 1.0f });
+	draw_text(g.c, g.f.semi, r.x + win_corner(r.w, r.h) + 10.0f, r.y + 10.0f, 15.0f, ink, title, 0.2f, 0);
 }
 
 /* ------------------------------------------------------------------ dispatch */
@@ -566,7 +558,8 @@ static inline void draw_window(Ctx &g, int i, WinRect const &r, bool active, boo
 	WinRef const &ref = WIN_REF[i];
 	WinGeom wg { r.x, r.y, r.w, r.h, minf(r.w / ref.w, r.h / ref.h) };
 	window_frame(g, wg, active, hosted, st.frame);
-	if (hosted) { draw_hosted_strip(g, i, r, active, st); return; }   /* the app itself is blitted over the content */
+	Ctrls const ctrls = window_ctrls(r, hosted, st.win_app[i]);
+	if (hosted) { draw_hosted_strip(g, i, r, active, st); draw_ctrls(g, ctrls, active, st.win_held[i]); return; }   /* the app itself is blitted over the content */
 	WinGeom inner = wg; inner.y += win_drop(r, ref);
 	Loc l { g, inner, ref.ox, ref.oy, 0 };
 	switch (i) {
@@ -577,6 +570,7 @@ static inline void draw_window(Ctx &g, int i, WinRect const &r, bool active, boo
 	case 4: win_worker(l);  break;
 	case 5: win_updates(l); break;
 	}
+	draw_ctrls(g, ctrls, active, false);
 }
 
 } /* namespace Scene */

@@ -3048,7 +3048,7 @@ namespace Hermos {
 			Content k;
 			k.w = _cell_w(i); k.h = _cell_h(i);
 			k.x = _win_x(i);  k.y = _win_y(i);
-			k.c = _min2(k.w, k.h) * 135 / 1000;      /* same chamfer as the frame the scene draws */
+			k.c = int(Scene::win_corner(float(k.w), float(k.h)));      /* same chamfer as the frame the scene draws */
 			/* inscribed rectangle: with the strip height as top and bottom margin, the side margin
 			 * that keeps all four corners clear of the diagonals (plus one border width) */
 			int const border = 14, title = 38;
@@ -3314,7 +3314,7 @@ namespace Hermos {
 			if (Small_app const *a = _small_app(k)) return a->name;
 			switch (k) {
 			case APP_TERMINAL: return "terminal";
-			case APP_FILES:    return "hermos_files";
+			case APP_FILES:    return "files";
 			case APP_NETSURF:  return "netsurf";
 			case APP_W1_BROWSER: return "w1_browser";
 			case APP_TESTNIT:  return "testnit";
@@ -3332,7 +3332,7 @@ namespace Hermos {
 		{
 			switch (k) {
 			case APP_FILES:
-				return "+ manifest\n name: Files\n kind: system\n + caps\n  vfs: /apps/files,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 32M\n  cpu: 25";
+				return "+ manifest\n name: Files\n kind: system\n + caps\n  vfs: /apps/files,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 40M\n  cpu: 25";
 			case APP_TERMINAL:
 				return "+ manifest\n name: Terminal\n kind: system\n + caps\n  vfs: /apps/terminal,ro\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 32M\n  cpu: 25";
 			case APP_NETSURF:
@@ -4183,21 +4183,20 @@ namespace Hermos {
 			});
 		}
 
-		/* emit the Files app: hermos_files (the universal data engine) */
+		/* Files: the program of the small apps that sees the whole Home, and nothing else */
 		void _emit_files_stack(Generator &g, int i)
 		{
 			Genode::String<16> const name { "files", i };
 			g.node("start", [&] {
 				g.attribute("name", name.string());
 				g.attribute("caps", 400);
-				g.attribute("ram", "24M");
-				g.node("binary", [&] { g.attribute("name", "hermos_files"); });
+				g.attribute("ram", "40M");
+				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
 				g.node("config", [&] {
+					g.attribute("app", "files");
+					g.attribute("persistent", _data_mounted() ? "yes" : "no");
+					g.attribute("ready",      _data_mounted() ? "yes" : "no");
 					g.node("vfs", [&] {
-						g.node("dir", [&] {
-							g.attribute("name", "assets");
-							g.node("rom", [&] { g.attribute("name", "Roboto-Regular.ttf"); });
-						});
 						/* /Home is the persistent data partition when there is one, else RAM (lost at reboot);
 						 * no invented sample files */
 						g.node("dir", [&] {
@@ -4205,9 +4204,8 @@ namespace Hermos {
 							if (_data_mounted()) {
 								g.node("fs", [&] { g.attribute("writeable", "yes"); });
 							} else {
-								g.node("dir", [&] { g.attribute("name", "Documents"); g.node("ram"); });
-								g.node("dir", [&] { g.attribute("name", "Downloads"); g.node("ram"); });
-								g.node("dir", [&] { g.attribute("name", "Pictures");  g.node("ram"); });
+								/* one RAM file system: things can be moved from one folder to another */
+								g.node("ram");
 							}
 						});
 					});
@@ -4219,6 +4217,9 @@ namespace Hermos {
 							g.attribute("name", "File_system");
 							g.node("child", [&] { g.attribute("name", "data_fs"); });
 						});
+					if (_data_mounted())
+						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+							g.node("child", [&] { g.attribute("name", "folders"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
 			});
@@ -5534,8 +5535,28 @@ namespace Hermos {
 		bool _in_cell(int cell, int x, int y) const
 		{
 			Cell_geom const &g = _geom[cell];
-			int const chamfer_px = _chamfer[cell] * _min2(g.w, g.h) / 100;
-			return is_inside_octagon(x, y, g.x, g.y, g.w, g.h, chamfer_px);
+			return is_inside_octagon(x, y, g.x, g.y, g.w, g.h, int(Scene::win_corner(float(g.w), float(g.h))))
+			    || _ctrl_at(cell, x, y) >= 0;      /* the buttons on the corners stick out a little */
+		}
+
+		/* a program can be put on hold and stopped; System, Welcome and the installer cannot */
+		bool _cell_is_app(int i) const { return i < MAX_APPS && _app_kind[i] != APP_NONE; }
+
+		Scene::Ctrls _ctrls(int i) const
+		{
+			bool const hosted = _app_kind[i] != APP_NONE || const_cast<Main *>(this)->_gui_root.cells().at(i) != nullptr;
+			return Scene::window_ctrls({ float(_win_x(i)), float(_win_y(i)), float(_cell_w(i)), float(_cell_h(i)) }, hosted, _cell_is_app(i));
+		}
+
+		/* the button of Cell i at this point, -1 = none */
+		int _ctrl_at(int i, int x, int y) const
+		{
+			Scene::Ctrls const c = _ctrls(i);
+			for (int k = 0; k < Scene::CTRL_COUNT; ++k) {
+				float const dx = float(x) - c.x[k], dy = float(y) - c.y[k], r = c.r + 2.0f;
+				if (c.has[k] && dx * dx + dy * dy <= r * r) return k;
+			}
+			return -1;
 		}
 
 		/* which border edge(s) the point is within 10px of (bitmask) */
@@ -6400,6 +6421,8 @@ namespace Hermos {
 				st.win[i]       = { float(_win_x(i)), float(_win_y(i)), float(_cell_w(i)), float(_cell_h(i)) };
 				st.win_open[i]  = _win_open[i];
 				st.win_hosted[i] = _app_kind[i] != APP_NONE || _gui_root.cells().at(i) != nullptr;
+				st.win_app[i]  = _cell_is_app(i);
+				st.win_held[i] = _cell_is_app(i) && _app_held[i];
 			}
 			for (int oi = 0; oi < NUM_CELLS; ++oi) st.order[oi] = _draw_order[oi];
 		}
@@ -6411,7 +6434,7 @@ namespace Hermos {
 			Scene::State const &st = _sstate;
 			for (int i = 0; i < 6; ++i) {
 				mix(unsigned(st.win[i].x)); mix(unsigned(st.win[i].y)); mix(unsigned(st.win[i].w)); mix(unsigned(st.win[i].h));
-				mix(st.win_open[i]); mix(st.win_hosted[i]); mix(unsigned(st.order[i]));
+				mix(st.win_open[i]); mix(st.win_hosted[i]); mix(st.win_app[i]); mix(st.win_held[i]); mix(unsigned(st.order[i]));
 			}
 			mix(unsigned(st.active_win)); mix(st.search_focus); mix(st.payload_ok);
 			for (int i = 0; i < st.top_count; ++i) mix(unsigned(st.top[i].kind*4 + st.top[i].running*2 + st.top[i].held));
@@ -6620,14 +6643,13 @@ namespace Hermos {
 			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) {
 				int const idx = _draw_order[oi];
 				if (!_win_open[idx] || !_in_cell(idx, x, y)) continue;
-				bool const is_hosted = _app_kind[idx] != APP_NONE || _gui_root.cells().at(idx) != nullptr;
-				Scene::Ctrls const c = Scene::window_ctrls(idx,
-					{ float(_win_x(idx)), float(_win_y(idx)), float(_cell_w(idx)), float(_cell_h(idx)) }, is_hosted);
-				for (int k = 0; k < 4; ++k) {
-					if (!c.has[k]) continue;
-					float const dx = float(x) - c.x[k], dy = float(y) - c.y;
-					if (dx * dx + dy * dy > c.r * c.r * 1.8f) continue;
-					if (k == Scene::CTRL_CLOSE) {
+				int const k = _ctrl_at(idx, x, y);
+				if (k >= 0) {
+					if (k == Scene::CTRL_HOLD) {
+						_app_held[idx] = !_app_held[idx];
+						log("HermOS cell ", idx, _app_held[idx] ? " on hold" : " continues");
+						_emit_hold();
+					} else if (k == Scene::CTRL_CLOSE || k == Scene::CTRL_STOP) {
 						_win_open[idx] = false;
 						_gui_root.close_cell(idx);
 						_close_app(idx);

@@ -27,6 +27,13 @@ namespace Hermos {
 	}
 
 	template <typename DIR>
+	static inline Genode::Append_file append_file(DIR &dir, Genode::Directory::Path const &path)
+	{
+		if constexpr (requires { Genode::Append_file(dir, path, { }); }) return Genode::Append_file(dir, path, { });
+		else                                                             return Genode::Append_file(dir, path);
+	}
+
+	template <typename DIR>
 	static inline void create_directory(DIR &dir, Genode::Directory::Path const &path)
 	{
 		if constexpr (requires { dir.create_sub_directory(path, { }); }) dir.create_sub_directory(path, { });
