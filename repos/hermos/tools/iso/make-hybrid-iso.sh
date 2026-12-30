@@ -17,6 +17,11 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 xorriso -osirrox on -indev "$stock" -extract / "$tmp/tree" >/dev/null 2>&1
 chmod -R u+w "$tmp/tree"; rm -f "$tmp/tree/boot.catalog"
 cp "$here/grub.cfg" "$tmp/tree/boot/grub/grub.cfg"
+# HermOS 12: Genode's own kernel is one file with everything in it, there is no separate hypervisor
+if [[ -f $tmp/tree/boot/image-hw.elf.gz ]]; then
+  sed -i "s/Genode on NOVA/Genode/; /hypervisor/d; s|module2 /boot/image.elf.gz image.elf|module2 /boot/image-hw.elf.gz image-hw.elf|" "$tmp/tree/boot/grub/grub.cfg"
+  grep -q image-hw.elf.gz "$tmp/tree/boot/grub/grub.cfg"
+fi
 
 mkdir -p "$tmp/efi/EFI/BOOT"
 grub-mkstandalone -O x86_64-efi -o "$tmp/efi/EFI/BOOT/BOOTX64.EFI" \

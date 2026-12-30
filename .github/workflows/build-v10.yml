@@ -10,7 +10,7 @@ name: Build HermOS V10 Beta ISO
 
 on:
   push:
-    branches: [ ci/build-v10, ci/test-netsurf, ci/test-w1-browser, ci/test-shiro, ci/test-update ]
+    branches: [ ci/build-v10, ci/test-netsurf, ci/test-w1-browser, ci/test-shiro, ci/test-update, ci/test-v12 ]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,8 @@ jobs:
     env:
       GENODE_TAG: "26.11"
       ISO_BRANCH: "iso/V11"
+      # HermOS 11 runs on NOVA, HermOS 12 on Genode's own kernel (base-hw); same source, two builds
+      HERMOS_KERNEL: ${{ github.ref_name == 'ci/test-v12' && 'hw' || 'nova' }}
       HERMOS_HARDWARE_CELL: "1"
       HERMOS_WIFI: "1"
       HERMOS_DRIVERS: "1"
@@ -69,7 +71,7 @@ jobs:
           git -C "$m" init -q -b ci/v10-log
           git -C "$m" -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -q --allow-empty -m "V10 build run $GITHUB_RUN_ID started" 
           git -C "$m" add -A && git -C "$m" -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -q --amend -m "V10 build run $GITHUB_RUN_ID started"
-          [ "$GITHUB_REF_NAME" = ci/test-shiro ] || [ "$GITHUB_REF_NAME" = ci/test-update ] || git -C "$m" push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/v10-log
+          [ "$GITHUB_REF_NAME" = ci/test-shiro ] || [ "$GITHUB_REF_NAME" = ci/test-v12 ] || [ "$GITHUB_REF_NAME" = ci/test-update ] || git -C "$m" push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci/v10-log
 
       - name: Host packages
         run: |
@@ -189,7 +191,7 @@ jobs:
           conf=build/x86_64/etc/build.conf
           sed -i '/^REPOSITORIES/d' "$conf"
           # dde_rump: the ext2 file system (vfs_rump) for the installed system's data partition
-          for r in base-nova base os demo hermos libports ports gems pc dde_linux dde_ipxe dde_rump dde_bsd; do
+          for r in base-$HERMOS_KERNEL base os demo hermos libports ports gems pc dde_linux dde_ipxe dde_rump dde_bsd; do
             echo "REPOSITORIES += \$(GENODE_DIR)/repos/$r" >> "$conf"
           done
           echo "MAKE += -j$(nproc)" >> "$conf"
@@ -369,7 +371,7 @@ jobs:
           if tools/netsurf/harvest.sh "$GENODE/contrib/hermos-netsurf" >> "$L" 2>&1; then
             echo "netsurf: sources generated (pinned 3.11)" | tee -a "$S"
           else echo "netsurf: source generation FAILED" | tee -a "$S"; tail -40 "$L"; exit 1; fi
-          if make -C "$GENODE/build/x86_64" app/netsurf KERNEL=nova BOARD=pc -j"$(nproc)" >> "$L" 2>&1; then
+          if make -C "$GENODE/build/x86_64" app/netsurf KERNEL=$HERMOS_KERNEL BOARD=pc -j"$(nproc)" >> "$L" 2>&1; then
             ls -la "$GENODE/build/x86_64/app/netsurf/netsurf" | tee -a "$S"
             echo "netsurf: app/netsurf build PASS" | tee -a "$S"
           else
@@ -385,7 +387,7 @@ jobs:
           targets=$(cd repos/hermos/src && find . -name target.mk -not -path "*/netsurf/*" | sed 's|^\./||; s|/target.mk$||' | sort | tr '\n' ' ')
           ln -sfn "$GITHUB_WORKSPACE/repos/hermos" "$GENODE/repos/hermos" 2>/dev/null || true
           targets="$targets $(cd repos/hermos/lib/mk && ls *.mk | grep -v "^netsurf_" | sed "s|^|lib/|; s|\.mk$||" | tr "\n" " ")"
-          make -k -C "$GENODE/build/x86_64" $targets KERNEL=nova BOARD=pc -j"$(nproc)" > "$L" 2>&1 \
+          make -k -C "$GENODE/build/x86_64" $targets KERNEL=$HERMOS_KERNEL BOARD=pc -j"$(nproc)" > "$L" 2>&1 \
             && echo "compile check: all HermOS targets PASS" | tee -a "$S" \
             || { echo "compile check: FAILED" | tee -a "$S"
                  grep -E "error:|undefined reference" "$L" | sed 's|.*/repos/hermos/||' | sort -u > "$RUNNER_TEMP/log/compile-errors.txt"
@@ -517,7 +519,7 @@ jobs:
           fi
 
       - name: Shiro test (boots the installed system and asks questions in the ask bar)
-        if: success() && (github.ref_name == 'ci/build-v10' || github.ref_name == 'ci/test-shiro')
+        if: success() && (github.ref_name == 'ci/build-v10' || github.ref_name == 'ci/test-shiro' || github.ref_name == 'ci/test-v12')
         continue-on-error: true
         run: |
           # The live ISO has no local model, so this boots the image that the installer writes, on a
@@ -652,7 +654,7 @@ jobs:
           df -h / >> "$RUNNER_TEMP/log/STATUS.txt" || true
           cd "$RUNNER_TEMP/log"
           for f in $(find . -name "*.log"); do [ -f "$f" ] && [ $(stat -c %s "$f") -gt 4000000 ] && tail -c 4000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"; done
-          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log; [ "$GITHUB_REF_NAME" = ci/test-shiro ] && lb=ci/test-shiro-log
+          lb=ci/v10-log; [ "$GITHUB_REF_NAME" = ci/test-netsurf ] && lb=ci/test-netsurf-log; [ "$GITHUB_REF_NAME" = ci/test-w1-browser ] && lb=ci/test-w1-browser-log; [ "$GITHUB_REF_NAME" = ci/test-shiro ] && lb=ci/test-shiro-log; [ "$GITHUB_REF_NAME" = ci/test-v12 ] && lb=ci/test-v12-log
           git init -q -b $lb
           git config user.name  "HermOS CI"
           git config user.email "ci@users.noreply.github.com"

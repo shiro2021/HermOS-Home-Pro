@@ -1,0 +1,25 @@
+--- a/repos/base-nova/src/core/platform_pd.cc	2026-12-30 21:24:34.570586176 +0100
++++ b/repos/base-nova/src/core/platform_pd.cc	2026-12-30 21:24:34.584097403 +0100
+@@ -12,6 +12,7 @@
+  */
+ 
+ /* Genode includes */
++#include <base/log.h>
+ #include <util/flex_iterator.h>
+ 
+ /* core includes */
+@@ -58,6 +59,14 @@
+ 	/* Revoke and free cap, pd is gone */
+ 	Nova::revoke(Nova::Obj_crd(_pd_sel, 0));
+ 	cap_map().remove(_pd_sel, 0, false);
++
++	/* heart test: what the kernel still has for core after each 100 ended programs */
++	static unsigned ended = 0;
++	if (++ended % 100 == 0) {
++		addr_t limit = 0, usage = 0;
++		Nova::pd_ctrl_debug(platform_specific().core_pd_sel(), limit, usage);
++		log("heart: ", ended, " programs ended, kernel pages limit ", limit, " used ", usage);
++	}
+ }
+ 
+ 

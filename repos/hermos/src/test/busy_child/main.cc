@@ -4,6 +4,9 @@
 #include <base/attached_ram_dataspace.h>
 #include <base/component.h>
 #include <base/heap.h>
+#include <base/entrypoint.h>
+#include <base/rpc_server.h>
+#include <base/rpc_client.h>
 #include <base/log.h>
 #include <timer_session/connection.h>
 using namespace Genode;
@@ -21,6 +24,26 @@ struct Worker : Thread
 	}
 };
 
+/* calls between the threads of the program itself, across processors: it gets killed in the middle of them */
+struct Echo : Interface
+{
+	virtual int echo(int) = 0;
+	GENODE_RPC(Rpc_echo, int, echo, int);
+	GENODE_RPC_INTERFACE(Rpc_echo);
+};
+
+struct Echo_component : Rpc_object<Echo>
+{
+	int echo(int v) override { int volatile x = v; for (int i = 0; i < 3000; i++) x = x + i; return x; }
+};
+
+struct Caller : Thread
+{
+	Capability<Echo> _cap;
+	Caller(Env &env, Affinity::Location l, Capability<Echo> cap) : Thread(env, "caller", Stack_size { 16*1024 }, l), _cap(cap) { start(); }
+	void entry() override { for (int i = 0; ; i++) { _cap.call<Echo::Rpc_echo>(i); if (i == 3) log("calling across processors"); } }
+};
+
 struct Main
 {
 	Env &_env; Heap _heap { _env.ram(), _env.rm() };
@@ -29,6 +52,12 @@ struct Main
 	{
 		Affinity::Space const space = env.cpu().affinity_space();
 		for (unsigned i = 0; i < space.total(); i++) new (_heap) Worker(env, space.location_of_index(int(i)));
+		for (unsigned i = 0; i < space.total() && i < 4; i++) {
+			auto &ep = *new (_heap) Entrypoint(env, 16*1024, "echo", space.location_of_index(int(i)));
+			Capability<Echo> const cap = ep.manage(*new (_heap) Echo_component);
+			for (unsigned j = 0; j < space.total() && j < 4; j++)
+				if (j != i) new (_heap) Caller(env, space.location_of_index(int(j)), cap);
+		}
 	}
 };
 void Component::construct(Env &env) { static Main main(env); }

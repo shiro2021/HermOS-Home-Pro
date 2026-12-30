@@ -6384,6 +6384,7 @@ namespace Hermos {
 				});
 			}
 			_cpy(si.kernel, sizeof si.kernel, kernel == "nova" ? "NOVA microhypervisor, x86_64"
+			     : kernel == "hw" ? "Genode's own kernel, x86_64"
 			     : kernel.valid() && kernel.length() > 1 ? Genode::String<56>(kernel, ", x86_64").string() : "x86_64");
 			if (cpus) {
 				Genode::String<72> cpu(cpus, cpus == 1 ? " CPU" : " CPUs", ", family ", fam, " model ", mod);

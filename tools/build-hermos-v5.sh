@@ -19,6 +19,8 @@ genode=${HERMOS_GENODE_DIR:?set HERMOS_GENODE_DIR to the Genode 26.11 tree}
 export CROSS_DEV_PREFIX=${CROSS_DEV_PREFIX:-/usr/local/genode/tool/current/bin/genode-x86-}
 export PATH=$(dirname "$CROSS_DEV_PREFIX"):$PATH
 build=$genode/build/x86_64
+# the kernel: nova (HermOS 11) or hw, Genode's own (HermOS 12); everything above it is the same source
+kernel=${HERMOS_KERNEL:-nova}
 brain_opt=""
 model_opt=""
 # The Shiro model goes into the system image only (the installed HermOS). With it also in the
@@ -42,10 +44,10 @@ model_opt=""
 [[ -n ${HERMOS_W1_BROWSER_START:-} ]] && brain_opt="$brain_opt --hermos-w1-browser-start $HERMOS_W1_BROWSER_START"
 # extra run-tool options, e.g. --depot-auto-update (CI builds missing depot archives itself)
 [[ -n ${HERMOS_RUN_OPT_EXTRA:-} ]] && brain_opt="$brain_opt $HERMOS_RUN_OPT_EXTRA"
-run=(make -C "$build" run/hermos_monolith KERNEL=nova BOARD=pc -j"$(nproc)")
+run=(make -C "$build" run/hermos_monolith KERNEL=$kernel BOARD=pc -j"$(nproc)")
 
 echo "== 1/3 system disk image"
-"${run[@]}" RUN_OPT="--include image/disk --include boot_dir/nova --hermos-build-only yes $brain_opt $model_opt" \
+"${run[@]}" RUN_OPT="--include image/disk --include boot_dir/$kernel --hermos-build-only yes $brain_opt $model_opt" \
   > "$out/build-system-image.log" 2>&1
 cp "$build/var/run/hermos_monolith.img" "$out/HermOS-system.img"
 # Genode's image/disk writes "set gfxpayload=auto"; give the installed system the
@@ -57,7 +59,7 @@ bash "$here/../repos/hermos/tools/disk/hermos-grub.sh" "$out/HermOS-system.img"
 sgdisk -p "$out/HermOS-system.img" | tail -4
 
 echo "== 2/3 installer ISO (payload = system image)"
-"${run[@]}" RUN_OPT="--include image/iso --include boot_dir/nova --hermos-build-only yes --hermos-system-image $out/HermOS-system.img $brain_opt" \
+"${run[@]}" RUN_OPT="--include image/iso --include boot_dir/$kernel --hermos-build-only yes --hermos-system-image $out/HermOS-system.img $brain_opt" \
   > "$out/build-installer-iso.log" 2>&1
 
 echo "== 3/3 hybrid BIOS/UEFI ISO"
