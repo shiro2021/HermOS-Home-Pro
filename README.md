@@ -44,6 +44,19 @@ Each run lasted up to 900 s.
 The loop runs with `Mdb::lock` held, over the subtree of the node. Whether that is acceptable for large
 subtrees is a question for the maintainers.
 
+## Related, but not the same
+
+Genode forum, December 2026: "NOVA: Resource leaks and driver stalls under sustained multicore workloads"
+https://genode.discourse.group/t/nova-resource-leaks-and-driver-stalls-under-sustained-multicore-workloads/501
+
+- The author reports that kernel memory is not returned when programs are killed while they call across CPUs
+  (Genode 26.05). He names the xCPU helpers in `src/syscall.cpp` and `src/ec.cpp`.
+- Both problems need programs that start and end on several CPUs. The code is different: his is the lifetime
+  of the xCPU helpers, this one is the mapping database. The patch here does not address the leak.
+- His analysis was compared with the r10 source by reading only. The leak was not measured here.
+- He also describes that `Rtc::Driver::read_timestamp()` waits for the next update of the clock. That code is
+  still in 26.11. `rtc-no-wait.patch` waits only while an update is going on. Tested in QEMU, not on hardware.
+
 ## Reproduce
 
 Copy `reproducer/` into a repository of a Genode 26.11 build directory, with `KERNEL=nova BOARD=pc`:
