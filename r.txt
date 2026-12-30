@@ -1,0 +1,2 @@
+PASS the live system starts, 4 processors
+qemu-system-x86_64: terminating on signal 15 from pid 4020 (timeout)
