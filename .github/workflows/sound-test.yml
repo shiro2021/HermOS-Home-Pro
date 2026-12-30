@@ -1,0 +1,20 @@
+name: Sound of the live ISO in QEMU
+on:
+  push:
+    branches: [ "ci/sound-test" ]
+permissions: { contents: write, actions: read }
+jobs:
+  sound:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { run: [ "52625608392", "52737468814" ], dev: [ "ES1370", "AC97" ] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: hermos-private-iso, run-id: "${{ matrix.run }}", github-token: "${{ github.token }}", path: iso }
+      - run: |
+          set +e
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil 2>&1 | tail -1; sudo chmod 666 /dev/kvm
+          O=/tmp/out; mkdir -p $O; { echo "run ${{ matrix.run }} device ${{ matrix.dev }}"; timeout 900 python3 tools/live-usb-test/sound_test.py "$(ls iso/*.iso | head -1)" /tmp/so ${{ matrix.dev }}; } > $O/r.txt 2>&1
+          cp /tmp/so.log /tmp/so-*.png $O/; ffmpeg -loglevel error -i /tmp/so.wav -t 200 $O/so.flac 2>/dev/null; cat $O/r.txt
+          b="ci/sound-${{ matrix.run }}-${{ matrix.dev }}-$GITHUB_RUN_ID"; cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "sound test" && git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
