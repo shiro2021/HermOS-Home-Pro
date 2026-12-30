@@ -1,0 +1,22 @@
+run 52625608392
+total 1206660
+-rw-r--r-- 1 runner runner       419 Dec 30 10:55 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574967808 Dec 30 10:55 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660226048 Dec 30 10:55 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 30 10:55 SHA256SUMS
+-rw-r--r-- 1 runner runner     16849 Dec 30 10:55 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392871 Dec 30 10:55 build-system-image.log
+306959486d65fc67aa89891bdcbf84aabe6a592abd1e1c3b319a9457198c2b00  iso/HermOS-V10-beta.iso
+4
+=== Lyra, 4 processors, data disk
+Traceback (most recent call last):
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/lyra_test.py", line 8, in <module>
+    data = open(iso, 'rb').read(); a, b = b'gfxpayload=1536x1024x32,', b'gfxpayload=1920x1080x32,'      # the first mode the boot menu asks for
+                ^^^
+NameError: name 'iso' is not defined
+=== Lyra, 4 processors
+Traceback (most recent call last):
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/lyra_test.py", line 8, in <module>
+    data = open(iso, 'rb').read(); a, b = b'gfxpayload=1536x1024x32,', b'gfxpayload=1920x1080x32,'      # the first mode the boot menu asks for
+                ^^^
+NameError: name 'iso' is not defined
