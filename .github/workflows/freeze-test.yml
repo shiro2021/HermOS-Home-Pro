@@ -1,0 +1,22 @@
+name: Find the freeze
+on:
+  push:
+    branches: [ "ci/freeze-test" ]
+permissions: { contents: write, actions: read }
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy: { fail-fast: false, matrix: { smp: [ 2, 4 ], n: [ 1, 2, 3 ] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: hermos-private-iso, run-id: "52737468814", github-token: "${{ github.token }}", path: iso }
+      - run: |
+          set +e
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil xorriso p7zip-full 2>&1 | tail -1; sudo chmod 666 /dev/kvm
+          O=/tmp/out; mkdir -p $O; I=$(ls iso/*.iso | head -1)
+          timeout 3300 python3 tools/live-usb-test/freeze_test.py "$I" /tmp/fr ${{ matrix.smp }} > $O/r.txt 2>&1
+          tail -c 400000 /tmp/fr.log > $O/end.log; cp /tmp/fr-end.png $O/; grep "rounds\|mouse:" $O/r.txt
+          if [ ${{ matrix.n }} = 1 ]; then mkdir x; 7z x -y -ox "$I" boot >/dev/null; find x -type f | head -30 > $O/files.txt; for f in $(find x -name 'hypervisor*'); do cp $f $O/; done; fi
+          b="ci/freeze-${{ matrix.smp }}-${{ matrix.n }}-$GITHUB_RUN_ID"; cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "freeze test" && git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
