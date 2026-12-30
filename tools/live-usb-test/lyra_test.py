@@ -5,7 +5,7 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'control_tes
 extra = "'-vga', 'none', '-device', 'VGA,edid=on,xres=1920,yres=1080', '-audiodev', 'wav,id=a,path=" + sys.argv[2] + ".wav', '-device', 'ich9-intel-hda', '-device', 'hda-output,audiodev=a', "
 if disk: extra += "'-drive', 'file=" + disk + ",format=raw,if=none,id=d,snapshot=on', '-device', 'ide-hd,drive=d,model=G537N,bus=ide.1', "
 src = src.replace("'-smp', '2'", f"'-smp', '{smp}'").replace("'-display', 'none'", extra + "'-display', 'none'")
-data = open(iso, 'rb').read(); a, b = b'gfxpayload=1536x1024x32,', b'gfxpayload=1920x1080x32,'      # the first mode the boot menu asks for
+iso = sys.argv[1]; data = open(iso, 'rb').read(); a, b = b'gfxpayload=1536x1024x32,', b'gfxpayload=1920x1080x32,'      # the first mode the boot menu asks for
 iso_hd = sys.argv[2] + '.iso'; open(iso_hd, 'wb').write(data.replace(a, b)); print('full HD entries:', data.count(a)); del data; sys.argv[1] = iso_hd
 exec(src)
 def play():               # the one solid orange button in the lower left of Lyra
