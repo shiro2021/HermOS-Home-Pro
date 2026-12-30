@@ -473,6 +473,37 @@ namespace Hermos {
 		/* keyboard layout: chosen in the installer or in System > Users, applied by event_to_input */
 		Reporter _keyboard_report { _env, "keyboard", "keyboard" };
 		unsigned _kbd     { 0 };
+		/* sound volume in percent: Settings > Sound volume, applied by the mixer to both channels */
+		Reporter _mixer_report { _env, "config", "mixer_config", 4096 };
+		unsigned _volume  { 100 };
+
+		void _volume_apply()
+		{
+			_mixer_report.enabled(true);
+			(void)_mixer_report.generate([&] (Generator &g) {
+				static char const *const ch[] = { "left", "right", "mic_left", "mic_right" };
+				g.attribute("jitter_ms", 10);
+				for (char const *c : ch)
+					g.node("mix", [&] {
+						g.attribute("name", c);
+						g.node("play", [&] { g.attribute("label_suffix", c); }); });
+				for (char const *c : ch)
+					g.node("policy", [&] {
+						g.attribute("label_suffix", c);
+						g.attribute("record",    c);
+						g.attribute("period_ms", 12);
+						g.attribute("jitter_ms", 10);
+						g.attribute("volume", c[0] == 'm' ? Genode::String<8>("1.0")
+						                    : Genode::String<8>(_volume / 100, ".", _volume % 100 < 10 ? "0" : "", _volume % 100)); });
+			});
+		}
+
+		void _volume_step()
+		{
+			_volume = _volume >= 100 ? 0 : _volume + 20;
+			log("HermOS: sound volume ", _volume, " %");
+			_volume_apply();
+		}
 		int      _kbd_row { -1 };
 
 		void _keyboard_apply()
@@ -849,6 +880,7 @@ namespace Hermos {
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
 					if (is("radio")) _saved_radio = val[0] == '1' ? STICK : BUILT_IN;
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
+					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
 					_wipe(val, sizeof val);
 				}
 				line = *nl ? nl + 1 : nl;
@@ -864,7 +896,8 @@ namespace Hermos {
 			_wipe((char *)buf, sizeof buf);
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
-			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id, "\n");
+			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
+			                               "\nvol=", _volume, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			_settings_seal(buf);
 			bool ok = false;
@@ -931,6 +964,7 @@ namespace Hermos {
 			(void)_mykee_key_report.generate([&] (Generator &g) {
 				if (_key[0]) g.attribute("key", (char const *)_key); });
 			_keyboard_apply();
+			if (_audio_enabled()) _volume_apply();
 			if (_saved_ssid[0] && _wifi_config[_saved_radio].constructed() && !_wifi_join[0]) {
 				_wifi_report_enc(_saved_radio, _saved_ssid, _saved_prot, _saved_pass);
 				_wifi_from_settings = true;
@@ -1528,11 +1562,41 @@ namespace Hermos {
 		}
 
 		Reporter _system_report { _env, "system", "system", 256 };
-		void _reboot()
+		void _power(char const *state)
 		{
-			log("HermOS: reboot requested");
+			log("HermOS: power: ", state);
 			_system_report.enabled(true);
-			(void)_system_report.generate([&] (Generator &g) { g.attribute("state", "reset"); });
+			(void)_system_report.generate([&] (Generator &g) { g.attribute("state", state); });
+		}
+
+		void _reboot() { _power("reset"); }
+
+		/*
+		 * Settings > Restart, Switch off: the second click counts. The programs are closed first, so
+		 * that they save, and the disk gets the time to write what it still holds in memory.
+		 */
+		enum { POWER_WAIT_MS = 8*1000 };
+		int      _power_asked { 0 };            /* 1 restart, 2 switch off: clicked once */
+		int      _power_going { 0 };
+		uint64_t _power_since { 0 };
+
+		void _power_click(int what)
+		{
+			if (_power_going) return;
+			if (_power_asked != what) { _power_asked = what; return; }
+			_power_going = what; _power_asked = 0; _power_since = _timer.elapsed_ms();
+			log("HermOS: closing the programs before ", what == 1 ? "the restart" : "switching off");
+			for (int i = 0; i < MAX_APPS; ++i) if (_app_kind[i] != APP_NONE) {
+				_win_open[i] = false; _gui_root.close_cell(i); _close_app(i); }
+		}
+
+		void _power_tick()
+		{
+			if (!_power_going) return;
+			uint64_t const ms = _timer.elapsed_ms() - _power_since;
+			if (ms < (_data_part ? POWER_WAIT_MS : 1000)) return;
+			int const what = _power_going; _power_going = 0;
+			_power(what == 1 ? "reset" : "poweroff");
 		}
 
 		/* app launcher: report_rom-driven config for the nested "apps" init */
@@ -2770,11 +2834,11 @@ namespace Hermos {
 		/* width the right group (pane or slim bar, plus the rail) takes right now: Cells keep clear of it */
 		int _sb_w_live() const
 		{
-			/* the design is centred on wide screens (1920x1080): the rail's left edge (x 1082) has to be
-			 * taken from the same map, else a maximized window reaches under it (N97, V11.13) */
+			/* the rail's left edge is at x 1082 of the design, and the group stands at the real right
+			 * edge: m.ox further right than the centred design on wide screens (1920x1080) */
 			Scene::Map const m = Scene::map_for(_w, _h);
-			float const open   = float(_w) - m.X(1080.0f);                                    /* pane and rail */
-			float const closed = float(_w) - m.X(Scene::DW - _sstate.right_slim);             /* the slim bar stays */
+			float const open   = float(_w) - m.X(1080.0f) - m.ox;                                    /* pane and rail */
+			float const closed = float(_w) - m.X(Scene::DW - _sstate.right_slim) - m.ox;             /* the slim bar stays */
 			float const t      = _sstate.right.t;
 			return int(open * t + closed * (1.0f - t));
 		}
@@ -5394,6 +5458,17 @@ namespace Hermos {
 		}
 
 		/* rail tile "System": show the System Cell (slot 1) unless an app took that slot */
+		void _open_sys_page(int page)
+		{
+			_wifi_edit = false; _key_edit = false; _power_asked = 0;
+			_show_system_cell();
+			_sstate.sys_page = page; _fill_sys_page(); _dirty = true;
+			if (page == 10 && _win_open[1]) {
+				Scene::Rect const r = Scene::system_row_rect({ float(_win_x(1)), float(_win_y(1)), float(_cell_w(1)), float(_cell_h(1)) }, 0);
+				log("HermOS: Settings open, first row at ", int(r.x), ",", int(r.y), " height ", int(r.h * 10), "/10");
+			}
+		}
+
 		void _show_system_cell()
 		{
 			if (_app_kind[1] != APP_NONE || _gui_root.cells().at(1)) {
@@ -5821,6 +5896,26 @@ namespace Hermos {
 		/* the System Cell pages after Overview and Hardware: what the system knows, and an
 		 * honest "not implemented yet" where it knows nothing (V10.5 on the N97: "menus are
 		 * not working" - these entries had no pages) */
+		enum Set_row { SET_NONE, SET_KEYBOARD, SET_VOLUME, SET_NETWORK, SET_KEY, SET_UPDATES, SET_DEVICES, SET_RESTART, SET_OFF };
+		Set_row _set_row[11] { };
+
+		void _settings_click(Set_row what)
+		{
+			if (what != SET_RESTART && what != SET_OFF) _power_asked = 0;
+			switch (what) {
+			case SET_KEYBOARD: _keyboard_select(1); _settings_save(); break;
+			case SET_VOLUME:   _volume_step();      _settings_save(); break;
+			case SET_NETWORK:  _open_sys_page(3); return;
+			case SET_KEY:      _open_sys_page(8); return;
+			case SET_UPDATES:  _open_sys_page(7); return;
+			case SET_DEVICES:  _open_sys_page(1); return;
+			case SET_RESTART:  _power_click(1); break;
+			case SET_OFF:      _power_click(2); break;
+			case SET_NONE:     break;
+			}
+			_fill_sys_page(); _dirty = true;
+		}
+
 		void _fill_sys_page()
 		{
 			Scene::SysPage &pg = _sstate.page;
@@ -6054,6 +6149,29 @@ namespace Hermos {
 				} else
 					_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
 				break;
+			case 10: {  /* Settings: from the rail, not in the menu of the System window */
+				_cpy(pg.title, sizeof pg.title, "Settings");
+				_cpy(pg.intro, sizeof pg.intro, "Click a line to change it or to open its page.");
+				for (Set_row &r : _set_row) r = SET_NONE;
+				auto set = [&] (Set_row what, char const *k, char const *v, bool link = true) {
+					row(k, v); _set_row[pg.row_count - 1] = link ? what : SET_NONE; pg.rows[pg.row_count - 1].link = link; };
+				using S = Genode::String<88>;
+				set(SET_KEYBOARD, "Keyboard", S(Keyboard::layouts[_kbd].title, ", click for the next one").string());
+				if (_audio_enabled())
+					set(SET_VOLUME, "Sound volume", _volume ? S(_volume, " %, click to change").string() : "off, click to change");
+				set(SET_NETWORK, "Network and Wi-Fi", _net_addr[0] ? "connected" : "not connected");
+				set(SET_KEY,     "Claude key", _key[0] ? "set" : "not set");
+				set(SET_UPDATES, "Updates", si.version);
+				set(SET_DEVICES, "Devices", _sstate.hw_known ? S(_sstate.hw_count, " found").string() : "open the list");
+				if (_power_going) set(SET_NONE, _power_going == 1 ? "Restart" : "Switch off", "closing the programs and saving, a few seconds...", false);
+				else {
+					set(SET_RESTART, "Restart",    _power_asked == 1 ? "click again to restart now"    : "click to restart the computer");
+					set(SET_OFF,     "Switch off", _power_asked == 2 ? "click again to switch off now" : "click to switch the computer off");
+				}
+				_cpy(pg.note1, sizeof pg.note1, _set_off ? "Keyboard and volume are kept on this computer's disk."
+				                                         : "Keyboard and volume are kept until restart only (no installed HermOS found).");
+				break;
+			}
 			case 9:     /* About */
 				_cpy(pg.title, sizeof pg.title, "About");
 				_cpy(pg.intro, sizeof pg.intro, "HermOS - A More Human Computer");
@@ -6331,7 +6449,9 @@ namespace Hermos {
 			if (m.hit(_shits.pane_reveal, x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
 			if (m.hit(_shits.pane_close, x, y) && _sstate.right.visible()) { _sstate.right.toggle(); _dirty = true; return true; }
 			if (m.hit(_shits.rail[0], x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
-			/* the other live rail tiles; Devices and Settings have no component yet */
+			/* the other rail tiles: windows and pages */
+			if (m.hit(_shits.rail[4], x, y)) { _open_sys_page(1); return true; }
+			if (m.hit(_shits.rail[5], x, y)) { _open_sys_page(10); return true; }
 			if (m.hit(_shits.rail[1], x, y)) { _show_system_cell(); _dirty = true; return true; }
 			if (m.hit(_shits.rail[3], x, y)) {
 				_show_system_cell(); _sstate.sys_page = 3; _fill_sys_page(); _dirty = true; return true; }
@@ -6395,6 +6515,15 @@ namespace Hermos {
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
 						_wifi_edit = false; _key_edit = false;
 						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
+				}
+				/* Settings page: each row changes a value or opens its page */
+				if (_sstate.sys_page == 10) {
+					for (int i = 0; i < _sstate.page.row_count && i < 11; ++i) {
+						Scene::Rect const r = Scene::system_row_rect(wr, i);
+						if (!(float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h)) continue;
+						_settings_click(_set_row[i]);
+						return true;
+					}
 				}
 				/* Users page: the keyboard row switches to the next layout */
 				if (_sstate.sys_page == 6 && _kbd_row >= 0) {
@@ -6620,6 +6749,7 @@ namespace Hermos {
 			}
 			if (_agent_pause && !--_agent_pause) _emit_services();
 			_test_tick();
+			_power_tick();
 			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
 			_timer.trigger_once(16 * 1000);   /* re-arm the next tick */
 		}

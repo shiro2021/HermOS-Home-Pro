@@ -237,7 +237,7 @@ struct State
 	int   rail_active   { 0 };             /* Agents */
 	/* rail tiles with a real target: Agents (pane), System (System Cell), Files (hermos_files).
 	 * Network, Devices and Settings have no component yet: drawn dimmed and not clickable. */
-	bool  rail_live[6]  { true, true, true, true, false, false };   /* Network opens System > Network */
+	bool  rail_live[6]  { true, true, true, true, true, true };   /* Network, Devices, Settings open their System page */
 	int   hover_win     { -1 };
 	int   order[6]      { 0, 1, 2, 3, 4, 5 };   /* z-order, bottom -> top */
 
@@ -1224,20 +1224,24 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 		Rect const none { 0, 0, 0, 0 };
 		hits.pane_close = none; hits.pane_reveal = none;
 		float const slim = st.right_slim;
+		/* at the screen's real right edge: on wide screens the design is centred, and a strip of the
+		 * picture stood between the pane and the edge (N97) */
+		float const edge = g.ox / g.k;
+		Ctx ge = g; ge.ox += g.ox;
 
 		/* the slim bar: always there, under the pane; clicking it brings the pane back */
 		{
 			float const bx = DW - slim, by = 0, bh = 548;
-			Poly bp; chamfer_poly(bp, g.X(bx), g.Y(by), g.L(slim + 4), g.L(bh), 0, 0, 0, 0);
-			fill_poly(g.c, bp, VGrad { g.Y(by), g.Y(by + bh), Rgba { 10, 10, 12, 0.985f }, Rgba { 8, 8, 9, 0.985f } });
-			g.ln(bx + 0.5f, by, bx + 0.5f, by + bh, 1.2f, Rgba { 70, 62, 54, 0.8f });
+			Poly bp; chamfer_poly(bp, ge.X(bx), ge.Y(by), ge.L(slim + 4), ge.L(bh), 0, 0, 0, 0);
+			fill_poly(ge.c, bp, VGrad { ge.Y(by), ge.Y(by + bh), Rgba { 10, 10, 12, 0.985f }, Rgba { 8, 8, 9, 0.985f } });
+			ge.ln(bx + 0.5f, by, bx + 0.5f, by + bh, 1.2f, Rgba { 70, 62, 54, 0.8f });
 			/* chevron pointing into the screen, and a thin pill, centred on the bar */
 			float const cx = bx + slim * 0.5f, cy = bh * 0.5f;
-			g.ln(cx + 3.5f, cy - 7, cx - 3.5f, cy, 2.0f, Rgba { 255, 170, 80, 0.95f });
-			g.ln(cx - 3.5f, cy, cx + 3.5f, cy + 7, 2.0f, Rgba { 255, 170, 80, 0.95f });
-			g.rr_fill(cx - 1.5f, cy - 34, 3, 16, 1.5f, Rgba { 255, 170, 80, 0.45f });
-			g.rr_fill(cx - 1.5f, cy + 18, 3, 16, 1.5f, Rgba { 255, 170, 80, 0.45f });
-			if (sh < 0.5f) hits.pane_reveal = { bx, by, slim, bh };
+			ge.ln(cx + 3.5f, cy - 7, cx - 3.5f, cy, 2.0f, Rgba { 255, 170, 80, 0.95f });
+			ge.ln(cx - 3.5f, cy, cx + 3.5f, cy + 7, 2.0f, Rgba { 255, 170, 80, 0.95f });
+			ge.rr_fill(cx - 1.5f, cy - 34, 3, 16, 1.5f, Rgba { 255, 170, 80, 0.45f });
+			ge.rr_fill(cx - 1.5f, cy + 18, 3, 16, 1.5f, Rgba { 255, 170, 80, 0.45f });
+			if (sh < 0.5f) hits.pane_reveal = { bx + edge, by, slim, bh };
 		}
 		for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i] = none; hits.app_play[i] = none; }
 		hits.app_play_n = 0;
@@ -1245,16 +1249,16 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 		/* rail: slides past the screen edge (its left edge is at x 1082, so pane + rail + margin
 		 * clears it); drawing is clipped to the canvas, and its hit boxes leave the screen too */
 		float const rdx = (1.0f - sh) * (pane_w + st.right_rail + 12.0f);
-		Ctx gr = g; gr.ox += g.L(rdx);
+		Ctx gr = ge; gr.ox += g.L(rdx);
 		draw_rail(gr, st, hits);
-		for (int i = 0; i < 6; ++i) hits.rail[i].x += rdx;
+		for (int i = 0; i < 6; ++i) hits.rail[i].x += rdx + edge;
 
 		if (sh > 0.002f) {
 			float const pdx = (1.0f - sh) * (pane_w + 8.0f);
-			Ctx gp = g; gp.ox += g.L(pdx);
+			Ctx gp = ge; gp.ox += g.L(pdx);
 			draw_sidebar(gp, st, hits);
-			hits.pane_close.x += pdx;
-			for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i].x += pdx; hits.app_play[i].x += pdx; }
+			hits.pane_close.x += pdx + edge;
+			for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i].x += pdx + edge; hits.app_play[i].x += pdx + edge; }
 		}
 	}
 	draw_taskbar(g, st);

@@ -449,7 +449,7 @@ struct W1_browser::Main
 		_doc.finish();
 
 		if (!_doc.num_blocks)
-			W1b::Page_writer { _doc }.block(W1b::PARA, "There is no text on this page.");
+			W1b::Page_writer { _doc }.block(W1b::PARA, "There is no text on this page. Iris shows text only: videos, images and logins do not work yet.");
 
 		unsigned long const hidden = _doc.hidden_bytes + _doc.disguised;
 		_status_right = _scripts_note.length() > 1 ? _scripts_note

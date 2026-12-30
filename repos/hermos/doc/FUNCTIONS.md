@@ -71,7 +71,7 @@ function carries one of these marks:
 | Theme (`theme.hid` → `theme_state`, 1/10000 geometry, panel modes, Cell frame look) | VERIFIED | The `+ frame` section (border width, glow, shadow, active/carbon colours) was changed in the file and the Cells followed. |
 | System window: version, kernel, CPUs, graphics, storage, uptime, memory | VERIFIED | All measured; memory is the desktop's own heap usage. |
 | System window side list (Hardware, Storage, Network, …) | VISUAL | Not clickable. |
-| Navigation rail (Agents, System, Files, Network, Devices, Settings) | BUILT | V9.01, not yet boot-tested: Agents hides/reveals the pane; System shows the System Cell (not if an app holds that slot); Files brings a running Files app forward or starts one. Network, Devices and Settings have no component yet: drawn dimmed and not clickable. |
+| Navigation rail (Agents, System, Files, Network, Devices, Settings) | BUILT | V9.01, not yet boot-tested: Agents hides/reveals the pane; System shows the System Cell (not if an app holds that slot); Files brings a running Files app forward or starts one. Network, Devices and Settings have no component yet: drawn dimmed and not clickable. V11.18: Network, Devices and Settings open their page in the System window. |
 | Welcome window | VERIFIED | Opens the installer on installable media; tips otherwise. |
 | Mock-up preview windows (Files list, Hydroponics, Create Worker, Updates) | VISUAL | They show invented content. Off by default since V9.01: the run script passes `preview: yes` only with `--hermos-preview yes` (or `--hermos-browser-dir`, whose browser lives in Cell 2). Before V9.01 every image had them on. |
 | Settings, notifications, workspaces, lock screen, login, user accounts | ABSENT | |

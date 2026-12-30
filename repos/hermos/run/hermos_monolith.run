@@ -229,6 +229,7 @@ config | prio_levels: 4
     + policy | label: desktop_builder -> ai_command | report: services -> hermes_agent -> ai_command
     + policy | label: services -> config | report: desktop_builder -> services
     + policy | label: hold_cpu -> config | report: desktop_builder -> hold
+    + policy | label: mixer -> config | report: desktop_builder -> mixer_config
     + policy | label: desktop_builder -> shell_request | report: apps -> shell_request
     + policy | label: apps -> shell_result | report: desktop_builder -> shell_result
     + policy | label: services -> mykee_router -> mykee_request | report: services -> hermes_agent -> mykee_request
@@ -622,22 +623,14 @@ if {$audio} {
 	set audio_drivers_route "\n    + service Play   | + child mixer\n    + service Record | + child mixer"
 	set audio_mixer {
 # audio mixer: applications play into it, the driver records the mix (left/right) and plays what
-# the microphone delivers (mic_left/mic_right)
+# the microphone delivers (mic_left/mic_right); its config with the volume comes from the desktop
 + start mixer | caps: 150 | ram: 4M
   + binary record_play_mixer
   + provides
     + service Record
     + service Play
-  + config | jitter_ms: 10
-    + mix left  | + play | label_suffix: left
-    + mix right | + play | label_suffix: right
-    + mix mic_left  | + play | label_suffix: mic_left
-    + mix mic_right | + play | label_suffix: mic_right
-    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 10 | volume: 1.0
-    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 10 | volume: 1.0
-    + policy | label_suffix: mic_left  | record: mic_left  | period_ms: 12 | jitter_ms: 10 | volume: 1.0
-    + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 10 | volume: 1.0
   + route
+    + service ROM    | label: config | + child report_rom
     + service Timer  | + child timer
     + service Report | + child report_rom
     + any-service    | + parent
@@ -1113,9 +1106,9 @@ config
 # acpica performs the system reset requested by the installer's "Reboot Now"
 # (desktop_builder reports system state="reset"; Genode's platform driver does
 # not act on that ROM, acpica with reset: yes does, via the ACPI FADT reset
-# register). Poweroff stays off; no ACPI event reports are generated.
+# register) and "poweroff" of Settings > Switch off. No ACPI event reports are generated.
 + start acpica | caps: 400 | ram: 8M
-  + config | reset: yes | poweroff: no | report: no
+  + config | reset: yes | poweroff: yes | report: no
   + route
     + service ROM | label: system | + parent
     + service Platform            | + child platform
