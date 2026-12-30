@@ -60,6 +60,7 @@ struct Main
 	Record::Connection _record { _env, "left" };
 	Timer::Connection _timer { _env, "recorder" };
 	float _a = 0, _b = 0;
+	float _pos = 0, _len_min = 1e9, _len_max = 0; double _err = 0, _pow = 0;      /* length of each wave, rest without the tone */
 	unsigned _rounds = 0, _seconds = 0, _silent = 0, _jumps = 0, _all = 0, _cross = 0;
 	Signal_handler<Main> _handler { _env.ep(), *this, &Main::_handle };
 
@@ -69,13 +70,19 @@ struct Main
 			for (unsigned i = 0; i < 512; i++) {
 				float const c = s.start[i], bend = c - 2*_b + _a;       /* of the clean tone at 44.1 kHz: at most 0.0026 */
 				if (bend > 0.02f || bend < -0.02f) _jumps++;
+				float const e = c - 2*0.99746356f*_b + _a;              /* cos(2 pi 500/44100): 0 for the pure tone */
+				_err += double(e)*e; _pow += double(c)*c;
+				_pos += 1;
+				if (_b <= 0 && c > 0) { float const f = -_b/(c - _b), len = _pos - 1 + f; _pos = 1 - f;
+					if (_silent == 0 && _all > 100) { if (len < _len_min) _len_min = len; if (len > _len_max) _len_max = len; } }
 				if (c == 0 && _b == 0) _silent++;
 				if ((c > 0) != (_b > 0)) _cross++;
 				_a = _b; _b = c; _all++;
 			} }, [&] { _silent += 512; _all += 512; });
 		if (++_rounds % 86 == 0) {
 			_seconds++;
-			log(_new ? "new" : "old", " second ", _seconds, ": ", _cross/2, " Hz, ", _jumps, " jumps, ", _silent, " silent of ", _all);
+			log(_new ? "new" : "old", " second ", _seconds, ": ", _cross/2, " Hz, ", _jumps, " jumps, ", _silent, " silent of ", _all, ", wave ", _len_min, " to ", _len_max, " (88.2), rest ", _pow > 0 ? float(_err/_pow*1e6) : 0.0f, " ppm");
+			_len_min = 1e9; _len_max = 0; _err = _pow = 0;
 			_jumps = _silent = _all = _cross = 0;
 			if (_seconds == 9) _tone.playing = false;
 			if (_seconds == 12) { log("--- ", _new ? "new" : "old", " done ---"); _timer.sigh(Signal_context_capability()); }

@@ -270,6 +270,12 @@ jobs:
           [ -z "$failed" ] || { echo "failed ports: $failed"; exit 1; }
 
 
+      - name: Kernel repair (a processor could walk in a circle forever, see the patch)
+        run: |
+          d=$(ls -d "$GENODE"/contrib/nova-*/src/kernel/nova); [ -f "$d/src/mdb.cpp" ]
+          patch -d "$d" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/nova-reparent-children.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          grep -q "n->prnt = prnt" "$d/src/mdb.cpp"
+
       - name: Sound buffer of the driver
         run: |
           # the port allows 2 blocks; audio-reserve.patch asks for 6 of 2048 bytes
@@ -560,7 +566,7 @@ jobs:
         timeout-minutes: 80
         run: |
           S="$RUNNER_TEMP/log/STATUS.txt"; img=$(ls release/V10-beta/HermOS-V10-beta*system.img | head -1)
-          sudo chmod 666 /dev/kvm; python3 -c "import PIL" 2>/dev/null || sudo apt-get install -y -q python3-pil >/dev/null
+          sudo chmod 666 /dev/kvm; python3 -c "import PIL, numpy" 2>/dev/null || sudo apt-get install -y -q python3-pil python3-numpy >/dev/null
           timeout 4500 python3 tools/update-test/test.py "$img" "$RUNNER_TEMP/log/update" "$(ls release/V10-beta/*.iso | head -1)" 2>&1 | grep -v "^[0-9]*%" | tee -a "$S"
 
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
