@@ -4,7 +4,7 @@
 
 HermOS is an operating system of its own. It is not Linux and not Windows. You say what you want, HermOS shows you a way, and **you always decide**.
 
-> **HermOS V11.17 is an early version for testing.** Please don't use it as your only system yet.
+> **HermOS V11.19 is an early version for testing.** Please don't use it as your only system yet.
 
 ![The HermOS desktop: the W1 web reader answers a question about example.com](https://raw.githubusercontent.com/shiro2021/HermOS-Home-Pro/V11/dist/screens/hermos-v11.03-qemu-2026-12-25.jpg)
 
@@ -130,6 +130,7 @@ Every program runs in a Cell of its own. PDFs, films and music are opened by ano
 | Keys | Action |
 |---|---|
 | Meta + K | close the front Cell at once, even if it hangs |
+| Ctrl + Alt + Del | restart the computer, also when the desktop hangs |
 | Meta + D | hide or show all Cells |
 | Meta + A | Agents panel |
 | Meta + L | left dock |
