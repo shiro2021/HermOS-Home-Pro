@@ -1,5 +1,5 @@
 diff --git a/repos/dde_bsd/include/audio/audio.h b/repos/dde_bsd/include/audio/audio.h
-index 2352273..589f616 100644
+index 2352273..b8c170b 100644
 --- a/repos/dde_bsd/include/audio/audio.h
 +++ b/repos/dde_bsd/include/audio/audio.h
 @@ -41,6 +41,9 @@ namespace Audio_in {
@@ -12,11 +12,93 @@ index 2352273..589f616 100644
  	void update_config(Genode::Env &, Genode::Node const &);
  
  	void init_driver(Genode::Env &, Genode::Allocator &, Genode::Node const &,
+@@ -53,6 +56,9 @@ namespace Audio {
+ 	int play(short *data, Genode::size_t size);
+ 
+ 	int record(short *data, Genode::size_t size);
++
++	/* true while headphones or other loudspeakers are plugged in */
++	bool headphones();
+ }
+ 
+ #endif /* _AUDIO__AUDIO_H_ */
 diff --git a/repos/dde_bsd/src/driver/audio/main.cc b/repos/dde_bsd/src/driver/audio/main.cc
-index 0380d3c..7eeea91 100644
+index 0380d3c..db0546f 100644
 --- a/repos/dde_bsd/src/driver/audio/main.cc
 +++ b/repos/dde_bsd/src/driver/audio/main.cc
-@@ -535,19 +535,30 @@ struct Stereo_output : Noncopyable
+@@ -26,6 +26,7 @@
+ 
+ /* local includes */
+ #include <audio/audio.h>
++#include "tone.h"
+ 
+ 
+ using namespace Genode;
+@@ -485,16 +486,38 @@ struct Stereo_output : Noncopyable
+ 	Record::Connection _left  { _env, "left"  };
+ 	Record::Connection _right { _env, "right" };
+ 
++	/* settings of the desktop: + tone | speaker: yes | bass_hz: 170 | max: 0.7 */
++	Constructible<Attached_rom_dataspace> _tone_rom { };
++	Tone::Chain _tone { 44100 };
++
++	void _handle_tone()
++	{
++		_tone_rom->update();
++		if (!_tone_rom->valid()) return;
++		Node const &node = _tone_rom->node();
++		Tone::Config c { };
++		c.speaker = node.attribute_value("speaker", c.speaker);
++		c.bass_hz = node.attribute_value("bass_hz", c.bass_hz);
++		c.max     = node.attribute_value("max",     c.max);
++		_tone.config(c);
++		log("speaker protection: ", _tone._config.speaker ? "on" : "off");
++	}
++
++	Signal_handler<Stereo_output> _tone_handler {
++		_env.ep(), *this, &Stereo_output::_handle_tone };
++
+ 	struct Recording : private Noncopyable
+ 	{
+ 		bool depleted = false;
+ 
++		float mix[SAMPLES_PER_PERIOD*CHANNELS] { };
++
+ 		/* 16 bit per sample, interleaved left and right */
+ 		int16_t data[SAMPLES_PER_PERIOD*CHANNELS] { };
+ 
+ 		void clear() { for (auto &e : data) e = 0; }
+ 
+-		void from_record_sessions(Record::Connection &left, Record::Connection &right)
++		void from_record_sessions(Record::Connection &left, Record::Connection &right, Tone::Chain &tone)
+ 		{
+ 			using Samples_ptr = Record::Connection::Samples_ptr;
+ 
+@@ -514,15 +537,21 @@ struct Stereo_output : Noncopyable
+ 					depleted = false;
+ 
+ 					for (unsigned i = 0; i < SAMPLES_PER_PERIOD; i++)
+-						data[i*CHANNELS] = float_to_s16(samples.start[i]);
++						mix[i*CHANNELS] = samples.start[i];
+ 
+ 					right.record_at(tw, num_samples,
+ 						[&] (Samples_ptr const &samples) {
+ 							for (unsigned i = 0; i < SAMPLES_PER_PERIOD; i++)
+-								data[i*CHANNELS + 1] = float_to_s16(samples.start[i]);
++								mix[i*CHANNELS + 1] = samples.start[i];
+ 						});
++
++					tone.headphones(Audio::headphones());
++					tone.run(mix, SAMPLES_PER_PERIOD);
++					for (unsigned i = 0; i < SAMPLES_PER_PERIOD*CHANNELS; i++)
++						data[i] = float_to_s16(mix[i]);
+ 				},
+ 				[&] {
++					if (!depleted) tone.reset();
+ 					depleted = true;
+ 					clear();
+ 				}
+@@ -535,19 +564,36 @@ struct Stereo_output : Noncopyable
  	Signal_handler<Stereo_output> _output_handler {
  		_env.ep(), *this, &Stereo_output::_handle_output };
  
@@ -33,14 +115,21 @@ index 0380d3c..7eeea91 100644
 +		 */
 +		for (unsigned i = 0; i < Audio::PLAY_BLOCKS; i++) {
 +			if (!_waiting)
-+				_recording.from_record_sessions(_left, _right);
++				_recording.from_record_sessions(_left, _right, _tone);
 +			_waiting = (Audio::play(_recording.data, sizeof(_recording.data)) == 35 /* EWOULDBLOCK */);
 +			if (_waiting) return;
 +		}
  	}
  
- 	Stereo_output(Env &env) : _env(env)
+-	Stereo_output(Env &env) : _env(env)
++	Stereo_output(Env &env, bool tone) : _env(env)
  	{
++		if (tone) {
++			_tone_rom.construct(_env, "tone");
++			_tone_rom->sigh(_tone_handler);
++			_handle_tone();
++		}
++
  		Audio::play_sigh(_output_handler);
  
 -		/* submit two silent packets to get the driver going */
@@ -52,8 +141,157 @@ index 0380d3c..7eeea91 100644
  	}
  };
  
+@@ -645,7 +691,7 @@ struct Main
+ 	void _handle_announce_session()
+ 	{
+ 		if (_record_play) {
+-			_stereo_output.construct(_env);
++			_stereo_output.construct(_env, _config.node().attribute_value("tone", false));
+ 			_stereo_input .construct(_env);
+ 			return;
+ 		}
+diff --git a/repos/dde_bsd/src/driver/audio/tone.h b/repos/dde_bsd/src/driver/audio/tone.h
+new file mode 100644
+index 0000000..52e3fae
+--- /dev/null
++++ b/repos/dde_bsd/src/driver/audio/tone.h
+@@ -0,0 +1,134 @@
++/*
++ * \brief  Last step before the sound chip: protection for small speakers, and tone
++ * \author HermOS
++ * \date   2026-12-30
++ *
++ * Small laptop speakers cannot play deep bass. They rattle when they get it, and it uses up their
++ * power. A high-pass filter of fourth order takes it out, and a limiter that looks ahead keeps loud
++ * passages below a maximum without cutting off their peaks. Neither is used for headphones.
++ * No Genode types: tested on the host (HermOS, src/test/tone_host).
++ */
++
++#ifndef _TONE_H_
++#define _TONE_H_
++
++namespace Tone { struct Config; struct Biquad; struct Limiter; struct Chain; }
++
++
++struct Tone::Config
++{
++	bool   speaker  = true;     /* protect the built-in speakers */
++	double bass_hz  = 170;      /* what is below is taken out */
++	double max      = 0.7;      /* loudest peak for the speakers, 1 = everything the chip has */
++};
++
++
++struct Tone::Biquad
++{
++	double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
++	double z1[2] { }, z2[2] { };
++
++	/* tan for 0 <= x < 1: a series is enough, there is no libm here */
++	static double tan_(double x)
++	{
++		double const x2 = x*x;
++		double const s = x*(1 - x2/6*(1 - x2/20*(1 - x2/42*(1 - x2/72)))), c = 1 - x2/2*(1 - x2/12*(1 - x2/30*(1 - x2/56)));
++		return s/c;
++	}
++
++	void high_pass(double hz, double rate, double q)
++	{
++		double const k = tan_(3.14159265358979*hz/rate), n = 1/(1 + k/q + k*k);
++		b0 = n; b1 = -2*n; b2 = n; a1 = 2*(k*k - 1)*n; a2 = (1 - k/q + k*k)*n;
++	}
++
++	void reset() { for (unsigned c = 0; c < 2; c++) z1[c] = z2[c] = 0; }
++
++	double run(unsigned c, double x)
++	{
++		double const y = b0*x + z1[c];
++		z1[c] = b1*x - a1*y + z2[c];
++		z2[c] = b2*x - a2*y;
++		if (z1[c] < 1e-20 && z1[c] > -1e-20) z1[c] = 0;      /* no slow arithmetic with tiny numbers */
++		if (z2[c] < 1e-20 && z2[c] > -1e-20) z2[c] = 0;
++		return y;
++	}
++};
++
++
++struct Tone::Limiter
++{
++	enum { AHEAD = 64 };                                     /* 1.5 ms */
++	double _d[AHEAD][2] { }, _want[AHEAD] { }, _gain = 1;
++	unsigned _at = 0;
++
++	Limiter() { reset(); }
++	void reset() { _gain = 1; _at = 0; for (unsigned i = 0; i < AHEAD; i++) { _d[i][0] = _d[i][1] = 0; _want[i] = 1; } }
++
++	void run(double &l, double &r, double max)
++	{
++		double const al = l < 0 ? -l : l, ar = r < 0 ? -r : r, peak = al > ar ? al : ar;
++		double const outl = _d[_at][0], outr = _d[_at][1];
++		_d[_at][0] = l; _d[_at][1] = r; _want[_at] = peak > max ? max/peak : 1;
++		_at = (_at + 1) % AHEAD;
++
++		/* down fast enough to be there when the peak comes out, up again in about a quarter of a second */
++		double low = 1; unsigned when = AHEAD;
++		for (unsigned i = 0; i < AHEAD; i++) {
++			double const w = _want[(_at + i) % AHEAD];
++			double const need = (_gain - w)/double(i + 1), have = (_gain - low)/double(when);
++			if (w < _gain && (low >= _gain || need > have)) { low = w; when = i + 1; }
++		}
++		if (low < _gain) _gain -= (_gain - low)/double(when);
++		else             _gain += (1 - _gain)*0.0001;
++
++		l = outl*_gain; r = outr*_gain;
++		if (l > max) l = max;
++		if (l < -max) l = -max;
++		if (r > max) r = max;
++		if (r < -max) r = -max;
++	}
++};
++
++
++struct Tone::Chain
++{
++	double const _rate;
++	Config _config { };
++	bool   _headphones = false;
++	Biquad _hp[2] { };
++	Limiter _limiter { };
++
++	Chain(double rate) : _rate(rate) { config(_config); }
++
++	void config(Config const &c)
++	{
++		_config = c;
++		if (!(_config.bass_hz >= 40 && _config.bass_hz <= 500)) _config.bass_hz = 170;
++		if (!(_config.max >= 0.1 && _config.max <= 1))          _config.max = 0.7;
++		_hp[0].high_pass(_config.bass_hz, _rate, 0.54119610);    /* Butterworth, fourth order */
++		_hp[1].high_pass(_config.bass_hz, _rate, 1.30656296);
++	}
++
++	void headphones(bool plugged)
++	{
++		if (plugged != _headphones) reset();
++		_headphones = plugged;
++	}
++
++	void reset() { _hp[0].reset(); _hp[1].reset(); _limiter.reset(); }
++
++	/* interleaved left and right */
++	void run(float *s, unsigned frames)
++	{
++		if (!_config.speaker || _headphones) return;
++		for (unsigned i = 0; i < frames; i++) {
++			double v[2];
++			for (unsigned c = 0; c < 2; c++) v[c] = _hp[1].run(c, _hp[0].run(c, double(s[2*i + c])));
++			_limiter.run(v[0], v[1], _config.max);
++			s[2*i] = float(v[0]); s[2*i + 1] = float(v[1]);
++		}
++	}
++};
++
++#endif /* _TONE_H_ */
 diff --git a/repos/dde_bsd/src/lib/audio/driver.cc b/repos/dde_bsd/src/lib/audio/driver.cc
-index f793628..fdfa7bd 100644
+index f793628..5838605 100644
 --- a/repos/dde_bsd/src/lib/audio/driver.cc
 +++ b/repos/dde_bsd/src/lib/audio/driver.cc
 @@ -435,10 +435,9 @@ static bool configure_audio_device(Genode::Env &env, dev_t dev, Genode::Node con
@@ -69,3 +307,22 @@ index f793628..fdfa7bd 100644
  	/*
  	 * For recording use two channels that we will mix to one in the
  	 * front end.
+@@ -619,8 +618,18 @@ extern "C" void notify_record()
+ }
+ 
+ 
++static bool _headphones = false;
++
++bool Audio::headphones() { return _headphones; }
++
+ extern "C" void notify_hp_sense(int const sense)
+ {
++	static bool said = false;
++	if (!said || _headphones != (sense != 0))
++		Genode::log("headphone socket: ", sense ? "in use" : "empty");
++	said = true;
++	_headphones = sense != 0;
++
+ 	set_mixer_value(mixer, "record.adc-0:1_source",
+ 	                sense && mic_priority_external ? "mic2" : "mic");
+ 

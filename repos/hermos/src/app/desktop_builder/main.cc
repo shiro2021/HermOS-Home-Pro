@@ -464,6 +464,8 @@ namespace Hermos {
 		int      _drv_log_count    { 0 };
 		char     _chip_log[40][150] { };   /* the built-in Wi-Fi chip's driver: its first and last lines */
 		int      _chip_log_count   { 0 };
+		char     _audio_log[60][150] { };  /* the sound driver: chip, levels, headphone socket */
+		int      _audio_log_count  { 0 };
 		char     _wifi_join_pass[200] { "" };  /* encoded passphrase of the join, for the settings */
 		bool     _wifi_saved       { true };
 
@@ -515,9 +517,31 @@ namespace Hermos {
 			});
 		}
 
+		/* the last step before the sound chip (in the sound driver): small speakers get no deep bass */
+		Reporter _tone_report { _env, "config", "tone", 4096 };
+		bool     _speaker_safe { true };
+
+		void _tone_apply()
+		{
+			_tone_report.enabled(true);
+			(void)_tone_report.generate([&] (Generator &g) { g.attribute("speaker", _speaker_safe ? "yes" : "no"); });
+		}
+
+		/* the volume keys of a keyboard */
+		void _volume_key(int by)
+		{
+			int const v = int(_volume) + by;
+			_volume = unsigned(v < 0 ? 0 : v > 100 ? 100 : v);
+			_volume_apply();
+			_volume_changed = _timer.elapsed_ms();        /* saved when no more key comes */
+			if (_sstate.sys_page == 10 || _sstate.sys_page == 5) _fill_sys_page();
+			_dirty = true;
+		}
+		uint64_t _volume_changed { 0 };
+
 		void _volume_step()
 		{
-			_volume = _volume >= 100 ? 0 : _volume + 20;
+			_volume = _volume >= 100 ? 0 : _volume + 10;
 			log("HermOS: sound volume ", _volume, " %");
 			_volume_apply();
 		}
@@ -826,6 +850,10 @@ namespace Hermos {
 				_drv_log_rom->node().for_each_sub_node("wifi", [&] (Node const &l) {
 					if (_chip_log_count < 40)
 						_cpy(_chip_log[_chip_log_count++], sizeof _chip_log[0], l.attribute_value("text", Genode::String<150>()).string()); });
+				_audio_log_count = 0;
+				_drv_log_rom->node().for_each_sub_node("audio", [&] (Node const &l) {
+					if (_audio_log_count < 60)
+						_cpy(_audio_log[_audio_log_count++], sizeof _audio_log[0], l.attribute_value("text", Genode::String<150>()).string()); });
 				int i = 0; _drv_log_count = 0;
 				_drv_log_rom->node().for_each_sub_node("important", [&] (Node const &l) {
 					if (!wifi_line(l) || i++ < skip) return;
@@ -897,6 +925,7 @@ namespace Hermos {
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
 					if (is("radio")) _saved_radio = val[0] == '1' ? STICK : BUILT_IN;
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
+					if (is("spk"))  _speaker_safe = val[0] != '0';
 					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
 					_wipe(val, sizeof val);
 				}
@@ -914,7 +943,7 @@ namespace Hermos {
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
-			                               "\nvol=", _volume, "\n");
+			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			_settings_seal(buf);
 			bool ok = false;
@@ -981,7 +1010,7 @@ namespace Hermos {
 			(void)_mykee_key_report.generate([&] (Generator &g) {
 				if (_key[0]) g.attribute("key", (char const *)_key); });
 			_keyboard_apply();
-			if (_audio_enabled()) _volume_apply();
+			if (_audio_enabled()) { _volume_apply(); _tone_apply(); }
 			if (_saved_ssid[0] && _wifi_config[_saved_radio].constructed() && !_wifi_join[0]) {
 				_wifi_report_enc(_saved_radio, _saved_ssid, _saved_prot, _saved_pass);
 				_wifi_from_settings = true;
@@ -3687,6 +3716,12 @@ namespace Hermos {
 				_shell_say(_radio_dev[BUILT_IN] ? "network interface of the built-in chip: yes" : "network interface of the built-in chip: none");
 				_shell_say("end"); return;
 			}
+			if (is("audio")) {
+				if (!_audio_log_count) _shell_say("The sound driver said nothing.");
+				for (int k = 0; k < _audio_log_count; ++k) _shell_say((char const *)_audio_log[k]);
+				_shell_say("volume: ", _volume, " %, laptop speakers: ", _speaker_safe ? "protected from deep bass" : "full sound");
+				_shell_say("end"); return;
+			}
 			if (is("status")) {
 				for (int k = 0; k < _sstate.top_count; ++k) {
 					auto const &t = _sstate.top[k];
@@ -6024,7 +6059,7 @@ namespace Hermos {
 		/* the System Cell pages after Overview and Hardware: what the system knows, and an
 		 * honest "not implemented yet" where it knows nothing (V10.5 on the N97: "menus are
 		 * not working" - these entries had no pages) */
-		enum Set_row { SET_NONE, SET_KEYBOARD, SET_VOLUME, SET_NETWORK, SET_KEY, SET_UPDATES, SET_DEVICES, SET_RESTART, SET_OFF };
+		enum Set_row { SET_NONE, SET_KEYBOARD, SET_VOLUME, SET_SPEAKER, SET_NETWORK, SET_KEY, SET_UPDATES, SET_DEVICES, SET_RESTART, SET_OFF };
 		Set_row _set_row[11] { };
 
 		void _settings_click(Set_row what)
@@ -6033,6 +6068,7 @@ namespace Hermos {
 			switch (what) {
 			case SET_KEYBOARD: _keyboard_select(1); _settings_save(); break;
 			case SET_VOLUME:   _volume_step();      _settings_save(); break;
+			case SET_SPEAKER:  _speaker_safe = !_speaker_safe; _tone_apply(); _settings_save(); break;
 			case SET_NETWORK:  _open_sys_page(3); return;
 			case SET_KEY:      _open_sys_page(8); return;
 			case SET_UPDATES:  _open_sys_page(7); return;
@@ -6248,7 +6284,7 @@ namespace Hermos {
 				_cpy(pg.intro, sizeof pg.intro, "What protects this system today, and what is still design.");
 				row("Isolation", "every Cell is a separate Genode component with its own memory and rights");
 				row("Kernel", si.kernel);
-				row("Disk access", "programs see only their own folders; system areas: installer and updates, after your click");
+				row("Disk access", "only a program's own folders; system areas only after your click");
 				_key_row = -1;
 				if (_key_edit) {
 					Genode::String<88> const v("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels)");
@@ -6262,7 +6298,7 @@ namespace Hermos {
 				_key_row = pg.row_count - 1; pg.rows[_key_row].link = true;
 				row("Key stored", _set_off ? "on this computer's HermOS partition (stays after a restart)"
 				                           : "until restart only (live USB or no installed HermOS found)", !_set_off);
-				row("AI", "Claude (through MyKee) when the key is set and online; else the local Shiro");
+				row("AI", "Claude when the key is set, otherwise the local Shiro");
 				row("Security levels per Cell", "designed, not implemented yet", true);
 				row("Permission check", "designed, not implemented yet", true);
 				if (_key_edit) {
@@ -6282,8 +6318,11 @@ namespace Hermos {
 					row(k, v); _set_row[pg.row_count - 1] = link ? what : SET_NONE; pg.rows[pg.row_count - 1].link = link; };
 				using S = Genode::String<88>;
 				set(SET_KEYBOARD, "Keyboard", S(Keyboard::layouts[_kbd].title, ", click for the next one").string());
-				if (_audio_enabled())
+				if (_audio_enabled()) {
 					set(SET_VOLUME, "Sound volume", _volume ? S(_volume, " %, click to change").string() : "off, click to change");
+					set(SET_SPEAKER, "Laptop speakers", _speaker_safe ? "protected from deep bass, click for the full sound"
+					                                                  : "full sound, click to protect them from deep bass");
+				}
 				set(SET_NETWORK, "Network and Wi-Fi", _net_addr[0] ? "connected" : "not connected");
 				set(SET_KEY,     "Claude key", _key[0] ? "set" : "not set");
 				set(SET_UPDATES, "Updates", si.version);
@@ -6882,6 +6921,7 @@ namespace Hermos {
 				(void)_ui_intent.generate([&] (Generator &) { });   /* taken back: not answered at the next start */
 			}
 			if (_agent_pause && !--_agent_pause) _emit_services();
+			if (_volume_changed && _timer.elapsed_ms() - _volume_changed > 1500) { _volume_changed = 0; _settings_save(); }
 			_test_tick();
 			_power_tick();
 			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
@@ -7251,6 +7291,10 @@ namespace Hermos {
 				});
 
 				ev.handle_press([&] (Input::Keycode key, Input::Codepoint cp) {
+					if (_audio_enabled() && (key == Input::KEY_VOLUMEUP || key == Input::KEY_VOLUMEDOWN)) {
+						_volume_key(key == Input::KEY_VOLUMEUP ? 5 : -5);
+						return;
+					}
 					if (key == Input::KEY_LEFTMETA || key == Input::KEY_RIGHTMETA) {
 						_meta_down = true;
 						shortcut_consumed = true;

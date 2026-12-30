@@ -286,6 +286,7 @@ jobs:
           sed -i 's/^#define AUDIO_BUFSZ[[:space:]]*4096\b/#define AUDIO_BUFSZ 16384/' $f
           grep -H "^#define AUDIO_BUFSZ 16384" $f | sed "s|.*/contrib|contrib|" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           grep -q "^#define AUDIO_BUFSZ 16384" $f
+          python3 tools/genode/azalia-info.py "$(ls "$GENODE"/contrib/dde_bsd-*/src/lib/audio/dev/pci/azalia_codec.c)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
 
       - name: Port download cache (save)
         if: success()

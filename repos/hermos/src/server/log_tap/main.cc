@@ -47,9 +47,12 @@ struct Log_tap::Main
 	Line     _last[LAST]     { };   /* and its last ones, ring */
 	unsigned _last_next      { 0 };
 	unsigned _last_count     { 0 };
+	enum : unsigned { AUDIO = 60, AUDIO_HEAD = 45 };
+	Line     _audio[AUDIO]   { };   /* the sound driver: the start, then the newest in the last quarter */
+	unsigned _audio_count    { 0 }, _audio_next { 0 };
 	bool     _dirty          { false };
 
-	Reporter _report { _env, "driver_log", "driver_log", 40 * 1024 };
+	Reporter _report { _env, "driver_log", "driver_log", 60 * 1024 };
 
 	Timer::Connection    _timer { _env };
 	Signal_handler<Main> _timer_sigh { _env.ep(), *this, &Main::_handle_timer };
@@ -88,7 +91,11 @@ struct Log_tap::Main
 		bool const input_label = _contains(label, "ps2") || _contains(label, "usb")
 		                      || _contains(label, "acpi") || _contains(label, "event_filter")
 		                      || _contains(label, "platform");
-		if (!strcmp(label, "wifi") && _important(text)) {
+		if (!strcmp(label, "audio")) {
+			if (_audio_count < AUDIO) _audio[_audio_count++] = l;
+			else { _audio[AUDIO_HEAD + _audio_next] = l; _audio_next = (_audio_next + 1) % 15u; }
+		}
+		else if (!strcmp(label, "wifi") && _important(text)) {
 			if (_first_count < FIRST) _first[_first_count++] = l;
 			else {
 				_last[_last_next] = l;
@@ -119,6 +126,8 @@ struct Log_tap::Main
 				Line const &l = _last[(_last_next + LAST - _last_count + i) % LAST];
 				g.node("wifi", [&] { g.attribute("text", (char const *)l.text); });
 			}
+			for (unsigned i = 0; i < _audio_count; ++i)
+				g.node("audio", [&] { g.attribute("text", (char const *)_audio[i].text); });
 			for (unsigned i = 0; i < _recent_count; ++i) {
 				Line const &l = _recent[(_recent_next + RECENT - _recent_count + i) % RECENT];
 				g.node("recent", [&] { g.attribute("text", (char const *)l.text); });

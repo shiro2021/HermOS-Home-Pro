@@ -231,6 +231,7 @@ config
     + policy | label: services -> config | report: desktop_builder -> services
     + policy | label: hold_cpu -> config | report: desktop_builder -> hold
     + policy | label: mixer -> config | report: desktop_builder -> mixer_config
+    + policy | label: drivers -> audio -> tone | report: desktop_builder -> tone
     + policy | label: desktop_builder -> shell_request | report: apps -> shell_request
     + policy | label: apps -> shell_result | report: desktop_builder -> shell_result
     + policy | label: services -> mykee_router -> mykee_request | report: services -> hermes_agent -> mykee_request
@@ -624,7 +625,7 @@ if {$audio} {
 }
 set audio_mixer ""; set audio_drivers_route ""
 if {$audio} {
-	set audio_drivers_route "\n    + service Play   | + child mixer\n    + service Record | + child mixer"
+	set audio_drivers_route "\n    + service ROM | label: audio -> tone | + child report_rom\n    + service Play   | + child mixer\n    + service Record | + child mixer"
 	set audio_mixer {
 # audio mixer: applications play into it, the driver records the mix (left/right) and plays what
 # the microphone delivers (mic_left/mic_right); its config with the volume comes from the desktop
@@ -1002,9 +1003,10 @@ if {$audio} {
 	set audio_child {
 + start audio | caps: 200 | ram: 8M
   + binary pci_audio
-  + config | report_mixer: no | record_play: yes | verbose: yes
+  + config | report_mixer: no | record_play: yes | verbose: yes | tone: yes
     + mixer | field: outputs.master | value: 230
   + route
+    + service ROM | label: tone | + parent
     + service Platform | + child platform
     + service Dma      | + child platform
     + service Play     | + parent
@@ -1283,6 +1285,7 @@ hermos() {
 		echo "hermos hold NAME       freeze it"
 		echo "hermos stop NAME       end it"
 		echo "hermos wifi            what the driver of the built-in Wi-Fi chip says"
+		echo "hermos audio           the sound chip, its levels, the headphone socket"
 		return
 	fi
 	local id=$(( RANDOM * 32768 + RANDOM + 1 )) shown=1 a=() quiet=0
