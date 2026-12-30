@@ -1,0 +1,71 @@
+diff --git a/repos/dde_bsd/include/audio/audio.h b/repos/dde_bsd/include/audio/audio.h
+index 2352273..589f616 100644
+--- a/repos/dde_bsd/include/audio/audio.h
++++ b/repos/dde_bsd/include/audio/audio.h
+@@ -41,6 +41,9 @@ namespace Audio_in {
+ 
+ namespace Audio {
+ 
++	/* blocks of 512 frames (11.6 ms each) between us and the sound chip */
++	enum { PLAY_BLOCKS = 6 };
++
+ 	void update_config(Genode::Env &, Genode::Node const &);
+ 
+ 	void init_driver(Genode::Env &, Genode::Allocator &, Genode::Node const &,
+diff --git a/repos/dde_bsd/src/driver/audio/main.cc b/repos/dde_bsd/src/driver/audio/main.cc
+index 0380d3c..7eeea91 100644
+--- a/repos/dde_bsd/src/driver/audio/main.cc
++++ b/repos/dde_bsd/src/driver/audio/main.cc
+@@ -535,19 +535,30 @@ struct Stereo_output : Noncopyable
+ 	Signal_handler<Stereo_output> _output_handler {
+ 		_env.ep(), *this, &Stereo_output::_handle_output };
+ 
++	bool _waiting = false;
++
+ 	void _handle_output()
+ 	{
+-		_recording.from_record_sessions(_left, _right);
+-		Audio::play(_recording.data, sizeof(_recording.data));
++		/*
++		 * Fill all free blocks. Two interrupts can arrive as one signal while
++		 * the CPU is busy; with one packet per signal, the reserve would never
++		 * be built up again. A packet that found no room is kept.
++		 */
++		for (unsigned i = 0; i < Audio::PLAY_BLOCKS; i++) {
++			if (!_waiting)
++				_recording.from_record_sessions(_left, _right);
++			_waiting = (Audio::play(_recording.data, sizeof(_recording.data)) == 35 /* EWOULDBLOCK */);
++			if (_waiting) return;
++		}
+ 	}
+ 
+ 	Stereo_output(Env &env) : _env(env)
+ 	{
+ 		Audio::play_sigh(_output_handler);
+ 
+-		/* submit two silent packets to get the driver going */
+-		Audio::play(_recording.data, sizeof(_recording.data));
+-		Audio::play(_recording.data, sizeof(_recording.data));
++		/* submit silent packets to get the driver going */
++		for (unsigned i = 0; i < Audio::PLAY_BLOCKS; i++)
++			Audio::play(_recording.data, sizeof(_recording.data));
+ 	}
+ };
+ 
+diff --git a/repos/dde_bsd/src/lib/audio/driver.cc b/repos/dde_bsd/src/lib/audio/driver.cc
+index f793628..fdfa7bd 100644
+--- a/repos/dde_bsd/src/lib/audio/driver.cc
++++ b/repos/dde_bsd/src/lib/audio/driver.cc
+@@ -435,10 +435,9 @@ static bool configure_audio_device(Genode::Env &env, dev_t dev, Genode::Node con
+ 	ap.bps   = (ap.bits / 8);
+ 	ap.round = Audio_out::PERIOD;
+ 	/*
+-	 * Use 2 blocks, the one that is currently played and the one
+-	 * that will be filled in.
++	 * One block is being played, the others are the reserve
+ 	 */
+-	ap.nblks = 2;
++	ap.nblks = Audio::PLAY_BLOCKS;
+ 	/*
+ 	 * For recording use two channels that we will mix to one in the
+ 	 * front end.

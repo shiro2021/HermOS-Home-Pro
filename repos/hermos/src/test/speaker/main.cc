@@ -1,0 +1,92 @@
+/*
+ * \brief  Plays a tone through the mixer, records it again and counts the faults (run/speaker.run)
+ *
+ * mode "old": schedule_and_enqueue with catching up, as Lyra did until V11.18; "new": Hermos_media::Speaker.
+ * The program is late now and then (config "late_ms"), as on a busy computer.
+ */
+#include <base/attached_rom_dataspace.h>
+#include <base/component.h>
+#include <base/log.h>
+#include <hermos_media/speaker.h>
+#include <record_session/connection.h>
+
+using namespace Genode;
+
+struct Tone
+{
+	Timer::Connection timer;
+	unsigned late_ms, calls = 0;
+	volatile bool playing = true;
+	float s0 = 0, s1 = 0.5f*0.0654031f;                 /* 500 Hz at 48 kHz: sin(2 pi 500/48000) = 0.0654031 */
+	Tone(Env &env, unsigned late_ms) : timer(env, "tone"), late_ms(late_ms) { }
+	void fill(float *l, float *r, unsigned n)
+	{
+		if (++calls % 37 == 0 && late_ms) timer.msleep(late_ms);
+		for (unsigned i = 0; i < n; i++) {
+			l[i] = r[i] = s0;
+			float const s2 = 2*0.9978589f*s1 - s0; s0 = s1; s1 = s2; }
+	}
+};
+
+struct Old
+{
+	Entrypoint _ep; Timer::Connection _timer; Tone &_tone;
+	Play::Connection _left, _right; Play::Time_window _window { };
+	uint64_t _start, _done = 0; float _l[480] { }, _r[480] { };
+	Signal_handler<Old> _handler { _ep, *this, &Old::_handle };
+	Old(Env &env, Tone &tone)
+	: _ep(env, 65536, "old", Affinity::Location()), _timer(env, "sound"), _tone(tone), _left(env, "left"), _right(env, "right"), _start(_timer.elapsed_us())
+	{ _timer.sigh(_handler); _timer.trigger_periodic(10*1000); }
+	void _handle()
+	{
+		uint64_t const due = (_timer.elapsed_us() - _start)/10000;
+		if (due > _done + 8) _done = due - 1;
+		for (; _done < due; _done++) {
+			_tone.fill(_l, _r, 480);
+			_window = _left.schedule_and_enqueue(_window, { 10000 }, [&] (auto &submit) { for (float v : _l) submit(v); });
+			_right.enqueue(_window, [&] (auto &submit) { for (float v : _r) submit(v); });
+		}
+	}
+};
+
+struct Main
+{
+	Env &_env;
+	Attached_rom_dataspace _config { _env, "config" };
+	bool const _new { _config.node().attribute_value("mode", String<8>()) == "new" };
+	Tone _tone { _env, _config.node().attribute_value("late_ms", 0u) };
+	Constructible<Old> _old { };
+	Constructible<Hermos_media::Speaker<Tone>> _speaker { };
+	Record::Connection _record { _env, "left" };
+	Timer::Connection _timer { _env, "recorder" };
+	float _a = 0, _b = 0;
+	unsigned _rounds = 0, _seconds = 0, _silent = 0, _jumps = 0, _all = 0, _cross = 0;
+	Signal_handler<Main> _handler { _env.ep(), *this, &Main::_handle };
+
+	void _handle()
+	{
+		_record.record({ 512 }, [&] (Record::Time_window, Record::Connection::Samples_ptr const &s) {
+			for (unsigned i = 0; i < 512; i++) {
+				float const c = s.start[i], bend = c - 2*_b + _a;       /* of the clean tone at 44.1 kHz: at most 0.0026 */
+				if (bend > 0.02f || bend < -0.02f) _jumps++;
+				if (c == 0 && _b == 0) _silent++;
+				if ((c > 0) != (_b > 0)) _cross++;
+				_a = _b; _b = c; _all++;
+			} }, [&] { _silent += 512; _all += 512; });
+		if (++_rounds % 86 == 0) {
+			_seconds++;
+			log(_new ? "new" : "old", " second ", _seconds, ": ", _cross/2, " Hz, ", _jumps, " jumps, ", _silent, " silent of ", _all);
+			_jumps = _silent = _all = _cross = 0;
+			if (_seconds == 9) _tone.playing = false;
+			if (_seconds == 12) { log("--- ", _new ? "new" : "old", " done ---"); _timer.sigh(Signal_context_capability()); }
+		}
+	}
+
+	Main(Env &env) : _env(env)
+	{
+		if (_new) _speaker.construct(env, _tone, true); else _old.construct(env, _tone);
+		_timer.sigh(_handler); _timer.trigger_periodic(11610);
+	}
+};
+
+void Component::construct(Env &env) { static Main main(env); }

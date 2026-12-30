@@ -110,6 +110,9 @@ jobs:
           fi
           git -C genode log -1 --format='genode %H %cd' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           ln -s "$GITHUB_WORKSPACE/repos/hermos" genode/repos/hermos
+          # more sound in reserve between HermOS and the sound chip (V11.19)
+          patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/audio-reserve.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
 
       - name: Genode source cache (save)
@@ -266,6 +269,14 @@ jobs:
           failed=$(echo $failed)
           [ -z "$failed" ] || { echo "failed ports: $failed"; exit 1; }
 
+
+      - name: Sound buffer of the driver
+        run: |
+          # the port allows 2 blocks; audio-reserve.patch asks for 6 of 2048 bytes
+          f=$(ls "$GENODE"/contrib/dde_bsd-*/src/lib/audio/dev/audio.c)
+          sed -i 's/^#define AUDIO_BUFSZ[[:space:]]*4096\b/#define AUDIO_BUFSZ 16384/' $f
+          grep -H "^#define AUDIO_BUFSZ 16384" $f | sed "s|.*/contrib|contrib|" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          grep -q "^#define AUDIO_BUFSZ 16384" $f
 
       - name: Port download cache (save)
         if: success()

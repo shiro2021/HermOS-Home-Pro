@@ -492,7 +492,7 @@ namespace Hermos {
 						g.attribute("label_suffix", c);
 						g.attribute("record",    c);
 						g.attribute("period_ms", 12);
-						g.attribute("jitter_ms", 10);
+						g.attribute("jitter_ms", 20);
 						g.attribute("volume", c[0] == 'm' ? Genode::String<8>("1.0")
 						                    : Genode::String<8>(_volume / 100, ".", _volume % 100 < 10 ? "0" : "", _volume % 100)); });
 			});
@@ -3651,6 +3651,21 @@ namespace Hermos {
 			if (is("wifi")) {
 				if (!_chip_log_count) _shell_say("The driver of the built-in Wi-Fi chip said nothing.");
 				for (int k = 0; k < _chip_log_count; ++k) _shell_say((char const *)_chip_log[k]);
+				/* silence after the firmware's version: finished, waiting for memory, or stuck? */
+				if (_drv_state_rom.constructed())
+					_drv_state_rom->node().for_each_sub_node("child", [&] (Node const &c) {
+						using V = Genode::String<16>;
+						V const name = c.attribute_value("name", V());
+						if (name != "wifi" && name != "usb_wifi" && name != "platform") return;
+						Genode::String<128> line(name, ":", c.has_attribute("exited") ? " stopped" : " runs");
+						for (char const *what : { "ram", "caps" })
+							c.with_optional_sub_node(what, [&] (Node const &r) {
+								V const wants = r.attribute_value("requested", V());
+								line = Genode::String<128>(line, ", ", what, " ", r.attribute_value("used", V()), " of ", r.attribute_value("quota", V()),
+								                           wants.length() > 1 ? ", WANTS " : "", wants); });
+						_shell_say(line.string());
+					});
+				_shell_say(_radio_dev[BUILT_IN] ? "network interface of the built-in chip: yes" : "network interface of the built-in chip: none");
 				_shell_say("end"); return;
 			}
 			if (is("status")) {

@@ -14,7 +14,7 @@
 #include <base/node.h>
 #include <base/session_object.h>
 #include <hermos_media/sound.h>
-#include <play_session/connection.h>
+#include <hermos_media/speaker.h>
 #include <report_session/report_session.h>
 #include <rom_session/rom_session.h>
 #include <sandbox/sandbox.h>
@@ -23,53 +23,7 @@
 #include "kit.h"
 #include "pdf_cell.h"      /* Pdf_rom: a ROM made of our own memory */
 
-namespace Hermos_app { struct Loudspeaker; struct Media_report; struct Media_child; }
-
-
-/* every 10 ms the next 480 frames, whatever the window is doing */
-struct Hermos_app::Loudspeaker
-{
-	enum { PERIOD_US = 10*1000, FRAMES = Hermos_media::RATE/100 };
-
-	Entrypoint          _ep;
-	Timer::Connection   _timer;
-	Hermos_media::Sound &_sound;
-	Constructible<Play::Connection> _left { }, _right { };
-	Play::Time_window   _window { };
-	bool                _silent = true;
-	uint64_t            _start, _done = 0;
-	float               _l[FRAMES] { }, _r[FRAMES] { };
-	Signal_handler<Loudspeaker> _handler { _ep, *this, &Loudspeaker::_handle };
-
-	Loudspeaker(Env &env, Hermos_media::Sound &sound, bool device)
-	:
-		_ep(env, 16*1024*sizeof(long)/2, "sound", Affinity::Location()), _timer(env, "sound"), _sound(sound), _start(_timer.elapsed_us())
-	{
-		if (device) { _left.construct(env, "left"); _right.construct(env, "right"); }
-		_timer.sigh(_handler);
-		_timer.trigger_periodic(PERIOD_US);
-	}
-
-	void _handle()
-	{
-		/* a late timer must not slow the film down */
-		uint64_t const due = (_timer.elapsed_us() - _start)/PERIOD_US;
-		if (due > _done + 8) _done = due - 1;
-		for (; _done < due; _done++) {
-			_sound.fill(_l, _r, FRAMES);
-			bool quiet = true;
-			for (unsigned i = 0; i < FRAMES && quiet; i++) quiet = _l[i] == 0 && _r[i] == 0;
-			if (!_left.constructed()) continue;
-			if (quiet && !_sound.playing) {
-				if (!_silent) { _left->stop(); _right->stop(); _window = { }; }
-				_silent = true; continue;
-			}
-			_silent = false;
-			_window = _left->schedule_and_enqueue(_window, { PERIOD_US }, [&] (auto &submit) { for (float v : _l) submit(v); });
-			_right->enqueue(_window, [&] (auto &submit) { for (float v : _r) submit(v); });
-		}
-	}
-};
+namespace Hermos_app { struct Media_report; struct Media_child; }
 
 
 struct Hermos_app::Media_report : Session_object<Report::Session>
@@ -107,7 +61,7 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 	Attached_ram_dataspace _control { _env.ram(), _env.rm(), size_t(Hermos_media::CONTROL_BYTES) };
 	Constructible<Attached_ram_dataspace> _stream { };
 	Hermos_media::Sound _sound { };
-	Loudspeaker         _speaker { _env, _sound, _device };
+	Hermos_media::Speaker<Hermos_media::Sound> _speaker { _env, _sound, _device };
 	Pdf_rom *_rom     = nullptr;
 	bool     _running = false;
 	unsigned _version = 0;

@@ -1,0 +1,81 @@
+#
+# speaker: a tone through the sound mixer, recorded again. Old way against new way, both with a program
+# that is 35 ms late now and then.
+#
+build { core lib/ld init timer server/record_play_mixer server/report_rom test/speaker }
+create_boot_directory
+install_config {
+config
++ parent-provides
+  + service LOG
+  + service CPU
+  + service ROM
+  + service PD
+  + service RM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
++ default-route | + any-service | + parent
++ default | caps: 200 | ram: 2M
++ start timer
+  + provides | + service Timer
++ start report_rom
+  + provides
+    + service Report
+    + service ROM
+
++ start mixer_old | caps: 150 | ram: 4M
+  + binary record_play_mixer
+  + provides
+    + service Play
+    + service Record
+  + config | jitter_ms: 10
+    + mix left  | + play | label_suffix: left
+    + mix right | + play | label_suffix: right
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+  + route
+    + service Timer  | + child timer
+    + service Report | + child report_rom
+    + any-service    | + parent
+
++ start old | caps: 200 | ram: 3M
+  + binary test-speaker
+  + config | mode: old | late_ms: 35
+  + route
+    + service Play   | + child mixer_old
+    + service Record | + child mixer_old
+    + service Timer  | + child timer
+    + service Report | + child report_rom
+    + any-service    | + parent
+
++ start mixer_new | caps: 150 | ram: 4M
+  + binary record_play_mixer
+  + provides
+    + service Play
+    + service Record
+  + config | jitter_ms: 10
+    + mix left  | + play | label_suffix: left
+    + mix right | + play | label_suffix: right
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+  + route
+    + service Timer  | + child timer
+    + service Report | + child report_rom
+    + any-service    | + parent
+
++ start new | caps: 200 | ram: 3M
+  + binary test-speaker
+  + config | mode: new | late_ms: 35
+  + route
+    + service Play   | + child mixer_new
+    + service Record | + child mixer_new
+    + service Timer  | + child timer
+    + any-service    | + parent
+-
+}
+build_boot_image [build_artifacts]
+append qemu_args " -nographic "
+run_genode_until {.*--- new done ---.*} 90
+grep_output {(old|new) second}
+puts $output

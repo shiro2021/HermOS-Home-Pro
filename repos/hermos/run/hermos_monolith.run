@@ -1002,7 +1002,7 @@ if {$audio} {
 	set audio_child {
 + start audio | caps: 200 | ram: 8M
   + binary pci_audio
-  + config | report_mixer: no | record_play: yes
+  + config | report_mixer: no | record_play: yes | verbose: yes
     + mixer | field: outputs.master | value: 230
   + route
     + service Platform | + child platform
