@@ -40,7 +40,6 @@ set hermos_build {
 	app/theme_engine
 	app/bottom_dock
 	app/agents_sidebar
-	app/file_fetch
 	app/hermos_app app/hermos_pdf app/hermos_media app/hermos_folders lib/sandbox
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
@@ -91,7 +90,7 @@ if {$audio_selftest} { lappend hermos_build app/waveform_player server/dynamic_r
 # web_reader has it read by a W1 cell without network and hands the answer to the desktop.
 set web_reader [expr {[cmd_arg --hermos-web-reader yes] eq "yes"}]
 if {$web_reader} {
-	lappend hermos_build app/w1 app/web_reader app/page_fetch app/update_fetch app/update_writer lib/vfs_lwip lib/vfs_jitterentropy
+	lappend hermos_build app/w1 app/web_reader app/page_fetch app/update_fetch app/update_writer app/file_fetch lib/vfs_lwip lib/vfs_jitterentropy
 }
 # W1 browser (--hermos-w1-browser yes|no, default: with the web reader): a browser window around W1.
 # Each window runs its own page_fetch, web_reader, W1 cell, and report_rom inside "apps" (doc/W1.md).
@@ -1410,7 +1409,7 @@ if {$web_reader} {
 	foreach lib {vfs_lwip.lib.so vfs_jitterentropy.lib.so curl-minimal.lib.so libcrypto-minimal.lib.so libssl-minimal.lib.so zlib.lib.so} {
 		if {[file exists bin/$lib] && [lsearch -exact $boot_modules $lib] < 0} { lappend boot_modules $lib }
 	}
-	set w1_files {w1 web_reader page_fetch update_fetch update_writer}
+	set w1_files {w1 web_reader page_fetch file_fetch update_fetch update_writer}
 	if {$w1_browser} { lappend w1_files w1_browser w1_script report_rom init }
 	foreach f $w1_files {
 		if {![file exists bin/$f]} { puts stderr "Error: $f was not built"; exit 1 }
