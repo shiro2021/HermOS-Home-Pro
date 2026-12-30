@@ -1,11 +1,13 @@
 #
 # hold_cpu: a component stops completely on hold, continues with its memory intact, and can be
-# stopped (removed) while it is on hold. The dynamic_rom steps are the test.
+# stopped (removed) while it is on hold. The dynamic_rom steps are the test. The component runs on
+# another processor than hold_cpu and core: with one processor a lost pause went unnoticed until V11.19.
 #
 build { core lib/ld init timer server/hold_cpu server/dynamic_rom test/hold_ticker }
 create_boot_directory
 install_config {
 config
++ affinity-space | width: 4 | height: 1
 + parent-provides
   + service LOG
   + service CPU
@@ -75,6 +77,7 @@ config
     + service ROM | label: config | + child dynamic_rom | label: hold
     + any-service | + parent
 + start apps | caps: 1000 | ram: 10M
+  + affinity | xpos: 2 | width: 1
   + binary init
   + route
     + service ROM | label: config | + child dynamic_rom | label: apps
@@ -84,7 +87,7 @@ config
 -
 }
 build_boot_image [build_artifacts]
-append qemu_args " -nographic -m 512 "
+append qemu_args " -nographic -m 512 -smp 4 "
 run_genode_until {other\] tick 48 } 90
 proc fail {why} { puts stderr "hold_cpu test: $why"; exit 1 }
 set t "" ; foreach line [split $output "\n"] {

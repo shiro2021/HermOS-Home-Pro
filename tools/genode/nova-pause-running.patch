@@ -1,0 +1,22 @@
+diff --git a/repos/base-nova/src/core/pager.cc b/repos/base-nova/src/core/pager.cc
+index 9c41b15..ee54bea 100644
+--- a/repos/base-nova/src/core/pager.cc
++++ b/repos/base-nova/src/core/pager.cc
+@@ -466,6 +466,17 @@ uint8_t Pager_object::_unsynchronized_client_recall(bool get_state_and_block)
+ 	uint8_t res = ec_ctrl(EC_RECALL, _state.sel_client_ec,
+ 	                      get_state_and_block ? STATE_REQUESTED : STATE_INVALID);
+ 
++	/*
++	 * The thread runs on another CPU right now: the kernel accepted the recall
++	 * but could not read the registers. The recall handler waits for the state
++	 * lock held here, so the thread stops as soon as it is marked as blocked.
++	 * Before, this case counted as an error, and the thread was never paused.
++	 */
++	if (res == NOVA_TIMEOUT && get_state_and_block) {
++		_state.block();
++		return NOVA_OK;
++	}
++
+ 	if (res != NOVA_OK)
+ 		return res;
+ 

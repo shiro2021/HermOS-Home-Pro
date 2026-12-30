@@ -34,7 +34,15 @@ struct Echo : Interface
 
 struct Echo_component : Rpc_object<Echo>
 {
-	int echo(int v) override { int volatile x = v; for (int i = 0; i < 3000; i++) x = x + i; return x; }
+	Env &_env;
+	Echo_component(Env &env) : _env(env) { }
+	int echo(int v) override
+	{
+		/* page faults inside the call: the pager may be gone already when the program is being removed */
+		Attached_ram_dataspace ds(_env.ram(), _env.rm(), 16*4096);
+		for (size_t i = 0; i < ds.size(); i += 4096) ds.local_addr<char>()[i] = char(v);
+		return v + ds.local_addr<char>()[4096];
+	}
 };
 
 struct Caller : Thread
@@ -54,7 +62,7 @@ struct Main
 		for (unsigned i = 0; i < space.total(); i++) new (_heap) Worker(env, space.location_of_index(int(i)));
 		for (unsigned i = 0; i < space.total() && i < 4; i++) {
 			auto &ep = *new (_heap) Entrypoint(env, 16*1024, "echo", space.location_of_index(int(i)));
-			Capability<Echo> const cap = ep.manage(*new (_heap) Echo_component);
+			Capability<Echo> const cap = ep.manage(*new (_heap) Echo_component(env));
 			for (unsigned j = 0; j < space.total() && j < 4; j++)
 				if (j != i) new (_heap) Caller(env, space.location_of_index(int(j)), cap);
 		}

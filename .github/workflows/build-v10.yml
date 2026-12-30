@@ -121,6 +121,9 @@ jobs:
           # reading the clock held its caller for up to a second
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/rtc-no-wait.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          # NOVA: a thread that ran on another processor was never paused ("hold" had no effect)
+          patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/nova-pause-running.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
 
       - name: Genode source cache (save)

@@ -1,5 +1,7 @@
---- a/repos/base-nova/src/core/platform_pd.cc	2026-12-30 21:24:34.570586176 +0100
-+++ b/repos/base-nova/src/core/platform_pd.cc	2026-12-30 21:24:34.584097403 +0100
+diff --git a/repos/base-nova/src/core/platform_pd.cc b/repos/base-nova/src/core/platform_pd.cc
+index 7498cd8..2a52b15 100644
+--- a/repos/base-nova/src/core/platform_pd.cc
++++ b/repos/base-nova/src/core/platform_pd.cc
 @@ -12,6 +12,7 @@
   */
  
@@ -8,7 +10,7 @@
  #include <util/flex_iterator.h>
  
  /* core includes */
-@@ -58,6 +59,14 @@
+@@ -58,6 +59,14 @@ Platform_pd::~Platform_pd()
  	/* Revoke and free cap, pd is gone */
  	Nova::revoke(Nova::Obj_crd(_pd_sel, 0));
  	cap_map().remove(_pd_sel, 0, false);
