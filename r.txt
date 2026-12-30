@@ -1,0 +1,75 @@
+run 52737468814 device ES1370
+full HD entries: 1
+PASS the live system starts, 4 processors
+screen (1920, 1080)
+PASS the mouse moves before
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Ctrl+Alt+Del restarts the computer
+threads / played:
+   ROM: [000000007cc4c000,000000007d2de2a8) hermos_media
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 222 pictures shown, 41 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 222 pictures shown, 41 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 222 pictures shown, 41 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 222 pictures shown, 41 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 222 pictures shown, 41 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 256 pictures shown, 14 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 256 pictures shown, 14 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 256 pictures shown, 14 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 256 pictures shown, 14 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 256 pictures shown, 14 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2 -> media] [31mError: attempt of IPC call to an invalid object[0m
+tail:
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: false
+  [init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: false
+  [init -> report_rom]   + domain uplink | rx_bytes: 13146 | tx_bytes: 24190 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'mixer -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + play | label: apps -> lyra2 -> left
+  [init -> report_rom]   -
+  [init -> report_rom] report 'mixer -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   -
+  [init -> report_rom] report 'apps -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   -
+  [init -> report_rom] report 'apps -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: false
+  [init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: false
+  [init -> report_rom]   + domain uplink | rx_bytes: 13455 | tx_bytes: 24780 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+  [init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+  [init -> desktop_builder] HermOS key press: KEY_LEFTCTRL
+  [init -> desktop_builder] HermOS key press: KEY_LEFTALT
+  [init -> event_to_input] HermOS: Ctrl+Alt+Del
+  [init -> event_to_input] HermOS power: reset
+  [init -> report_rom] report 'event_to_input -> system'
+  [init -> report_rom]   system | state: reset
+  [init -> report_rom]   -
+  [init -> desktop_builder] HermOS key press: KEY_DELETE
+driver:
+  [init -> log_tap] [audio] --- probe drivers ---
+  [init -> log_tap] [audio] ?[31mError: attempt of IPC call to an invalid object?[0m
+mixer:
+no recording: [Errno 2] No such file or directory: '/tmp/so.wav'
