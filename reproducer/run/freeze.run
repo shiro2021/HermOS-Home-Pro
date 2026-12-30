@@ -1,0 +1,100 @@
+#
+# freeze: programs start and end all the time on some processors while others log and read files, to
+# find what made HermOS stand still on the N97 laptop (V11.17) and once in QEMU (V11.19)
+#
+# environment: FREEZE_HOLD=1 puts hold_cpu between the programs and core, as HermOS does
+#
+set hold [expr {[info exists ::env(FREEZE_HOLD)] && $::env(FREEZE_HOLD)}]
+build { core lib/ld init timer server/hold_cpu server/dynamic_rom test/hold_ticker test/busy_child }
+create_boot_directory
+set c {
+config
++ affinity-space | width: 4 | height: 1
++ parent-provides
+  + service LOG
+  + service CPU
+  + service ROM
+  + service PD
+  + service RM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
++ default-route | + any-service | + parent
++ default | caps: 200 | ram: 2M
++ start timer
+  + provides | + service Timer
++ start hold_cpu | caps: 4000 | ram: 32M
+  + provides | + service CPU
+  + config
++ start dynamic_rom | ram: 4M
+  + provides | + service ROM
+  + route
+    + service Timer | + child timer
+    + any-service   | + parent
+  + config
+    + rom | name: apps
+      + inline
+        + config
+          + parent-provides
+            + service LOG
+            + service CPU
+            + service ROM
+            + service PD
+            + service RM
+            + service Timer
+          + default-route
+            + any-service | + parent
+          + start kid0 | caps: 150 | ram: 6M
+            + binary test-busy_child
+          + start kid1 | caps: 150 | ram: 6M
+            + binary test-busy_child
+          + start kid2 | caps: 150 | ram: 6M
+            + binary test-busy_child
+      + sleep | milliseconds: 150
+      + inline
+        + config
+          + parent-provides
+            + service LOG
+            + service CPU
+            + service ROM
+            + service PD
+            + service RM
+            + service Timer
+          + default-route
+            + any-service | + parent
+      + sleep | milliseconds: 60
++ start heart | caps: 200
+  + binary test-hold_ticker
+  + route
+    + service Timer | + child timer
+    + any-service   | + parent
++ start apps_a | caps: 2500 | ram: 60M
+  + affinity | xpos: 2 | width: 2
+  + binary init
+  + route
+    + service ROM | label: config | + child dynamic_rom | label: apps
+    + service CPU | @CPU@
+    + service Timer | + child timer
+    + any-service   | + parent
++ start apps_b | caps: 2500 | ram: 60M
+  + affinity | xpos: 1 | width: 1
+  + binary init
+  + route
+    + service ROM | label: config | + child dynamic_rom | label: apps
+    + service CPU | @CPU@
+    + service Timer | + child timer
+    + any-service   | + parent
++ start apps_c | caps: 2500 | ram: 60M
+  + affinity | xpos: 0 | width: 4
+  + binary init
+  + route
+    + service ROM | label: config | + child dynamic_rom | label: apps
+    + service CPU | @CPU@
+    + service Timer | + child timer
+    + any-service   | + parent
+-
+}
+install_config [string map [list @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
+build_boot_image [build_artifacts]
+append qemu_args " -nographic -smp 4 -m 1024 -accel tcg,thread=multi "
+run_genode_until {never} 100000

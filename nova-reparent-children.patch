@@ -1,0 +1,21 @@
+--- a/src/mdb.cpp
++++ b/src/mdb.cpp
+@@ -60,7 +60,17 @@
+         return false;
+ 
+     if (!leaf)
+-        next->prnt = prnt;
++        /*
++         * Only the children get the parent of this node, and all of them.
++         * Before, the next node in the list got it, also when the last child
++         * had just gone on another CPU: for a root this meant that it became
++         * its own parent, and Pd::xlt_crd walked in a circle forever, with
++         * interrupts off. A second child kept
++         * a pointer to freed memory.
++         */
++        for (Mdb *n = next; n != this && n->dpth > dpth; n = n->next)
++            if (n->prnt == this)
++                n->prnt = prnt;
+ 
+     next->prev = prev;
+     prev->next = next;
