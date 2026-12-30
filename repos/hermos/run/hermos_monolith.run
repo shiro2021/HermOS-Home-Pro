@@ -40,7 +40,7 @@ set hermos_build {
 	app/theme_engine
 	app/bottom_dock
 	app/agents_sidebar
-	app/hermos_files
+	app/file_fetch
 	app/hermos_app app/hermos_pdf app/hermos_media app/hermos_folders lib/sandbox
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
