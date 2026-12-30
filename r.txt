@@ -1,0 +1,2 @@
+PASS the live system starts, 4 processors
+rounds 22 after 2488 s: no freeze
