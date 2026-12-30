@@ -1,3 +1,3 @@
+Priorities removed: they are suspected of freezing the desktop when Lyra opened
 Devices and Settings work: keyboard, sound volume, restart and switch off
-The side pane stands at the edge of wide screens
-hermos test no longer reports a working picture as a fault
+Ctrl+Alt+Del restarts, also when the desktop hangs. Windows key + K closes a program

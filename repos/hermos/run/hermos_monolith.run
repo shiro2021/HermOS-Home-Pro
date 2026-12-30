@@ -114,7 +114,7 @@ if {$wifi} { lappend hermos_build driver/wifi lib/pc_wifi lib/hermos_usb_wifi li
 build $hermos_build
 
 set hermos_config {
-config | prio_levels: 4
+config
 + affinity-space | width: 4 | height: 1
 
 + parent-provides
@@ -144,9 +144,11 @@ config | prio_levels: 4
   + provides
     + service Event
     + service Input
-  + config | keyboard_rom: yes | repeat: yes
+  + config | keyboard_rom: yes | repeat: yes | system: yes
   + route
     + service ROM | label: keyboard | + child report_rom
+    + service ROM | label: system_request | + child report_rom
+    + service Report | + child report_rom
     + service Timer | + child timer
     + any-service | + parent
 
@@ -239,8 +241,9 @@ config | prio_levels: 4
     + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@@PKG_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
     + policy | label: desktop_builder -> nvme_controller | report: drivers -> nvme -> controller
-    + policy | label: drivers -> platform -> system | report: desktop_builder -> system
-    + policy | label: drivers -> acpica -> system   | report: desktop_builder -> system
+    + policy | label: drivers -> platform -> system | report: event_to_input -> system
+    + policy | label: drivers -> acpica -> system   | report: event_to_input -> system
+    + policy | label: event_to_input -> system_request | report: desktop_builder -> system
     + policy | label: theme_engine -> screen_state | report: desktop_builder -> screen_state
     + policy | label: event_to_input -> keyboard | report: desktop_builder -> keyboard
     + policy | label: desktop_builder -> dock_state | report: bottom_dock -> dock_state
@@ -317,7 +320,8 @@ config | prio_levels: 4
 # The components without a window that the user can start, hold and stop: hermes_agent, mykee_router,
 # the local model, and the web reader. Their configuration is the boot module services.config (below);
 # desktop_builder passes on the part that shall run.
-+ start services | caps: @SERVICES_CAPS@ | ram: @SERVICES_RAM@ | priority: -2
++ start services | caps: @SERVICES_CAPS@ | ram: @SERVICES_RAM@
+  + affinity | xpos: 1 | width: 3
   + binary init
   + route
     + service CPU | + child hold_cpu
@@ -334,7 +338,7 @@ config | prio_levels: 4
     + service Nic   | + child nic_router
     + any-service   | + parent
 
-+ start apps | caps: @APPS_CAPS@ | ram: @APPS_RAM@ | priority: -1
++ start apps | caps: @APPS_CAPS@ | ram: @APPS_RAM@
   + affinity | xpos: 2 | width: 2
   + binary init
   + route

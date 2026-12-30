@@ -27,6 +27,7 @@
 #include <event_session/event_session.h>
 #include <input/component.h>
 #include <input/root.h>
+#include <os/reporter.h>
 #include <root/component.h>
 #include <util/misc_math.h>
 #include <util/reconstructible.h>
@@ -166,8 +167,58 @@ struct Key_repeat
 };
 
 
+/**
+ * Ctrl+Alt+Del restarts the computer, also when the desktop hangs (config "system: yes")
+ *
+ * The keys pass here before they reach the desktop. What the desktop itself asks for (restart, switch
+ * off) arrives as ROM "system_request" and is passed on.
+ */
+struct Rescue
+{
+	Attached_rom_dataspace _request;
+	Reporter               _system;
+	bool _ctrl = false, _alt = false, _done = false;
+	Signal_handler<Rescue> _handler;
+
+	void _power(String<16> const &state)
+	{
+		if (_done) return;
+		_done = true;
+		log("HermOS power: ", state);
+		(void)_system.generate([&] (Generator &g) { g.attribute("state", state); });
+	}
+
+	void _handle()
+	{
+		_request.update();
+		if (!_request.valid()) return;
+		String<16> const state = _request.node().attribute_value("state", String<16>());
+		if (state == "reset" || state == "poweroff") _power(state);
+	}
+
+	void key(Input::Keycode k, bool pressed)
+	{
+		if (k == Input::KEY_LEFTCTRL || k == Input::KEY_RIGHTCTRL) _ctrl = pressed;
+		if (k == Input::KEY_LEFTALT)                               _alt  = pressed;
+		if (pressed && _ctrl && _alt && (k == Input::KEY_DELETE || k == Input::KEY_KPDOT)) {
+			log("HermOS: Ctrl+Alt+Del");
+			_power("reset");
+		}
+	}
+
+	Rescue(Env &env)
+	: _request(env, "system_request"), _system(env, "system", "system", 4096), _handler(env.ep(), *this, &Rescue::_handle)
+	{
+		_system.enabled(true);
+		_request.sigh(_handler);
+		_handle();
+	}
+};
+
+
 struct Event_session : Session_object<Event::Session, Event_session>
 {
+	Constructible<Rescue>     rescue { };
 	Constructible<Key_repeat> repeat { };
 
 	Attached_ram_dataspace _events;
@@ -216,8 +267,8 @@ struct Event_session : Session_object<Event::Session, Event_session>
 			Input::Event ev = events[i];
 
 			/* track the modifiers before translating */
-			ev.handle_press([&] (Input::Keycode key, Input::Codepoint) { _modifier(key, true); });
-			ev.handle_release([&] (Input::Keycode key) { _modifier(key, false); });
+			ev.handle_press([&] (Input::Keycode key, Input::Codepoint) { _modifier(key, true); if (rescue.constructed()) rescue->key(key, true); });
+			ev.handle_release([&] (Input::Keycode key) { _modifier(key, false); if (rescue.constructed()) rescue->key(key, false); });
 
 			/* fill in the missing codepoint for keyboard presses */
 			ev.handle_press([&] (Input::Keycode key, Input::Codepoint cp) {
@@ -344,6 +395,8 @@ struct Main : Input::Session_component::Action
 			_keyboard_rom->sigh(_keyboard_handler);
 			_handle_keyboard();
 		}
+		if (_config.node().attribute_value("system", false))
+			_event_session.rescue.construct(_env);
 		if (_config.node().attribute_value("repeat", false))
 			_event_session.repeat.construct(_env, _distributor);
 		_env.parent().announce(_env.ep().manage(_input_root));

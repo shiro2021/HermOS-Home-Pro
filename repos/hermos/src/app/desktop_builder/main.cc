@@ -7480,6 +7480,9 @@ namespace Hermos {
 	};
 }
 
+/* the drawing code calls deep and keeps tables on the stack; the default is 64 KiB */
+Genode::size_t Component::stack_size() { return 512*1024; }
+
 void Component::construct(Genode::Env &env)
 {
 	/* the scene's text arena is a global object */
