@@ -1,0 +1,192 @@
+run 52625608392
+total 1206660
+-rw-r--r-- 1 runner runner       419 Dec 30 10:57 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574967808 Dec 30 10:58 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660226048 Dec 30 10:58 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 30 10:58 SHA256SUMS
+-rw-r--r-- 1 runner runner     16849 Dec 30 10:58 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392871 Dec 30 10:58 build-system-image.log
+306959486d65fc67aa89891bdcbf84aabe6a592abd1e1c3b319a9457198c2b00  iso/HermOS-V10-beta.iso
+4
+=== Lyra, 4 processors, data disk
+full HD entries: 1
+PASS the live system starts, 4 processors
+screen (1920, 1080)
+PASS the mouse moves before
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+FAIL Ctrl+Alt+Del restarts the computer
+threads / played:
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+tail:
+  [init -> report_rom]   + child report_rom | binary: report_rom
+  [init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+  [init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+  [init -> report_rom]   + child acpi | binary: acpi
+  [init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+  [init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+  [init -> report_rom]   -
+  [init -> desktop_builder] HermOS key press: KEY_LEFTCTRL
+  [init -> desktop_builder] HermOS key press: KEY_LEFTALT
+  [init -> desktop_builder] HermOS key press: KEY_DELETE
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+=== Lyra, 4 processors
+full HD entries: 1
+PASS the live system starts, 4 processors
+screen (1920, 1080)
+PASS the mouse moves before
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+FAIL Ctrl+Alt+Del restarts the computer
+threads / played:
+   ROM: [00000000762f3000,00000000769852a8) hermos_media
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+tail:
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> desktop_builder] HermOS key press: KEY_LEFTCTRL
+  [init -> desktop_builder] HermOS key press: KEY_LEFTALT
+  [init -> desktop_builder] HermOS key press: KEY_DELETE
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
