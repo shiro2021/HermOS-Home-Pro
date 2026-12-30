@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/control_freeze.py", line 70, in <module>
+    result(wait('topics known', 300), 'the live system starts'); time.sleep(25); SIZE = shot().size; pic('0'); goto(300, 600)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/control_freeze.py", line 64, in wait
+    n = os.path.getsize(L)
+        ^^^^^^^^^^^^^^^^^^
+  File "<frozen genericpath>", line 62, in getsize
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/fr.log'
