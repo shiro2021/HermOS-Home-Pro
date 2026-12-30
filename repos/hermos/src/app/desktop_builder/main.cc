@@ -3658,7 +3658,8 @@ namespace Hermos {
 						V const name = c.attribute_value("name", V());
 						if (name != "wifi" && name != "usb_wifi" && name != "platform") return;
 						Genode::String<128> line(name, ":", c.has_attribute("exited") ? " stopped" : " runs");
-						for (char const *what : { "ram", "caps" })
+						static char const *const kinds[] = { "ram", "caps" };
+						for (char const *what : kinds)
 							c.with_optional_sub_node(what, [&] (Node const &r) {
 								V const wants = r.attribute_value("requested", V());
 								line = Genode::String<128>(line, ", ", what, " ", r.attribute_value("used", V()), " of ", r.attribute_value("quota", V()),
