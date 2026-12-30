@@ -2,6 +2,7 @@
  * \brief  Starts threads on all its processors and touches fresh memory, as a program does while it opens (run/freeze.run)
  */
 #include <base/attached_ram_dataspace.h>
+#include <base/attached_rom_dataspace.h>
 #include <base/component.h>
 #include <base/heap.h>
 #include <base/entrypoint.h>
@@ -59,6 +60,10 @@ struct Main
 	Main(Env &env) : _env(env)
 	{
 		Affinity::Space const space = env.cpu().affinity_space();
+		log("started");
+		/* FREEZE_IDLE: only start and end, no load */
+		Attached_rom_dataspace config(env, "config");
+		if (config.node().attribute_value("idle", false)) return;
 		for (unsigned i = 0; i < space.total(); i++) new (_heap) Worker(env, space.location_of_index(int(i)));
 		for (unsigned i = 0; i < space.total() && i < 4; i++) {
 			auto &ep = *new (_heap) Entrypoint(env, 16*1024, "echo", space.location_of_index(int(i)));

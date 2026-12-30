@@ -2,7 +2,7 @@
 # freeze: programs start and end all the time on some processors while others log and read files, to
 # find what made HermOS stand still on the N97 laptop (V11.17) and once in QEMU (V11.19)
 #
-# environment: FREEZE_HOLD=1 puts hold_cpu between the programs and core, as HermOS does
+# environment: FREEZE_IDLE=1: the programs only start and end, no load; FREEZE_HOLD=1 puts hold_cpu between the programs and core, as HermOS does
 #
 set hold [expr {[info exists ::env(FREEZE_HOLD)] && $::env(FREEZE_HOLD)}]
 build { core lib/ld init timer server/hold_cpu server/dynamic_rom test/hold_ticker test/busy_child }
@@ -46,10 +46,13 @@ config
             + any-service | + parent
           + start kid0 | caps: 250 | ram: 8M
             + binary test-busy_child
+            + config | idle: @IDLE@
           + start kid1 | caps: 250 | ram: 8M
             + binary test-busy_child
+            + config | idle: @IDLE@
           + start kid2 | caps: 250 | ram: 8M
             + binary test-busy_child
+            + config | idle: @IDLE@
       + sleep | milliseconds: 1200
       + inline
         + config
@@ -64,7 +67,7 @@ config
             + any-service | + parent
       + sleep | milliseconds: 60
 + start heart | caps: 200
-  + binary test-hold_ticker
+@HEART@  + binary test-hold_ticker
   + route
     + service Timer | + child timer
     + any-service   | + parent
@@ -94,7 +97,9 @@ config
     + any-service   | + parent
 -
 }
-install_config [string map [list @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
+# FREEZE_HEART: the processor of the thread that never rests; with 0 it competes with core and init
+set heart [expr {[info exists ::env(FREEZE_HEART)] ? $::env(FREEZE_HEART) : 0}]
+install_config [string map [list @IDLE@ [expr {[info exists ::env(FREEZE_IDLE)] ? "yes" : "no"}] @HEART@ "  + affinity | xpos: $heart | width: 1\n" @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
 build_boot_image [build_artifacts]
 append qemu_args " -nographic -smp 4 -m 1024 -accel tcg,thread=multi "
 run_genode_until {never} 100000
