@@ -30,6 +30,7 @@ jobs:
           O=/tmp/out; mkdir -p $O; iso=$(ls iso/*.iso | head -1); { echo "run $RUN_ID"; ls -l iso; sha256sum "$iso"; } > $O/r.txt
           [ -f tools/live-usb-test/ONLY_STICK ] || [ -f tools/live-usb-test/ONLY_CONTROL ] || timeout 1150 python3 tools/live-usb-test/test.py "$iso" /tmp/live 300 >> $O/r.txt 2>&1
           echo "=== start, hold, stop" >> $O/r.txt; timeout 1900 python3 tools/live-usb-test/control_test.py "$iso" /tmp/ct >> $O/r.txt 2>&1; cp /tmp/ct.log $O/control.log; for f in /tmp/ct-*.png; do cp $f $O/control-$(basename $f | cut -c4-); done
+          [ -f tools/live-usb-test/settings_test.py ] && { echo "=== settings, full HD" >> $O/r.txt; timeout 700 python3 tools/live-usb-test/settings_test.py "$iso" /tmp/se >> $O/r.txt 2>&1; cp /tmp/se.log $O/settings.log; for f in /tmp/se-*.png; do cp $f $O/settings-$(basename $f | cut -c4-); done; }
           sudo apt-get install -y -q gdisk e2fsprogs >/dev/null; [ -f tools/live-usb-test/ONLY_CONTROL ] || sh tools/live-usb-test/mkdisk.sh /tmp/disk.img
           [ -f tools/live-usb-test/ONLY_CONTROL ] || { echo "=== with a HermOS disk" >> $O/r.txt; DISK=/tmp/disk.img timeout 1150 python3 tools/live-usb-test/test.py "$iso" /tmp/dk 300 >> $O/r.txt 2>&1; cp /tmp/dk.log $O/disk.log; }
           echo "=== Wi-Fi stick" >> $O/r.txt
