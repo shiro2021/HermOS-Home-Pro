@@ -5802,10 +5802,16 @@ namespace Hermos {
 			return n[(y + y/4 - y/100 + y/400 + t[(m - 1) % 12] + d) % 7];
 		}
 
+		static void _greet(unsigned hour)
+		{
+			Scene::greeting = hour < 5 ? "Good Evening" : hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+		}
+
 		char const *_scene_clock()
 		{
 			if (_rtc.constructed()) {
 				Rtc::Timestamp const ts = _rtc->current_time();
+				_greet(ts.hour);     /* it stayed the greeting of the start for days */
 				_sclock = Genode::String<48>(
 					_weekday_name((int)ts.year, (int)ts.month, (int)ts.day), " ",
 					(ts.day < 10 ? "0" : ""), ts.day, " ", _month_name(ts.month), " ", ts.year, " ",
@@ -7347,7 +7353,7 @@ namespace Hermos {
 			if (_rtc.constructed()) {
 				Rtc::Timestamp const ts = _rtc->current_time();
 				log("HermOS RTC time: ", ts);
-				Scene::greeting = ts.hour < 5 ? "Good Evening" : ts.hour < 12 ? "Good Morning" : ts.hour < 17 ? "Good Afternoon" : "Good Evening";
+				_greet(ts.hour);
 			}
 
 			log("HermOS desktop_builder owns framebuffer ", _w, "x", _h,

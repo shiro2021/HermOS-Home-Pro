@@ -21,6 +21,14 @@ static constexpr WinRef WIN_REF[6] = {
 	{ 511, 207, 21,  8 },   /* Updates  */
 };
 
+/* A window taller than its design has larger cut corners than the design knows: the title stood outside
+ * the frame and the close button lay under the edge (N97). Its content starts lower by the difference. */
+static inline float win_drop(WinRect const &r, WinRef const &ref)
+{
+	float const s = minf(r.w / ref.w, r.h / ref.h), d = (minf(r.w, r.h) - minf(ref.w, ref.h) * s) * 0.135f;
+	return d > 0 ? d : 0;
+}
+
 /* the landscape for thumbnails: the whole wallpaper (a clean dawn lake scene) */
 static inline Image scenery(Image const &w)
 {
@@ -208,7 +216,7 @@ static inline Rect system_nav_rect(WinRect const &r, int i)
 	WinRef const &ref = WIN_REF[1];
 	float const sc = minf(r.w / ref.w, r.h / ref.h);
 	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
-	auto Y = [&](float cy) { return r.y + (cy / 1.9f - ref.oy) * sc; };
+	auto Y = [&](float cy) { return r.y + win_drop(r, ref) + (cy / 1.9f - ref.oy) * sc; };
 	if (i < 0 || i > 9) return { 0, 0, 0, 0 };
 	return { X(78), Y(ys[i] - 16.5f), (283 - 78) / 1.9f * sc, 33 / 1.9f * sc };
 }
@@ -219,7 +227,7 @@ static inline Rect system_row_rect(WinRect const &r, int i)
 	WinRef const &ref = WIN_REF[1];
 	float const sc = minf(r.w / ref.w, r.h / ref.h);
 	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
-	auto Y = [&](float cy) { return r.y + (cy / 1.9f - ref.oy) * sc; };
+	auto Y = [&](float cy) { return r.y + win_drop(r, ref) + (cy / 1.9f - ref.oy) * sc; };
 	if (i < 0 || i > 10) return { 0, 0, 0, 0 };
 	float const y = 150.0f + float(i) * 26.0f;
 	return { X(333), Y(y - 13), (895 - 333) / 1.9f * sc, 26 / 1.9f * sc };
@@ -471,7 +479,7 @@ static inline Rect welcome_install_rect(WinRect const &r)
 	WinRef const &ref = WIN_REF[0];
 	float const sc = minf(r.w / ref.w, r.h / ref.h);
 	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
-	auto Y = [&](float cy) { return r.y + (cy / 1.9f - ref.oy) * sc; };
+	auto Y = [&](float cy) { return r.y + win_drop(r, ref) + (cy / 1.9f - ref.oy) * sc; };
 	return { X(673), Y(405), (878 - 673) / 1.9f * sc, (447 - 405) / 1.9f * sc };
 }
 
@@ -513,7 +521,7 @@ static inline Ctrls window_ctrls(int i, WinRect const &r, bool hosted = false)
 	Ctrls c {};
 	float const v[4] = { d.undo, d.mn, d.mx, d.close };
 	for (int k = 0; k < 4; ++k) { c.has[k] = v[k] > 0; c.x[k] = c.has[k] ? X(v[k]) : 0; }
-	c.y = r.y + (d.cy / 1.9f - ref.oy) * s;
+	c.y = r.y + win_drop(r, ref) + (d.cy / 1.9f - ref.oy) * s;
 	c.r = 9.0f * s;
 	return c;
 }
@@ -559,7 +567,8 @@ static inline void draw_window(Ctx &g, int i, WinRect const &r, bool active, boo
 	WinGeom wg { r.x, r.y, r.w, r.h, minf(r.w / ref.w, r.h / ref.h) };
 	window_frame(g, wg, active, hosted, st.frame);
 	if (hosted) { draw_hosted_strip(g, i, r, active, st); return; }   /* the app itself is blitted over the content */
-	Loc l { g, wg, ref.ox, ref.oy, 0 };
+	WinGeom inner = wg; inner.y += win_drop(r, ref);
+	Loc l { g, inner, ref.ox, ref.oy, 0 };
 	switch (i) {
 	case 0: win_welcome(l, st); break;
 	case 1: win_system(l, st);  break;
