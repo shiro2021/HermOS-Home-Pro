@@ -286,6 +286,13 @@ jobs:
           d=$(ls -d "$GENODE"/contrib/nova-*/src/kernel/nova); [ -f "$d/src/mdb.cpp" ]
           patch -d "$d" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/nova-reparent-children.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           grep -q "n->prnt = prnt" "$d/src/mdb.cpp"
+          if [ "$HERMOS_KERNEL" = hw ]; then
+            # Genode's own kernel: the image starts at 2 MB and HermOS's is 700 MB, UEFI firmware keeps
+            # memory at 8 MB for itself: "Reserved memory 800000+8000 overlaps with phdr" (first start of HermOS 12)
+            grep -q 0x00200000 "$GENODE/repos/base-hw/board/pc/image_link_address"
+            echo 0x01000000 > "$GENODE/repos/base-hw/board/pc/image_link_address"
+            echo "kernel: base-hw, image from 16 MB" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          fi
 
       - name: Sound buffer of the driver
         run: |

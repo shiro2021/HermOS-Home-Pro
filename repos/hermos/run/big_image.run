@@ -1,0 +1,33 @@
+#
+# big_image: does a boot image of BIG_MB megabytes start? HermOS carries its AI model in the image
+# (about 700 MB); Genode's own images are 20 to 30 MB (HermOS 12, first start: 31 December 2026)
+#
+set mb [expr {[info exists ::env(BIG_MB)] ? $::env(BIG_MB) : 700}]
+build { core lib/ld init timer test/hold_ticker }
+create_boot_directory
+install_config {
+config
++ parent-provides
+  + service LOG
+  + service CPU
+  + service ROM
+  + service PD
+  + service RM
+  + service IRQ
+  + service IO_MEM
+  + service IO_PORT
++ default-route
+  + any-service
+    + parent
+    + any-child
++ default | caps: 200 | ram: 2M
++ start timer
+  + provides | + service Timer
++ start ticker
+  + binary test-hold_ticker
+-
+}
+exec dd if=/dev/zero of=bin/ballast bs=1M count=$mb status=none
+build_boot_image [list {*}[build_artifacts] ballast]
+append qemu_args " -nographic -m 4096 -smp 2 "
+run_genode_until {tick 4 } 100
