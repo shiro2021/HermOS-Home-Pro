@@ -1,0 +1,296 @@
+run 52737468814
+total 1206724
+-rw-r--r-- 1 runner runner       417 Dec 30 11:54 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574996480 Dec 30 11:55 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660256768 Dec 30 11:56 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 30 11:56 SHA256SUMS
+-rw-r--r-- 1 runner runner     16849 Dec 30 11:56 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392869 Dec 30 11:56 build-system-image.log
+fc50aa56b50518495b224157a1ca5f4819f4bb802b4f683280ae4978218ccbf7  iso/HermOS-V10-beta.iso
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:77: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 45 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+PASS internet search: search 1: done, 3 pages, 4 sentences
+PASS files
+PASS iris
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+=== start, hold, stop
+PASS the live system starts
+PASS the clock runs
+PASS hold: its threads are paused
+PASS the clock stands still
+PASS continue
+PASS the clock runs again
+PASS stopped while on hold, and started again
+PASS MyKee passes a question on
+PASS MyKee stopped: the desktop says so
+PASS MyKee starts again
+PASS no old question is sent again
+PASS and works
+PASS Hermes on hold: the desktop says so
+PASS Hermes continues
+PASS the web reader stops
+PASS the web reader starts again
+PASS and reads a page
+  what "hermos test" says:
+    HermOS V11.19, test of all parts. Please leave the mouse alone, it takes a few minutes.
+    ----  Disk: this is the live system, nothing is stored
+    PASS  Network: address 10.0.2.15/24
+    ----  Hardware: QEMU graphics: the picture comes from the firmware, no own driver yet
+    PASS  Hardware: Intel Ethernet
+    PASS  Hardware: QEMU USB 3 controller
+    PASS  Hardware: Intel SATA controller
+    PASS  Hardware: QEMU USB Keyboard
+    PASS  Hardware: QEMU USB Mouse
+    PASS  Files: picture after 3.9 s, hold, continue, stop
+    PASS  Notes: picture after 2.6 s, hold, continue, stop
+    PASS  Calendar: picture after 3.7 s, hold, continue, stop
+    PASS  Clock: picture after 2.7 s, hold, continue, stop
+    PASS  Calculator: picture after 0.5 s, hold, continue, stop
+    PASS  Lyra: picture after 0.3 s, hold, continue, stop
+FAIL hermos test ran to its end
+FAIL and found no broken part
+messages:
+=== Lyra, 4 processors, full HD, data disk
+full HD entries: 1
+PASS the live system starts, 4 processors
+screen (1920, 1080)
+PASS the mouse moves before
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Ctrl+Alt+Del restarts the computer
+threads / played:
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 257 pictures shown, 9 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 257 pictures shown, 9 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 257 pictures shown, 9 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 257 pictures shown, 9 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 257 pictures shown, 9 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 9 s for 9 s, loudest sound 41 %
+tail:
+  [init -> report_rom]     + caps | assigned: 200 | quota: 128      | used: 43    | avail: 85
+  [init -> report_rom]   + child acpica | binary: acpica
+  [init -> report_rom]     + ram  | assigned: 8M  | quota: 8120114 | used: 1152K | avail: 6940466
+  [init -> report_rom]     + caps | assigned: 400 | quota: 343     | used: 24    | avail: 319
+  [init -> report_rom]   + child platform | binary: pc_platform
+  [init -> report_rom]     + ram  | assigned: 3M  | quota: 7349394 | used: 4488K | avail: 2753682
+  [init -> report_rom]     + caps | assigned: 200 | quota: 433     | used: 115   | avail: 318
+  [init -> report_rom]   + child pci_decode | binary: pci_decode
+  [init -> report_rom]     + ram  | assigned: 2M  | quota: 1918770 | used: 608K | avail: 1296178
+  [init -> report_rom]     + caps | assigned: 100 | quota: 72      | used: 15   | avail: 57
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom]     + ram  | assigned: 8M  | quota: 7788338 | used: 732K | avail: 7038770
+  [init -> report_rom]     + caps | assigned: 200 | quota: 128     | used: 29   | avail: 99
+  [init -> report_rom]   + child wifi | binary: wifi
+  [init -> report_rom]     + ram  | assigned: 128M | quota: 133787442 | used: 3964K | avail: 129728306
+  [init -> report_rom]     + caps | assigned: 800  | quota: 702       | used: 42    | avail: 660
+  [init -> report_rom]   + child usb_wifi | binary: wifi
+  [init -> report_rom]     + ram  | assigned: 64M | quota: 66273074 | used: 5400K | avail: 60743474
+  [init -> report_rom]     + caps | assigned: 800 | quota: 717      | used: 87    | avail: 630
+  [init -> report_rom]   + child usb_net | binary: usb_net
+  [init -> report_rom]     + ram  | assigned: 20M | quota: 20305714 | used: 1712K | avail: 18552626
+  [init -> report_rom]     + caps | assigned: 200 | quota: 165      | used: 37    | avail: 128
+  [init -> report_rom]   + child hermos_hardware | binary: hermos_hardware
+  [init -> report_rom]     + ram  | assigned: 2M  | quota: 1945394 | used: 552K | avail: 1380146
+  [init -> report_rom]     + caps | assigned: 100 | quota: 69      | used: 15   | avail: 54
+  [init -> report_rom]   + child report_rom | binary: report_rom
+  [init -> report_rom]     + ram  | assigned: 2M  | quota: 2068405 | used: 748K | avail: 1302453
+  [init -> report_rom]     + caps | assigned: 100 | quota: 94      | used: 57   | avail: 37
+  [init -> report_rom]   + child acpi | binary: acpi
+  [init -> report_rom]     + ram  | assigned: 4M  | quota: 4033887 | used: 672K | avail: 3345759
+  [init -> report_rom]     + caps | assigned: 250 | quota: 219     | used: 16   | avail: 203
+  [init -> report_rom]   -
+  [init -> desktop_builder] HermOS key press: KEY_LEFTCTRL
+  [init -> desktop_builder] HermOS key press: KEY_LEFTALT
+  [init -> event_to_input] HermOS: Ctrl+Alt+Del
+  [init -> event_to_input] HermOS power: reset
+  [init -> report_rom] report 'event_to_input -> system'
+  [init -> report_rom]   system | state: reset
+  [init -> report_rom]   -
+  [init -> desktop_builder] HermOS key press: KEY_DELETE
+=== settings, full HD
+PASS the live system starts
+screen (1536, 1024)
+PASS Settings opens
+first row [696, 620, 136]
+PASS volume: off
+PASS volume: 20 %
+PASS one click does not restart
+PASS one click does not switch off
+PASS the second click switches the computer off
+messages:
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom]   + child audio | binary: pci_audio
+  [init -> report_rom] report 'desktop_builder -> mixer_config'
+  [init -> report_rom] report 'mixer -> state'
+  [init -> report_rom] report 'desktop_builder -> mixer_config'
+  [init -> report_rom] report 'mixer -> state'
+  [init -> desktop_builder] HermOS: power: poweroff
+  [init -> report_rom]   system | state: poweroff
+  [init -> event_to_input] HermOS power: poweroff
+  [init -> report_rom]   system | state: poweroff
+=== with a HermOS disk
+audio: Could not create a backend for voice `adc'
+/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/test.py:77: DeprecationWarning: 'audioop' is deprecated and slated for removal in Python 3.13
+  import wave,audioop
+desktop messages after 45 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+icon files pointer at (427, 45) reached
+icon notes pointer at (493, 41) reached
+icon calendar pointer at (566, 40) reached
+icon clock pointer at (640, 39) reached
+icon calculator pointer at (714, 40) reached
+icon lyra pointer at (788, 39) reached
+icon iris pointer at (862, 41) reached
+icon terminal pointer at (936, 39) reached
+PASS terminal: the shell answers
+PASS terminal: the shell keeps running
+PASS internet search: search 1: done, 3 pages, 4 sentences
+PASS files
+PASS iris
+PASS data partition in use
+PASS notes
+PASS calendar
+PASS clock
+PASS calculator
+PASS lyra
+sound recorded: 0 s, loud in 0 s, highest level 0
+=== Wi-Fi stick
+audio: Could not create a backend for voice `adc'
+desktop messages after 45 s
+QEMU 8.2.2 monitor - type 'help' for more information
+(qemu) iininfinfoinfo info uinfo usinfo usb
+  Device 0.1, Port 1, Speed 480 Mb/s, Product QEMU USB Keyboard
+  Device 0.2, Port 2, Speed 480 Mb/s, Product QEMU USB Mouse
+  Device 0.3, Port 3, Speed 480 Mb/s, Product USB Redirection Device
+(qemu) iininfinfoinfo info minfo miinfo micinfo mice
+* Mouse #2: QEMU HID Mouse
+(qemu) 
+pointer at (844, 714) wanted (840.0, 680.9)
+pointer at (840, 681) wanted (840.0, 680.9)
+PASS Wi-Fi stick: address over WPA2
+PASS password not in the log
+   0.01 host: qemu usb-redir guest 8.2.2
+   0.01 stick plugged in
+   0.89 reset
+   0.97 reset
+   0.97 configuration 1
+  41.65 reset
+  41.86 reset
+  41.86 reset
+  42.03 reset
+  47.22 firmware download starts
+  52.92 chip is on, receiver enabled, firmware bytes 15230
+  54.65 driver waits for frames
+  54.65 beacons delivered: 1
+  56.44 driver sends type 0 subtype 4, 86 bytes
+  60.12 beacons delivered: 50
+ 106.32 beacons delivered: 500
+ 182.44 driver sends type 0 subtype 11, 30 bytes
+ 182.48 driver sends type 0 subtype 0, 88 bytes
+ 182.77 driver sends type 2 subtype 0, 153 bytes
+ 182.77 WPA2: passphrase correct
+ 183.03 WPA2: keys installed, connection is encrypted
+ 185.80 driver sends type 2 subtype 4, 24 bytes
+ 192.72 DHCP discover received
+ 192.73 DHCP request received
+ 230.85 closed
+ ROM: [000000007e4b0000,000000007e4cbd40) hermos_folders
+[init -> apps -> calculator2] hermos_app: calculator ready 560x340
+[init -> apps -> calendar2] hermos_app: calendar ready 560x340
+[init -> apps -> clock2] hermos_app: clock ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra ready 560x340
+[init -> apps -> lyra2] hermos_app: lyra: played to the end, 261 pictures shown, 9 skipped, 9 s for 9 s, loudest sound 41 %
+[init -> apps -> notes2] hermos_app: notes ready 560x340
+[init -> apps -> wbcell2 -> js] w1_script: ok, 18 scripts ran, 1 missing, 2 requests (2 answered), 0 refused, 3 errors, 175224 bytes
+[init -> apps -> wbreader2] request 1: done, page for the browser, after its scripts
+[init -> apps -> wbreader2] request 1: scripts ok, 18 ran, 175224 bytes
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> app2 -> w1_browser'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calculator2 -> calculator'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> calendar2 -> calendar'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> clock2 -> clock'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> files2 -> files'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> lyra2 -> lyra'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> notes2 -> notes'
+[init -> desktop_builder] HermOS: Cell 2 hosting 'apps -> term2 -> '
+[init -> services -> hermes_agent] Shiro: 162 topics known
+[init -> services -> hermes_agent] Shiro: answered from the built-in knowledge (165 bytes)
+[init -> services -> web_reader] search 1: 6 places to look at
+[init -> services -> web_reader] search 1: done, 3 pages, 4 sentences
+[init -> services -> web_reader] search 1: page 1 read, 1 sentences
+[init -> services -> web_reader] search 1: page 2 not read (blocked)
+[init -> services -> web_reader] search 1: page 3 not read (http_error)
+[init -> services -> web_reader] search 1: page 4 read, 1 sentences
+[init -> services -> web_reader] search 1: page 5 read, 2 sentences
+[init -> services -> web_reader] search 1: started
+mouse changed (552, 326, 788, 543) typing changed (248, 258, 1513, 1014)
