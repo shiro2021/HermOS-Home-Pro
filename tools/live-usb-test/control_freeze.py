@@ -61,7 +61,7 @@ def wait(p, sec, more_than=0):
     t = time.time()
     while time.time() - t < sec:
         if count(p) > more_than: return True
-        n = os.path.getsize(L)
+        n = os.path.getsize(L) if os.path.exists(L) else 0
         if n != _sz[0]: _sz[:] = [n, time.time()]
         if sec > 200 and time.time() - max(_sz[1], t) > 100: raise Frozen()
         time.sleep(1)
