@@ -1,0 +1,53 @@
+diff --git a/repos/os/src/driver/rtc/spec/x86/rtc.cc b/repos/os/src/driver/rtc/spec/x86/rtc.cc
+index dc38bd5..234c27d 100644
+--- a/repos/os/src/driver/rtc/spec/x86/rtc.cc
++++ b/repos/os/src/driver/rtc/spec/x86/rtc.cc
+@@ -106,28 +106,20 @@ struct Rtc::Driver : Noncopyable
+ 
+ Rtc::Timestamp Rtc::Driver::read_timestamp()
+ {
+-	/* The Linux interpretation of the CMOS clock register contents:
+-	 * When the Update-In-Progress (UIP) flag goes from 1 to 0, the
+-	 * RTC registers show the second which has precisely just started.
+-	 * Let's hope other operating systems interpret the RTC the same way. */
+-
+-	/* read RTC exactly on falling edge of update flag */
+-
+-	unsigned const MAX_ITERATIONS = 1000000;
+-	unsigned i;
+-	for (i = 0; i < MAX_ITERATIONS; i++)
+-		if (_cmos_read(RTC_FREQ_SELECT) & RTC_UIP)
+-			break;
+-
+-	if (i == MAX_ITERATIONS)
+-		warning("polling of RTC_UIP failed");
+-
+-	for (i = 0; i < MAX_ITERATIONS; i++)
++	/*
++	 * Waiting for the start of the next second, as this driver did, keeps the
++	 * caller for up to a second and costs thousands of calls to core. The clock
++	 * must only not be read while it changes: that takes 2 ms at most, and
++	 * the seconds are compared again below.
++	 */
++	enum { MAX_UIP_WAIT = 20000 };
++	unsigned i = 0;
++	for (; i < MAX_UIP_WAIT; i++)
+ 		if (!(_cmos_read(RTC_FREQ_SELECT) & RTC_UIP))
+ 			break;
+ 
+-	if (i == MAX_ITERATIONS)
+-		warning("polling of !RTC_UIP failed");
++	if (i == MAX_UIP_WAIT)
++		warning("clock does not finish its update");
+ 
+ 	unsigned year, mon, day, hour, min, sec;
+ 
+@@ -138,7 +130,7 @@ Rtc::Timestamp Rtc::Driver::read_timestamp()
+ 		day  = _cmos_read(RTC_DAY_OF_MONTH);
+ 		mon  = _cmos_read(RTC_MONTH);
+ 		year = _cmos_read(RTC_YEAR);
+-	} while (sec != _cmos_read(RTC_SECONDS));
++	} while ((_cmos_read(RTC_FREQ_SELECT) & RTC_UIP) || sec != _cmos_read(RTC_SECONDS));
+ 
+ 	/* convert BCD to binary format if needed */
+ 	if (!(_cmos_read(RTC_CONTROL) & RTC_DM_BINARY) || RTC_ALWAYS_BCD) {
