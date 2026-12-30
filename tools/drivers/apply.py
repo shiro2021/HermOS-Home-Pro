@@ -145,6 +145,16 @@ elif MODE == "sources":
     cfg = read_config(sys.argv[3])
     missing = [k for k in WIFI["enable"].split() if cfg.get("CONFIG_" + k) not in ("y", "m")]
     print("Wi-Fi config symbols not set by olddefconfig:", " ".join(missing) or "none")
+    # Genode's Linux emulation has no PCI bridges: 'bridge' is NULL, and the RTL8821CE driver (only this
+    # chip) read bridge->vendor and died silently after "Firmware version ..." (ACEMAGIC N97, V11.13-V11.19).
+    # Unknown bridge: treat it as Intel's, whose power saving (ASPM L1) makes this chip hang while receiving.
+    f = os.path.join(lx, "drivers/net/wireless/realtek/rtw88/pci.c"); t = open(f).read()
+    bad  = "RTW_CHIP_TYPE_8821C && bridge->vendor == PCI_VENDOR_ID_INTEL"
+    good = "RTW_CHIP_TYPE_8821C && (!bridge || bridge->vendor == PCI_VENDOR_ID_INTEL)"
+    if good not in t:
+        if t.count(bad) != 1: sys.exit("rtw88/pci.c changed: check the bridge of the RTL8821CE")
+        open(f, "w").write(t.replace(bad, good))
+    print("rtw88_8821ce: runs without a PCI bridge")
     srcs = []
     for d in WIFI["dirs"]:
         kbuild_sources(lx, d, cfg, srcs)
