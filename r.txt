@@ -1,0 +1,1 @@
+no freeze in 900 s, 1784 ticks
