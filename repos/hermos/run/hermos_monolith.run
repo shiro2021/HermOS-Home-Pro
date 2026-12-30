@@ -612,6 +612,7 @@ if {$netsurf} {
 # the W1 browser's page_fetch children (apps -> wbfetch<N>) are the only part of it with network access
 if {$w1_browser} {
 	append netsurf_nic "\n    + policy | label_prefix: apps -> wbfetch | domain: downlink"
+	append netsurf_nic "\n    + policy | label_prefix: apps -> wbload | domain: downlink"   ;# its downloads
 	set netsurf_apps_nic "    + service Nic | + child nic_router"
 	set apps_caps [expr {$apps_caps + 3500}]
 	set apps_ram  "[expr {[string trimright $apps_ram M] + 860}]M"

@@ -29,6 +29,7 @@
 #include <input/keycodes.h>
 #include <os/reporter.h>
 #include <timer_session/connection.h>
+#include <report_session/connection.h>
 #include <util/reconstructible.h>
 #include <util/string.h>
 
@@ -64,6 +65,16 @@ struct W1_browser::Main
 
 	Expanding_reporter _request { _env, "request", "request",
 	                              Expanding_reporter::Initial_buffer_size { 4096 } };
+
+	/* downloads: written by a component that sees Videos, Music, and Downloads, and nothing else */
+	bool const _can_load { _config.node().attribute_value("downloads", false) };
+	Constructible<Report::Connection> _load_report { };
+	Constructible<Attached_dataspace> _load_report_ds { };
+	Constructible<Attached_rom_dataspace> _load_state { };
+	unsigned   _load_id = 0;
+	bool       _load_runs = false, _load_page = false, _own_page = false;
+	String<2048> _file_url { };                    /* the file the page on the screen offers */
+	String<160>  _load_name { };                   /* "Videos/Big Buck Bunny.mp4" */
 
 	Timer::Connection _timer { _env };
 
@@ -113,6 +124,7 @@ struct W1_browser::Main
 	Signal_handler<Main> _input_handler  { _env.ep(), *this, &Main::_handle_input };
 	Signal_handler<Main> _answer_handler { _env.ep(), *this, &Main::_handle_answer };
 	Signal_handler<Main> _card_handler   { _env.ep(), *this, &Main::_handle_card };
+	Signal_handler<Main> _load_handler   { _env.ep(), *this, &Main::_handle_load };
 	Signal_handler<Main> _timer_handler  { _env.ep(), *this, &Main::_handle_timer };
 
 	int _page_y() const { return W1b::Chrome::BAR_H; }
@@ -127,6 +139,7 @@ struct W1_browser::Main
 	 */
 	bool _new_doc(size_t bytes, unsigned blocks, unsigned links)
 	{
+		_own_page = false;      /* until one of our own writers says otherwise */
 		W1b::u32 const runs  = W1b::u32(bytes/3 + blocks*2 + 2048);
 		W1b::u32 const decos = blocks*2 + 64;
 		size_t const size = bytes + 64 + sizeof(W1b::Block)*(blocks + 2) + sizeof(W1b::Link)*(links + 2)
@@ -163,7 +176,9 @@ struct W1_browser::Main
 	void _show_message(char const *heading, char const *text, bool js_hint)
 	{
 		size_t const n = strlen(text) + _url.length() + 1024;
+		_load_page = false;
 		if (_new_doc(n, 16, 4)) W1b::write_message_page(_doc, heading, text, _url.string(), js_hint);
+		_own_page = true;
 		_scroll = 0;
 		_layout();
 	}
@@ -239,8 +254,114 @@ struct W1_browser::Main
 		return _search_url(typed);
 	}
 
+	/*******************
+	 ** Downloads     **
+	 *******************/
+
+	/* films and music are not even tried as a page */
+	static bool _is_media(Url const &url)
+	{
+		char const *s = url.string(), *dot = nullptr;
+		for (char const *p = s; *p && *p != '?' && *p != '#'; p++) { if (*p == '.') dot = p; if (*p == '/') dot = nullptr; }
+		if (!dot) return false;
+		char e[8] { }; size_t n = 0;
+		for (char const *p = dot; *p && *p != '?' && *p != '#'; p++) { if (n == 7) return false; e[n++] = (*p >= 'A' && *p <= 'Z') ? char(*p + 32) : *p; }
+		static char const *const list[] = { ".mp4", ".mkv", ".webm", ".avi", ".mov", ".mp3", ".flac", ".wav", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".zip", ".iso", ".pdf" };
+		for (char const *x : list) if (!strcmp(e, x)) return true;
+		return false;
+	}
+
+	void _file_page(char const *heading, char const *name, char const *text, char const *action, char const *label)
+	{
+		int const scroll = _load_page ? _scroll : 0;
+		if (_new_doc(strlen(text) + _file_url.length() + 2048, 16, 4))
+			W1b::write_file_page(_doc, heading, name, _file_url.string(), text, action, label);
+		_own_page = true; _scroll = scroll;
+		_layout();
+	}
+
+	void _offer_file(Url const &url, char const *kind)
+	{
+		_loading = false; _req_id++; _url = url; _file_url = url; _load_page = false;
+		_set_address(url.string());
+		_status = String<160>(""); _status_right = String<64>("");
+		if (!_can_load)
+			_file_page("This is a file", "", "Files can be downloaded once HermOS is installed on a disk. "
+			           "The live system would lose them.", nullptr, "");
+		else if (_load_runs)
+			_file_page("This is a file", "", "Another download is still running. This one can start afterwards.", nullptr, "");
+		else
+			_file_page("This is a file", kind, "It can be downloaded into Videos, Music, or Downloads. "
+			           "Files from the internet can be harmful: download only what you trust.", "w1:load", "Download");
+	}
+
+	void _send_load(char const *what)
+	{
+		String<2100> const s { _load_id, "\n", what, "\n" };
+		memcpy(_load_report_ds->local_addr<char>(), s.string(), s.length());
+		_load_report->submit(s.length());
+	}
+
+	void _handle_load()
+	{
+		_load_state->update();
+		if (!_load_state->valid()) return;
+		String<400> const s { Cstring(_load_state->local_addr<char const>(), min(_load_state->size(), size_t(399))) };
+		/* "<id> load <have> <size> <name>" or "<id> done <result> <name>" */
+		char const *p = s.string();
+		auto word = [&] { char const *b = p; while (*p && *p != ' ') p++; String<64> const w { Cstring(b, size_t(p - b)) }; if (*p) p++; return w; };
+		unsigned id = 0; ascii_to(word().string(), id);
+		if (id != _load_id || !_load_runs) return;
+		String<64> const kind = word();
+		if (kind == "load") {
+			unsigned long have = 0, size = 0; ascii_to(word().string(), have); ascii_to(word().string(), size);
+			_load_name = String<160>(Cstring(p));
+			auto mb = [] (unsigned long b) { return String<24>(b >> 20, ".", ((b & 0xfffff)*10) >> 20, " MB"); };
+			String<100> const text = size ? String<100>(mb(have), " of ", mb(size), "  (", have/(size/100 + 1), " %)") : String<100>(mb(have));
+			_status_right = size ? String<64>("Download ", have/(size/100 + 1), " %") : String<64>("Download ", mb(have));
+			if (_load_page) _file_page("Downloading", _load_name.string(), text.string(), "w1:cancel", "Cancel");
+			_render();
+			return;
+		}
+		String<64> const result = word(); _load_name = String<160>(Cstring(p));
+		_load_runs = false;
+		struct { char const *r, *text; } const why[] = {
+			{ "no_network",      "The server cannot be reached." },
+			{ "bad_certificate", "The server cannot prove that it is the right one (bad certificate). Nothing was kept." },
+			{ "not_found",       "This file does not exist (any more)." },
+			{ "a_page",          "The server sent a web page instead of the file. It may want a login." },
+			{ "private_address", "This address leads into the local network. Iris loads only from the public internet." },
+			{ "disk_full",       "The disk is full. Nothing was kept." },
+			{ "stopped",         "Stopped. Nothing was kept." },
+			{ "no_folder",       "The folder cannot be written." } };
+		char const *text = "The connection broke off too often. Nothing was kept.";
+		for (auto const &w : why) if (result == w.r) text = w.text;
+		bool const ok = result == "ok";
+		log("w1_browser: download ", result);         /* the name stays out of the log */
+		String<300> const where { "It is in Home/", _load_name, ". ",
+			strcmp(_load_name.string(), "Downloads/", 10) ? "Open Lyra to play it." : "Open Files to see it." };
+		_status_right = String<64>(ok ? "Download complete" : "Download not complete");
+		if (_load_page) _file_page(ok ? "Downloaded" : "Not downloaded", _load_name.string(), ok ? where.string() : text,
+		                           ok ? nullptr : "w1:load", "Try again");
+		_render();
+	}
+
+	/* only for links of Iris' own pages: a web page must never start a download by itself */
+	void _own_action(Url const &url)
+	{
+		if (url == "w1:load" && _can_load && !_load_runs && _file_url.length() > 1) {
+			_load_id++; _load_runs = _load_page = true;
+			_file_page("Downloading", "", "Connecting...", "w1:cancel", "Cancel");
+			_send_load(_file_url.string());
+			log("w1_browser: download started");
+		}
+		if (url == "w1:cancel" && _load_runs) _send_load("cancel");
+	}
+
 	void _request_page(Url const &url)
 	{
+		if (_is_media(url)) { _offer_file(url, ""); return; }
+		_load_page = false;
 		_req_id++;
 		_loading = true;
 		_url = url;
@@ -259,12 +380,22 @@ struct W1_browser::Main
 
 	void _show(Url const &url)
 	{
+		if (url == "w1:free") {
+			_loading = false; _url = url; _req_id++;
+			_set_address(""); _status = String<160>(""); _load_page = false;
+			if (_new_doc(8192, 32, 8)) W1b::write_free_page(_doc);
+			_own_page = true; _scroll = 0;
+			_layout();
+			return;
+		}
 		if (url == "w1:start") {
+			_load_page = false;
 			_loading = false; _url = url; _req_id++;
 			_set_address("");
 			_status = String<160>("");
 			_status_right = String<64>("");
 			_show_start_page();
+			_own_page = true;
 			return;
 		}
 		_request_page(url);
@@ -274,6 +405,7 @@ struct W1_browser::Main
 	{
 		Url const url = _unwrap_redirect(target);
 		char const *s = url.string();
+		if (url == "w1:load" || url == "w1:cancel") { if (_own_page) _own_action(url); return; }
 		if (!_starts_with(s, "http://") && !_starts_with(s, "https://") && !_starts_with(s, "w1:")) {
 			_status = String<160>("W1 opens web pages only (http and https).");
 			return;
@@ -363,6 +495,15 @@ struct W1_browser::Main
 		if (!_loading) return;
 
 		if (state == "working") { _status = String<160>(text); _render(); return; }
+
+		static char const file[] = "This is not a web page but a file (";
+		if (state == "failed" && strcmp(why.string(), file, sizeof(file) - 1) == 0) {
+			String<80> kind { Cstring(why.string() + sizeof(file) - 1) };
+			char k[80] { }; copy_cstring(k, kind.string(), sizeof k); for (char &c : k) if (c == ')') c = 0;
+			_offer_file(_url, k);
+			_render();
+			return;
+		}
 
 		if (state == "failed") {
 			_loading = false;
@@ -724,6 +865,13 @@ struct W1_browser::Main
 		if (!_fonts[0].ok) error("w1_browser: Inter-Regular.ttf is missing");
 
 		_answer.sigh(_answer_handler);
+		if (_can_load) {
+			_load_report.construct(_env, "load", 4096);
+			_load_report_ds.construct(_env.rm(), _load_report->dataspace());
+			_load_state.construct(_env, "load_state");
+			_load_state->sigh(_load_handler);
+			_send_load("cancel");              /* number 0: nothing to do yet */
+		}
 		_card.sigh(_card_handler);
 		_timer.sigh(_timer_handler);
 		_gui.input.sigh(_input_handler);

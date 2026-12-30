@@ -37,6 +37,8 @@ namespace Page_fetch {
 	{
 		std::string &body;
 		bool too_large     = false;
+		bool no_page       = false;   /* a file, only its beginning came */
+		CURL *curl         = nullptr;
 		bool blocked       = false;
 		bool allow_private = false;   /* host tests only */
 	};
@@ -83,10 +85,16 @@ namespace Page_fetch {
 		return socket(addr->family, addr->socktype, addr->protocol);
 	}
 
+	static inline bool text_type(std::string const &);
+
 	static size_t receive(char *data, size_t size, size_t n, void *p)
 	{
 		Context &ctx = *static_cast<Context *>(p);
 		size_t const len = size*n;
+		if (ctx.curl && ctx.body.empty()) {
+			char *type = nullptr; curl_easy_getinfo(ctx.curl, CURLINFO_CONTENT_TYPE, &type);
+			if (type && !text_type(type)) { ctx.no_page = true; return 0; }
+		}
 		if (ctx.body.size() + len > MAX_PAGE) { ctx.too_large = true; return 0; }
 		ctx.body.append(data, len);
 		return len;
@@ -128,7 +136,7 @@ namespace Page_fetch {
 		CURL *c = curl_easy_init();
 		if (!c) return r;
 
-		Context ctx { .body = r.body, .allow_private = allow_private };
+		Context ctx { .body = r.body, .curl = c, .allow_private = allow_private };
 
 		curl_easy_setopt(c, CURLOPT_URL, url.c_str());
 		curl_easy_setopt(c, CURLOPT_USERAGENT, "Mozilla/5.0 (compatible; HermOS-W1/0.4; page reader)");
@@ -166,6 +174,8 @@ namespace Page_fetch {
 		r.charset = charset_of(content_type);
 
 		if      (ctx.blocked)   r.state = "private_address";
+		else if (ctx.no_page && http < 400) { r.state = "not_a_page"; r.detail = content_type.substr(0, content_type.find(';')); }
+		else if (ctx.no_page)   { r.state = "http_error"; r.detail = std::to_string(http); }
 		else if (ctx.too_large) r.state = "too_large";
 		else switch (res) {
 		case CURLE_OK:

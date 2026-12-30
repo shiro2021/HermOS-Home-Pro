@@ -60,6 +60,8 @@ namespace W1b {
 		w.link_block(ITEM, "Hacker News", "https://news.ycombinator.com/");
 		w.link_block(ITEM, "BBC News", "https://www.bbc.com/news");
 		w.link_block(ITEM, "example.com", "https://example.com/");
+		w.block(HEADING, "Listen and watch", 2);
+		w.link_block(ITEM, "Free films and music for Lyra", "w1:free");
 		w.block(HEADING, "Keys", 2);
 		w.block(ROW, "Ctrl+L | Edit the address");
 		w.block(ROW, "Alt+Left, Alt+Right | Back, forward");
@@ -68,6 +70,44 @@ namespace W1b {
 		w.block(HEADING, "Limits", 2);
 		w.block(PARA, "Logins, forms, POST requests, images, and video are not supported. "
 		              "Search goes to DuckDuckGo (its page without scripts).");
+		doc.finish();
+	}
+
+	/* works that may be shared; the credits are part of their licences. The addresses are checked by CI */
+	static inline void write_free_page(Document &doc)
+	{
+		Page_writer w { doc };
+		w.title("Free films and music");
+		w.block(HEADING, "Free films and music", 1);
+		w.block(PARA, "Click one, then Download. It lands in Videos or Music, and Lyra plays it. "
+		              "All of them may be copied and shared.");
+		w.block(HEADING, "Film", 2);
+		w.link_block(ITEM, "Big Buck Bunny (animated film, 10 minutes, 64 MB)",
+		             "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4");
+		w.block(CAPTION, "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, Creative Commons Attribution 3.0");
+		w.block(HEADING, "Music", 2);
+		w.link_block(ITEM, "Beethoven: Sonata No. 8 \"Path\xc3\xa9tique\", second movement (piano, 5 minutes, 7 MB)",
+		             "https://commons.wikimedia.org/wiki/Special:FilePath/Beethoven,_Sonata_No._8_in_C_Minor_Pathetique,_Op._13_-_II._Adagio_cantabile.ogg");
+		w.block(CAPTION, "Played by Paul Pitman, Musopen, CC0 (public domain)");
+		w.link_block(ITEM, "Beethoven: Symphony No. 8, fourth movement (orchestra, 8 minutes, 9 MB)",
+		             "https://commons.wikimedia.org/wiki/Special:FilePath/Ludwig_van_Beethoven_-_symphony_no._8_in_f_major,_op._93_-_iv._allegro_vivace.ogg");
+		w.block(CAPTION, "Musopen, public domain");
+		w.link_block(ITEM, "Start page", "w1:start");
+		doc.finish();
+	}
+
+	/* a link that leads to a file, and its download. 'action' is a w1: link that only Iris' own pages may use */
+	static inline void write_file_page(Document &doc, char const *heading, char const *name, char const *url,
+	                                   char const *text, char const *action, char const *action_label)
+	{
+		Page_writer w { doc };
+		w.title(heading);
+		w.block(HEADING, heading, 1);
+		if (name && *name) w.block(HEADING, name, 2);
+		if (url  && *url)  w.block(CAPTION, url);
+		if (text && *text) w.block(PARA, text);
+		if (action) w.link_block(ITEM, action_label, action);
+		w.link_block(ITEM, "Start page", "w1:start");
 		doc.finish();
 	}
 

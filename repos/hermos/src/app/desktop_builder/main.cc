@@ -3564,6 +3564,7 @@ namespace Hermos {
 					case APP_NETSURF:  hold("apps -> netsurf", i); break;
 					case APP_W1_BROWSER:
 						hold("apps -> app", i); hold("apps -> wbreader", i); hold("apps -> wbcell", i); hold("apps -> wbfetch", i);
+						hold("apps -> wbload", i);
 						break;
 					default: hold("apps -> app", i); break;
 					}
@@ -4295,7 +4296,8 @@ namespace Hermos {
 		{
 			using Name = Genode::String<24>;
 			Name const app { "app", i }, rom { "wbrom", i }, reader { "wbreader", i },
-			           cell { "wbcell", i }, fetch { "wbfetch", i };
+			           cell { "wbcell", i }, fetch { "wbfetch", i }, load { "wbload", i };
+			bool const downloads = _data_mounted();      /* a live system would lose the files */
 
 			auto route_rom = [&] (char const *label) {
 				g.node("service", [&] {
@@ -4344,6 +4346,10 @@ namespace Hermos {
 					/* downloads for the scripts: listed by the script cell, answered by the reader */
 					policy(reader, "net_request",  Name(cell, " -> js"), "net_request");
 					policy(cell,   "net_response", reader, "net_response");
+					if (downloads) {
+						policy(load, "load_request", app,  "load");
+						policy(app,  "load_state",   load, "state");
+					}
 				});
 				g.node("route", [&] { parent_rest(); });
 			});
@@ -4418,15 +4424,72 @@ namespace Hermos {
 				});
 			});
 
+			/* writes what the person downloads: these three folders and the network, nothing else */
+			static char const *const folders[] = { "Videos", "Music", "Downloads" };
+			if (downloads) g.node("start", [&] {
+				g.attribute("name", load);
+				g.attribute("caps", 1500);
+				g.attribute("ram", "64M");
+				g.node("binary", [&] { g.attribute("name", "file_fetch"); });
+				g.node("config", [&] {
+					g.node("libc", [&] {
+						g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log");
+						g.attribute("socket", "/socket");  g.attribute("rng", "/dev/random");
+						g.attribute("pipe",   "/pipe");    g.attribute("rtc", "/dev/rtc");
+					});
+					g.node("vfs", [&] {
+						g.node("dir", [&] {
+							g.attribute("name", "load");
+							/* 'ready' first: it comes when the folders of a new disk exist */
+							g.node("rom", [&] { g.attribute("name", "ready"); g.attribute("binary", "no"); });
+							g.node("rom", [&] { g.attribute("name", "request"); g.attribute("label", "load_request"); g.attribute("binary", "no"); });
+						});
+						g.node("dir", [&] {
+							g.attribute("name", "home");
+							for (char const *f : folders) g.node("dir", [&] {
+								g.attribute("name", f);
+								g.node("fs", [&] { g.attribute("label", Genode::String<32>(f, " -> /")); g.attribute("writeable", "yes"); }); });
+						});
+						g.node("dir", [&] {
+							g.attribute("name", "dev");
+							g.node("log"); g.node("null"); g.node("rtc");
+							g.node("jitterentropy", [&] { g.attribute("name", "random"); });
+						});
+						g.node("dir", [&] { g.attribute("name", "socket");
+							g.node("lwip", [&] { g.attribute("dhcp", "yes"); }); });
+						g.node("dir", [&] { g.attribute("name", "pipe"); g.node("pipe"); });
+						g.node("dir", [&] {
+							g.attribute("name", "etc");
+							g.node("dir", [&] {
+								g.attribute("name", "ssl");
+								g.node("rom", [&] { g.attribute("name", "ca-bundle.crt"); g.attribute("binary", "no"); });
+							});
+						});
+					});
+				});
+				g.node("route", [&] {
+					route_rom("load_request"); route_report();
+					g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+						g.node("child", [&] { g.attribute("name", "folders"); }); });
+					g.node("service", [&] { g.attribute("name", "File_system");
+						g.node("child", [&] { g.attribute("name", "data_fs"); }); });
+					g.node("service", [&] { g.attribute("name", "Nic"); g.node("parent"); });
+					parent_rest();
+				});
+			});
+
 			g.node("start", [&] {
 				g.attribute("name", app);
 				g.attribute("caps", 300);
 				g.attribute("ram", "48M");
 				g.node("binary", [&] { g.attribute("name", "w1_browser"); });
 				Genode::String<256> const start = _config.node().attribute_value("w1_browser_start", Genode::String<256>());
-				g.node("config", [&] { if (start.length() > 1) g.attribute("start", start); });
+				g.node("config", [&] {
+					if (start.length() > 1) g.attribute("start", start);
+					g.attribute("downloads", downloads ? "yes" : "no"); });
 				g.node("route", [&] {
 					route_rom("answer"); route_rom("card"); route_report();
+					if (downloads) route_rom("load_state");
 					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
 					parent_rest();
 				});
@@ -4511,6 +4574,11 @@ namespace Hermos {
 					policy("folders ->", "/");
 					policy("update_net",  "/Updates");
 					policy("update_disk", "/Updates", false);
+					for (int i = 0; i < MAX_APPS; ++i) {
+						static char const *const load_to[] = { "Videos", "Music", "Downloads" };
+						for (char const *f : load_to)
+							policy(Genode::String<48>("wbload", i, " -> ", f, " ->").string(), Genode::String<24>("/", f).string());
+					}
 					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR, APP_LYRA };
 					for (App_kind k : list_2)
 						for (int i = 0; i < MAX_APPS; ++i)
