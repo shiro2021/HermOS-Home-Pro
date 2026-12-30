@@ -113,6 +113,9 @@ jobs:
           # more sound in reserve between HermOS and the sound chip (V11.19)
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/audio-reserve.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          # the mixer rounded the time of every sample to microseconds: noise beside high tones (V11.20)
+          patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/mixer-exact-time.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           echo "GENODE=$RUNNER_TEMP/genode" >> "$GITHUB_ENV"
 
       - name: Genode source cache (save)

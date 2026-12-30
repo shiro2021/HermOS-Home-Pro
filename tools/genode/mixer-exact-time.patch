@@ -1,0 +1,174 @@
+--- a/repos/os/src/server/record_play_mixer/play_session.h
++++ b/repos/os/src/server/record_play_mixer/play_session.h
+@@ -74,47 +74,26 @@
+ 
+ 			bool _valid() const { return duration_us > 0 && num_samples > 1; }
+ 
+-			unsigned dt() const
+-			{
+-				return _valid() ? duration_us / num_samples : 0;
+-			}
+-
+ 			bool contains(Clock t) const
+ 			{
+ 				return _valid() && !start.later_than(t)
+ 				                &&  t.earlier_than(end);
+ 			}
+ 
+-			void with_index_for_t(Clock t, auto const &fn) const
++			/*
++			 * 'frac' is the part of 't' below one microsecond. With the times
++			 * of the samples rounded to microseconds, a tone of 5 kHz comes
++			 * with noise of -36 dB.
++			 */
++			void with_index_for_t(Clock t, double frac, auto const &fn) const
+ 			{
+ 				if (!contains(t))
+ 					return;
+ 
+-				unsigned const rel_t = t.us_since(start);
+-				unsigned const index = (rel_t*num_samples) / duration_us;
+-
+-				fn(index);
+-			}
+-
+-			void with_time_window_at_index(unsigned i, auto const &fn) const
+-			{
+-				if (i >= num_samples || !_valid())
+-					return;
+-
+-				Clock const t_start = start.after_us((i*duration_us) / num_samples);
++				double   const pos   = (t.us_since(start) + frac)*num_samples / duration_us;
++				unsigned const index = min(unsigned(pos), num_samples - 1);
+ 
+-				fn(t_start, dt());
+-			}
+-
+-			float u_for_t(unsigned index, Clock t) const
+-			{
+-				float result = 0.5f;
+-				with_time_window_at_index(index, [&] (Clock const t_start, unsigned dt) {
+-					result = float(t.us_since(t_start))/float(dt); });
+-
+-				auto clamped = [] (float v) { return min(1.0f, max(0.0f, v)); };
+-
+-				return clamped(result);
++				fn(index, float(pos - index));
+ 			}
+ 
+ 			void print(Output &out) const
+@@ -132,6 +111,7 @@
+ 		{
+ 			unsigned slot_id;
+ 			unsigned index;    /* relative to the slot's 'sample_start' */
++			float    u;        /* position between this and the next sample */
+ 
+ 			Position next(Play_session const &session) const
+ 			{
+@@ -139,12 +119,14 @@
+ 					return {
+ 						.slot_id = slot_id,
+ 						.index   = index + 1,
++						.u       = u,
+ 					};
+ 
+ 				/* proceed to next slot */
+ 				return {
+ 					.slot_id = (slot_id + 1) % Shared_buffer::NUM_SLOTS,
+ 					.index   = 0,
++					.u       = u,
+ 				};
+ 			}
+ 		};
+@@ -154,16 +136,9 @@
+ 			float v[4] { };
+ 			float u = 0.0f;
+ 
+-			Probe(Play_session const &session, Position pos, Clock t)
++			Probe(Play_session const &session, Position pos)
+ 			{
+-				/*
+-				 * Technically, the 'u' value ought to be computed between t1
+-				 * and t2 (not between t0 and t1). Since the sample values are
+-				 * taken in steps of dt, the u values are the same except when
+-				 * dt is not constant (when crossing slot boundaries). However,
+-				 * even in this case, u_01 approximates u_12.
+-				 */
+-				u = session._slots[pos.slot_id].u_for_t(pos.index, t);
++				u = pos.u;
+ 
+ 				for (unsigned i = 0; i < 4; i++, pos = pos.next(session)) {
+ 					unsigned const index = session._slots[pos.slot_id].sample_start + pos.index;
+@@ -180,17 +155,18 @@
+ 
+ 		enum class Probe_result { OK, MISSING, AMBIGUOUS };
+ 
+-		Probe_result _with_start_position_at(Clock t, auto fn) const
++		Probe_result _with_start_position_at(Clock t, double frac, auto fn) const
+ 		{
+ 			Position pos { };
+ 
+ 			unsigned matching_slots = 0;
+ 
+ 			for (unsigned slot_id = 0; slot_id < Shared_buffer::NUM_SLOTS; slot_id++) {
+-				_slots[slot_id].with_index_for_t(t, [&] (unsigned index) {
++				_slots[slot_id].with_index_for_t(t, frac, [&] (unsigned index, float u) {
+ 					matching_slots++;
+ 					pos = Position { .slot_id = slot_id,
+-					                 .index   = index, }; }); }
++					                 .index   = index,
++					                 .u       = u }; }); }
+ 
+ 			if (matching_slots == 1u) {
+ 				fn(pos);
+@@ -203,11 +179,11 @@
+ 			return Probe_result::AMBIGUOUS;
+ 		}
+ 
+-		Probe_result _with_interpolated_sample_value(Clock const t, auto const &fn) const
++		Probe_result _with_interpolated_sample_value(Clock const t, double const frac, auto const &fn) const
+ 		{
+-			return _with_start_position_at(t, [&] (Position pos) {
++			return _with_start_position_at(t, frac, [&] (Position pos) {
+ 
+-				Probe probe(*this, pos, t);
++				Probe probe(*this, pos);
+ 
+ 				/* b-spline blending functions (u and v denote position v1 <-> v2) */
+ 				float const u  = probe.u, v = 1.0f - u,
+@@ -298,13 +274,19 @@
+ 			if (!anything_scheduled())
+ 				return false;
+ 
+-			for_each_sub_window<1>(tw, samples, [&] (Time_window sub_tw, Float_range_ptr &dst) {
++			Clock    const tw_start       { tw.start };
++			unsigned const tw_duration_us { Clock { tw.end }.us_since(tw_start) };
+ 
+-				Clock const t { sub_tw.start };
++			auto produce_sample = [&] (unsigned const n) {
+ 
+-				auto probe_result = _with_interpolated_sample_value(t,
++				double const offset_us = double(n)*tw_duration_us / samples.num_floats;
++
++				Clock  const t    { tw_start.after_us(unsigned(offset_us)) };
++				double const frac { offset_us - unsigned(offset_us) };
++
++				auto probe_result = _with_interpolated_sample_value(t, frac,
+ 					[&] (float v) {
+-						dst.start[0] = v;
++						samples.start[n] = v;
+ 						result = true; });
+ 
+ 				if (probe_result == Probe_result::OK)
+@@ -339,7 +321,10 @@
+ 					if (probe_result == Probe_result::AMBIGUOUS)
+ 						warning("ambiguous sample value for t=", float(t.us())/1000);
+ 				}
+-			});
++			};
++
++			for (unsigned n = 0; n < samples.num_floats; n++)
++				produce_sample(n);
+ 
+ 			return result;
+ 		}

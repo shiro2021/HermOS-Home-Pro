@@ -17,14 +17,14 @@ struct Tone
 	Timer::Connection timer;
 	unsigned late_ms, calls = 0;
 	volatile bool playing = true;
-	float s0 = 0, s1 = 0.5f*0.0654031f;                 /* 500 Hz at 48 kHz: sin(2 pi 500/48000) = 0.0654031 */
+	double s0 = 0, s1 = 0.5*0.6087614290;                     /* 5 kHz at 48 kHz: 0.5 sin(2 pi 5/48) */
 	Tone(Env &env, unsigned late_ms) : timer(env, "tone"), late_ms(late_ms) { }
 	void fill(float *l, float *r, unsigned n)
 	{
 		if (++calls % 37 == 0 && late_ms) timer.msleep(late_ms);
 		for (unsigned i = 0; i < n; i++) {
-			l[i] = r[i] = s0;
-			float const s2 = 2*0.9978589f*s1 - s0; s0 = s1; s1 = s2; }
+			l[i] = r[i] = float(s0);
+			double const s2 = 2*0.7933533403*s1 - s0; s0 = s1; s1 = s2; }
 	}
 };
 
@@ -68,9 +68,9 @@ struct Main
 	{
 		_record.record({ 512 }, [&] (Record::Time_window, Record::Connection::Samples_ptr const &s) {
 			for (unsigned i = 0; i < 512; i++) {
-				float const c = s.start[i], bend = c - 2*_b + _a;       /* of the clean tone at 44.1 kHz: at most 0.0026 */
-				if (bend > 0.02f || bend < -0.02f) _jumps++;
-				float const e = c - 2*0.99746356f*_b + _a;              /* cos(2 pi 500/44100): 0 for the pure tone */
+				float const c = s.start[i], bend = c - 2*0.75680883f*_b + _a;      /* 0 for the clean tone at 44.1 kHz */
+				if (bend > 0.05f || bend < -0.05f) _jumps++;
+				float const e = c - 2*0.75680883f*_b + _a;              /* cos(2 pi 5000/44100): 0 for the pure tone */
 				_err += double(e)*e; _pow += double(c)*c;
 				_pos += 1;
 				if (_b <= 0 && c > 0) { float const f = -_b/(c - _b), len = _pos - 1 + f; _pos = 1 - f;
@@ -81,7 +81,7 @@ struct Main
 			} }, [&] { _silent += 512; _all += 512; });
 		if (++_rounds % 86 == 0) {
 			_seconds++;
-			log(_new ? "new" : "old", " second ", _seconds, ": ", _cross/2, " Hz, ", _jumps, " jumps, ", _silent, " silent of ", _all, ", wave ", _len_min, " to ", _len_max, " (88.2), rest ", _pow > 0 ? float(_err/_pow*1e6) : 0.0f, " ppm");
+			log(_new ? "new" : "old", " second ", _seconds, ": ", _cross/2, " Hz, ", _jumps, " jumps, ", _silent, " silent of ", _all, ", wave ", _len_min, " to ", _len_max, " (8.82), rest ", _pow > 0 ? float(_err/_pow*1e6) : 0.0f, " ppm");
 			_len_min = 1e9; _len_max = 0; _err = _pow = 0;
 			_jumps = _silent = _all = _cross = 0;
 			if (_seconds == 9) _tone.playing = false;
