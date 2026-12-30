@@ -1,0 +1,649 @@
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+hwp config: eeo=na irq=na hwp=na epp=na epb=na
+NOVA Microhypervisor v10-b517751 (x86_64): [gcc 14.2.0] [MBI2]
+
+[ 0] TSC:2710832 kHz BUS:0 kHz (measured) DL
+[ 0] CORE:00:00:0 6:ad:1:0 [1000434] Intel(R) Xeon(R) 6975P-C HLT+E+I XS
+[ 2] CORE:00:02:0 6:ad:1:0 [1000434] Intel(R) Xeon(R) 6975P-C HLT+E+I XS
+[ 1] CORE:00:01:0 6:ad:1:0 [1000434] Intel(R) Xeon(R) 6975P-C HLT+E+I XS
+[ 3] CORE:00:03:0 6:ad:1:0 [1000434] Intel(R) Xeon(R) 6975P-C HLT+E+I XS
+
+Hypervisor NOVA (API v10)
+Hypervisor features VMX
+Hypervisor reports 4x1 CPUs
+[34mWarning: CPU has no invariant TSC.[0m
+mapping: affinity space -> kernel cpu id - package:core:thread
+ remap (0x0) -> 0 - 0:0:0 boot cpu
+ remap (1x0) -> 1 - 0:1:0
+ remap (2x0) -> 2 - 0:2:0
+ remap (3x0) -> 3 - 0:3:0
+ROM modules:
+ ROM: [000000003fe32000,000000003fe3295a) config
+ ROM: [000000000000e000,0000000000012000) core_log
+ ROM: [000000003ffc1000,000000003ffdd6a8) dynamic_rom
+ ROM: [000000003fe17000,000000003fe314b8) hold_cpu
+ ROM: [000000003fdf5000,000000003fe16050) hpet_timer
+ ROM: [000000003ff2b000,000000003ff96298) init
+ ROM: [000000003ff9f000,000000003ffa001d) init.hsd
+ ROM: [000000003ff29000,000000003ff2afb6) init.xsd
+ ROM: [000000003fe33000,000000003ff28b48) ld.lib.so
+ ROM: [000000000000a000,000000000000d000) platform_info
+ ROM: [000000003ff97000,000000003ff9e5d0) test-busy_child
+ ROM: [000000003ffa1000,000000003ffa8468) test-hold_ticker
+ ROM: [000000003ffa9000,000000003ffc0cd8) timer
+
+36892K kernel memory
+
+Genode 26.11
+983 MiB RAM and 63256 caps assigned to init
+[init -> heart] tick 1 spinner 0
+[init -> heart] tick 2 spinner 285714496
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 3 spinner 818534844
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 4 spinner 1532415015
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 5 spinner 1968584926
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 6 spinner 2545711196
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 7 spinner 3124386679
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 8 spinner 3450375910
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 9 spinner 4231293020
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 10 spinner 4878442564
+[init -> heart] tick 11 spinner 5324105599
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 12 spinner 6048346124
+[init -> heart] tick 13 spinner 6266804916
+[init -> heart] tick 14 spinner 6872141422
+[init -> heart] tick 15 spinner 7122437026
+[init -> heart] tick 16 spinner 7291911992
+[init -> heart] tick 17 spinner 7612990376
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 18 spinner 8355667949
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 19 spinner 8930815635
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 20 spinner 9244945276
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 21 spinner 9688483409
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 22 spinner 10451553158
+[init -> heart] tick 23 spinner 10803828403
+[init -> heart] tick 24 spinner 11674364437
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 25 spinner 12336737086
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 26 spinner 12901523865
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 27 spinner 13914074215
+[init -> heart] tick 28 spinner 14191443559
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 29 spinner 14358473145
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 30 spinner 15029524538
+[init -> heart] tick 31 spinner 15217308180
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 32 spinner 15682628984
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 33 spinner 16013401132
+[init -> heart] tick 34 spinner 16598856527
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 35 spinner 17081695339
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 36 spinner 17348216538
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 37 spinner 18257298427
+[ 0] sys_create_sm: Non-SM CAP (0x51fe)
+[34mWarning: creating signal failed - error 4[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 38 spinner 18751474413
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 39 spinner 19110840310
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 40 spinner 19847795124
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 41 spinner 20425853076
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 42 spinner 20967680624
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 43 spinner 21473955097
+[init -> heart] tick 44 spinner 21557292943
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 45 spinner 22052189964
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 46 spinner 22429319564
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 47 spinner 22753531010
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 48 spinner 23051310539
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 49 spinner 23650340158
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 50 spinner 24313398655
+[init -> heart] tick 51 spinner 24648931394
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 52 spinner 24928613769
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 53 spinner 25153973833
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 54 spinner 25663902929
+[init -> heart] tick 55 spinner 25777064851
+[init -> heart] tick 56 spinner 26109963686
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 57 spinner 26595417050
+[init -> heart] tick 58 spinner 26886208888
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 59 spinner 27310063601
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 60 spinner 27628258706
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 61 spinner 27998300815
+[init -> heart] tick 62 spinner 28334560730
+[init -> heart] tick 63 spinner 28923103526
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 64 spinner 29218193892
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 65 spinner 29556229211
+[init -> heart] tick 66 spinner 30328354641
+[init -> heart] tick 67 spinner 30963295615
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 68 spinner 31951673822
+[init -> heart] tick 69 spinner 32712347827
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 70 spinner 33536169148
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 71 spinner 34033147513
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 72 spinner 34499764926
+[init -> heart] tick 73 spinner 34842146371
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 74 spinner 35263553138
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 75 spinner 35615991596
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 76 spinner 35994094619
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 77 spinner 36386401892
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 78 spinner 36787046063
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 79 spinner 37444525423
+[init -> heart] tick 80 spinner 37713848074
+[init -> heart] tick 81 spinner 37980671010
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 82 spinner 38326586930
+[init -> heart] tick 83 spinner 38561226702
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 84 spinner 39029669676
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 85 spinner 39279475012
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 86 spinner 39744208152
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 87 spinner 40085247326
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 88 spinner 41169819631
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 89 spinner 41804960858
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 90 spinner 42174800854
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 91 spinner 42389087490
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 92 spinner 42669683057
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 93 spinner 43092798286
+[ 0] sys_create_sm: Non-SM CAP (0x353e)
+[34mWarning: creating signal failed - error 4[0m
+[31mError: illegal WRITE at address 0x405ff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> heart] tick 94 spinner 43501536006
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 95 spinner 43797752749
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 96 spinner 44370371109
+[init -> heart] tick 97 spinner 44780084848
+[init -> heart] tick 98 spinner 45374508195
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 99 spinner 45997531705
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 100 spinner 46226787272
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 101 spinner 46539583857
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 102 spinner 46899935636
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 103 spinner 47350699589
+[init -> heart] tick 104 spinner 47713125659
+[init -> heart] tick 105 spinner 48296878157
+[init -> heart] tick 106 spinner 48661668014
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 107 spinner 49329482879
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 108 spinner 49931899184
+[init -> heart] tick 109 spinner 50381988884
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 110 spinner 50685750885
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 111 spinner 51220894577
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 112 spinner 51704177826
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 113 spinner 52513149861
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 114 spinner 53122806726
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 115 spinner 53677807748
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 116 spinner 54156534130
+[init -> heart] tick 117 spinner 54373497901
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 118 spinner 54810102054
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 119 spinner 55521640921
+[init -> heart] tick 120 spinner 56168969493
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 121 spinner 56378162256
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[31mError: illegal WRITE at address 0x405ff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 122 spinner 57039525795
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 123 spinner 57442656000
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 124 spinner 57789037674
+[init -> apps_c -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 125 spinner 58159532281
+[init -> heart] tick 126 spinner 58397464707
+[init -> heart] tick 127 spinner 58971829030
+[init -> heart] tick 128 spinner 59462103024
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 129 spinner 60002501029
+[31mError: illegal WRITE at address 0x405ff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 130 spinner 60434239118
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 131 spinner 61010296846
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 132 spinner 61325524852
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 133 spinner 61680147783
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 134 spinner 62043370059
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 135 spinner 62482141552
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 136 spinner 62894464347
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 137 spinner 63724508151
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 138 spinner 63900097084
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 139 spinner 64566191349
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 140 spinner 65065462709
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 141 spinner 65352207300
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 142 spinner 65745018545
+[31mError: illegal WRITE at address 0x405ff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 143 spinner 66347712106
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 144 spinner 66787577077
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 145 spinner 67066273420
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 146 spinner 67731423169
+[init -> heart] tick 147 spinner 68038425074
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 148 spinner 68410221873
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 149 spinner 68994266678
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 150 spinner 69480503585
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 151 spinner 69783651122
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 152 spinner 70176055433
+[init -> heart] tick 153 spinner 70489477464
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 154 spinner 70826740694
+[init -> heart] tick 155 spinner 71225746235
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 156 spinner 71686251810
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 157 spinner 72251906827
+[ 0] sys_create_sm: Non-SM CAP (0x54de)
+[34mWarning: creating signal failed - error 4[0m
+[init -> heart] tick 158 spinner 72631033912
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 159 spinner 73302646651
+[init -> heart] tick 160 spinner 73669879333
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 161 spinner 74258036685
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 162 spinner 75208078943
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 163 spinner 75534265867
+[init -> heart] tick 164 spinner 76036588209
+[31mError: illegal WRITE at address 0x405ff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> heart] tick 165 spinner 76359068728
+[31mError: illegal WRITE at address 0x404ff008 by pager_object: pd='init -> apps_c -> kid1' thread='ep' ip=0xb9d38[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 166 spinner 76797958827
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 167 spinner 77301083869
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 168 spinner 77869517702
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 169 spinner 78067276775
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 170 spinner 78692528890
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 171 spinner 79508258374
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 172 spinner 80083748819
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 173 spinner 80591080249
+[init -> heart] tick 174 spinner 80625834579
+[init -> heart] tick 175 spinner 80848788017
+[init -> heart] tick 176 spinner 81337459517
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 177 spinner 81495511318
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 178 spinner 81914516897
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 179 spinner 82243618570
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 180 spinner 82722721204
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 181 spinner 83233090766
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[31mError: illegal WRITE at address 0x405ff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> heart] tick 182 spinner 83887608609
+[init -> heart] tick 183 spinner 84119598518
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 184 spinner 84320538148
+[init -> heart] tick 185 spinner 84655197959
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 186 spinner 85190676639
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 187 spinner 85665066032
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 188 spinner 86151241761
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 189 spinner 86496760833
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 190 spinner 86930160643
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 191 spinner 87363461007
+[init -> heart] tick 192 spinner 87585308299
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 193 spinner 88001854983
+[init -> heart] tick 194 spinner 88224981518
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 195 spinner 88802923941
+[init -> heart] tick 196 spinner 89047529885
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 197 spinner 89626174718
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 198 spinner 90286810064
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 199 spinner 90342639309
+[init -> heart] tick 200 spinner 90766913317
+[init -> heart] tick 201 spinner 91196348759
+[init -> heart] tick 202 spinner 91480041583
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 203 spinner 92024302079
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 204 spinner 92872696784
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 205 spinner 93513978481
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 206 spinner 93778054190
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 207 spinner 94046271723
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 208 spinner 94578952351
+[init -> heart] tick 209 spinner 94918237629
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 210 spinner 95394532594
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 211 spinner 96148327862
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
