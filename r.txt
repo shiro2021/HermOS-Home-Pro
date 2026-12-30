@@ -1,0 +1,7 @@
+qemu-system-x86_64: -cdrom tools/live-usb-test/plain.iso: Could not open 'tools/live-usb-test/plain.iso': No such file or directory
+FROZEN after 0 s, 0 ticks
+Traceback (most recent call last):
+  File "/home/runner/work/HermOS-Home-Pro/HermOS-Home-Pro/tools/live-usb-test/small_freeze.py", line 25, in <module>
+    print(f'FROZEN after {int(last - t0)} s, {n} ticks'); print(*open(L, errors='replace').read().splitlines()[-25:], sep='\n  ')
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/sf.log'
