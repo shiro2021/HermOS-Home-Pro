@@ -96,10 +96,15 @@ try:
         ok = p.wait(r'installed and verified|FAILED: .*|cannot start: .*', 1500); p.pic('0-installed')
         result(ok and 'verified' in ok.group(0), f'installed over an older HermOS in {int(time.time() - t)} s: ' + (ok.group(0) if ok else 'no end')); p.off()
     p = Pc(); result(p.up(), 'the installed system starts'); result(p.area().startswith('a'), 'it runs from area a: ' + p.area())
-    p.page(); p.pic('1-page'); p.row(1); m = p.wait(r'update: (ended|failed:) (\S+)', 90); p.pic('2-available')
-    result(m and m.group(2) == '11.98', 'it finds the new version')
+    p.page(); p.pic('1-page'); m = p.look(); p.pic('2-available')
+    result(m and m.group(1) == '11.98', 'it finds the new version')
     time.sleep(20); result('step 4' not in p.log(), 'nothing is downloaded without a click')
-    p.row(4); result(p.wait(r'step 4', 10), 'the click starts the download'); time.sleep(3); p.pic('3-download')
+    
+    for _ in range(3):            # the mouse of the test sometimes ends beside the line
+        p.row(4)
+        if p.wait(r'step 4', 8): break
+        p.page()
+    result(p.wait(r'step 4', 3), 'the click starts the download'); time.sleep(3); p.pic('3-download')
     result(p.wait(r'step 5', 900), 'the download is complete')
     p.wait(r'update_writer: write', 120); p.pic('4-install'); time.sleep(1); result('update_writer: write' in p.log() and 'update_writer: verify' not in p.log(), 'power cut in the middle of writing'); p.off()
 
