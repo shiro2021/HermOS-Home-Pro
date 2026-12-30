@@ -1,0 +1,48 @@
+run 52771399900
+boot sectors 1123000, data LBA 12589056..222304255
+DONE
+HERMOS-UPDATE 1
+version=11.98
+file=HermOS-V11.98/hermos-system.img
+size=572133376
+sha256=15423b1c99469d36c45a261b98a1d3b1ae82b8a82333c06144ab20ebb6880b81
+news=First line of the news
+news=Second line of the news
+PASS the live system starts
+PASS the stick leaves the start settings of the disk alone
+PASS the plan is the whole disk
+PASS installed over an older HermOS in 19 s: installed and verified
+PASS the installed system starts
+PASS it runs from area a: a
+PASS it finds the new version
+PASS nothing is downloaded without a click
+PASS the click starts the download
+PASS the download is complete
+PASS power cut in the middle of writing
+PASS after the power cut HermOS starts
+PASS still from area a: a
+PASS it finds the new version again
+PASS the finished download is used again
+PASS written and read back
+PASS ready to restart
+PASS the new version starts
+PASS from area b: b, the update came up
+PASS it starts again
+PASS and stays on area b: b
+PASS a destroyed system does not start (1)
+PASS a destroyed system does not start (2)
+PASS the third start takes the other area by itself
+PASS a, the other area failed twice
+HERMOS-UPDATE 1
+version=11.99
+file=HermOS-V11.99/hermos-system.img
+size=572133376
+sha256=15423b1c99469d36c45a261b98a1d3b1ae82b8a82333c06144ab20ebb6880b81
+news=First line of the news
+news=Second line of the news
+PASS it finds the next version
+PASS a broken version with a right checksum is installed
+PASS restart by click
+PASS after switching off and on the old version is back
+PASS a, the updated system did not come up
+update test: PASS
