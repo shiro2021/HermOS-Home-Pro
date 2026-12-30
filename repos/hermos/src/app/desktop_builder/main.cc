@@ -349,6 +349,23 @@ namespace Hermos {
 		Attached_dataspace _fb_ds { _env.rm(), _fb.dataspace() };
 
 		Pixel *_px { _fb_ds.local_addr<Pixel>() };
+
+		/* a graphics driver took over the screen: from now on the picture goes into other memory */
+		Constructible<Attached_dataspace> _fb_ds_new { };
+		bool _own_graphics { false };
+		Signal_handler<Main> _fb_mode_sigh { _env.ep(), *this, &Main::_handle_fb_mode };
+
+		void _handle_fb_mode()
+		{
+			Dataspace_capability const ds = _fb.dataspace();
+			if (!ds.valid() || Dataspace_client(ds).size() < size_t(_w) * size_t(_h) * 4) return;
+			_fb_ds_new.construct(_env.rm(), ds);
+			_px = _fb_ds_new->local_addr<Pixel>();
+			_own_graphics = true; _clean_valid = false;
+			log("HermOS: a graphics driver has taken over the screen");
+			_render();
+		}
+
 		int    _w   { 0 };
 		int    _h   { 0 };
 
@@ -7254,6 +7271,7 @@ namespace Hermos {
 			_w = int(mode.area.w);
 			_h = int(mode.area.h);
 			_panel_y = _h;   /* bottom panel starts hidden (off-screen) */
+			_fb.mode_sigh(_fb_mode_sigh);
 
 			/* publish the exact screen dimensions for the theme engine */
 			_screen_state.enabled(true);
