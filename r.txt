@@ -1,0 +1,74 @@
+run 52625608392 device ES1370
+full HD entries: 1
+PASS the live system starts, 4 processors
+screen (1920, 1080)
+PASS the mouse moves before
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+PASS Lyra ready
+PASS the mouse moves while the film plays
+PASS played to the end
+PASS the mouse moves after the film
+FAIL Ctrl+Alt+Del restarts the computer
+threads / played:
+   ROM: [00000000762f3000,00000000769852a8) hermos_media
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2 -> media] [34mWarning: attempt to handle the same signal context twice (nested)[0m
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+  [init -> apps -> lyra2] hermos_app: lyra: played to the end, 270 pictures shown, 0 skipped, 10 s for 9 s, loudest sound 41 %
+tail:
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: false
+  [init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: false
+  [init -> report_rom]   + domain uplink | rx_bytes: 13455 | tx_bytes: 24890 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+  [init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+  [init -> desktop_builder] HermOS key press: KEY_LEFTCTRL
+  [init -> desktop_builder] HermOS key press: KEY_LEFTALT
+  [init -> desktop_builder] HermOS key press: KEY_DELETE
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: false
+  [init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: false
+  [init -> report_rom]   + domain uplink | rx_bytes: 14085 | tx_bytes: 26070 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: false
+  [init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: false
+  [init -> report_rom]   + domain uplink | rx_bytes: 14394 | tx_bytes: 26660 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+  [init -> nic_router] [uplink] dhcp offer from 10.0.2.2, offering 10.0.2.15, subnet-mask 255.255.255.0, gateway 10.0.2.2, DNS server 10.0.2.3
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 42 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: false
+  [init -> report_rom]   + domain downlink | rx_bytes: 0 | tx_bytes: 0 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: false
+  [init -> report_rom]   + domain uplink | rx_bytes: 15024 | tx_bytes: 27840 | ipv4: 0.0.0.0/32 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+driver:
+  [init -> log_tap] [audio] --- probe drivers ---
+  [init -> log_tap] [audio] ?[31mError: attempt of IPC call to an invalid object?[0m
+mixer:
+no recording: [Errno 2] No such file or directory: '/tmp/so.wav'
