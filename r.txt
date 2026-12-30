@@ -1,0 +1,140 @@
+run 52625608392
+total 1206656
+-rw-r--r-- 1 runner runner       419 Dec 30 10:37 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 574967808 Dec 30 10:37 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660226048 Dec 30 10:37 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 30 10:37 SHA256SUMS
+-rw-r--r-- 1 runner runner     16849 Dec 30 10:37 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392871 Dec 30 10:37 build-system-image.log
+306959486d65fc67aa89891bdcbf84aabe6a592abd1e1c3b319a9457198c2b00  iso/HermOS-V10-beta.iso
+4
+=== Lyra, 4 processors, data disk
+PASS the live system starts, 4 processors
+screen (1536, 1024)
+PASS the mouse moves before
+PASS Lyra ready after 0 s
+PASS the mouse moves while the film plays
+PASS the mouse moves after the film
+FAIL Lyra ready after 30 s
+PASS the mouse moves while the film plays
+PASS the mouse moves after the film
+FAIL Lyra ready after 30 s
+PASS the mouse moves while the film plays
+PASS the mouse moves after the film
+threads / played:
+   ROM: [00000000762f3000,00000000769852a8) hermos_media
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra0 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra1 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra2 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra3 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra4 -> media -> Downloads -> | root: /Downloads | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Videos -> | root: /Videos | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Music -> | root: /Music | writeable: no
+  [init -> report_rom]       + policy | label_prefix: lyra5 -> media -> Downloads -> | root: /Downloads | writeable: no
+tail:
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+=== Lyra, 4 processors
+PASS the live system starts, 4 processors
+screen (1536, 1024)
+PASS the mouse moves before
+PASS Lyra ready after 0 s
+PASS the mouse moves while the film plays
+PASS the mouse moves after the film
+FAIL Lyra ready after 30 s
+PASS the mouse moves while the film plays
+PASS the mouse moves after the film
+FAIL Lyra ready after 30 s
+PASS the mouse moves while the film plays
+PASS the mouse moves after the film
+threads / played:
+   ROM: [00000000762f3000,00000000769852a8) hermos_media
+tail:
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
+  [init -> report_rom] report 'nic_router -> state'
+  [init -> report_rom]   state
+  [init -> report_rom]   + domain ai | rx_bytes: 0 | tx_bytes: 742 | ipv4: 10.0.4.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> mykee_router ->  | link_state: true
+  [init -> report_rom]   + domain downlink | rx_bytes: 1024 | tx_bytes: 994 | ipv4: 10.0.3.1/24 | gw: 0.0.0.0
+  [init -> report_rom]     + interface | label: services -> page_fetch ->  | link_state: true
+  [init -> report_rom]   + domain uplink | rx_bytes: 630 | tx_bytes: 1290 | ipv4: 10.0.2.15/24 | gw: 10.0.2.2
+  [init -> report_rom]     + dns | ip: 10.0.2.3
+  [init -> report_rom]     + interface | label: drivers -> nic ->  | link_state: true
+  [init -> report_rom]   -
