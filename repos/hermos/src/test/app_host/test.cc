@@ -152,7 +152,7 @@ int main(int, char **a)
 	  p.click(Player::ID_PLAY, 0, 0); h.m.pass(300, p); long long const q = p._m->position(); h.m.pass(1000, p); ck(p._m->position() == q, "pause holds"); k(p, Key::CHAR, false, false, ' '); h.m.pass(300, p); ck(p._m->position() > q, "goes on");
 	  p.drag(0, 0); p.click(Player::ID_SEEK, p._bar.x + p._bar.w*0.25f, p._bar.y); p.release(); h.m.pass(400, p); long long const j = p._m->position(); ck(j > 2100 && j < 2800, "jump by the bar " + std::to_string(j));
 	  k(p, Key::CHAR, false, false, 'f'); sh("", 1600, 900); h.m.pass(800, p); h.m.pass(1200, p); sh(W + "/ly2.ppm", 1600, 900); k(p, Key::ESC); h.m.pass(12000, p); ck(p._ended, "the film ends"); sh();
-	  go(song); h.m.loud = 0; h.m.pass(3000, p); ck(h.m.loud > 10, "sound is heard"); sh(W + "/ly3.ppm"); p.click(Player::ID_MUTE, 0, 0); h.m.pass(300, p); h.m.loud = 0; h.m.pass(500, p); ck(h.m.loud < 0.01, "mute");
+	  p._stop(); p.open_file(p._file[song].path.s); ck(p._now == song && p._playing && p._tab == 1, "Files gives a song to Lyra"); p.open_file("Videos/../secret"); ck(p._now == song && p._warn, "Lyra opens nothing it does not see"); go(song); h.m.loud = 0; h.m.pass(3000, p); ck(h.m.loud > 10, "sound is heard"); sh(W + "/ly3.ppm"); p.click(Player::ID_MUTE, 0, 0); h.m.pass(300, p); h.m.loud = 0; h.m.pass(500, p); ck(h.m.loud < 0.01, "mute");
 	  for (int i = 0; i < p._files; i++) if (string(p._file[i].path.s).find("broken") != string::npos) { go(i); break; }
 	  h.m.pass(200, p); sh(W + "/ly4.ppm"); ck(!p._open && p._say.n, string("broken: ") + p._say.s);
 	  go(film); h.m.dead = true; h.m.pass(16000, p); ck(!p._open && !h.m.e, "a dead Cell is noticed"); h.m.dead = false;

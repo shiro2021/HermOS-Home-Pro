@@ -135,6 +135,12 @@ struct Notes : Program
 	}
 	void *_pdf_names = nullptr;
 	void _open_pdf(char const *p) { _save(); _leave = 0; _msg.clear(); _view.say.clear(); if (_view.start(p)) { _show_pdfs = true; _view.mode = Pdf_view::READ; _view._zoom = 1; } _told(); }
+	void open_file(char const *p) override
+	{
+		_list_pdfs();
+		for (int i = 0; i < _files; i++) if (same(_file[i].s, p)) { if (!_view.open || _close_pdf()) _open_pdf(p); return; }
+		_say("Notes cannot find this file.", true);
+	}
 	/* the view's messages appear in the same place as those of the notes */
 	void _told() { if (_view.say.n) { _say(_view.say.s, _view.say_warn); _view.say.clear(); } if (_view.saved) { _view.saved = false; _list_pdfs(); } }
 	bool _close_pdf() { if (_view._marks && !_leave) { _leave = 1; _say("Your marks are not saved. Press Close once more to drop them.", true); return false; } _leave = 0; _view.stop(); return true; }

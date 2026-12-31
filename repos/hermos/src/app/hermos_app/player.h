@@ -88,6 +88,12 @@ struct Player : Program
 		if (!_m || !_m->start()) { _note("Lyra cannot start its media Cell.", true); return; }
 		_now = i; _open = _playing = true; _length = 0; _say.clear(); _run(0); _sound();
 	}
+	void open_file(char const *p) override
+	{
+		_scan_keep();
+		for (int i = 0; i < _files; i++) if (same(_file[i].path.s, p)) { _tab = _file[i].film ? 0 : 1; play(i); return; }
+		_note("Lyra cannot find this file, or does not know its kind.", true);
+	}
 	void _sound() { if (_m) _m->sound(_playing && !_ended && _seek_to < 0, _muted ? 0 : _vol); }
 	void _note(char const *t, bool w = false) { _say = Str<200>(t); _warn = w; }
 	void _stop() { if (_m) { _m->sound(false, 0); _m->stop(); } _open = _playing = false; _now = -1; }

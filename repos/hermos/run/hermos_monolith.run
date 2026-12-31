@@ -233,6 +233,7 @@ config
     + policy | label: mixer -> config | report: desktop_builder -> mixer_config
     + policy | label: drivers -> audio -> tone | report: desktop_builder -> tone
     + policy | label: desktop_builder -> shell_request | report: apps -> shell_request
+    + policy | label: desktop_builder -> open_request  | report: apps -> open_request
     + policy | label: apps -> shell_result | report: desktop_builder -> shell_result
     + policy | label: services -> mykee_router -> mykee_request | report: services -> hermes_agent -> mykee_request
 @BRAIN_POLICY@
@@ -270,6 +271,7 @@ config
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
     + service ROM | label: shell_request | + child report_rom
+    + service ROM | label: open_request | + child report_rom
     + service ROM | label: theme_state | + child report_rom
     + service ROM | label: dock_state | + child report_rom
     + service ROM | label: ahci_ports | + child report_rom
