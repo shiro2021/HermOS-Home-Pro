@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: hermos-private-iso, run-id: "52886897728", github-token: "${{ github.token }}", path: iso }
+        with: { name: hermos-private-iso, run-id: "52906287170", github-token: "${{ github.token }}", path: iso }
       - run: |
           set +e
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil xorriso p7zip-full 2>&1 | tail -1; sudo chmod 666 /dev/kvm
