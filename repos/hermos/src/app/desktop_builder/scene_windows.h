@@ -209,16 +209,20 @@ static inline void win_system_hardware(Loc &l, State const &st)
 	}
 }
 
+/* the System Cell's menu: entry -> page. Page 10 (Settings) has its place on the rail. */
+enum { SYS_NAV = 11, SYS_PAGE_AI = 11 };
+static int const sys_nav_page[SYS_NAV] = { 0, 1, 2, 3, 4, 5, 6, SYS_PAGE_AI, 7, 8, 9 };
+static inline float sys_nav_y(int i) { return 120.0f + float(i) * 31.5f; }
+
 /* canvas rect of entry i of the System Cell's menu (same mapping as welcome_install_rect) */
 static inline Rect system_nav_rect(WinRect const &r, int i)
 {
-	static float const ys[10] = { 122, 156, 189, 222, 255, 288, 321, 354, 387, 420 };
 	WinRef const &ref = WIN_REF[1];
 	float const sc = minf(r.w / ref.w, r.h / ref.h);
 	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
 	auto Y = [&](float cy) { return r.y + win_drop(r, ref) + (cy / 1.9f - ref.oy) * sc; };
-	if (i < 0 || i > 9) return { 0, 0, 0, 0 };
-	return { X(78), Y(ys[i] - 16.5f), (283 - 78) / 1.9f * sc, 33 / 1.9f * sc };
+	if (i < 0 || i >= SYS_NAV) return { 0, 0, 0, 0 };
+	return { X(78), Y(sys_nav_y(i) - 15.5f), (283 - 78) / 1.9f * sc, 31 / 1.9f * sc };
 }
 
 /* canvas rect of row i of a System page (rows start at 150, 26 apart; same mapping as above) */
@@ -237,10 +241,9 @@ static inline void win_system(Loc &l, State const &st)
 {
 	Fonts &f = l.g.f; Canvas &c = l.g.c;
 	l.text(f.med, 88 + 22, 62, 21, Pal::white, "System");
-	static char const *const items[10] = { "Overview", "Hardware", "Storage", "Network", "Displays", "Audio", "Users", "Updates", "Security", "About" };
-	static float const ys[10] = { 122, 156, 189, 222, 255, 288, 321, 354, 387, 420 };
-	static Pic const pics[10] = { Pic::CELLS, Pic::SYSTEM, Pic::STORAGE, Pic::NETWORK, Pic::DEVICES, Pic::SOUND, Pic::USERS, Pic::UPDATES, Pic::SECURITY, Pic::HELP };
-	for (int i = 0; i < 10; ++i) nav_item(l, f.med, f.reg, 100, 124, ys[i], 14.5f, items[i], i == st.sys_page, i % 7, 78, 283, 34, pics[i]);
+	static char const *const items[SYS_NAV] = { "Overview", "Hardware", "Storage", "Network", "Displays", "Audio", "Users", "AI", "Updates", "Security", "About" };
+	static Pic const pics[SYS_NAV] = { Pic::CELLS, Pic::SYSTEM, Pic::STORAGE, Pic::NETWORK, Pic::DEVICES, Pic::SOUND, Pic::USERS, Pic::LOCAL_AI, Pic::UPDATES, Pic::SECURITY, Pic::HELP };
+	for (int i = 0; i < SYS_NAV; ++i) nav_item(l, f.med, f.reg, 100, 124, sys_nav_y(i), 14.5f, items[i], sys_nav_page[i] == st.sys_page, i % 7, 78, 283, 32, pics[i]);
 	l.ln(295, 88, 295, 468, 1.0f, Rgba { 92, 78, 62, 0.7f });
 
 	if (st.sys_page == 1) { win_system_hardware(l, st); return; }

@@ -46,6 +46,7 @@
 #include "installer_disk.h"
 #include "zone.h"
 #include "updates.h"
+#include <hermos_ai/providers.h>
 #include <hermos_keyboard/layout.h>
 #include "font_renderer.h"
 #include "png_renderer.h"
@@ -471,15 +472,26 @@ namespace Hermos {
 		bool     _wifi_saved       { true };
 
 		/*
-		 * Claude key for MyKee (System > Security). Reported to mykee_router through secret_rom
-		 * (not logged). Kept, with the last joined Wi-Fi network, in the settings block.
+		 * The keys of the AIs for MyKee (System > AI), one per provider. Only the key of the chosen AI
+		 * is reported to mykee_router, through secret_rom (not logged). Kept in the settings block.
 		 */
 		Reporter _mykee_key_report { _env, "mykee_key", "mykee_key", 512 };
-		char     _key[200]         { "" };
+		char     _keys[Ai::COUNT][200] { };
+		int      _ai               { -1 };   /* who answers: index of the provider, -1: the local Shiro */
+		int      _key_for          { 0 };    /* the provider whose key is being typed */
+		unsigned _ai_test          { 0 };    /* number of the last key test, its result below */
+		bool     _ai_testing       { false }, _ai_tested_ok { false };
+		char     _ai_result[104]   { "" };
+		int      _ai_row[Ai::COUNT] { };
+		int      _ai_who_row       { -1 }, _ai_test_row { -1 };
+		Constructible<Attached_rom_dataspace> _ai_state_rom { };
+
+		/* an AI that is asked now: chosen, and with a key */
+		bool        _ai_ready() const { return _ai >= 0 && _keys[_ai][0]; }
+		char const *_ai_name()  const { return _ai_ready() ? Ai::providers[_ai].name : "Shiro"; }
 		bool     _key_edit         { false };
 		char     _key_buf[200]     { "" };
 		unsigned _key_buf_len      { 0 };
-		int      _key_row          { -1 };
 
 		/*
 		 * Settings block: the last 4 KiB of the installed GENODE partition (V10.7+ installs make
@@ -716,6 +728,39 @@ namespace Hermos {
 			    radio == STICK ? " (USB stick)" : "");
 		}
 
+		/*
+		 * The driver calls every failed handshake a wrong passphrase, also one that the router answered too late,
+		 * and then never tries again (N97, V11.20: no network after the update, with the right passphrase). A
+		 * network from the settings has worked before: leave it, wait, join again, every second time through
+		 * the other radio if that one sees it.
+		 */
+		enum { WIFI_TRIES = 6 };
+		unsigned _wifi_try { 0 };
+		uint64_t _wifi_try_at { 0 };
+
+		void _wifi_retry()
+		{
+			if (!Genode::strcmp(_wifi_state, "connected")) { _wifi_try = 0; _wifi_try_at = 0; return; }
+			if (!_wifi_from_settings || !_wifi_auth_fail || !_wifi_join[0] || _wifi_try >= WIFI_TRIES) return;
+			uint64_t const now = _timer.elapsed_ms();
+			if (!_wifi_try_at) {
+				_wifi_try_at = now + 3000 + 2000*_wifi_try;
+				_wifi_generate(_radio, "", "", "");
+				return;
+			}
+			if (now < _wifi_try_at) return;
+			_wifi_try_at = 0; ++_wifi_try;
+			int radio = _radio;
+			if (!(_wifi_try % 2) && _radio_dev[1 - _radio])
+				for (int i = 0; i < _ap_count; ++i)
+					if (_aps[i].radio != _radio && !Genode::strcmp(_aps[i].ssid, _saved_ssid)) radio = 1 - _radio;
+			log("HermOS Wi-Fi: try ", _wifi_try, " of ", (int)WIFI_TRIES, " with the stored network");
+			_wifi_report_enc(radio, _saved_ssid, _saved_prot, _saved_pass);
+			_wifi_saved = true;
+			if (_sstate.sys_page == 3) _fill_sys_page();
+			_dirty = true;
+		}
+
 		void _wifi_generate(int radio, char const *ssid, char const *prot, char const *enc)
 		{
 			if (!_wifi_config[radio].constructed()) return;
@@ -758,10 +803,18 @@ namespace Hermos {
 					});
 				});
 			}
+			for (int radio = 0; radio < RADIOS; ++radio) {
+				if (!_wifi_dev_rom[radio].constructed()) continue;
+				_wifi_dev_rom[radio]->update();
+				_radio_dev[radio] = false;
+				_wifi_dev_rom[radio]->node().for_each_sub_node("nic", [&] (Node const &) { _radio_dev[radio] = true; });
+			}
 			_ap_count = 0; _aps_known = false;
 			for (int radio = 0; radio < RADIOS; ++radio) {
 				if (!_wifi_aps_rom[radio].constructed()) continue;
 				_wifi_aps_rom[radio]->update();
+				/* the driver keeps its last list when the stick is pulled out */
+				if (radio == STICK && _wifi_dev_rom[radio].constructed() && !_radio_dev[radio]) continue;
 				Node const n = _wifi_aps_rom[radio]->node();
 				if (n.has_type("accesspoints")) _aps_known = true;
 				/* strongest first, one row per SSID */
@@ -783,12 +836,6 @@ namespace Hermos {
 					_aps[pos] = ap;
 					if (_ap_count < MAX_APS) ++_ap_count;
 				});
-			}
-			for (int radio = 0; radio < RADIOS; ++radio) {
-				if (!_wifi_dev_rom[radio].constructed()) continue;
-				_wifi_dev_rom[radio]->update();
-				_radio_dev[radio] = false;
-				_wifi_dev_rom[radio]->node().for_each_sub_node("nic", [&] (Node const &) { _radio_dev[radio] = true; });
 			}
 			_wifi_dev = _radio_dev[BUILT_IN] || _radio_dev[STICK];
 
@@ -913,6 +960,7 @@ namespace Hermos {
 				log("HermOS settings: none stored yet"); return; }
 			buf[SET_BYTES - 5] = 0;
 			char const *line = (char const *)buf + 11;
+			bool ai_named = false;
 			while (*line) {
 				char const *eq = line; while (*eq && *eq != '=' && *eq != '\n') ++eq;
 				char const *nl = eq;   while (*nl && *nl != '\n') ++nl;
@@ -920,7 +968,10 @@ namespace Hermos {
 					char val[200] { }; size_t const n = Genode::min((size_t)(nl - eq - 1), sizeof val - 1);
 					Genode::memcpy(val, eq + 1, n); val[n] = 0;
 					auto is = [&] (char const *k) { return (size_t)(eq - line) == Genode::strlen(k) && !Genode::strcmp(line, k, eq - line); };
-					if (is("key"))  _cpy(_key, sizeof _key, val);
+					if (is("key"))  { _cpy(_keys[_claude()], sizeof _keys[0], val); if (val[0] && !ai_named) _ai = _claude(); }   /* up to V11.20 */
+					if (is("ai"))   { _ai = Ai::index_of(val); ai_named = true; }
+					for (int i = 0; i < Ai::COUNT; ++i)
+						if (is(Genode::String<24>("key-", Ai::providers[i].id).string())) _cpy(_keys[i], sizeof _keys[i], val);
 					if (is("ssid")) _cpy(_saved_ssid, sizeof _saved_ssid, val);
 					if (is("prot")) _cpy(_saved_prot, sizeof _saved_prot, val);
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
@@ -934,19 +985,29 @@ namespace Hermos {
 				line = *nl ? nl + 1 : nl;
 			}
 			_wipe((char *)buf, SET_BYTES);
-			log("HermOS settings: loaded (", _key[0] ? "Claude key" : "no key", _saved_ssid[0] ? ", a Wi-Fi network" : "", ")");
+			log("HermOS settings: loaded (", _ai_ready() ? "AI key" : "no AI key", _saved_ssid[0] ? ", a Wi-Fi network" : "", ")");
 		}
+
+		static int _claude() { return Ai::index_of("claude"); }
 
 		bool _settings_save()
 		{
 			if (!_set_off || _block.constructed()) return false;
 			static uint8_t buf[SET_BYTES];
 			_wipe((char *)buf, sizeof buf);
-			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
+			/* "key=" stays the Claude key: an older version next to this one reads the same block */
+			Genode::String<2600> const text("HERMOSSET1\n", "key=", (char const *)_keys[_claude()], "\nai=", _ai >= 0 ? Ai::providers[_ai].id : "shiro", "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
 			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\ntz=", Zone::list[_zone].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
+			{
+				size_t n = Genode::strlen((char const *)buf);
+				for (int i = 0; i < Ai::COUNT; ++i) if (i != _claude() && _keys[i][0]) {
+					Genode::String<240> const k("key-", Ai::providers[i].id, "=", (char const *)_keys[i], "\n");
+					_cpy((char *)buf + n, SET_BYTES - 8 - n, k.string()); n = Genode::strlen((char const *)buf);
+				}
+			}
 			_settings_seal(buf);
 			bool ok = false;
 			try {
@@ -1010,7 +1071,9 @@ namespace Hermos {
 		{
 			_mykee_key_report.enabled(true);
 			(void)_mykee_key_report.generate([&] (Generator &g) {
-				if (_key[0]) g.attribute("key", (char const *)_key); });
+				g.attribute("ai", _ai >= 0 ? Ai::providers[_ai].id : "shiro");
+				if (_ai_ready()) g.attribute("key", (char const *)_keys[_ai]);
+				if (_ai_test)    g.attribute("test", _ai_test); });
 			_keyboard_apply();
 			if (_audio_enabled()) { _volume_apply(); _tone_apply(); }
 			if (_saved_ssid[0] && _wifi_config[_saved_radio].constructed() && !_wifi_join[0]) {
@@ -1272,6 +1335,7 @@ namespace Hermos {
 		uint64_t       _area_bytes  { 0 };
 		Constructible<Attached_rom_dataspace> _upd_info_rom { }, _upd_state_rom { };
 		Signal_handler<Main> _upd_sigh { _env.ep(), *this, &Main::_handle_update };
+		Signal_handler<Main> _ai_state_sigh { _env.ep(), *this, &Main::_handle_ai_state };
 
 		bool _upd_works() const { return _upd == Updates::LOOK || _upd == Updates::LOAD || _upd == Updates::INSTALL || _upd == Updates::SWITCH; }
 		bool _upd_needs_disk() const { return _upd == Updates::LOAD || _upd == Updates::INSTALL || _upd == Updates::SWITCH; }
@@ -3426,6 +3490,25 @@ namespace Hermos {
 		}
 		Signal_handler<Main> _open_sigh { _env.ep(), *this, &Main::_handle_open_request };
 
+		/* a download of Iris has ended: say so where Shiro answers, whatever is on the screen */
+		Constructible<Attached_rom_dataspace> _load_in { };
+		void _handle_load_done()
+		{
+			_load_in->update();
+			Node const &n = _load_in->node();
+			if (!n.has_type("load_done") || !n.attribute_value("nr", 0u)) return;
+			Genode::String<160> const name = n.attribute_value("name", Genode::String<160>());
+			char const *const s = name.string();
+			bool const media = !Genode::strcmp(s, "Videos/", 7) || !Genode::strcmp(s, "Music/", 6);
+			if (n.attribute_value("ok", false))
+				_ai_response = Genode::String<2048>("Your download is ready: ", name, ". ",
+				                                    media ? "Double-click it in Files and Lyra plays it." : "You find it in Files.");
+			else
+				_ai_response = Genode::String<2048>("The download did not finish: ", name, ". Iris says why.");
+			_web_open = false; _last_question[0] = 0; _dirty = true;
+		}
+		Signal_handler<Main> _load_sigh { _env.ep(), *this, &Main::_handle_load_done };
+
 		/* spawn an app into the first free Cell slot via the nested init */
 		void _launch_app(App_kind kind)
 		{
@@ -3709,6 +3792,8 @@ namespace Hermos {
 			} catch (...) { error("HermOS: no shell command"); }
 			try { _open_in.construct(_env, "open_request"); _open_in->sigh(_open_sigh); }
 			catch (...) { error("HermOS: Files cannot open other programs"); }
+			try { _load_in.construct(_env, "load_done"); _load_in->sigh(_load_sigh); }
+			catch (...) { error("HermOS: no word when a download has ended"); }
 		}
 
 		void _shell_say(auto const &...args)
@@ -3925,15 +4010,15 @@ namespace Hermos {
 			case 11:
 				if (!_test_restarted(12, "MyKee")) break;
 				if (_test.phase == 3) {
-					if (_key[0]) _shell_say("      MyKee: your Claude key is set, so this one question goes to Claude");
+					if (_ai_ready()) _shell_say("      MyKee: your key is set, so this one question goes to ", _ai_name());
 					else if (_service(14)) _shell_say("      MyKee: asking the local AI, this can take a few minutes");
 					_test_ask("What is bread?"); _test_phase(); break; }
 				if (!_ai_waiting && _ai_response.length() > 1) {
 					char const *const a = _ai_response.string();
-					bool const no_ai = !_key[0] && !_service(14);
+					bool const no_ai = !_ai_ready() && !_service(14);
 					bool const lost = !Genode::strcmp(a, "Shiro could not", 15) || !Genode::strcmp(a, "Shiro did not", 13);
 					if (no_ai) _test_say(1, "MyKee: stop, start, answers. The live system has no AI model");
-					else       _test_say(!lost, _key[0] ? "MyKee and Claude: " : "MyKee and local AI: ", first_words(a), " (", ms / 1000, " s)");
+					else       _test_say(!lost, "MyKee and ", _ai_name(), ": ", first_words(a), " (", ms / 1000, " s)");
 					_test_next();
 				} else if (ms > 300000) { _test_say(0, "MyKee: no answer after 5 minutes"); _ai_waiting = false; _test_next(); }
 				break;
@@ -4307,7 +4392,7 @@ namespace Hermos {
 					if (_data_mounted())
 						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
 							g.node("child", [&] { g.attribute("name", "folders"); }); });
-					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "open");
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "open_request");
 						g.node("parent", [&] { g.attribute("label", "open_request"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
@@ -4576,7 +4661,10 @@ namespace Hermos {
 					if (start.length() > 1) g.attribute("start", start);
 					g.attribute("downloads", downloads ? "yes" : "no"); });
 				g.node("route", [&] {
-					route_rom("answer"); route_rom("card"); route_report();
+					route_rom("answer"); route_rom("card");
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "load_done");
+						g.node("parent", [&] { g.attribute("label", "load_done"); }); });
+					route_report();
 					if (downloads) route_rom("load_state");
 					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
 					parent_rest();
@@ -6115,6 +6203,43 @@ namespace Hermos {
 		enum Set_row { SET_NONE, SET_KEYBOARD, SET_ZONE, SET_VOLUME, SET_SPEAKER, SET_NETWORK, SET_KEY, SET_UPDATES, SET_DEVICES, SET_RESTART, SET_OFF };
 		Set_row _set_row[12] { };
 
+		int _ai_key_count() const { int n = 0; for (auto const &k : _keys) n += k[0] != 0; return n; }
+
+		/* the next AI with a key, after the last one the local Shiro */
+		void _ai_next()
+		{
+			int i = _ai;
+			for (int n = 0; n <= Ai::COUNT; ++n) { if (++i >= Ai::COUNT) i = -1; if (i < 0 || _keys[i][0]) break; }
+			_ai = i; _ai_changed();
+		}
+
+		void _ai_changed() { _ai_testing = false; _ai_result[0] = 0; _ai_test = 0; _apply_settings(); _settings_save(); }
+
+		void _ai_test_start()
+		{
+			static unsigned number = 0;
+			_ai_test = ++number; _ai_testing = true; _ai_result[0] = 0; _apply_settings();
+		}
+
+		/* "<number> ok <model>" or "<number> failed <reason>" from mykee_router */
+		void _handle_ai_state()
+		{
+			if (!_ai_state_rom.constructed()) return;
+			_ai_state_rom->update();
+			if (!_ai_state_rom->valid() || !_ai_testing) return;
+			char text[160] { }; size_t const n = Genode::min(_ai_state_rom->size(), sizeof text - 1);
+			Genode::memcpy(text, _ai_state_rom->local_addr<char const>(), n);
+			for (char &c : text) if (c == '\n') c = 0;
+			unsigned number = 0; size_t i = Genode::ascii_to(text, number);
+			if (!i || number != _ai_test || text[i] != ' ') return;
+			_ai_testing = false;
+			_ai_tested_ok = !Genode::strcmp(text + i, " ok ", 4);
+			if (_ai_tested_ok) _cpy(_ai_result, sizeof _ai_result, Genode::String<100>("works, model ", (char const *)(text + i + 4)).string());
+			else               _cpy(_ai_result, sizeof _ai_result, !Genode::strcmp(text + i, " failed ", 8) ? text + i + 8 : "no answer");
+			if (_sstate.sys_page == Scene::SYS_PAGE_AI) _fill_sys_page();
+			_dirty = true;
+		}
+
 		void _settings_click(Set_row what)
 		{
 			if (what != SET_RESTART && what != SET_OFF) _power_asked = 0;
@@ -6124,7 +6249,7 @@ namespace Hermos {
 			case SET_VOLUME:   _volume_step();      _settings_save(); break;
 			case SET_SPEAKER:  _speaker_safe = !_speaker_safe; _tone_apply(); _settings_save(); break;
 			case SET_NETWORK:  _open_sys_page(3); return;
-			case SET_KEY:      _open_sys_page(8); return;
+			case SET_KEY:      _open_sys_page(Scene::SYS_PAGE_AI); return;
 			case SET_UPDATES:  _open_sys_page(7); return;
 			case SET_DEVICES:  _open_sys_page(1); return;
 			case SET_RESTART:  _power_click(1); break;
@@ -6200,7 +6325,9 @@ namespace Hermos {
 				if (!_wifi_enabled)
 					row("Wi-Fi", "this HermOS build has no Wi-Fi driver", true);
 				else if (_wifi_auth_fail && _wifi_join[0]) {
-					Genode::String<88> const v("wrong passphrase for ", (char const *)join, ": choose it again");
+					Genode::String<88> v("wrong passphrase, or no answer from ", (char const *)join, ": choose it again");
+					if (_wifi_from_settings && _wifi_try < WIFI_TRIES)
+						v = Genode::String<88>("no answer from ", (char const *)join, ", trying again (", _wifi_try + 1, " of ", (int)WIFI_TRIES, ")");
 					row("Wi-Fi", v.string(), true);
 				} else if (!Genode::strcmp(_wifi_state, "connected")) {
 					Genode::String<88> const v("connected to ", (char const *)cur, "   (click to disconnect)");
@@ -6339,31 +6466,48 @@ namespace Hermos {
 				row("Isolation", "every Cell is a separate Genode component with its own memory and rights");
 				row("Kernel", si.kernel);
 				row("Disk access", "only a program's own folders; system areas only after your click");
-				_key_row = -1;
-				if (_key_edit) {
-					Genode::String<88> const v("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels)");
-					row("Claude key", v.string());
-				} else if (_key[0]) {
-					size_t const n = Genode::strlen(_key);
-					Genode::String<88> const v("set (...", (char const *)(_key + (n > 4 ? n - 4 : 0)), "), click to change");
-					row("Claude key", v.string());
-				} else
-					row("Claude key", "not set: click here and type your key from the Claude Console", true);
-				_key_row = pg.row_count - 1; pg.rows[_key_row].link = true;
-				row("Key stored", _set_off ? "on this computer's HermOS partition (stays after a restart)"
-				                           : "until restart only (live USB or no installed HermOS found)", !_set_off);
-				row("AI", "Claude when the key is set, otherwise the local Shiro");
+				row("AI keys", Genode::String<88>(_ai_key_count(), " stored, see AI").string());
+				row("Keys stored", _set_off ? "on this computer's HermOS partition (stay after a restart)"
+				                            : "until restart only (live USB or no installed HermOS found)", !_set_off);
 				row("Security levels per Cell", "designed, not implemented yet", true);
 				row("Permission check", "designed, not implemented yet", true);
+				_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
+				break;
+			case Scene::SYS_PAGE_AI: {
+				using S = Genode::String<88>;
+				_cpy(pg.title, sizeof pg.title, "AI");
+				_cpy(pg.intro, sizeof pg.intro, "Who answers your questions. Hermes works with whichever AI you choose.");
+				_ai_who_row = _ai_test_row = -1;
+				auto link = [&] (char const *k, char const *v) { row(k, v); pg.rows[pg.row_count - 1].link = true; return pg.row_count - 1; };
+				_ai_who_row = link("Who answers", S(_ai_name(), _ai_ready() ? "" : _service(14) ? " (local)" : " (only about HermOS)",
+				                                    _ai_key_count() ? ", click for the next one" : "").string());
+				for (int i = 0; i < Ai::COUNT; ++i) {
+					size_t const n = Genode::strlen(_keys[i]);
+					if (_key_edit && _key_for == i)
+						_ai_row[i] = link(Ai::providers[i].name, S("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels)").string());
+					else if (n)
+						_ai_row[i] = link(Ai::providers[i].name, S("key ...", (char const *)(_keys[i] + (n > 4 ? n - 4 : 0)), ", click to change").string());
+					else
+						_ai_row[i] = link(Ai::providers[i].name, "no key, click to type one");
+				}
+				row("Shiro", _service(14) ? "local AI on this computer, needs no key" : "answers about HermOS, needs no key");
+				if (_ai_ready()) {
+					if (_ai_testing) row("Test", S("asking ", _ai_name(), "...").string());
+					else _ai_test_row = link("Test", _ai_result[0] ? _ai_result : S("click: does the key of ", _ai_name(), " work?").string());
+					if (!_ai_testing && _ai_result[0] && !_ai_tested_ok) { pg.rows[_ai_test_row].warn = true; pg.rows[_ai_test_row].link = false; }
+				}
 				if (_key_edit) {
 					char stars[61] { }; unsigned k = 0;
 					for (; k < _key_buf_len && k < 60; ++k) stars[k] = '*';
-					Genode::String<120> const n1("Key: ", (char const *)stars, "_");
-					_cpy(pg.note1, sizeof pg.note1, n1.string());
-					_cpy(pg.note2, sizeof pg.note2, "Only MyKee receives it (not logged). Letters, digits, - _ . are accepted.");
-				} else
-					_cpy(pg.note1, sizeof pg.note1, "Design: doc/SECURITY.md.");
+					_cpy(pg.note1, sizeof pg.note1, Genode::String<120>("Key: ", (char const *)stars, "_").string());
+					_cpy(pg.note2, sizeof pg.note2, Genode::String<120>("Get a key: ", Ai::providers[_key_for].key_page, "   Enter without a key removes it.").string());
+				} else {
+					_cpy(pg.note1, sizeof pg.note1, "A key goes only to its own AI. The provider bills you for the questions, HermOS earns nothing from it.");
+					_cpy(pg.note2, sizeof pg.note2, _set_off ? "If the chosen AI does not answer, Shiro does. The keys stay on this computer."
+					                                         : "The keys are kept until restart only (live USB or no installed HermOS found).");
+				}
 				break;
+			}
 			case 10: {  /* Settings: from the rail, not in the menu of the System window */
 				_cpy(pg.title, sizeof pg.title, "Settings");
 				_cpy(pg.intro, sizeof pg.intro, "Click a line to change it or to open its page.");
@@ -6379,7 +6523,7 @@ namespace Hermos {
 					                                                  : "full sound, click to protect them from deep bass");
 				}
 				set(SET_NETWORK, "Network and Wi-Fi", _net_addr[0] ? "connected" : "not connected");
-				set(SET_KEY,     "Claude key", _key[0] ? "set" : "not set");
+				set(SET_KEY,     "AI", S(_ai_name(), " answers").string());
 				set(SET_UPDATES, "Updates", si.version);
 				set(SET_DEVICES, "Devices", _sstate.hw_known ? S(_sstate.hw_count, " found").string() : "open the list");
 				if (_power_going) set(SET_NONE, _power_going == 1 ? "Restart" : "Switch off", "closing the programs and saving, a few seconds...", false);
@@ -6741,11 +6885,11 @@ namespace Hermos {
 				if (!_win_open[idx] || !_in_cell(idx, x, y)) continue;
 				if (idx != 1 || _app_kind[1] != APP_NONE) break;
 				Scene::WinRect const wr { float(_win_x(1)), float(_win_y(1)), float(_cell_w(1)), float(_cell_h(1)) };
-				for (int k = 0; k < 10; ++k) {
+				for (int k = 0; k < Scene::SYS_NAV; ++k) {
 					Scene::Rect const r = Scene::system_nav_rect(wr, k);
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
 						_wifi_edit = false; _key_edit = false;
-						_sstate.sys_page = k; _fill_sys_page(); _dirty = true; return true; }
+						_sstate.sys_page = Scene::sys_nav_page[k]; _fill_sys_page(); _dirty = true; return true; }
 				}
 				/* Settings page: each row changes a value or opens its page */
 				if (_sstate.sys_page == 10) {
@@ -6771,14 +6915,23 @@ namespace Hermos {
 						_upd_click(); _fill_sys_page(); _dirty = true; return true;
 					}
 				}
-				/* Security page: the Claude key row opens the key entry */
-				if (_sstate.sys_page == 8 && _key_row >= 0) {
-					Scene::Rect const r = Scene::system_row_rect(wr, _key_row);
-					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
-						_key_edit = true; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
-						if (_bar_focused) _bar_focused = false;
-						_fill_sys_page(); _dirty = true; return true;
+				/* AI page: who answers, the keys, the test */
+				if (_sstate.sys_page == Scene::SYS_PAGE_AI) {
+					auto on = [&] (int row) {
+						if (row < 0) return false;
+						Scene::Rect const r = Scene::system_row_rect(wr, row);
+						return float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h; };
+					bool hit = true;
+					if      (on(_ai_who_row))  { _key_edit = false; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0; _ai_next(); }
+					else if (on(_ai_test_row)) _ai_test_start();
+					else {
+						hit = false;
+						for (int i = 0; i < Ai::COUNT; ++i) if (on(_ai_row[i])) {
+							_key_for = i; _key_edit = true; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+							_bar_focused = false; hit = true;
+						}
 					}
+					if (hit) { _fill_sys_page(); _dirty = true; return true; }
 				}
 				/* Network page: a network row joins it (asking for the passphrase first) */
 				if (_sstate.sys_page == 3 && _wifi_enabled) {
@@ -6786,7 +6939,7 @@ namespace Hermos {
 						if (_row_ap[i] < 0) continue;
 						Scene::Rect const r = Scene::system_row_rect(wr, i);
 						if (!(float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h)) continue;
-						_wifi_from_settings = false;
+						_wifi_from_settings = false; _wifi_try = 0; _wifi_try_at = 0;
 						if (_row_ap[i] == 100) { _wifi_edit = false; _wifi_report(_radio, "", "", ""); }
 						else {
 							Wifi_ap const &a = _aps[_row_ap[i]];
@@ -6944,6 +7097,7 @@ namespace Hermos {
 
 		void _handle_timer()
 		{
+			_wifi_retry();
 			/* drive the installer's format + copy while installing */
 			if (_installer_mode && _install_phase != INST_IDLE && _install_phase != INST_DONE && _install_phase != INST_FAILED) {
 				_install_tick();
@@ -7386,15 +7540,19 @@ namespace Hermos {
 						_click(_pointer_x, _pointer_y);
 					} else if (key == Input::KEY_ESC && _bar_focused && (_web_open || _ai_response.length() > 1)) {
 						_web_open = false; _ai_response = Genode::String<2048>(); _dirty = true;
-					} else if (_key_edit && _sstate.sys_page == 8) {
+					} else if (_key_edit && _sstate.sys_page == Scene::SYS_PAGE_AI) {
 						shortcut_consumed = true;   /* the key never reaches an app */
 						if (key == Input::KEY_ENTER) {
 							if (_key_buf_len >= 16) {
 								_key_edit = false;
-								_cpy(_key, sizeof _key, _key_buf);
+								_cpy(_keys[_key_for], sizeof _keys[0], _key_buf);
 								_wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
-								_apply_settings();
-								_settings_save();
+								_ai = _key_for;   /* whoever types a key wants this AI */
+								_ai_changed(); _ai_test_start();
+							} else if (!_key_buf_len) {
+								_key_edit = false; _wipe(_keys[_key_for], sizeof _keys[0]);
+								if (_ai == _key_for) _ai = -1;
+								_ai_changed();
 							}
 						} else if (key == Input::KEY_ESC) {
 							_key_edit = false; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
@@ -7620,6 +7778,9 @@ namespace Hermos {
 					log("HermOS desktop_builder: web_answer ROM unavailable");
 				}
 			}
+
+			try { _ai_state_rom.construct(_env, "ai_state"); _ai_state_rom->sigh(_ai_state_sigh); }
+			catch (...) { log("HermOS desktop_builder: ai_state ROM unavailable"); }
 
 			if (_web_enabled()) {
 				try {

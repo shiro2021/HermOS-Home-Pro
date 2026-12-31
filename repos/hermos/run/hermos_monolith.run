@@ -203,7 +203,7 @@ config
     + any-service | + parent
 
 @LOG_TAP_START@
-# Secrets (the Claude key, the Wi-Fi passphrase) pass through their own report_rom: the main one is
+# Secrets (the keys of the AIs, the Wi-Fi passphrase) pass through their own report_rom: the main one is
 # verbose and copies every report to the log.
 + start secret_rom | ram: 1M
   + binary report_rom
@@ -234,10 +234,12 @@ config
     + policy | label: drivers -> audio -> tone | report: desktop_builder -> tone
     + policy | label: desktop_builder -> shell_request | report: apps -> shell_request
     + policy | label: desktop_builder -> open_request  | report: apps -> open_request
+    + policy | label: desktop_builder -> load_done     | report: apps -> load_done
     + policy | label: apps -> shell_result | report: desktop_builder -> shell_result
     + policy | label: services -> mykee_router -> mykee_request | report: services -> hermes_agent -> mykee_request
 @BRAIN_POLICY@
     + policy | label: services -> hermes_agent -> mykee_response | report: services -> mykee_router -> mykee_response
+    + policy | label: desktop_builder -> ai_state | report: services -> mykee_router -> ai_state
     + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state@HW_REPORT_POLICY@
     + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@@PKG_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
@@ -270,8 +272,10 @@ config
     + service Report | label: usb_wifi_config | + child secret_rom@WEB_DESKTOP_ROUTE@
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
+    + service ROM | label: ai_state | + child report_rom
     + service ROM | label: shell_request | + child report_rom
     + service ROM | label: open_request | + child report_rom
+    + service ROM | label: load_done | + child report_rom
     + service ROM | label: theme_state | + child report_rom
     + service ROM | label: dock_state | + child report_rom
     + service ROM | label: ahci_ports | + child report_rom
@@ -505,7 +509,7 @@ if {$ai_url ne ""} {
 	set ai_model [hermos_env HERMOS_AI_MODEL default]
 }
 # Default: Claude through its OpenAI-compatible endpoint. The key is not built in: the user
-# enters it at System > Security (desktop_builder reports it to mykee_router through secret_rom).
+# enters it at System > AI, for any of the AIs in include/hermos_ai/providers.h (desktop_builder reports it to mykee_router through secret_rom).
 if {$ai_url eq ""} {
 	set ai_name  claude
 	set ai_url   https://api.anthropic.com/v1/chat/completions
@@ -869,6 +873,7 @@ config
       + dir mykee
         + rom | name: mykee_request | label: mykee_request | binary: no
         + report | name: mykee_response | label: mykee_response | buffer: 8192
+        + report | name: ai_state | label: ai_state | buffer: 512
 @BRAIN_ROUTER_VFS@
 
 @BRAIN_CHILD@
@@ -887,6 +892,17 @@ if {[have_spec hw]} {
 		if {![string match "*\n+ start $n | *" $hermos_config]} { puts stderr "no start node $n"; exit 1 }
 		lappend grouped "\n+ start $n | " "\n+ start $n | priority: -1 | " }
 	set hermos_config [string map $grouped $hermos_config]
+}
+# Who goes first when the computer is busy: the drivers and the sound mixer, then the desktop, then the
+# programs, and the local AI last. Without this all had equal rights, and a film in full screen kept
+# the sound waiting (N97, V11.20). Genode's own Sculpt runs sound and mixer above the programs as well.
+if {[have_spec nova]} {
+	set order [list "config\n+ affinity-space" "config | prio_levels: 4\n+ affinity-space"]
+	foreach {n prio} {bottom_dock -1 desktop_builder -1 apps -2 services -3} {
+		if {![string match "*\n+ start $n | *" $hermos_config]} { puts stderr "no start node $n"; exit 1 }
+		lappend order "\n+ start $n | " "\n+ start $n | priority: $prio | "
+	}
+	set hermos_config [string map $order $hermos_config]
 }
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @APPS_AUDIO@ [expr {$audio ? "\n    + service Play | + child mixer" : ""}] @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \

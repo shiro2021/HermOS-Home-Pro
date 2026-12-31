@@ -118,6 +118,9 @@ jobs:
           # the mixer rounded the time of every sample to microseconds: noise beside high tones (V11.20)
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/mixer-exact-time.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          # each block of sound has a counted time instead of a guessed one, 48 kHz without conversion (V11.21)
+          patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/audio-steady.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           # reading the clock held its caller for up to a second
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/rtc-no-wait.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
@@ -310,17 +313,21 @@ jobs:
             # a page fault of a dying thread was delivered after its objects were gone: core's pager crashed
             patch -d "$GENODE" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/hw-withdraw-killed-signal.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
             grep -q "_receiver._withdraw" "$GENODE/repos/base-hw/src/core/kernel/signal.cc"
+            # a call to an object that had just been dissolved got no answer, and the kernel killed the called program
+            patch -d "$GENODE" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/hw-answer-dissolved.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            grep -q "INVALID_OBJECT has two meanings" "$GENODE/repos/base-hw/src/lib/base/ipc.cc"
             echo "kernel: base-hw, image from 16 MB" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           fi
 
       - name: Sound buffer of the driver
         run: |
-          # the port allows 2 blocks; audio-reserve.patch asks for 6 of 2048 bytes
+          # the port allows 2 blocks; audio-steady.patch asks for 7 of 1920 bytes
           f=$(ls "$GENODE"/contrib/dde_bsd-*/src/lib/audio/dev/audio.c)
           sed -i 's/^#define AUDIO_BUFSZ[[:space:]]*4096\b/#define AUDIO_BUFSZ 16384/' $f
           grep -H "^#define AUDIO_BUFSZ 16384" $f | sed "s|.*/contrib|contrib|" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           grep -q "^#define AUDIO_BUFSZ 16384" $f
           python3 tools/genode/azalia-info.py "$(ls "$GENODE"/contrib/dde_bsd-*/src/lib/audio/dev/pci/azalia_codec.c)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          python3 tools/genode/azalia-ring.py "$(ls "$GENODE"/contrib/dde_bsd-*/src/lib/audio/dev/pci/azalia.c)" | tee -a "$RUNNER_TEMP/log/STATUS.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 
       - name: Port download cache (save)
         if: success()
@@ -457,6 +464,11 @@ jobs:
           path: ${{ runner.temp }}/ccache
           key: ccache-${{ env.HERMOS_KERNEL }}-${{ github.run_id }}
 
+      - name: AI router (host test; every provider's address must refuse a wrong key)
+        run: |
+          sudo apt-get install -y -q libcurl4-openssl-dev >/dev/null
+          sudo ln -sf /etc/ssl/certs/ca-certificates.crt /etc/ssl/ca-bundle.crt
+          repos/hermos/src/test/ai_host/run.sh online 2>&1 | grep -v "^PASS" | sed 's/^/ai: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
       - name: Boot smoke test (serial log, no KVM needed; real internet through QEMU user networking)
         if: success()
         continue-on-error: true
@@ -599,6 +611,9 @@ jobs:
           sleep 4; mon "screendump $RUNNER_TEMP/log/shiro-4.ppm" "quit"; wait $q || true
           echo "Shiro test (installed system):" | tee -a "$S"
           # a component that stops at the start (V11.02: "usb: stop because parent denied Usb_host-session")
+          # up to V11.20 the sound card of this machine was never found, and nobody looked: no test had ever heard HermOS
+          if grep -aq "No codecs found\|no supported sound card" "$RUNNER_TEMP/log/serial-boot.log"; then echo "sound card check: FAIL" | tee -a "$S"
+          else echo "sound card check: PASS" | tee -a "$S"; fi
           for f in "$RUNNER_TEMP/log/serial-boot.log" "$L"; do
             bad=$(grep -aE "stop because|no route to service" "$f" | grep -av "report_rom\]" | sort -u | head -20)
             if [ -n "$bad" ]; then

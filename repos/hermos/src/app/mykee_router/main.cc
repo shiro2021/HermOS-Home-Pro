@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <string.h>
+#include <stdlib.h>
 #include <time.h>
 
 /* C++ */
@@ -39,6 +40,8 @@
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
 
+#include <hermos_ai/providers.h>
+
 using nlohmann::json;
 
 namespace {
@@ -48,6 +51,7 @@ namespace {
 		std::string name;
 		std::string url;
 		std::string model;
+		bool        completion_tokens = false;
 	};
 
 	std::string read_file(char const *path)
@@ -126,24 +130,31 @@ namespace {
 	/* why the last cloud call gave no answer, for the user (never contains the key) */
 	std::string g_last_error;
 
-	/* the key, read again for each request: the desktop reports it (System > Security > Claude key) */
-	std::string current_key()
+	/*
+	 * What the person chose at System > AI: "mykee_key | ai: claude | key: ... | test: 3". Read again for each
+	 * request. The key belongs to that provider alone; without "ai" (a build with its own route) to the route.
+	 */
+	struct Choice { std::string ai, key; unsigned test = 0; };
+
+	Choice current_choice()
 	{
-		std::string k = read_file("/ai/mykee.key");
-		trim(k);
-		/* the desktop's report: "mykee_key | key: ..." since Genode 26.11, before <mykee_key key="..."/> */
-		size_t const h = k.find("| key: ");
-		if (h != std::string::npos) {
-			k = k.substr(h + 7);
-			k.erase(std::min(k.find_first_of(" \t\r\n|"), k.size()));
-		}
-		size_t const a = k.find("key=\"");
-		if (!k.empty() && k[0] == '<') {
-			if (a == std::string::npos) return std::string();
-			size_t const e = k.find('"', a + 5);
-			k = e == std::string::npos ? std::string() : k.substr(a + 5, e - a - 5);
-		}
-		return key_plausible(k) ? k : std::string();
+		std::string raw = read_file("/ai/mykee.key");
+		trim(raw);
+		auto value = [&] (char const *name) {
+			std::string const tag = std::string("| ") + name + ": ";
+			size_t const h = raw.find(tag);
+			if (h == std::string::npos) return std::string();
+			std::string v = raw.substr(h + tag.size());
+			v.erase(std::min(v.find_first_of(" \t\r\n|"), v.size()));
+			return v;
+		};
+		Choice c;
+		c.ai  = value("ai");
+		c.key = value("key");
+		if (c.key.empty() && raw.find_first_of(" |<") == std::string::npos) c.key = raw;   /* a plain key file */
+		if (!key_plausible(c.key)) c.key.clear();
+		c.test = unsigned(strtoul(value("test").c_str(), nullptr, 10));
+		return c;
 	}
 
 	bool load_routes(std::vector<Route> &routes)
@@ -189,52 +200,35 @@ namespace {
 	size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)
 	{
 		auto *out = static_cast<std::string *>(userdata);
-		enum { MAX_BODY = 1 << 20 };               /* a reply never needs more than 1 MiB */
+		enum { MAX_BODY = 4 << 20 };               /* OpenRouter's list of models is the largest */
 		if (out->size() + size * nmemb > MAX_BODY) return 0;   /* aborts the transfer */
 		out->append(ptr, size * nmemb);
 		return size * nmemb;
 	}
 
-	/*
-	 * POST a prompt to ONE OpenAI-compatible route. Returns the assistant
-	 * content, or an empty string on any failure (so the fallback chain can
-	 * advance to the next route).
-	 */
-	std::string route_call(Route const &r, std::string const &prompt,
-	                       std::string const &key)
+	/* one HTTPS request; a body makes it a POST. Returns the HTTP status, 0: no connection */
+	long https(std::string const &name, std::string const &url, std::string const &key,
+	           std::string const *body, std::string &response)
 	{
-		json req;
-		req["model"] = r.model;
-		req["messages"] = json::array();
-		{
-			std::string sys = read_file("/ai/shiro.system");
-			trim(sys);
-			if (!sys.empty()) req["messages"].push_back({ { "role", "system" }, { "content", sys } });
-		}
-		req["messages"].push_back({ { "role", "user" }, { "content", prompt } });
-		req["max_tokens"] = 1024;
-		req["stream"] = false;
-		std::string const body = req.dump();
-
 		curl_slist *headers = nullptr;
-		headers = curl_slist_append(headers, "Content-Type: application/json");
+		if (body) headers = curl_slist_append(headers, "Content-Type: application/json");
 		if (!key.empty()) {
-			std::string const auth = "Authorization: Bearer " + key;
-			headers = curl_slist_append(headers, auth.c_str());
+			headers = curl_slist_append(headers, ("Authorization: Bearer " + key).c_str());
+			/* Anthropic's list of models knows only its own headers */
+			if (!body && url.compare(0, 26, "https://api.anthropic.com/") == 0) {
+				headers = curl_slist_append(headers, ("x-api-key: " + key).c_str());
+				headers = curl_slist_append(headers, "anthropic-version: 2023-06-01");
+			}
 		}
-
-		std::string response;
-
 		CURL *c = curl_easy_init();
-		if (!c) {
-			curl_slist_free_all(headers);
-			return std::string();
-		}
+		if (!c) { curl_slist_free_all(headers); return 0; }
 
-		curl_easy_setopt(c, CURLOPT_URL, r.url.c_str());
-		curl_easy_setopt(c, CURLOPT_POST, 1L);
-		curl_easy_setopt(c, CURLOPT_POSTFIELDS, body.c_str());
-		curl_easy_setopt(c, CURLOPT_POSTFIELDSIZE, static_cast<long>(body.size()));
+		curl_easy_setopt(c, CURLOPT_URL, url.c_str());
+		if (body) {
+			curl_easy_setopt(c, CURLOPT_POST, 1L);
+			curl_easy_setopt(c, CURLOPT_POSTFIELDS, body->c_str());
+			curl_easy_setopt(c, CURLOPT_POSTFIELDSIZE, static_cast<long>(body->size()));
+		}
 		curl_easy_setopt(c, CURLOPT_HTTPHEADER, headers);
 		/* the request carries the key and the prompt: verify the server, https only, no downgrade */
 		curl_easy_setopt(c, CURLOPT_SSL_VERIFYPEER, 1L);
@@ -245,7 +239,7 @@ namespace {
 		curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 0L);
 		curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, write_cb);
 		curl_easy_setopt(c, CURLOPT_WRITEDATA, &response);
-		curl_easy_setopt(c, CURLOPT_TIMEOUT, 30L);
+		curl_easy_setopt(c, CURLOPT_TIMEOUT, body ? 60L : 20L);
 		curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 10L);
 
 		CURLcode const res = curl_easy_perform(c);
@@ -253,21 +247,100 @@ namespace {
 		curl_easy_getinfo(c, CURLINFO_RESPONSE_CODE, &http);
 		curl_slist_free_all(headers);
 		curl_easy_cleanup(c);
-		if (res != CURLE_OK) g_last_error = std::string("no connection to ") + r.name + " (" + curl_easy_strerror(res) + ")";
-		else if (http == 401) g_last_error = "the Claude key was refused (401): check it in System > Security";
-		else if (http >= 400) g_last_error = r.name + " answered HTTP " + std::to_string(http);
+		if (res != CURLE_OK) { g_last_error = "no connection to " + name + " (" + curl_easy_strerror(res) + ")"; return 0; }
+		if (http == 401 || http == 403) g_last_error = name + " refused the key: check it in System > AI";
+		else if (http == 402 || http == 429) g_last_error = name + " says: no credit left, or too many questions at once";
+		else if (http >= 400) g_last_error = name + " answered HTTP " + std::to_string(http);
+		return http;
+	}
 
-		if (res != CURLE_OK) return std::string();
-
+	/* the names of a provider's models, in its order */
+	std::vector<std::string> model_names(std::string const &body)
+	{
+		std::vector<std::string> out;
 		try {
-			json resp = json::parse(response);
-			if (resp.contains("error")) return std::string();
-			if (!resp.contains("choices") || resp["choices"].empty())
-				return std::string();
-			return resp["choices"][0]["message"]["content"].get<std::string>();
-		} catch (std::exception const &) {
-			return std::string();
+			json const j = json::parse(body);
+			for (auto const &m : j.at("data")) {
+				std::string id = m.value("id", std::string());
+				if (id.compare(0, 7, "models/") == 0) id = id.substr(7);
+				if (!id.empty()) out.push_back(id);
+			}
+		} catch (std::exception const &) { }
+		return out;
+	}
+
+	std::string choose_model(Ai::Provider const &p, std::vector<std::string> const &names)
+	{
+		for (char const *want : p.models) {
+			if (!want) break;
+			for (auto const &n : names) if (Ai::matches(want, n.c_str())) return n;
 		}
+		return std::string();
+	}
+
+	/*
+	 * The route of a provider with its model. The list is asked once per provider and key; asking costs
+	 * nothing, so it is also the test of a key. Empty url: does not work, g_last_error says why.
+	 */
+	Route provider_route(int i, std::string const &key, bool again)
+	{
+		static std::string known_key; static int known = -1; static Route route;
+		if (!again && known == i && known_key == key && !route.url.empty()) return route;
+		Ai::Provider const &p = Ai::providers[i];
+		route = Route(); route.name = p.name; known = i; known_key = key;
+		std::string body;
+		if (p.check && https(p.name, std::string(p.base) + p.check, key, nullptr, body) != 200) return route;
+		body.clear();
+		long const http = https(p.name, std::string(p.base) + "/models", key, nullptr, body);
+		/* Google calls a wrong key a bad request */
+		if (http == 400) g_last_error = std::string(p.name) + " refused the key: check it in System > AI";
+		if (http != 200) return route;
+		route.model = choose_model(p, model_names(body));
+		if (route.model.empty()) { g_last_error = std::string(p.name) + " offers no model that HermOS knows"; return route; }
+		route.completion_tokens = p.completion_tokens;
+		route.url = std::string(p.base) + "/chat/completions";
+		return route;
+	}
+
+	/* the answer in a chat completion; empty: none */
+	std::string answer_of(std::string const &body)
+	{
+		try {
+			json const resp = json::parse(body);
+			auto const &content = resp.at("choices").at(0).at("message").at("content");
+			if (content.is_string()) return content.get<std::string>();
+			/* some send a list of parts: thoughts and text */
+			std::string out;
+			for (auto const &part : content) if (part.value("type", std::string()) == "text") out += part.value("text", std::string());
+			return out;
+		} catch (std::exception const &) { return std::string(); }
+	}
+
+	/* POST a prompt to ONE route. Empty on any failure, so that the next route can answer. */
+	std::string route_call(Route const &r, std::string const &prompt, std::string const &key)
+	{
+		json req;
+		req["model"] = r.model;
+		req["messages"] = json::array();
+		{
+			std::string sys = read_file("/ai/shiro.system");
+			trim(sys);
+			/* the text is written for Claude: another AI gets its own name */
+			for (size_t at; r.name != "Claude" && r.name != "claude" && (at = sys.find("through Claude")) != std::string::npos; )
+				sys.replace(at, 14, "through " + r.name);
+			if (!sys.empty()) req["messages"].push_back({ { "role", "system" }, { "content", sys } });
+		}
+		req["messages"].push_back({ { "role", "user" }, { "content", prompt } });
+		/* models that think first need room for it, or the answer stays empty */
+		req[r.completion_tokens ? "max_completion_tokens" : "max_tokens"] = 4096;
+		req["stream"] = false;
+		std::string const body = req.dump();
+
+		std::string response;
+		if (https(r.name, r.url, key, &body, response) != 200) return std::string();
+		std::string const out = answer_of(response);
+		if (out.empty()) g_last_error = r.name + " sent an empty answer";
+		return out;
 	}
 
 	/*
@@ -295,10 +368,12 @@ namespace {
 		return std::string();
 	}
 
-	/* fallback chain: first route that returns a non-empty answer wins. Local routes need no key and no TLS;
-	 * https routes need the key and a real entropy source, and are skipped without them. */
+	/*
+	 * Who answers: the AI chosen at System > AI, then the local model. If the chosen one fails, the answer
+	 * says so: a refused key must not hide behind the small local AI.
+	 */
 	std::string mykee_route(std::vector<Route> const &routes, std::string const &prompt,
-	                        std::string const &key, bool rng_ok)
+	                        Choice const &choice, bool rng_ok)
 	{
 		if (routes.empty())
 			return "This live session has no AI model, so I can only answer questions about HermOS. "
@@ -307,31 +382,65 @@ namespace {
 		/* a question about HermOS that needs a model able to stick to the given facts (see hermes_agent_cpp):
 		 * the local one is not, so without the cloud the agent offers its closest topics instead */
 		bool const facts_only = prompt.compare(0, 19, "Facts about HermOS:") == 0;
+		int  const provider   = Ai::index_of(choice.ai.c_str());
+
+		std::string failed;   /* the name of the AI that should have answered */
+		if (provider >= 0 && !choice.key.empty()) {
+			failed = Ai::providers[provider].name;
+			if (!rng_ok) g_last_error = "this computer has no source of random numbers, so no safe connection";
+			else {
+				Route route = provider_route(provider, choice.key, false);
+				if (!route.url.empty()) {
+					printf("MyKee: asking %s (model %s)\n", route.name.c_str(), log_safe(route.model).c_str());
+					std::string const out = route_call(route, prompt, choice.key);
+					if (!out.empty()) return out;
+				}
+			}
+			printf("MyKee: %s failed, advancing\n", failed.c_str());
+		}
 
 		bool has_local = false;
-		for (auto const &r : routes) if (r.url.compare(0, 8, "local://") == 0) has_local = true;
-
 		for (auto const &r : routes) {
 			bool const local = r.url.compare(0, 8, "local://") == 0;
-			if (!local && (key.empty() || !rng_ok)) {
-				printf("MyKee: skipping '%s' (%s)\n", r.name.c_str(), key.empty() ? "no key" : "no entropy");
-				continue;
-			}
+			if (local) has_local = true;
+			/* a route of the build itself (MyKee service, own server): only while no AI is chosen */
+			if (!local && (!choice.ai.empty() || choice.key.empty() || !rng_ok)) continue;
 			if (local && facts_only) continue;
 			printf("MyKee: routing to '%s'\n", r.name.c_str());
-			std::string const out = local ? local_call(prompt) : route_call(r, prompt, key);
-			if (!out.empty()) return local ? out + "\n\n(Answer of the small local AI. It can be wrong.)" : out;
+			std::string const out = local ? local_call(prompt) : route_call(r, prompt, choice.key);
+			if (!out.empty())
+				return !local ? out : out + "\n\n(Answer of the small local AI. It can be wrong." +
+				       (failed.empty() ? std::string() : " " + failed + " did not answer: " + g_last_error + ".") + ")";
 			printf("MyKee: route '%s' failed, advancing\n", r.name.c_str());
 		}
+		if (!failed.empty() && !(facts_only && has_local))
+			return "Shiro could not reach " + failed + ": " + (g_last_error.empty() ? std::string("unknown error") : g_last_error) + ".";
 		if (facts_only) return "@suggest";
 		if (has_local)
 			return "Shiro did not answer in time. It may still be starting (loading its model takes a "
 			       "moment after boot); please ask again in a minute.";
-		if (key.empty())
+		if (choice.key.empty())
 			return "I can answer questions about HermOS by myself. For anything else, this system has no AI model: "
-			       "enter a Claude key in System > Security > Claude key (this needs the internet), or install HermOS, "
+			       "enter the key of an AI in System > AI (this needs the internet), or install HermOS, "
 			       "which brings the local AI.";
-		return "Shiro could not reach Claude: " + (g_last_error.empty() ? std::string("unknown error") : g_last_error) + ".";
+		return "Shiro could not get an answer: " + (g_last_error.empty() ? std::string("unknown error") : g_last_error) + ".";
+	}
+
+	/* the click on "Test" at System > AI: "<number> ok <model>" or "<number> failed <reason>" */
+	void answer_test(Choice const &choice, bool rng_ok)
+	{
+		int const provider = Ai::index_of(choice.ai.c_str());
+		g_last_error.clear();
+		std::string out;
+		if (provider < 0 || choice.key.empty()) g_last_error = "no key";
+		else if (!rng_ok) g_last_error = "this computer has no source of random numbers";
+		else {
+			Route const route = provider_route(provider, choice.key, true);
+			if (!route.url.empty()) out = " ok " + log_safe(route.model, 60);
+		}
+		if (out.empty()) out = " failed " + log_safe(g_last_error, 100);
+		write_file("/mykee/ai_state", std::to_string(choice.test) + out);
+		printf("MyKee: test of %s:%s\n", log_safe(choice.ai, 12).c_str(), out.c_str());
 	}
 
 } /* anonymous namespace */
@@ -348,8 +457,7 @@ void Libc::Component::construct(Libc::Env &env)
 		setvbuf(stderr, nullptr, _IONBF, 0);
 		printf("MyKee router starting\n");
 
-		std::string key = current_key();
-		bool const key_ok = !key.empty();
+		bool const key_ok = !current_choice().key.empty();
 		printf(key_ok ? "MyKee: key loaded from /ai/mykee.key\n"
 		              : "MyKee: WARNING: no usable key at /ai/mykee.key (empty or not a key)\n");
 
@@ -397,8 +505,14 @@ void Libc::Component::construct(Libc::Env &env)
 		printf("MyKee router ready (%zu routes, fallback chain)\n", routes.size());
 
 		std::string last;
+		unsigned tested = current_choice().test;
 
 		for (;;) {
+
+			if (cloud) {
+				Choice const choice = current_choice();
+				if (choice.test && choice.test != tested) { tested = choice.test; answer_test(choice, rng_ok); }
+			}
 
 			std::string req = read_file("/mykee/mykee_request");
 			trim(req);
@@ -414,9 +528,8 @@ void Libc::Component::construct(Libc::Env &env)
 				printf("MyKee: request %s (%u bytes): [%s]\n", log_safe(seq, 12).c_str(), (unsigned)prompt.size(),
 				       log_safe(prompt).c_str());
 
-				key = current_key();
 				g_last_error.clear();
-				std::string const out = mykee_route(routes, prompt, key, rng_ok);
+				std::string const out = mykee_route(routes, prompt, current_choice(), rng_ok);
 				printf("MyKee: response (%u bytes): [%s]\n", (unsigned)out.size(), log_safe(out).c_str());
 
 				write_file("/mykee/mykee_response", seq + "\n" + out);

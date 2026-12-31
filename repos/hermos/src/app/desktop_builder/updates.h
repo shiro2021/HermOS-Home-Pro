@@ -14,7 +14,7 @@
 namespace Updates {
 
 	/* the version of this system, the only place where it is written */
-	#define HERMOS_VERSION "11.19"
+	#define HERMOS_VERSION "11.21"
 
 	/* "11.15" -> 11015; 0: not a version */
 	static inline unsigned number(char const *v)

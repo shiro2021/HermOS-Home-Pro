@@ -1,3 +1,3 @@
-The freeze when a program opens: a bug in the kernel is repaired. Ctrl+Alt+Del restarts
-Cleaner sound: exact timing and a larger reserve in Lyra and in the sound driver
-Devices and Settings work: keyboard, sound volume, restart and switch off
+Sound: a steady clock instead of guessing, and surround films are mixed cleanly
+Wi-Fi connects again by itself, also when the router answers late
+System > AI: ChatGPT, Claude, Gemini, Mistral or OpenRouter, each with your own key

@@ -63,6 +63,8 @@ struct W1_browser::Main
 	                                      { _env, "Inter-Medium.ttf" } };
 	W1b::Font _fonts[3] { };
 
+	Constructible<Expanding_reporter> _done_report { };
+
 	Expanding_reporter _request { _env, "request", "request",
 	                              Expanding_reporter::Initial_buffer_size { 4096 } };
 
@@ -249,6 +251,14 @@ struct W1_browser::Main
 	{
 		while (*typed == ' ') typed++;
 		if (_starts_with(typed, "w1:")) return Url(typed);
+		/* without a colon: not everybody finds it on the keyboard */
+		static char const *const names[] = { "free films", "free music", "hermos films" };
+		for (char const *name : names) {
+			char const *t = typed, *n = name;
+			while (*n && (*t | 0x20) == *n) { ++t; ++n; }
+			while (*t == ' ') ++t;
+			if (!*n && !*t) return Url("w1:free");
+		}
 		W1::Ask const ask(typed);
 		if (ask.valid && !ask.question[0]) return Url(Cstring(ask.url));
 		return _search_url(typed);
@@ -341,6 +351,10 @@ struct W1_browser::Main
 		String<300> const where { "It is in Home/", _load_name, ". ",
 			strcmp(_load_name.string(), "Downloads/", 10) ? "Open Lyra to play it." : "Open Files to see it." };
 		_status_right = String<64>(ok ? "Download complete" : "Download not complete");
+		/* nobody has to watch it: the desktop says when it is there */
+		if (!_done_report.constructed()) _done_report.construct(_env, "load_done", "load_done");
+		_done_report->generate([&] (Generator &g) {
+			g.attribute("nr", _load_id); g.attribute("ok", ok); g.attribute("name", _load_name); });
 		if (_load_page) _file_page(ok ? "Downloaded" : "Not downloaded", _load_name.string(), ok ? where.string() : text,
 		                           ok ? nullptr : "w1:load", "Try again");
 		_render();
