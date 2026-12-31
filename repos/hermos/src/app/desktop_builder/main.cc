@@ -3571,8 +3571,10 @@ namespace Hermos {
 				    (int)m.block, " ram=", m.ram_mb, "M cpu=", m.cpu);
 			}
 			int slot = -1;
-			for (int i = 0; i < MAX_APPS; ++i)
-				if (_app_kind[i] == APP_NONE && !_win_open[i]) { slot = i; break; }
+			/* a minimised Welcome or System keeps its place in the bar as long as another one is free */
+			for (int pass = 0; pass < 2 && slot < 0; ++pass)
+				for (int i = 0; i < MAX_APPS; ++i)
+					if (_app_kind[i] == APP_NONE && !_win_open[i] && (pass || !_win_min[i])) { slot = i; break; }
 			/* the mock-up Cells (preview) hold no app: an app takes over the last of them */
 			if (slot < 0)
 				for (int i = MAX_APPS - 1; i >= 2; --i)
@@ -4882,7 +4884,11 @@ namespace Hermos {
 					Genode::String<32> const next = a.attribute_value("next", Genode::String<32>());
 					_cpy(pg.intro, sizeof pg.intro, Genode::String<110>((char const *)when, run == _agent_open ? "  -  he is working now" : paused ? "  -  paused" : next.length() > 1 ? "  -  next: " : "", run == _agent_open || paused ? "" : next.string()).string());
 					if (!a.attribute_value("allowed", false)) _cpy(pg.note0, sizeof pg.note0, "His plan was changed outside of HermOS. He does not work any more: delete him and make him anew.");
-					unsigned i = 0; a.for_each_sub_node("line", [&] (Node const &x) { if (i && i < 4) { _quoted_text(x, t, 88); row(S("Step ", i).string(), t); } ++i; });
+					unsigned all = 0; a.for_each_sub_node("line", [&] (Node const &) { ++all; });
+					unsigned i = 0; a.for_each_sub_node("line", [&] (Node const &x) {
+						if (i == 4 && all > 5) row("", S("and ", all - 4, " more steps").string());
+						else if (i && i < 5) { _quoted_text(x, t, 88); row(S("Step ", i).string(), t); }
+						++i; });
 					i = 0; a.for_each_sub_node("entry", [&] (Node const &x) { if (i++ < 3) { _quoted_text(x, t, 88); row(i == 1 ? "Diary" : "", t, !x.attribute_value("ok", true)); } });
 					if (run == _agent_open) link("Stop", "click: he stops now", DO_STOP, _agent_open);
 					else link("Work now", "click: he does it once, now", DO_RUN, _agent_open);
