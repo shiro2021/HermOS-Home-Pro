@@ -956,7 +956,7 @@ static inline void draw_taskbar(Ctx &g, State const &st, Hits &hits)
 	hits.bar_start = { left, y, 122, full };
 
 	/* one button for each Cell: in front, open, or minimised */
-	float const x0 = left + 130, x1 = right - 258, n = float(st.bar_count);
+	float const x0 = left + 130, x1 = right - 270, n = float(st.bar_count);
 	float const bw = st.bar_count ? minf(172.0f, (x1 - x0) / n) : 0;
 	for (int i = 0; i < st.bar_count && i < 6; ++i) {
 		State::BarItem const &t = st.bar[i];
@@ -974,7 +974,7 @@ static inline void draw_taskbar(Ctx &g, State const &st, Hits &hits)
 
 	/* display, sound, network, clock: each opens its place */
 	Rgba const ink { 220, 223, 228, 1.0f };
-	float const dx = right - 1096.0f;
+	float const dx = right - 1108.0f;
 	Icon::monitor(g, 862 + dx, cy, 0.78f, ink);
 	{
 		float const vx = 896 + dx;
@@ -989,7 +989,7 @@ static inline void draw_taskbar(Ctx &g, State const &st, Hits &hits)
 	hits.bar_screen = { 845 + dx, y, 34, full };
 	hits.bar_sound  = { 879 + dx, y, 36, full };
 	hits.bar_net    = { 915 + dx, y, 35, full };
-	hits.bar_clock  = { 950 + dx, y, 146, full };
+	hits.bar_clock  = { 950 + dx, y, 158, full };
 }
 
 /* the HermOS menu above the bar: programs on the left, places on the right, power at the bottom */
