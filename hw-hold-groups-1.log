@@ -1,0 +1,444 @@
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+hwp config: eeo=na irq=na hwp=na epp=na epb=na
+TSC 2794402 kHz / APIC 7815 kHz
+TSC 2794402 kHz / APIC 7815 kHz
+TSC 2794402 kHz / APIC 7815 kHz
+TSC 2794402 kHz / APIC 7815 kHz
+Cpu apic_id=0x0 [0:0:0:0:0:0] 
+Cpu apic_id=0x1 [0:0:0:0:1:0] 
+Cpu apic_id=0x2 [0:0:0:0:2:0] 
+Cpu apic_id=0x3 [0:0:0:0:3:0] 
+
+
+kernel initialized
+Genode 26.11
+1009 MiB RAM and 64536 caps assigned to init
+[init -> hold_cpu] programs are sorted into the kernel's scheduling groups
+[init -> heart] tick 1 spinner 7116236
+[init] [34mWarning: attempt to upgrade session in invalid state[0m
+[init] [34mWarning: attempt to upgrade session in invalid state[0m
+[init] [34mWarning: attempt to upgrade session in invalid state[0m
+[init] [34mWarning: attempt to upgrade session in invalid state[0m
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 2 spinner 39956310
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 3 spinner 269178846
+[init -> heart] tick 4 spinner 503789121
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 5 spinner 562536364
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 6 spinner 580148524
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 7 spinner 594953471
+[init -> heart] tick 8 spinner 642442227
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 9 spinner 778980686
+[init -> heart] tick 10 spinner 916917067
+[init -> heart] tick 11 spinner 999637891
+[init -> heart] tick 12 spinner 1130761171
+[init -> heart] tick 13 spinner 1222376972
+[init -> heart] tick 14 spinner 1318534494
+[init -> heart] tick 15 spinner 1491908552
+[init -> heart] tick 16 spinner 1520267993
+[init -> heart] tick 17 spinner 1667372308
+[init -> heart] tick 18 spinner 1708443133
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[31mError: RPC call cannot send to unknown recipient 78[0m
+[31mError: Will halt thread: init -> apps_c -> kid2 -> ep[0m
+[init -> heart] tick 19 spinner 1726749580
+[init -> heart] tick 20 spinner 1753580743
+[init -> heart] tick 21 spinner 1924089733
+[init -> heart] tick 22 spinner 2126544871
+[init -> heart] tick 23 spinner 2342947446
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid1] started
+[init -> heart] tick 24 spinner 2368589495
+[init -> heart] tick 25 spinner 2411223214
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 26 spinner 2431134365
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 27 spinner 2444058260
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 28 spinner 2461530694
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 29 spinner 2481323990
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 30 spinner 2496155281
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 31 spinner 2514309320
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 32 spinner 2536348819
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 33 spinner 2560613168
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 34 spinner 2573362127
+[init -> heart] tick 35 spinner 2585344575
+[init -> heart] tick 36 spinner 2604180947
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 37 spinner 2618835084
+[init -> heart] tick 38 spinner 2642779242
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> heart] tick 39 spinner 2805319801
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 40 spinner 2993408721
+[init -> heart] tick 41 spinner 3201254569
+[init -> heart] tick 42 spinner 3391715959
+[init -> heart] tick 43 spinner 3586413659
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 44 spinner 3604431283
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 45 spinner 3623691822
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 46 spinner 3641399532
+[init -> heart] tick 47 spinner 3653830290
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 48 spinner 3670355824
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_b -> kid1] started
+[init -> heart] tick 49 spinner 3688797648
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 50 spinner 3707792945
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 51 spinner 3725420147
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 52 spinner 3749934983
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 53 spinner 3767960219
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 54 spinner 3792353004
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 55 spinner 3808491444
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 56 spinner 3828393015
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 57 spinner 3845664379
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 58 spinner 3870762764
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 59 spinner 3894118721
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 60 spinner 3911494095
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 61 spinner 3937481648
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 62 spinner 3979716778
+[init -> heart] tick 63 spinner 4001344916
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 64 spinner 4027012850
+[init -> heart] tick 65 spinner 4047610915
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 66 spinner 4070439721
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 67 spinner 4089764736
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 68 spinner 4108464162
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 69 spinner 4125467386
+[init -> heart] tick 70 spinner 4138740874
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 71 spinner 4157189936
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 72 spinner 4174919811
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 73 spinner 4188897075
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 74 spinner 4208623896
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[31mError: RPC call cannot send to unknown recipient 5[0m
+[31mError: Will halt thread: init -> apps_c -> kid2 -> ep[0m
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 75 spinner 4229300952
+[init -> heart] tick 76 spinner 4255896498
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 77 spinner 4271753745
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 78 spinner 4288871356
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 79 spinner 4318847245
+[31mError: RPC call cannot send to unknown recipient 5[0m
+[31mError: Will halt thread: init -> apps_c -> kid2 -> ep[0m
+[init -> heart] tick 80 spinner 4333439907
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 81 spinner 4362807491
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 82 spinner 4586958135
+[init -> heart] tick 83 spinner 4789895104
+[init -> heart] tick 84 spinner 4958259802
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 85 spinner 4978485219
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 86 spinner 5009448707
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 87 spinner 5020231198
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 88 spinner 5033934806
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 89 spinner 5048334813
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 90 spinner 5064041095
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 91 spinner 5088686712
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 92 spinner 5110339539
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 93 spinner 5287015813
+[init -> heart] tick 94 spinner 5458144723
+[init -> heart] tick 95 spinner 5514085529
+[init -> heart] tick 96 spinner 5640520369
+[init -> heart] tick 97 spinner 5771810750
+[init -> heart] tick 98 spinner 5787161288
+[init -> apps_b -> kid1] started
+[init -> heart] tick 99 spinner 5972920868
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 100 spinner 6182446248
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 101 spinner 6210846917
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 102 spinner 6223264953
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 103 spinner 6238978937
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 104 spinner 6263517545
+[init -> heart] tick 105 spinner 6475574373
+[init -> heart] tick 106 spinner 6702188347
+[init -> heart] tick 107 spinner 6911993872
+[init -> heart] tick 108 spinner 7121902076
+[init -> heart] tick 109 spinner 7340787775
+[init -> heart] tick 110 spinner 7539898734
+[init -> heart] tick 111 spinner 7621935923
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 112 spinner 7636756397
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 113 spinner 7649952577
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 114 spinner 7671079494
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 115 spinner 7684690035
+[init -> heart] tick 116 spinner 7705304841
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 117 spinner 7720065191
+[init -> heart] tick 118 spinner 7733502335

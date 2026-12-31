@@ -1,0 +1,554 @@
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+hwp config: eeo=na irq=na hwp=na epp=na epb=na
+TSC 2794096 kHz / APIC 7815 kHz
+TSC 2794096 kHz / APIC 7815 kHz
+TSC 2794096 kHz / APIC 7815 kHz
+TSC 2794096 kHz / APIC 7815 kHz
+Cpu apic_id=0x0 [0:0:0:0:0:0] 
+Cpu apic_id=0x1 [0:0:0:0:1:0] 
+Cpu apic_id=0x2 [0:0:0:0:2:0] 
+Cpu apic_id=0x3 [0:0:0:0:3:0] 
+
+
+kernel initialized
+Genode 26.11
+1009 MiB RAM and 64536 caps assigned to init
+[init -> hold_cpu] programs are sorted into the kernel's scheduling groups
+[init -> heart] tick 1 spinner 2396168
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 2 spinner 118559943
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 3 spinner 326296357
+[init -> heart] tick 4 spinner 481796012
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 5 spinner 645854656
+[init -> heart] tick 6 spinner 875434297
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 7 spinner 989207663
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 8 spinner 1194101619
+[init -> heart] tick 9 spinner 1356838504
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 10 spinner 1532925721
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 11 spinner 1748138268
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 12 spinner 1850896236
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 13 spinner 2058467380
+[init -> heart] tick 14 spinner 2233092556
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 15 spinner 2364654440
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 16 spinner 2591341692
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 17 spinner 2710895889
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 18 spinner 2909925576
+[init -> heart] tick 19 spinner 3093059511
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 20 spinner 3236632700
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 21 spinner 3464338630
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 22 spinner 3571872279
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 23 spinner 3773692623
+[init -> heart] tick 24 spinner 3965562530
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 25 spinner 4100188356
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 26 spinner 4323704531
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 27 spinner 4437136507
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 28 spinner 4648395229
+[init -> heart] tick 29 spinner 4848442283
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 30 spinner 4984249254
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 31 spinner 5206747728
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 32 spinner 5312369531
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 33 spinner 5513389995
+[init -> heart] tick 34 spinner 5720590544
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 35 spinner 5843177393
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 36 spinner 6066745949
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 37 spinner 6193245674
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 38 spinner 6393541874
+[init -> heart] tick 39 spinner 6605519823
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 40 spinner 6717141390
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 41 spinner 6938199528
+[init -> heart] tick 42 spinner 7071745662
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 43 spinner 7250278722
+[init -> heart] tick 44 spinner 7474491822
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 45 spinner 7598259700
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 46 spinner 7805219324
+[init -> apps_c -> kid1] started
+[init -> heart] tick 47 spinner 7945736336
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 48 spinner 8130430301
+[init -> heart] tick 49 spinner 8359313447
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 50 spinner 8451051951
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 51 spinner 8671246557
+[init -> heart] tick 52 spinner 8820201626
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 53 spinner 8984170726
+[init -> apps_a -> kid2] started
+[init -> heart] tick 54 spinner 9212039585
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 55 spinner 9325144648
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 56 spinner 9535064272
+[init -> heart] tick 57 spinner 9693024958
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 58 spinner 9853943740
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 59 spinner 10077960980
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 60 spinner 10194194144
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 61 spinner 10405436182
+[init -> heart] tick 62 spinner 10576239709
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 63 spinner 10732254060
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 64 spinner 10953677514
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 65 spinner 11074221932
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 66 spinner 11274070362
+[init -> heart] tick 67 spinner 11452015054
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 68 spinner 11607858831
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 69 spinner 11818710035
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 70 spinner 11932567855
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 71 spinner 12131150958
+[init -> heart] tick 72 spinner 12318729346
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 73 spinner 12464320238
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 74 spinner 12677678677
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 75 spinner 12806600292
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 76 spinner 13003602680
+[init -> heart] tick 77 spinner 13199286516
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 78 spinner 13338563928
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 79 spinner 13547385575
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 80 spinner 13667890238
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 81 spinner 13865805568
+[init -> heart] tick 82 spinner 14067538679
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 83 spinner 14211711888
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 84 spinner 14422014197
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 85 spinner 14548837269
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 86 spinner 14742901368
+[init -> heart] tick 87 spinner 14953401014
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 88 spinner 15087899981
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 89 spinner 15289609159
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 90 spinner 15415259891
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 91 spinner 15610809087
+[init -> heart] tick 92 spinner 15825600635
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 93 spinner 15953087513
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 94 spinner 16158555732
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 95 spinner 16288840369
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 96 spinner 16485072427
+[init -> heart] tick 97 spinner 16704814445
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 98 spinner 16824971555
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 99 spinner 17023829343
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 100 spinner 17166977867
+[init -> apps_c -> kid2] started
+[init -> heart] tick 101 spinner 17368611548
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 102 spinner 17578873085
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 103 spinner 17694906153
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 104 spinner 17900542454
+[init -> heart] tick 105 spinner 18052932874
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 106 spinner 18238013996
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 107 spinner 18457098945
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 108 spinner 18566307139
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 109 spinner 18765537004
+[init -> heart] tick 110 spinner 18927477256
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 111 spinner 19087811874
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 112 spinner 19305156262
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 113 spinner 19423355237
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 114 spinner 19617638517
+[init -> heart] tick 115 spinner 19787539780
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 116 spinner 19953897027
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 117 spinner 20170982310
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 118 spinner 20305048922

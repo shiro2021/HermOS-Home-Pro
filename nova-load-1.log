@@ -1,0 +1,873 @@
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+hwp config: eeo=na irq=na hwp=na epp=na epb=na
+NOVA Microhypervisor v10-b517751 (x86_64): [gcc 14.2.0] [MBI2]
+
+[ 0] TSC:2799797 kHz BUS:0 kHz (measured) DL
+[ 0] CORE:00:00:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+[ 3] CORE:00:03:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+[ 1] CORE:00:01:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+[ 2] CORE:00:02:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+
+Hypervisor NOVA (API v10)
+Hypervisor features VMX
+Hypervisor reports 4x1 CPUs
+[34mWarning: CPU has no invariant TSC.[0m
+mapping: affinity space -> kernel cpu id - package:core:thread
+ remap (0x0) -> 0 - 0:0:0 boot cpu
+ remap (1x0) -> 1 - 0:1:0
+ remap (2x0) -> 2 - 0:2:0
+ remap (3x0) -> 3 - 0:3:0
+ROM modules:
+ ROM: [000000003fe2b000,000000003fe2b9c5) config
+ ROM: [000000000000e000,0000000000012000) core_log
+ ROM: [000000003ffc1000,000000003ffdd6a8) dynamic_rom
+ ROM: [000000003fe0f000,000000003fe2a750) hold_cpu
+ ROM: [000000003fded000,000000003fe0e050) hpet_timer
+ ROM: [000000003ff24000,000000003ff8f298) init
+ ROM: [000000003ff9f000,000000003ffa001d) init.hsd
+ ROM: [000000003ff22000,000000003ff23fb6) init.xsd
+ ROM: [000000003fe2c000,000000003ff21b48) ld.lib.so
+ ROM: [000000000000a000,000000000000d000) platform_info
+ ROM: [000000003ff90000,000000003ff9e990) test-busy_child
+ ROM: [000000003ffa1000,000000003ffa8468) test-hold_ticker
+ ROM: [000000003ffa9000,000000003ffc0cd8) timer
+
+36892K kernel memory
+
+Genode 26.11
+983 MiB RAM and 63256 caps assigned to init
+[init -> heart] tick 1 spinner 0
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 2 spinner 13607692
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_b -> kid1] started
+[init -> heart] tick 3 spinner 13607692
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 4 spinner 27419832
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 5 spinner 41440998
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 6 spinner 46027750
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 7 spinner 73832780
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 8 spinner 73832780
+[init -> apps_c -> kid2] calling across processors
+[31mError: illegal WRITE at address 0x40dff008 by pager_object: pd='init -> apps_c -> kid2' thread='ep' ip=0xb9d38[0m
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 9 spinner 73832780
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 10 spinner 78491907
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 11 spinner 92207275
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 12 spinner 110535636
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 13 spinner 115342054
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 14 spinner 156850467
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 15 spinner 156850467
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 16 spinner 161418881
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 17 spinner 184361815
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 18 spinner 184361815
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 19 spinner 193286984
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 20 spinner 225338763
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 21 spinner 234420563
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 22 spinner 266950700
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 23 spinner 266950700
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 24 spinner 266950700
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 25 spinner 299363616
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 26 spinner 304145501
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 27 spinner 327106523
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 28 spinner 327106523
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 29 spinner 327106523
+[init -> heart] tick 30 spinner 331673328
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 31 spinner 349964509
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 32 spinner 354663516
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 33 spinner 372952318
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 34 spinner 400570832
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 35 spinner 405145461
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 36 spinner 437179746
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 37 spinner 446442331
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 38 spinner 446442331
+[init -> apps_c -> kid2] calling across processors
+heart: 100 programs ended, kernel pages limit 6533 used 441
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 39 spinner 460148411
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 40 spinner 474476330
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] [31mError: request of event (0xffffffffffffffff) capability selector failed (res=4)[0m
+[init -> heart] tick 41 spinner 502199570
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] started
+[init -> heart] tick 42 spinner 511444519
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 43 spinner 511444519
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 44 spinner 529875243
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 45 spinner 534803326
+[init -> heart] tick 46 spinner 539341648
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 47 spinner 553156566
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 48 spinner 580773590
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 49 spinner 580773590
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 50 spinner 580773590
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 51 spinner 599045975
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 52 spinner 599045975
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 53 spinner 603371120
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 54 spinner 608030115
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 55 spinner 617174448
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] started
+[init -> heart] tick 56 spinner 672896990
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 57 spinner 687180159
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 58 spinner 696429546
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 59 spinner 705623454
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 60 spinner 719535958
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 61 spinner 729037685
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 62 spinner 742714045
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 63 spinner 747263231
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 64 spinner 765697571
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] started
+[init -> heart] tick 65 spinner 765697571
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 66 spinner 793274024
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 67 spinner 797960341
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 68 spinner 802540895
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 69 spinner 816408091
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 70 spinner 825579840
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 71 spinner 834672041
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> heart] tick 72 spinner 844029532
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 73 spinner 867061878
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid2] started
+[init -> heart] tick 74 spinner 903941448
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_b -> kid0] started
+[init -> heart] tick 75 spinner 908435215
+heart: 200 programs ended, kernel pages limit 6573 used 438
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 76 spinner 913020017
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 77 spinner 926681347
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 78 spinner 931247484
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 79 spinner 944952209
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 80 spinner 949462083
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 81 spinner 954022740
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 82 spinner 967942469
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 83 spinner 986260301
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 84 spinner 991012596
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 85 spinner 1004735594
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 86 spinner 1073789376
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 87 spinner 1073789376
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 88 spinner 1105864653
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 89 spinner 1133268979
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_b -> kid1] started
+[init -> heart] tick 90 spinner 1137803105
+[init -> apps_b -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 91 spinner 1165392034
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 92 spinner 1165392034
+[init -> apps_b -> kid1] started
+[init -> heart] tick 93 spinner 1165392034
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid1] started
+[init -> heart] tick 94 spinner 1183707551
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 95 spinner 1183707551
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 96 spinner 1202116553
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 97 spinner 1206590814
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 98 spinner 1206590814
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid2] calling across processors
+[init -> heart] tick 99 spinner 1238463445
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> heart] tick 100 spinner 1238463445
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_a -> kid2] started
+[init -> heart] tick 101 spinner 1243053331
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 102 spinner 1265888936
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> heart] tick 103 spinner 1270678665
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 104 spinner 1288940121
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 105 spinner 1288940121
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_a -> kid2] started
+[init -> heart] tick 106 spinner 1307402910
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] calling across processors
+[init -> heart] tick 107 spinner 1334989898
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> heart] tick 108 spinner 1334989898
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 109 spinner 1334989898
+[init -> apps_c -> kid1] started
+heart: 300 programs ended, kernel pages limit 6937 used 386
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid2] started
+[init -> heart] tick 110 spinner 1358102381
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 111 spinner 1362715442
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> heart] tick 112 spinner 1390569489
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_c -> kid1] calling across processors
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 113 spinner 1395139047
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 114 spinner 1423354633
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid0] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_c -> kid2] calling across processors
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 115 spinner 1437246864
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid0] calling across processors
+[init -> apps_a -> kid2] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> apps_a -> kid1] calling across processors
+[init -> heart] tick 116 spinner 1442078252

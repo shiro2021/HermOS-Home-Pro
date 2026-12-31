@@ -1,0 +1,20 @@
+4
+Model name:                              Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+1 hw-hold-groups: starts 178 ticks 118 calls 119 crashes 3
+1 hw-idle: starts 423 ticks 118 calls 0 crashes 0
+1 hw-load-groups: starts 204 ticks 62 calls 69 crashes 1
+1 hw-load: starts 333 ticks 117 calls 136 crashes 2
+1 nova-idle: starts 254 ticks 117 calls 0 crashes 0
+1 nova-load: starts 301 ticks 116 calls 371 crashes 0
+2 hw-hold-groups: starts 150 ticks 118 calls 98 crashes 3
+2 hw-idle: starts 417 ticks 118 calls 0 crashes 0
+2 hw-load-groups: starts 195 ticks 59 calls 70 crashes 0
+2 hw-load: starts 330 ticks 118 calls 161 crashes 2
+2 nova-idle: starts 267 ticks 118 calls 0 crashes 0
+2 nova-load: starts 297 ticks 116 calls 349 crashes 0
+3 hw-hold-groups: starts 163 ticks 118 calls 96 crashes 2
+3 hw-idle: starts 417 ticks 118 calls 0 crashes 0
+3 hw-load-groups: starts 183 ticks 54 calls 75 crashes 3
+3 hw-load: starts 231 ticks 88 calls 135 crashes 2
+3 nova-idle: starts 266 ticks 117 calls 0 crashes 0
+3 nova-load: starts 298 ticks 115 calls 354 crashes 0

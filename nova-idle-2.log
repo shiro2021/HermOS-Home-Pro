@@ -1,0 +1,439 @@
+
+Bender Version 0.9-beta7-51-g28ba2ad-dirty
+Patching BDA with I/O port 0x3f8.
+Bender: Hello World.
+hwp config: eeo=na irq=na hwp=na epp=na epb=na
+NOVA Microhypervisor v10-b517751 (x86_64): [gcc 14.2.0] [MBI2]
+
+[ 0] TSC:2799105 kHz BUS:0 kHz (measured) DL
+[ 0] CORE:00:00:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+[ 3] CORE:00:03:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+[ 1] CORE:00:01:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+[ 2] CORE:00:02:0 6:6a:6:0 [ffffffff] Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz HLT+E+I XS
+
+Hypervisor NOVA (API v10)
+Hypervisor features VMX
+Hypervisor reports 4x1 CPUs
+[34mWarning: CPU has no invariant TSC.[0m
+mapping: affinity space -> kernel cpu id - package:core:thread
+ remap (0x0) -> 0 - 0:0:0 boot cpu
+ remap (1x0) -> 1 - 0:1:0
+ remap (2x0) -> 2 - 0:2:0
+ remap (3x0) -> 3 - 0:3:0
+ROM modules:
+ ROM: [000000003fe2b000,000000003fe2b9c8) config
+ ROM: [000000000000e000,0000000000012000) core_log
+ ROM: [000000003ffc1000,000000003ffdd6a8) dynamic_rom
+ ROM: [000000003fe0f000,000000003fe2a750) hold_cpu
+ ROM: [000000003fded000,000000003fe0e050) hpet_timer
+ ROM: [000000003ff24000,000000003ff8f298) init
+ ROM: [000000003ff9f000,000000003ffa001d) init.hsd
+ ROM: [000000003ff22000,000000003ff23fb6) init.xsd
+ ROM: [000000003fe2c000,000000003ff21b48) ld.lib.so
+ ROM: [000000000000a000,000000000000d000) platform_info
+ ROM: [000000003ff90000,000000003ff9e990) test-busy_child
+ ROM: [000000003ffa1000,000000003ffa8468) test-hold_ticker
+ ROM: [000000003ffa9000,000000003ffc0cd8) timer
+
+36892K kernel memory
+
+Genode 26.11
+983 MiB RAM and 63256 caps assigned to init
+[init -> heart] tick 1 spinner 0
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 2 spinner 218701591
+[init -> heart] tick 3 spinner 446124141
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 4 spinner 626529290
+[init -> apps_b -> kid1] started
+[init -> heart] tick 5 spinner 852773873
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 6 spinner 1066206323
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 7 spinner 1279035894
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 8 spinner 1486873615
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 9 spinner 1699466576
+[init -> heart] tick 10 spinner 1923230902
+[init -> heart] tick 11 spinner 2146584665
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 12 spinner 2350438248
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 13 spinner 2558219675
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 14 spinner 2771168710
+[init -> heart] tick 15 spinner 2998929792
+[init -> heart] tick 16 spinner 3215443068
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 17 spinner 3424928089
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 18 spinner 3632937188
+[init -> apps_a -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 19 spinner 3845926300
+[init -> heart] tick 20 spinner 4074384080
+[init -> heart] tick 21 spinner 4292510563
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 22 spinner 4499704460
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 23 spinner 4703448590
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 24 spinner 4915350988
+[init -> heart] tick 25 spinner 5142318934
+[init -> heart] tick 26 spinner 5361219414
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 27 spinner 5570529753
+[init -> heart] tick 28 spinner 5788964867
+[init -> heart] tick 29 spinner 5998399453
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 30 spinner 6193399711
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 31 spinner 6416542015
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 32 spinner 6621892412
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 33 spinner 6836171309
+[init -> heart] tick 34 spinner 7056234161
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 35 spinner 7255025425
+[init -> apps_a -> kid0] started
+[init -> heart] tick 36 spinner 7487051356
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> heart] tick 37 spinner 7701649539
+[init -> heart] tick 38 spinner 7925206306
+[init -> heart] tick 39 spinner 8143911734
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+heart: 100 programs ended, kernel pages limit 7627 used 269
+[init -> heart] tick 40 spinner 8352769573
+[init -> heart] tick 41 spinner 8576002197
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 42 spinner 8766855117
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 43 spinner 8985380427
+[init -> apps_a -> kid2] started
+[init -> heart] tick 44 spinner 9212640472
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 45 spinner 9422591499
+[init -> heart] tick 46 spinner 9636697076
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> heart] tick 47 spinner 9840524235
+[init -> heart] tick 48 spinner 10064108801
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 49 spinner 10286647376
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 50 spinner 10496689694
+[init -> apps_b -> kid0] started
+[init -> heart] tick 51 spinner 10710876096
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 52 spinner 10920265752
+[init -> apps_a -> kid0] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 53 spinner 11133029624
+[init -> heart] tick 54 spinner 11357272796
+[init -> apps_a -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 55 spinner 11548083787
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 56 spinner 11776120652
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 57 spinner 11984442919
+[init -> heart] tick 58 spinner 12212057490
+[init -> heart] tick 59 spinner 12429502705
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 60 spinner 12638092692
+[init -> heart] tick 61 spinner 12851954735
+[init -> apps_c -> kid0] started
+[init -> heart] tick 62 spinner 13061370621
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 63 spinner 13264809681
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 64 spinner 13487945386
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 65 spinner 13693078415
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 66 spinner 13898039413
+[init -> apps_a -> kid2] started
+[init -> heart] tick 67 spinner 14120525853
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 68 spinner 14340707228
+[init -> heart] tick 69 spinner 14559825852
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 70 spinner 14765369913
+[init -> heart] tick 71 spinner 14989792261
+[init -> heart] tick 72 spinner 15205072701
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 73 spinner 15394739240
+[init -> apps_a -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid1] [31mError: attempt of IPC call to an invalid object[0m
+[init -> heart] tick 74 spinner 15613638584
+heart: 200 programs ended, kernel pages limit 7625 used 295
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 75 spinner 15823821806
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 76 spinner 16023657974
+[init -> apps_b -> kid1] started
+[init -> heart] tick 77 spinner 16256180058
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 78 spinner 16471122930
+[init -> heart] tick 79 spinner 16690126625
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 80 spinner 16900055054
+[init -> heart] tick 81 spinner 17112971959
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 82 spinner 17330343379
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 83 spinner 17547967791
+[init -> heart] tick 84 spinner 17769478847
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 85 spinner 17972413797
+[init -> heart] tick 86 spinner 18190394252
+[init -> heart] tick 87 spinner 18412573802
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 88 spinner 18597230368
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> heart] tick 89 spinner 18825091812
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 90 spinner 19033441772
+[init -> heart] tick 91 spinner 19261291997
+[init -> apps_b -> kid2] started
+[init -> heart] tick 92 spinner 19475620923
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 93 spinner 19698565188
+[init -> heart] tick 94 spinner 19917068026
+[init -> heart] tick 95 spinner 20131140817
+[init -> apps_c -> kid2] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid0] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid0] started
+[init -> heart] tick 96 spinner 20331985540
+[init -> apps_b -> kid2] started
+[init -> heart] tick 97 spinner 20560158014
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 98 spinner 20774797027
+[init -> heart] tick 99 spinner 20999403182
+[init -> heart] tick 100 spinner 21217990354
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 101 spinner 21427898463
+[init -> heart] tick 102 spinner 21652619074
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_b -> kid1] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid2] started
+[init -> apps_b -> kid2] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 103 spinner 21838302665
+[init -> apps_a -> kid2] [31mError: attempt of IPC call to an invalid object[0m
+[init -> apps_b -> kid0] started
+[init -> heart] tick 104 spinner 22061903993
+[init -> heart] tick 105 spinner 22289236142
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 106 spinner 22503927912
+[init -> heart] tick 107 spinner 22712640490
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 108 spinner 22921630684
+[init -> apps_b -> kid0] started
+[init -> heart] tick 109 spinner 23140971390
+[init -> apps_b -> kid1] started
+[init -> apps_b -> kid2] started
+[init -> heart] tick 110 spinner 23364606316
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 111 spinner 23578826494
+[init -> apps_a -> kid2] started
+[init -> apps_a -> kid1] started
+[init -> heart] tick 112 spinner 23788864201
+[init -> apps_a -> kid0] started
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 113 spinner 24003976509
+heart: 300 programs ended, kernel pages limit 7505 used 302
+[init -> heart] tick 114 spinner 24218863594
+[init -> apps_b -> kid2] started
+[init -> apps_b -> kid0] started
+[init -> apps_b -> kid1] started
+[init -> heart] tick 115 spinner 24436662025
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 116 spinner 24645738283
+[init -> apps_a -> kid0] started
+[init -> apps_a -> kid1] started
+[init -> apps_a -> kid2] started
+[init -> heart] tick 117 spinner 24864442434
+[init -> apps_c -> kid0] started
+[init -> apps_c -> kid1] started
+[init -> apps_c -> kid2] started
+[init -> heart] tick 118 spinner 25078598874
