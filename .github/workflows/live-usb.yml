@@ -23,6 +23,14 @@ jobs:
           run-id: ${{ env.RUN_ID }}
           github-token: ${{ github.token }}
           path: iso
+      - run: echo "RUN_ID2=$(cat tools/live-usb-test/RUN_ID2)" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        if: env.RUN_ID2 != ''
+        with:
+          name: hermos-private-iso
+          run-id: ${{ env.RUN_ID2 }}
+          github-token: ${{ github.token }}
+          path: iso2
       - name: Boot and test
         run: |
           set +e
@@ -33,9 +41,15 @@ jobs:
             sudo apt-get install -y -q gdisk e2fsprogs ffmpeg python3-numpy >/dev/null 2>&1; sh tools/live-usb-test/mkdisk.sh /tmp/disk.img
             ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=24:d=60,noise=alls=14:allf=t" -f lavfi -i "sine=1000:r=48000:d=60,volume=1.5,pan=5.1|c0=c0|c1=c0|c2=c0|c3=c0|c4=c0|c5=c0" -c:v libx264 -b:v 2500k -preset medium -c:a aac -b:a 320k /tmp/film.mp4; ls -l /tmp/film.mp4 >> $O/r.txt
             m=/tmp/mnt; mkdir -p $m; sudo mount -o loop,offset=$((16779264*512)) /tmp/disk.img $m && sudo mkdir -p $m/Videos && sudo cp /tmp/film.mp4 $m/Videos/film.mp4 && ls $m >> $O/r.txt; sudo umount $m
-            echo "=== film" >> $O/r.txt; timeout 700 /usr/bin/python3 tools/live-usb-test/film_test.py "$iso" /tmp/fm /tmp/disk.img >> $O/r.txt 2>&1
-            echo "=== film, the computer is busy" >> $O/r.txt; (for i in 1 2 3; do timeout 600 sh -c 'while :; do :; done' & done; timeout 700 /usr/bin/python3 tools/live-usb-test/film_test.py "$iso" /tmp/fb /tmp/disk.img >> $O/r.txt 2>&1)
-            cp /tmp/fm.log /tmp/fb.log /tmp/f[mb]-*.png $O/; cat $O/r.txt; publish; exit 0
+            for v in a b; do
+              [ $v = a ] && f=$iso || f=$(ls iso2/*.iso 2>/dev/null | head -1); [ -n "$f" ] || continue
+              for load in 0 3; do
+                echo "=== $v: $f, busy with $load other programs" >> $O/r.txt; for i in $(seq $load); do timeout 400 sh -c 'while :; do :; done' & done
+                timeout 420 /usr/bin/python3 tools/live-usb-test/film_test.py "$f" /tmp/f$v$load /tmp/disk.img >> $O/r.txt 2>&1; pkill -f 'while :' ; sleep 2
+                cp /tmp/f$v$load.log $O/ 2>/dev/null; cp /tmp/f$v$load-*.png $O/ 2>/dev/null; rm -f /tmp/f$v$load.iso; [ -s /tmp/f$v$load.wav ] && ffmpeg -v error -y -i /tmp/f$v$load.wav -t 100 -c:a flac $O/f$v$load.flac
+              done
+            done
+            cat $O/r.txt; publish; exit 0
           fi
           if [ -f tools/live-usb-test/ONLY_LYRA ]; then
             sudo apt-get install -y -q gdisk e2fsprogs >/dev/null; sh tools/live-usb-test/mkdisk.sh /tmp/disk.img; nproc >> $O/r.txt
