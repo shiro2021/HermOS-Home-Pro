@@ -183,7 +183,9 @@ struct Hermos_media::Engine
 		if (_af->sample_rate < 1000 || _af->ch_layout.nb_channels < 1) return true;
 		if (!_swr) {
 			AVChannelLayout out = AV_CHANNEL_LAYOUT_STEREO; _in_rate = _af->sample_rate; _in_ch = _af->ch_layout.nb_channels; _in_fmt = _af->format;
-			if (swr_alloc_set_opts2(&_swr, &out, AV_SAMPLE_FMT_FLT, RATE, &_af->ch_layout, AVSampleFormat(_af->format), _af->sample_rate, 0, nullptr) < 0 || swr_init(_swr) < 0) { swr_free(&_swr); return true; }
+			if (swr_alloc_set_opts2(&_swr, &out, AV_SAMPLE_FMT_FLT, RATE, &_af->ch_layout, AVSampleFormat(_af->format), _af->sample_rate, 0, nullptr) < 0
+			 /* surround into two loudspeakers: without this the sum is up to 2.4 times too loud and gets cut off (Big Buck Bunny on the N97) */
+			 || av_opt_set_double(_swr, "rematrix_maxval", 1.0, 0) < 0 || swr_init(_swr) < 0) { swr_free(&_swr); return true; }
 		}
 		if (_af->sample_rate != _in_rate || _af->ch_layout.nb_channels != _in_ch || _af->format != _in_fmt) { swr_free(&_swr); return _put_audio(); }
 		s64 const ms = _ms(_af, _ai); s64 const len = 1000ll*_af->nb_samples/_af->sample_rate;
