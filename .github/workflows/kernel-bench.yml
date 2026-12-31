@@ -1,0 +1,25 @@
+#
+# Small boot images (run/freeze.run, built on the desk, both kernels) on real processors: how many programs
+# start in 60 s, does the kernel hold? Push to branch ci/kernel-bench; result: branch ci/kernel-bench-<run>.
+#
+name: Both kernels on real processors
+on:
+  push:
+    branches: [ "ci/kernel-bench" ]
+permissions:
+  contents: write
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 2>&1 | tail -1; sudo chmod 666 /dev/kvm
+          O=/tmp/out; mkdir -p $O; { nproc; lscpu | grep "Model name"; } > $O/r.txt
+          for turn in 1 2 3; do for i in tools/kernel-bench/*.iso; do n=$(basename $i .iso)
+            timeout 60 qemu-system-x86_64 -machine q35 -accel kvm -cpu host -smp 4 -m 1024 -display none -serial file:$O/$n-$turn.log -cdrom $i -no-reboot
+            f=$O/$n-$turn.log; echo "$turn $n: starts $(grep -ac '\] started' $f) ticks $(grep -ac '\] tick' $f) calls $(grep -ac 'calling across' $f) crashes $(grep -acE 'Uncaught|pure_virtual|Will halt|PANIC|panic' $f)" >> $O/r.txt
+          done; done; cat $O/r.txt
+          b="ci/kernel-bench-$GITHUB_RUN_ID"; cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "kernel bench" && git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
