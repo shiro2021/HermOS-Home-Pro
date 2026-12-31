@@ -1,0 +1,17 @@
+run 53016284690
+total 1226656
+-rw-r--r-- 1 runner runner       417 Dec 31 18:48 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 581885952 Dec 31 18:48 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 673783808 Dec 31 18:48 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 18:48 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 18:48 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387380 Dec 31 18:48 build-system-image.log
+2ab07c998a034a8427c171175f4553353cc245b5579023c8b24a5f9c838f7656  iso/HermOS-V10-beta.iso
+PASS the live system starts
+PASS chatgpt: the greeting starts
+PASS mistral: the greeting starts
+PASS deepseek: the greeting starts
+ ROM: [000000007cc08000,000000007d2d94ea) greetings.bin
+[init -> desktop_builder] HermOS: greeting 0 in costume 6
+[init -> desktop_builder] HermOS: greeting 1 in costume 9
+[init -> desktop_builder] HermOS: greeting 0 in costume 5
