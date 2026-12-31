@@ -1,12 +1,19 @@
-<!doctype html><html><head><meta charset="utf-8"><title>HermOS Browser</title>
-<style>
-html,body{height:100%;margin:0;background:#0b0c0e;color:#e2e5e9;font-family:sans-serif}
-main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-h1{font-weight:500;font-size:28px;margin:0}
-p{margin:0;color:#96a0a4;font-size:15px}
-b{color:#ff9c30;font-weight:600}
-</style></head><body><main>
-<h1>Where to?</h1>
-<p>Type a website, or ask for something, in the bar above.</p>
-<p>This is a disposable <b>Web Cell</b>: nothing is saved when it closes.</p>
-</main></body></html>
+<!doctype html><html><head><meta charset="utf-8"><title>New tab</title><style>
+html,body{height:100%;margin:0;background:#0d0e11;color:#eceef2;font-family:Inter,sans-serif;-webkit-user-select:none}
+body{background:radial-gradient(900px 460px at 50% -8%,rgba(255,156,48,.20),transparent 70%),radial-gradient(700px 500px at 88% 108%,rgba(86,104,190,.16),transparent 70%),#0d0e11}
+main{height:92%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{font-weight:600;font-size:46px;letter-spacing:-1.4px;margin:0 0 10px}
+p{margin:0 0 44px;color:#9298a4;font-size:16px}
+nav{display:grid;grid-template-columns:repeat(6,112px);gap:14px}
+a{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0 16px;border-radius:20px;text-decoration:none;color:#c6cad2;font-size:13px;background:rgba(255,255,255,.035)}
+a:hover{background:rgba(255,255,255,.09);color:#fff}
+b{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:600;color:#fff}
+@media(max-width:820px){nav{grid-template-columns:repeat(3,112px)}}
+</style></head><body><main><h1 id="h">Where to?</h1><p>Type an address or a question above. Nothing you do here is kept.</p><nav>
+<a href="https://www.wikipedia.org/"><b style="background:#4a5164">W</b>Wikipedia</a>
+<a href="https://duckduckgo.com/"><b style="background:#c8572f">D</b>Search</a>
+<a href="https://www.youtube.com/"><b style="background:#b93a3a">V</b>Videos</a>
+<a href="https://www.openstreetmap.org/"><b style="background:#4b8a5c">M</b>Maps</a>
+<a href="https://archive.org/"><b style="background:#7a5fb0">A</b>Archive</a>
+<a href="https://github.com/shiro2021/HermOS-Home-Pro"><b style="background:#d98a2b">H</b>HermOS</a>
+</nav></main></body></html>
