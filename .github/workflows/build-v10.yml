@@ -641,6 +641,15 @@ jobs:
           sudo chmod 666 /dev/kvm; python3 -c "import PIL, numpy" 2>/dev/null || sudo apt-get install -y -q python3-pil python3-numpy >/dev/null
           timeout 4500 python3 tools/update-test/test.py "$img" "$RUNNER_TEMP/log/update" "$(ls release/V10-beta/*.iso | head -1)" 2>&1 | grep -v "^[0-9]*%" | tee -a "$S"
 
+      - name: Files say which version they are (not HermOS-V10-beta for ever)
+        if: success()
+        run: |
+          cd release/V10-beta; v=$(sed -n 's/.*define HERMOS_VERSION "\([0-9.]*\)".*/\1/p' "$GITHUB_WORKSPACE/repos/hermos/src/app/desktop_builder/updates.h")
+          [ "$HERMOS_KERNEL" = hw ] && v=12-from-$v; [ -n "$v" ]
+          t=; [ -f "$GITHUB_WORKSPACE/.github/hermes-test" ] || [ -f "$GITHUB_WORKSPACE/.github/update-test" ] && t=-test
+          for f in HermOS-V10-beta*; do mv "$f" "HermOS-V$v$t${f#HermOS-V10-beta}"; done
+          sha256sum HermOS-V* > SHA256SUMS; cat SHA256SUMS | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+
       - name: Keep the ISO for private tests (Actions artifact, 5 days, not a release)
         if: success() && env.HERMOS_PRIVATE == '1'
         uses: actions/upload-artifact@v4
