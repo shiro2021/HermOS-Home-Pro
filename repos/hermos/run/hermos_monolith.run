@@ -877,6 +877,15 @@ set services_config [hid_comments [string map [list @BRAIN_ROUTER_ROUTE@ $brain_
 	@BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $services_config]]
 set fd [open bin/services.config w]; puts $fd [string trim $services_config "\n"]; close $fd
 
+# Genode's own kernel shares the processors between groups: drivers and system first, then these with
+# the programs below them, sorted by hold_cpu. Not on NOVA, whose strict priorities starve the lower ones.
+if {[have_spec hw]} {
+	set grouped [list "config\n+ affinity-space" "config | prio_levels: 2\n+ affinity-space"]
+	foreach n {bottom_dock desktop_builder hold_cpu services apps app2} {
+		if {![string match "*\n+ start $n | *" $hermos_config]} { puts stderr "no start node $n"; exit 1 }
+		lappend grouped "\n+ start $n | " "\n+ start $n | priority: -1 | " }
+	set hermos_config [string map $grouped $hermos_config]
+}
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @APPS_AUDIO@ [expr {$audio ? "\n    + service Play | + child mixer" : ""}] @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
                                  @UPDATE_APPS_ROUTE@ $update_apps_route @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \

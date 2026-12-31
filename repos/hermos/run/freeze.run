@@ -8,7 +8,7 @@ set hold [expr {[info exists ::env(FREEZE_HOLD)] && $::env(FREEZE_HOLD)}]
 build { core lib/ld init timer server/hold_cpu server/dynamic_rom test/hold_ticker test/busy_child }
 create_boot_directory
 set c {
-config
+config@PRIO@
 + affinity-space | width: 4 | height: 1
 + parent-provides
   + service LOG
@@ -23,7 +23,7 @@ config
 + default | caps: 200 | ram: 2M
 + start timer
   + provides | + service Timer
-+ start hold_cpu | caps: 4000 | ram: 32M
++ start hold_cpu | caps: 4000 | ram: 32M@APPS@
   + provides | + service CPU
   + config
 + start dynamic_rom | ram: 4M
@@ -34,7 +34,7 @@ config
   + config
     + rom | name: apps
       + inline
-        + config
+        + config@KIDS@
           + parent-provides
             + service LOG
             + service CPU
@@ -44,18 +44,18 @@ config
             + service Timer
           + default-route
             + any-service | + parent
-          + start kid0 | caps: 250 | ram: 8M
+          + start kid0 | caps: 250 | ram: 8M@KID@
             + binary test-busy_child
             + config | idle: @IDLE@
-          + start kid1 | caps: 250 | ram: 8M
+          + start kid1 | caps: 250 | ram: 8M@KID@
             + binary test-busy_child
             + config | idle: @IDLE@
-          + start kid2 | caps: 250 | ram: 8M
+          + start kid2 | caps: 250 | ram: 8M@KID@
             + binary test-busy_child
             + config | idle: @IDLE@
       + sleep | milliseconds: 1200
       + inline
-        + config
+        + config@KIDS@
           + parent-provides
             + service LOG
             + service CPU
@@ -66,12 +66,12 @@ config
           + default-route
             + any-service | + parent
       + sleep | milliseconds: 60
-+ start heart | caps: 200
++ start heart | caps: 200@LOW@
 @HEART@  + binary test-hold_ticker
   + route
     + service Timer | + child timer
     + any-service   | + parent
-+ start apps_a | caps: 2500 | ram: 70M
++ start apps_a | caps: 2500 | ram: 70M@APPS@
   + affinity | xpos: 2 | width: 2
   + binary init
   + route
@@ -79,7 +79,7 @@ config
     + service CPU | @CPU@
     + service Timer | + child timer
     + any-service   | + parent
-+ start apps_b | caps: 2500 | ram: 70M
++ start apps_b | caps: 2500 | ram: 70M@APPS@
   + affinity | xpos: 1 | width: 1
   + binary init
   + route
@@ -87,7 +87,7 @@ config
     + service CPU | @CPU@
     + service Timer | + child timer
     + any-service   | + parent
-+ start apps_c | caps: 2500 | ram: 70M
++ start apps_c | caps: 2500 | ram: 70M@APPS@
   + affinity | xpos: 0 | width: 4
   + binary init
   + route
@@ -99,7 +99,10 @@ config
 }
 # FREEZE_HEART: the processor of the thread that never rests; with 0 it competes with core and init
 set heart [expr {[info exists ::env(FREEZE_HEART)] ? $::env(FREEZE_HEART) : 0}]
-install_config [string map [list @IDLE@ [expr {[info exists ::env(FREEZE_IDLE)] ? "yes" : "no"}] @HEART@ "  + affinity | xpos: $heart | width: 1\n" @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
+# FREEZE_PRIO=1 (base-hw only, NOVA starves the lower ones): Sculpt's scheme, which base-hw's groups follow
+# (platform_thread.h): 2 levels at the top, 8 below; 0 -1 -2 -3 -4 there
+set prio [info exists ::env(FREEZE_PRIO)]
+install_config [string map [list @LOW@ [expr {$prio ? " | priority: -1" : ""}] @KIDS@ [expr {$prio ? " | prio_levels: 8" : ""}] @KID@ [expr {$prio ? " | priority: -3" : ""}] @PRIO@ [expr {$prio ? " | prio_levels: 2" : ""}] @APPS@ [expr {$prio ? " | priority: -1" : ""}] @IDLE@ [expr {[info exists ::env(FREEZE_IDLE)] ? "yes" : "no"}] @HEART@ "  + affinity | xpos: $heart | width: 1\n" @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
 build_boot_image [build_artifacts]
 append qemu_args " -nographic -smp 4 -m 1024 -accel tcg,thread=multi "
 run_genode_until {never} 100000
