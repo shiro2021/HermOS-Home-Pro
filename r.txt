@@ -1,0 +1,21 @@
+PASS the live system starts
+PASS the clock runs
+PASS hold: its threads are paused
+PASS the clock stands still
+PASS continue
+PASS the clock runs again
+PASS stopped while on hold, and started again
+PASS MyKee passes a question on
+PASS MyKee stopped: the desktop says so
+PASS MyKee starts again
+PASS no old question is sent again
+PASS and works
+PASS Hermes on hold: the desktop says so
+PASS Hermes continues
+PASS the web reader stops
+PASS the web reader starts again
+PASS and reads a page
+  what "hermos test" says:
+FAIL hermos test ran to its end
+FAIL and found no broken part
+messages:
