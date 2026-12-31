@@ -118,6 +118,9 @@ jobs:
           # the mixer rounded the time of every sample to microseconds: noise beside high tones (V11.20)
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/mixer-exact-time.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+          # each block of sound has a counted time instead of a guessed one, 48 kHz without conversion (V11.21)
+          patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/audio-steady.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           # reading the clock held its caller for up to a second
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/rtc-no-wait.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
@@ -312,7 +315,7 @@ jobs:
 
       - name: Sound buffer of the driver
         run: |
-          # the port allows 2 blocks; audio-reserve.patch asks for 6 of 2048 bytes
+          # the port allows 2 blocks; audio-steady.patch asks for 7 of 1920 bytes
           f=$(ls "$GENODE"/contrib/dde_bsd-*/src/lib/audio/dev/audio.c)
           sed -i 's/^#define AUDIO_BUFSZ[[:space:]]*4096\b/#define AUDIO_BUFSZ 16384/' $f
           grep -H "^#define AUDIO_BUFSZ 16384" $f | sed "s|.*/contrib|contrib|" | tee -a "$RUNNER_TEMP/log/STATUS.txt"

@@ -72,10 +72,58 @@ config
     + service Record | + child mixer_new
     + service Timer  | + child timer
     + any-service    | + parent
+
++ start mixer_guess | caps: 150 | ram: 4M
+  + binary record_play_mixer
+  + provides
+    + service Play
+    + service Record
+  + config | jitter_ms: 10
+    + mix left  | + play | label_suffix: left
+    + mix right | + play | label_suffix: right
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+  + route
+    + service Timer  | + child timer
+    + service Report | + child report_rom
+    + any-service    | + parent
+
++ start guess | caps: 200 | ram: 3M
+  + binary test-speaker
+  + config | mode: guess | late_ms: 0
+  + route
+    + service Play   | + child mixer_guess
+    + service Record | + child mixer_guess
+    + service Timer  | + child timer
+    + any-service    | + parent
+
++ start mixer_steady | caps: 150 | ram: 4M
+  + binary record_play_mixer
+  + provides
+    + service Play
+    + service Record
+  + config | jitter_ms: 10
+    + mix left  | + play | label_suffix: left
+    + mix right | + play | label_suffix: right
+    + policy | label_suffix: left  | record: left  | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+    + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+  + route
+    + service Timer  | + child timer
+    + service Report | + child report_rom
+    + any-service    | + parent
+
++ start steady | caps: 200 | ram: 3M
+  + binary test-speaker
+  + config | mode: steady | late_ms: 0
+  + route
+    + service Play   | + child mixer_steady
+    + service Record | + child mixer_steady
+    + service Timer  | + child timer
+    + any-service    | + parent
 -
 }
 build_boot_image [build_artifacts]
 append qemu_args " -nographic "
-run_genode_until {.*--- new done ---.*} 90
-grep_output {(old|new) second}
+run_genode_until {.*--- (new|steady) done ---.*--- (new|steady) done ---.*} 90
+grep_output {(old|new|guess|steady) second}
 puts $output
