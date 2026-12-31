@@ -73,7 +73,7 @@ who are you | shiro
 what can you do | cells
 do you send my questions to the internet | claude
 are you an offline ai | component without network
-where do i put my claude key | system > security
+where do i put my claude key | system > ai
 what is mykee | router
 who decides you or me | you decide
 what is not working yet | bluetooth
@@ -131,7 +131,7 @@ how do i read an article from a website | ask bar
 what happens to the cell after reading a page | destroyed
 is the terminal connected to the internet | no network
 can the ai delete my files | no rights
-how do i get a claude key into hermos | system > security
+how do i get a claude key into hermos | system > ai
 what is depot_download | packages
 what is quickjs | w1_script
 which components belong to the ai | shiro_brain
@@ -174,3 +174,6 @@ how do i play music | open lyra
 is there a video player | open lyra
 why does my video stutter | processor
 what does hermos_media do | ffmpeg
+how do i use chatgpt in hermos | system > ai
+where do i enter my gemini key | system > ai
+can i change the ai | system > ai

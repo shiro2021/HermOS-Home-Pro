@@ -18,7 +18,7 @@ COMPONENTS = {
  "hermos_installer_executor": ("old installer executor", "It is the part that wrote to the disk in an early HermOS version. The installer is now part of desktop_builder."),
  # AI
  "hermes_agent": ("hermes_agent_cpp | agent component", "It takes your question from the desktop, answers from the built-in knowledge about HermOS, or passes the question to mykee_router."),
- "mykee_router": ("mykee component | router component", "It connects HermOS with AI models: it holds the API key and sends a question to Claude or to the local model."),
+ "mykee_router": ("mykee component | router component", "It connects HermOS with AI models: it holds the API key and sends a question to the chosen AI or to the local model."),
  "shiro_brain": ("brain component", "It runs the small local AI model. It gets questions from mykee_router and returns the answers. It exists only on the installed system."),
  "hermes_director": ("director component", "It is the first version of the Dirigent, which is meant to start workers with limited rights and watch over them."),
  "hermes_worker": ("worker component", "It is an example of a worker: a component without hardware and files that does one task for the director."),
@@ -83,7 +83,7 @@ COMPONENTS = {
 
 # components with a way to the internet: name -> what for; checked against the run script by kb_test.py
 NETWORK = {
- "page_fetch": "web pages", "mykee_router": "Claude", 
+ "page_fetch": "web pages", "mykee_router": "the chosen AI", 
  "netsurf": "NetSurf", "nic_router": "the router itself",
 }
 

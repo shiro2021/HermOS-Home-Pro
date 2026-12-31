@@ -75,7 +75,7 @@ def entries(repo):
                 + ". All others, among them the desktop, the W1 cells, the local AI, Files and the Terminal, cannot."))
     out.append(("Which components make up the AI? | ai components | components of the ai | which components belong to the ai | how does the ai work | what happens when i ask a question",
                 "1. desktop_builder hands your question to hermes_agent.\n2. hermes_agent answers from the built-in knowledge if it can.\n"
-                "3. Otherwise mykee_router asks Claude, if there is a key, or shiro_brain, the local model.\n4. The answer goes back to the desktop."))
+                "3. Otherwise mykee_router asks the AI chosen at System > AI, if it has a key, or shiro_brain, the local model.\n4. The answer goes back to the desktop."))
     out.append(("Which components belong to the web reader? | web components | components for the web | cells of the web browser | which components belong to the web",
                 f"{list_text(web)}. Only page_fetch and netsurf have network access."))
 
