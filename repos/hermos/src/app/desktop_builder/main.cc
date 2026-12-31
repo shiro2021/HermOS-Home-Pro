@@ -491,6 +491,7 @@ namespace Hermos {
 		bool        _ai_ready() const { return _ai >= 0 && _keys[_ai][0]; }
 		char const *_ai_name()  const { return _ai_ready() ? Ai::providers[_ai].name : "Shiro"; }
 		bool     _key_edit         { false };
+		bool     _key_shown        { false };  /* Tab: the key can be read while it is typed */
 		char     _key_buf[200]     { "" };
 		unsigned _key_buf_len      { 0 };
 
@@ -6633,7 +6634,7 @@ namespace Hermos {
 				for (int i = 0; i < Ai::COUNT; ++i) {
 					size_t const n = Genode::strlen(_keys[i]);
 					if (_key_edit && _key_for == i)
-						_ai_row[i] = link(Ai::providers[i].name, S("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels)").string());
+						_ai_row[i] = link(Ai::providers[i].name, S("typing: ", _key_buf_len, " characters (Enter saves, Esc cancels, Tab ", _key_shown ? "hides)" : "shows)").string());
 					else if (n)
 						_ai_row[i] = link(Ai::providers[i].name, S("key ...", (char const *)(_keys[i] + (n > 4 ? n - 4 : 0)), ", click to change").string());
 					else
@@ -6647,9 +6648,20 @@ namespace Hermos {
 				}
 				_cpy(pg.note0, sizeof pg.note0, "The companies: ChatGPT, Claude, Gemini and OpenRouter USA, DeepSeek China, Mistral France. Shiro: this computer.");
 				if (_key_edit) {
-					char stars[61] { }; unsigned k = 0;
-					for (; k < _key_buf_len && k < 60; ++k) stars[k] = '*';
-					_cpy(pg.note1, sizeof pg.note1, Genode::String<120>("Key: ", (char const *)stars, "_").string());
+					/* a key of 100 characters is typed blind only by chance: Tab shows it, in groups of ten
+					 * like on a bank card; the last characters are always seen */
+					static char line[2][100]; unsigned const half = 60;
+					for (auto &l : line) l[0] = 0;
+					unsigned const from = _key_buf_len > 2*half ? (_key_buf_len - 2*half + 9)/10*10 : 0;    /* the end of a very long one */
+					for (unsigned k = from, n[2] { }; k < _key_buf_len; ++k) {
+						unsigned const w = (k - from)/half; char *const l = line[w];
+						if ((k - from) % half && k % 10 == 0) l[n[w]++] = ' ';
+						l[n[w]++] = _key_shown || k + 4 >= _key_buf_len ? _key_buf[k] : '*'; l[n[w]] = 0;
+					}
+					bool const two = _key_buf_len > half;
+					_cpy(pg.note0, sizeof pg.note0, two ? Genode::String<120>("Key: ", (char const *)line[0]).string()
+					                                    : _key_shown ? "Tab hides the key again." : "Tab shows what you have typed. Without spaces.");
+					_cpy(pg.note1, sizeof pg.note1, Genode::String<120>(two ? "        " : "Key: ", (char const *)line[two ? 1 : 0], "_").string());
 					_cpy(pg.note2, sizeof pg.note2, Genode::String<120>("Get a key: ", Ai::providers[_key_for].key_page, "   Enter without a key removes it.").string());
 				} else {
 					_cpy(pg.note1, sizeof pg.note1, "A key goes only to its own AI. The provider bills you for the questions, HermOS earns nothing from it.");
@@ -7078,7 +7090,9 @@ namespace Hermos {
 					else {
 						hit = false;
 						for (int i = 0; i < Ai::COUNT; ++i) if (on(_ai_row[i])) {
-							_key_for = i; _key_edit = true; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+							bool const wrong = _ai == i && _ai_result[0] && !_ai_tested_ok;   /* refused: correct it, not all over again */
+							_key_for = i; _key_edit = true; _key_shown = false; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+							if (wrong) { _cpy(_key_buf, sizeof _key_buf, _keys[i]); _key_buf_len = unsigned(Genode::strlen(_key_buf)); }
 							_bar_focused = false; hit = true;
 						}
 					}
@@ -7710,6 +7724,8 @@ namespace Hermos {
 							}
 						} else if (key == Input::KEY_ESC) {
 							_key_edit = false; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+						} else if (key == Input::KEY_TAB) {
+							_key_shown = !_key_shown;
 						} else if (key == Input::KEY_BACKSPACE) {
 							if (_key_buf_len > 0) _key_buf[--_key_buf_len] = 0;
 						} else if (cp.valid()) {
