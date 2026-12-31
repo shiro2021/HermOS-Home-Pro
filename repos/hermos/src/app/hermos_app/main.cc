@@ -19,6 +19,7 @@
 #include <input/keycodes.h>
 #include <os/vfs.h>
 #include <rtc_session/connection.h>
+#include <os/reporter.h>
 #include <timer_session/connection.h>
 #include <util/reconstructible.h>
 #include <hermos_compat/vfs.h>
@@ -31,6 +32,7 @@
 #include "pdf_cell.h"
 #include "media_cell.h"
 #include "player.h"
+#include "zone.h"
 
 namespace Hermos_app { using namespace Genode; struct System; struct Main; }
 
@@ -67,11 +69,14 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 			_media.construct(_env, _heap, media); });
 	}
 
+	int tz = 0;     /* minutes */
 	App::Time now() override
 	{
 		Rtc::Timestamp const t = _rtc.current_time();
 		if (t.year <= 2000 || !t.month || t.month > 12 || !t.day) return { };   /* no usable clock */
-		return { int(t.year), int(t.month), int(t.day), int(t.hour), int(t.minute), int(t.second), true };
+		/* the computer's clock is UTC, the desktop knows the time zone */
+		Zone::Time const l = Zone::time(tz*60 + Zone::unix_time({ int(t.year), int(t.month), int(t.day), int(t.hour), int(t.minute), int(t.second) }));
+		return { l.year, l.month, l.day, l.hour, l.minute, l.second, true };
 	}
 
 	::uint64_t ms() override { return _timer.elapsed_ms(); }
@@ -202,6 +207,28 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 	}
 
 	App::Media_cell *media() override { return _media.constructed() ? &*_media : nullptr; }
+	/* Files asks the desktop to open a file with another program: '<number> <program> <path below Home>' */
+	Constructible<Expanding_reporter> _open_report { };
+	unsigned _open_nr = 0;
+	bool open_with(char const *program, char const *path) override
+	{
+		/* Lyra and Notes see the files directly in these folders, nothing below them */
+		static char const *const lyra[] = { "Videos/", "Music/", "Downloads/", nullptr }, *const notes[] = { "Documents/", "Downloads/", nullptr };
+		if (strcmp(path, "Home/", 5)) return false;
+		path += 5;
+		bool ok = false;
+		for (char const *const *f = strcmp(program, "lyra") ? notes : lyra; *f; ++f)
+			if (!strcmp(path, *f, strlen(*f))) {
+				ok = true;
+				for (char const *c = path + strlen(*f); *c; ++c) if (*c == '/') ok = false;
+			}
+		if (!ok || strlen(path) > 220) return false;
+		if (!_open_report.constructed()) _open_report.construct(_env, "open", "open_request");
+		_open_report->generate([&] (Generator &g) {
+			g.attribute("nr", ++_open_nr); g.attribute("program", program); g.attribute("path", path); });
+		return true;
+	}
+
 	bool media_demo() override { return _demo; }
 
 	App::Pdf_cell *pdf() override { return _pdf.constructed() ? &*_pdf : nullptr; }
@@ -411,6 +438,21 @@ struct Hermos_app::Main
 		if (dirty) _render();
 	}
 
+	/* the desktop names a file to open, at the start or later */
+	unsigned _open_nr = 0;
+	void _handle_config()
+	{
+		_config.update();
+		if (int const tz = _config.node().attribute_value("tz", 0); tz != _system.tz) { _system.tz = tz; _render(); }
+		_config.node().with_optional_sub_node("open", [&] (Node const &n) {
+			unsigned const nr = n.attribute_value("nr", 0u);
+			if (!nr || nr == _open_nr) return;
+			_open_nr = nr;
+			_program.open_file(n.attribute_value("path", String<224>()).string());
+			_render(); });
+	}
+	Signal_handler<Main> _config_handler { _env.ep(), *this, &Main::_handle_config };
+
 	Main(Env &env) : _env(env)
 	{
 		if (!_fonts.reg.ok) error("hermos_app: Inter-Regular.ttf is missing");
@@ -419,6 +461,8 @@ struct Hermos_app::Main
 		_timer.sigh(_timer_handler);
 		_gui.input.sigh(_input_handler);
 		_gui.info_sigh(_info_handler);   /* also delivers the first size */
+		_config.sigh(_config_handler);
+		_handle_config();
 	}
 };
 

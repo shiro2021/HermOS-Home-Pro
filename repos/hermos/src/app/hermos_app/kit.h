@@ -206,6 +206,8 @@ struct Program
 	virtual bool tick() { return false; }              /* true: draw again */
 	virtual unsigned tick_ms() const { return 0; }     /* 0: no timer */
 	virtual void close() { }
+	/* a file the user opened in Files, as this program sees it: "Videos/Film.mp4". Checked against its own list */
+	virtual void open_file(char const *) { }
 };
 
 } /* namespace App */

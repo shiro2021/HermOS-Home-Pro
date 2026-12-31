@@ -44,6 +44,7 @@
 
 #include "scene.h"
 #include "installer_disk.h"
+#include "zone.h"
 #include "updates.h"
 #include <hermos_keyboard/layout.h>
 #include "font_renderer.h"
@@ -925,6 +926,7 @@ namespace Hermos {
 					if (is("pass")) _cpy(_saved_pass, sizeof _saved_pass, val);
 					if (is("radio")) _saved_radio = val[0] == '1' ? STICK : BUILT_IN;
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
+					if (is("tz"))   _zone = Zone::index_of(val);
 					if (is("spk"))  _speaker_safe = val[0] != '0';
 					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
 					_wipe(val, sizeof val);
@@ -943,7 +945,7 @@ namespace Hermos {
 			Genode::String<600> const text("HERMOSSET1\n", "key=", (char const *)_key, "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
-			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\n");
+			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\ntz=", Zone::list[_zone].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			_settings_seal(buf);
 			bool ok = false;
@@ -2955,12 +2957,25 @@ namespace Hermos {
 			return (m >= 1 && m <= 12) ? names[m - 1] : "---";
 		}
 
+		int _zone { 0 }, _tz { 0x7fff };     /* Zone::list; minutes the programs know about */
+
+		/* the clock of the computer runs in UTC: the time on the wall. Tells the programs when it changes */
+		Zone::Time _wall()
+		{
+			Rtc::Timestamp const t = _rtc->current_time();
+			int64_t const utc = Zone::unix_time({ int(t.year), int(t.month), int(t.day), int(t.hour), int(t.minute), int(t.second) });
+			int const m = Zone::offset(Zone::list[_zone], utc);
+			if (m != _tz) { _tz = m; _tz_changed = true; }
+			return Zone::time(utc + m * 60);
+		}
+		bool _tz_changed { false };
+
 		char const *_clock()
 		{
 			if (_rtc.constructed()) {
-				Rtc::Timestamp const ts = _rtc->current_time();
+				Zone::Time const ts = _wall();
 				_clock_buf = Genode::String<48>(
-					ts.day, " ", _month_name(ts.month), " ", ts.year, "  ",
+					ts.day, " ", _month_name(unsigned(ts.month)), " ", ts.year, "  ",
 					ts.hour, ":", (ts.minute < 10 ? "0" : ""), ts.minute);
 			} else {
 				_clock_buf = Genode::String<48>("-- --- ---- --:--");
@@ -3385,6 +3400,32 @@ namespace Hermos {
 			}
 		}
 
+		/*
+		 * Files: a double click on a film, a song or a PDF. The name comes from a program, so it only
+		 * selects among files the other program can see anyway; that one looks for it in its own list.
+		 */
+		Constructible<Attached_rom_dataspace> _open_in { };
+		unsigned _open_nr = 0;
+		struct Open { unsigned nr; Genode::String<224> path; } _open_file[2] { };   /* 0 Lyra, 1 Notes */
+		void _handle_open_request()
+		{
+			_open_in->update();
+			Node const &n = _open_in->node();
+			unsigned const nr = n.attribute_value("nr", 0u);
+			if (!n.has_type("open") || !nr) return;
+			Genode::String<16>  const program = n.attribute_value("program", Genode::String<16>());
+			Genode::String<224> const path    = n.attribute_value("path", Genode::String<224>());
+			int const which = program == "lyra" ? 0 : program == "notes" ? 1 : -1;
+			if (which < 0 || path.length() < 2) return;
+			_open_file[which] = { ++_open_nr, path };
+			App_kind const k = which ? APP_NOTES : APP_LYRA;
+			int const slot = _slot_of(k);
+			if (slot < 0) _launch_app(k);
+			else { _win_open[slot] = true; _bar_focused = false; _bring_to_front(slot); _emit_apps_config(); }
+			_dirty = true;
+		}
+		Signal_handler<Main> _open_sigh { _env.ep(), *this, &Main::_handle_open_request };
+
 		/* spawn an app into the first free Cell slot via the nested init */
 		void _launch_app(App_kind kind)
 		{
@@ -3486,6 +3527,8 @@ namespace Hermos {
 		{
 			if (slot < 0 || slot >= MAX_APPS) return;
 			if (_app_kind[slot] == APP_NONE) return;
+			if (_app_kind[slot] == APP_LYRA)  _open_file[0].nr = 0;     /* the next start is an empty one */
+			if (_app_kind[slot] == APP_NOTES) _open_file[1].nr = 0;
 			_app_kind[slot] = APP_NONE;
 			_maxed[slot]    = false;
 			_app_held[slot] = false;
@@ -3664,6 +3707,8 @@ namespace Hermos {
 				_shell_out_ds.construct(_env.rm(), _shell_out->dataspace());
 				_shell_in.construct(_env, "shell_request"); _shell_in->sigh(_shell_sigh);
 			} catch (...) { error("HermOS: no shell command"); }
+			try { _open_in.construct(_env, "open_request"); _open_in->sigh(_open_sigh); }
+			catch (...) { error("HermOS: Files cannot open other programs"); }
 		}
 
 		void _shell_say(auto const &...args)
@@ -4185,6 +4230,7 @@ namespace Hermos {
 				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
 				g.node("config", [&] {
 					g.attribute("app", a.name);
+					g.attribute("tz", _tz == 0x7fff ? 0 : _tz);
 					g.attribute("persistent", files ? "yes" : "no");
 					g.attribute("ready",      files ? "yes" : "no");
 					if (a.folders[0]) g.node("vfs", [&] {
@@ -4196,6 +4242,10 @@ namespace Hermos {
 							else g.node("ram");
 						});
 					});
+					if (a.kind == APP_LYRA || a.kind == APP_NOTES) {
+						Open const &o = _open_file[a.kind == APP_NOTES];
+						if (o.nr) g.node("open", [&] { g.attribute("nr", o.nr); g.attribute("path", o.path); });
+					}
 					if (a.kind == APP_LYRA) g.node("media", [&] {
 						g.attribute("sound", _audio_enabled() ? "yes" : "no");
 						g.attribute("fs",    files ? "yes" : "no");
@@ -4230,6 +4280,7 @@ namespace Hermos {
 				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
 				g.node("config", [&] {
 					g.attribute("app", "files");
+					g.attribute("tz", _tz == 0x7fff ? 0 : _tz);
 					g.attribute("persistent", _data_mounted() ? "yes" : "no");
 					g.attribute("ready",      _data_mounted() ? "yes" : "no");
 					g.node("vfs", [&] {
@@ -4256,6 +4307,8 @@ namespace Hermos {
 					if (_data_mounted())
 						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
 							g.node("child", [&] { g.attribute("name", "folders"); }); });
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "open");
+						g.node("parent", [&] { g.attribute("label", "open_request"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
 			});
@@ -5967,11 +6020,11 @@ namespace Hermos {
 		char const *_scene_clock()
 		{
 			if (_rtc.constructed()) {
-				Rtc::Timestamp const ts = _rtc->current_time();
+				Zone::Time const ts = _wall();
 				_greet(ts.hour);     /* it stayed the greeting of the start for days */
 				_sclock = Genode::String<48>(
 					_weekday_name((int)ts.year, (int)ts.month, (int)ts.day), " ",
-					(ts.day < 10 ? "0" : ""), ts.day, " ", _month_name(ts.month), " ", ts.year, " ",
+					(ts.day < 10 ? "0" : ""), ts.day, " ", _month_name(unsigned(ts.month)), " ", ts.year, " ",
 					(ts.hour < 10 ? "0" : ""), ts.hour, ":", (ts.minute < 10 ? "0" : ""), ts.minute);
 			} else {
 				_sclock = Genode::String<48>("-- --- ---- --:--");
@@ -6059,14 +6112,15 @@ namespace Hermos {
 		/* the System Cell pages after Overview and Hardware: what the system knows, and an
 		 * honest "not implemented yet" where it knows nothing (V10.5 on the N97: "menus are
 		 * not working" - these entries had no pages) */
-		enum Set_row { SET_NONE, SET_KEYBOARD, SET_VOLUME, SET_SPEAKER, SET_NETWORK, SET_KEY, SET_UPDATES, SET_DEVICES, SET_RESTART, SET_OFF };
-		Set_row _set_row[11] { };
+		enum Set_row { SET_NONE, SET_KEYBOARD, SET_ZONE, SET_VOLUME, SET_SPEAKER, SET_NETWORK, SET_KEY, SET_UPDATES, SET_DEVICES, SET_RESTART, SET_OFF };
+		Set_row _set_row[12] { };
 
 		void _settings_click(Set_row what)
 		{
 			if (what != SET_RESTART && what != SET_OFF) _power_asked = 0;
 			switch (what) {
 			case SET_KEYBOARD: _keyboard_select(1); _settings_save(); break;
+			case SET_ZONE:     _zone = (_zone + 1) % Zone::COUNT; _settings_save(); break;
 			case SET_VOLUME:   _volume_step();      _settings_save(); break;
 			case SET_SPEAKER:  _speaker_safe = !_speaker_safe; _tone_apply(); _settings_save(); break;
 			case SET_NETWORK:  _open_sys_page(3); return;
@@ -6318,6 +6372,7 @@ namespace Hermos {
 					row(k, v); _set_row[pg.row_count - 1] = link ? what : SET_NONE; pg.rows[pg.row_count - 1].link = link; };
 				using S = Genode::String<88>;
 				set(SET_KEYBOARD, "Keyboard", S(Keyboard::layouts[_kbd].title, ", click for the next one").string());
+				set(SET_ZONE, "Time zone", S(Zone::list[_zone].title, ", click for the next one").string());
 				if (_audio_enabled()) {
 					set(SET_VOLUME, "Sound volume", _volume ? S(_volume, " %, click to change").string() : "off, click to change");
 					set(SET_SPEAKER, "Laptop speakers", _speaker_safe ? "protected from deep bass, click for the full sound"
@@ -6522,6 +6577,7 @@ namespace Hermos {
 			st.preview    = _preview;
 			st.cw = _w; st.ch = _h;
 			st.clock       = _scene_clock();
+			if (_tz_changed) { _tz_changed = false; _emit_apps_config(); }   /* summer time, or another zone */
 			st.prompt      = _prompt_len ? _prompt : nullptr;
 			st.search_focus = _bar_focused;
 			st.active_win  = _focus_idx();
@@ -7525,9 +7581,8 @@ namespace Hermos {
 			catch (...) { log("HermOS desktop_builder: RTC unavailable"); }
 
 			if (_rtc.constructed()) {
-				Rtc::Timestamp const ts = _rtc->current_time();
-				log("HermOS RTC time: ", ts);
-				_greet(ts.hour);
+				log("HermOS RTC time: ", _rtc->current_time());
+				_greet(_wall().hour);
 			}
 
 			log("HermOS desktop_builder owns framebuffer ", _w, "x", _h,
