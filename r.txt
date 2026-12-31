@@ -1,0 +1,65 @@
+run 52935953781
+total 1206864
+-rw-r--r-- 1 runner runner       417 Dec 31 09:33 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575045632 Dec 31 09:33 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660359168 Dec 31 09:34 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 09:34 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 09:34 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387456 Dec 31 09:34 build-system-image.log
+1b652ad08912400ab4d032892ad734635e26f791f08c0b98acb2a8e9f3ce8687  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 26387615 Dec 31 09:35 /tmp/film.mkv
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 177.66 s: full screen
+at 203.37 s: small again
+PASS the film ends
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10515?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 12474?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13386?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 14438?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 1777?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 23153?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 24577?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 25149?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 29860?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 30641?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 3069?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 33139?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 33994?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 35537?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 7706?[0m
+[init -> log_tap] [audio] Audio information:
+recorded 359.5 s, highest 0.15
+film sound from 158.88 s, 60.1 s long; 0 holes: 
+pitch, Hz: middle 997.99, 98 of 100 between 997.92 and 998.08, worst 996.7 999.3
+0 jumps: 
+dirt beside the tone, second by second, %: 0.76 0.19 0.24 0.24 0.21 0.23 0.24 0.22 0.23 0.22 0.20 0.21 0.23 0.23 0.19 0.22 0.23 0.22 0.24 0.24 0.61 0.23 0.24 0.23 0.23 0.23 0.23 0.24 0.22 0.24 0.23 0.23 0.23 0.24 0.23 0.23 0.23 0.23 0.23 0.22 0.23 0.24 0.23 0.24 0.23 0.23 0.23 0.23 0.23 0.23 0.37 0.23 0.23 0.23 0.23 0.23 0.23 0.23 0.23 0.22
+PASS the sound is clean
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 183.81 s: full screen
+at 209.51 s: small again
+PASS the film ends
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+qemu-system-x86_64: terminating on signal 15 from pid 4718 (timeout)
