@@ -1,0 +1,42 @@
+PASS the live system starts
+PASS the clock runs
+PASS hold: its threads are paused
+PASS the clock stands still
+PASS continue
+PASS the clock runs again
+PASS stopped while on hold, and started again
+PASS MyKee passes a question on
+PASS MyKee stopped: the desktop says so
+PASS MyKee starts again
+PASS no old question is sent again
+PASS and works
+PASS Hermes on hold: the desktop says so
+PASS Hermes continues
+PASS the web reader stops
+PASS the web reader starts again
+PASS and reads a page
+  what "hermos test" says:
+    HermOS V11.21, test of all parts. Please leave the mouse alone, it takes a few minutes.
+    ----  Disk: this is the live system, nothing is stored
+    PASS  Network: address 10.0.2.15/24
+    ----  Hardware: QEMU graphics: the picture comes from the firmware, no own driver yet
+    PASS  Hardware: Intel Ethernet
+    PASS  Hardware: QEMU USB 3 controller
+    PASS  Hardware: Intel SATA controller
+    PASS  Hardware: QEMU USB Keyboard
+    PASS  Hardware: QEMU USB Mouse
+    PASS  Files: picture after 0.8 s, hold, continue, stop
+    PASS  Notes: picture after 0.7 s, hold, continue, stop
+    PASS  Calendar: picture after 0.3 s, hold, continue, stop
+    PASS  Clock: picture after 0.3 s, hold, continue, stop
+    PASS  Calculator: picture after 0.6 s, hold, continue, stop
+    PASS  Lyra: picture after 0.4 s, hold, continue, stop
+    PASS  Iris: picture after 0.8 s, hold, continue, stop
+    PASS  Hermes: stop, start, answers: No. HermOS does not use Genode's GUI server nitpicker. Its own compone
+    PASS  MyKee: stop, start, answers. The live system has no AI model
+    PASS  Web reader: stop, start, reads example.com
+    PASS  Updates: this is the newest version
+    Done: 17 passed, 0 failed, 2 not tested
+PASS hermos test ran to its end
+PASS and found no broken part
+messages:
