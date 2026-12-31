@@ -1296,7 +1296,9 @@ namespace Hermos {
 					d.existing_known = Installer::existing_partitions(_inst_io, d.existing);
 					d.layout_known   = Installer::scan_disk(_inst_io, _blk_info.block_count, d.layout);
 					Installer::PartInfo pi;
-					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					/* a look-only image (--hermos-allow-install no) leaves an installed HermOS alone: no files, no settings */
+					bool const gpt = _blk_info.writeable && !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					if (!_blk_info.writeable) log("HermOS disk ", d.label.string(), ": locked by the driver, nothing can be written");
 					if (gpt && pi.found && !_set_off) _settings_scan(d.label);
 					if (gpt && pi.found) _areas_scan();
 					_block.destruct();

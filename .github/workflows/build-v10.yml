@@ -45,7 +45,8 @@ jobs:
       HERMOS_W1_BROWSER_SELFTEST: ${{ github.ref_name == 'ci/test-w1-browser' && '1' || '0' }}
       # private test build: no release, no iso/ branch; the ISO goes to a 5-day Actions artifact
       HERMOS_PRIVATE: "1"
-      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update"
+      # HermOS 12 is a first look from a stick: the disk driver refuses every write
+      HERMOS_RUN_OPT_EXTRA: "--depot-auto-update${{ github.ref_name == 'ci/test-v12' && ' --hermos-allow-install no' || '' }}"
     steps:
       - name: Free disk space
         run: |
