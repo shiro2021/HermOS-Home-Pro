@@ -728,6 +728,39 @@ namespace Hermos {
 			    radio == STICK ? " (USB stick)" : "");
 		}
 
+		/*
+		 * The driver calls every failed handshake a wrong passphrase, also one that the router answered too late,
+		 * and then never tries again (N97, V11.20: no network after the update, with the right passphrase). A
+		 * network from the settings has worked before: leave it, wait, join again, every second time through
+		 * the other radio if that one sees it.
+		 */
+		enum { WIFI_TRIES = 6 };
+		unsigned _wifi_try { 0 };
+		uint64_t _wifi_try_at { 0 };
+
+		void _wifi_retry()
+		{
+			if (!Genode::strcmp(_wifi_state, "connected")) { _wifi_try = 0; _wifi_try_at = 0; return; }
+			if (!_wifi_from_settings || !_wifi_auth_fail || !_wifi_join[0] || _wifi_try >= WIFI_TRIES) return;
+			uint64_t const now = _timer.elapsed_ms();
+			if (!_wifi_try_at) {
+				_wifi_try_at = now + 3000 + 2000*_wifi_try;
+				_wifi_generate(_radio, "", "", "");
+				return;
+			}
+			if (now < _wifi_try_at) return;
+			_wifi_try_at = 0; ++_wifi_try;
+			int radio = _radio;
+			if (!(_wifi_try % 2) && _radio_dev[1 - _radio])
+				for (int i = 0; i < _ap_count; ++i)
+					if (_aps[i].radio != _radio && !Genode::strcmp(_aps[i].ssid, _saved_ssid)) radio = 1 - _radio;
+			log("HermOS Wi-Fi: try ", _wifi_try, " of ", (int)WIFI_TRIES, " with the stored network");
+			_wifi_report_enc(radio, _saved_ssid, _saved_prot, _saved_pass);
+			_wifi_saved = true;
+			if (_sstate.sys_page == 3) _fill_sys_page();
+			_dirty = true;
+		}
+
 		void _wifi_generate(int radio, char const *ssid, char const *prot, char const *enc)
 		{
 			if (!_wifi_config[radio].constructed()) return;
@@ -6266,7 +6299,9 @@ namespace Hermos {
 				if (!_wifi_enabled)
 					row("Wi-Fi", "this HermOS build has no Wi-Fi driver", true);
 				else if (_wifi_auth_fail && _wifi_join[0]) {
-					Genode::String<88> const v("wrong passphrase for ", (char const *)join, ": choose it again");
+					Genode::String<88> v("wrong passphrase, or no answer from ", (char const *)join, ": choose it again");
+					if (_wifi_from_settings && _wifi_try < WIFI_TRIES)
+						v = Genode::String<88>("no answer from ", (char const *)join, ", trying again (", _wifi_try + 1, " of ", (int)WIFI_TRIES, ")");
 					row("Wi-Fi", v.string(), true);
 				} else if (!Genode::strcmp(_wifi_state, "connected")) {
 					Genode::String<88> const v("connected to ", (char const *)cur, "   (click to disconnect)");
@@ -6878,7 +6913,7 @@ namespace Hermos {
 						if (_row_ap[i] < 0) continue;
 						Scene::Rect const r = Scene::system_row_rect(wr, i);
 						if (!(float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h)) continue;
-						_wifi_from_settings = false;
+						_wifi_from_settings = false; _wifi_try = 0; _wifi_try_at = 0;
 						if (_row_ap[i] == 100) { _wifi_edit = false; _wifi_report(_radio, "", "", ""); }
 						else {
 							Wifi_ap const &a = _aps[_row_ap[i]];
@@ -7036,6 +7071,7 @@ namespace Hermos {
 
 		void _handle_timer()
 		{
+			_wifi_retry();
 			/* drive the installer's format + copy while installing */
 			if (_installer_mode && _install_phase != INST_IDLE && _install_phase != INST_DONE && _install_phase != INST_FAILED) {
 				_install_tick();
