@@ -1,0 +1,85 @@
+run 52911588414
+total 1206864
+-rw-r--r-- 1 runner runner       417 Dec 31 06:39 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575041536 Dec 31 06:39 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660359168 Dec 31 06:39 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 06:39 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 06:39 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387456 Dec 31 06:39 build-system-image.log
+60e9dc637d21f4da8a92034607dadcb7c529b71e3615e92edba5c780d7ef545b  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 21325105 Dec 31 06:40 /tmp/film.mp4
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+FAIL the double click plays the film
+PASS the film ends
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1094 pictures shown, 0 skipped, 46 s for 60 s, loudest sound 20 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1094 pictures shown, 0 skipped, 46 s for 60 s, loudest sound 20 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+[init -> log_tap] [audio] speaker protection: on
+[init -> report_rom]           + jitterentropy | name: random
+[init -> report_rom]   + policy | label_suffix: left | record: left | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+recorded 248.5 s, highest 0.21
+film sound 60.8 s, 3 gaps, 0.44 s of silence inside
+dirt beside the tone, second by second, %: 1.2 0.9 0.9 0.6 0.7 0.7 0.8 9.9 0.8 0.6 0.5 0.8 45.0 3920.4 15.2 1.2 0.9 0.9 0.8 0.8 1.0 1.0 0.7 0.6 0.6 0.6 0.6 0.6 0.6 0.6 0.5 0.4 0.4 0.9 0.9 0.9 0.6 0.6 4.2 0.8 0.8 0.8 0.6 0.6 0.6 0.6 0.6 0.8 0.8 0.8 0.6 0.6 0.6 0.7 0.6 0.6 0.6 0.6 1.0 1.0
+FAIL the sound is clean
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+FAIL the double click plays the film
+PASS the film ends
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1101 pictures shown, 0 skipped, 47 s for 60 s, loudest sound 20 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 9930?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 9947?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 9?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+recorded 255.3 s, highest 0.21
+film sound 62.0 s, 8 gaps, 1.62 s of silence inside
+dirt beside the tone, second by second, %: 18.7 0.9 0.9 0.6 0.6 0.7 0.8 0.8 0.6 0.6 0.5 0.8 1149.8 34.9 29.1 47.3 0.9 0.9 0.9 0.8 0.8 1.0 1.0 0.9 0.6 0.6 23.8 13779.0 7.7 1.1 0.6 25.2 0.4 0.4 0.5 0.9 0.9 0.7 0.6 0.6 0.8 0.8 0.8 0.6 0.6 0.6 0.7 0.6 0.8 0.8 0.8 0.6 0.6 0.6 0.6 0.6 0.6 0.6 0.6 0.9 1.0
+FAIL the sound is clean
