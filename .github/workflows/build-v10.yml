@@ -454,6 +454,11 @@ jobs:
           path: ${{ runner.temp }}/ccache
           key: ccache-${{ env.HERMOS_KERNEL }}-${{ github.run_id }}
 
+      - name: AI router (host test; every provider's address must refuse a wrong key)
+        run: |
+          sudo apt-get install -y -q libcurl4-openssl-dev >/dev/null
+          sudo ln -sf /etc/ssl/certs/ca-certificates.crt /etc/ssl/ca-bundle.crt
+          repos/hermos/src/test/ai_host/run.sh online 2>&1 | grep -v "^PASS" | sed 's/^/ai: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
       - name: Boot smoke test (serial log, no KVM needed; real internet through QEMU user networking)
         if: success()
         continue-on-error: true
