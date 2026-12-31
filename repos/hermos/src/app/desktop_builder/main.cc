@@ -5917,6 +5917,12 @@ namespace Hermos {
 			return -1;
 		}
 
+		/*
+		 * A key or a Wi-Fi password is typed into the System window only while that is in front. Before,
+		 * an open field kept the keyboard: Notes got no letter, they all went into the key (N97, V11.21).
+		 */
+		bool _typing_in_system() const { return _front_cell() == 1 && !_bar_focused; }
+
 		bool _in_cell(int cell, int x, int y) const
 		{
 			Cell_geom const &g = _geom[cell];
@@ -7686,7 +7692,7 @@ namespace Hermos {
 						if (_click(_pointer_x, _pointer_y)) shortcut_consumed = true;
 					} else if (key == Input::KEY_ESC && _bar_focused && (_web_open || _ai_response.length() > 1)) {
 						_web_open = false; _ai_response = Genode::String<2048>(); _dirty = true;
-					} else if (_key_edit && _sstate.sys_page == Scene::SYS_PAGE_AI) {
+					} else if (_key_edit && _sstate.sys_page == Scene::SYS_PAGE_AI && _typing_in_system()) {
 						shortcut_consumed = true;   /* the key never reaches an app */
 						if (key == Input::KEY_ENTER) {
 							if (_key_buf_len >= 16) {
@@ -7714,7 +7720,7 @@ namespace Hermos {
 								_key_buf[_key_buf_len++] = char(v); _key_buf[_key_buf_len] = 0; }
 						}
 						_fill_sys_page(); _dirty = true;
-					} else if (_wifi_edit && _sstate.sys_page == 3) {
+					} else if (_wifi_edit && _sstate.sys_page == 3 && _typing_in_system()) {
 						shortcut_consumed = true;   /* the passphrase never reaches an app */
 						if (key == Input::KEY_ENTER && _wifi_pass_len < 8) {
 							/* WPA passphrases have 8 to 63 characters */
