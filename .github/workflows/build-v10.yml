@@ -198,7 +198,23 @@ jobs:
             echo "REPOSITORIES += \$(GENODE_DIR)/repos/$r" >> "$conf"
           done
           echo "MAKE += -j$(nproc)" >> "$conf"
+          # what was compiled before is taken from the compiler cache; not for the release build (ci/build-v10)
+          if [ "$GITHUB_REF_NAME" != ci/build-v10 ]; then
+            sudo apt-get install -y -q ccache >/dev/null
+            echo "CCACHE := yes" >> "$conf"
+            { echo "CCACHE_DIR=$RUNNER_TEMP/ccache"; echo "CCACHE_MAXSIZE=2500M"; echo "CCACHE_COMPILERCHECK=content"; echo "CCACHE_BASEDIR=$RUNNER_TEMP"; } >> "$GITHUB_ENV"
+          fi
           cat "$conf" > "$RUNNER_TEMP/log/build.conf"
+
+      - name: Compiler cache (restore)
+        if: github.ref_name != 'ci/build-v10'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ env.HERMOS_KERNEL }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-${{ env.HERMOS_KERNEL }}-
+            ccache-
 
       - name: Port download cache (restore)
         uses: actions/cache/restore@v4
@@ -429,6 +445,17 @@ jobs:
           done
           echo "build rc $rc" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           exit $rc
+
+      - name: Compiler cache (numbers)
+        if: always() && github.ref_name != 'ci/build-v10'
+        run: |
+          ccache -s 2>&1 | head -12 | sed 's/^/ccache: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+      - name: Compiler cache (save)
+        if: success() && github.ref_name != 'ci/build-v10'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ env.HERMOS_KERNEL }}-${{ github.run_id }}
 
       - name: Boot smoke test (serial log, no KVM needed; real internet through QEMU user networking)
         if: success()

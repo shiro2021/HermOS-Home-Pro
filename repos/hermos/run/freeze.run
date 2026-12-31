@@ -105,4 +105,6 @@ set prio [info exists ::env(FREEZE_PRIO)]
 install_config [string map [list @LOW@ [expr {$prio ? " | priority: -1" : ""}] @KIDS@ [expr {$prio ? " | prio_levels: 8" : ""}] @KID@ [expr {$prio ? " | priority: -3" : ""}] @PRIO@ [expr {$prio ? " | prio_levels: 2" : ""}] @APPS@ [expr {$prio ? " | priority: -1" : ""}] @IDLE@ [expr {[info exists ::env(FREEZE_IDLE)] ? "yes" : "no"}] @HEART@ "  + affinity | xpos: $heart | width: 1\n" @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
 build_boot_image [build_artifacts]
 append qemu_args " -nographic -smp 4 -m 1024 -accel tcg,thread=multi "
+# for a profile: QEMU's monitor at this socket
+if {[info exists ::env(FREEZE_MONITOR)]} { append qemu_args " -monitor unix:$::env(FREEZE_MONITOR),server,nowait " }
 run_genode_until {never} 100000
