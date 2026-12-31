@@ -18,7 +18,10 @@ try:
     for c in ('mouse_button 1', 'mouse_button 0') * 2: m.sendall((c + '\n').encode()); time.sleep(.07)
     time.sleep(1); m.close()
     result(wait('hermos_app: lyra ready', 25), 'the double click opens Lyra')
-    time.sleep(12); pic('3-small'); mon('sendkey meta_l-f', wait=12); pic('4-full')
+    time.sleep(12); im = shot().convert('L').crop((400, 200, 1200, 840)).resize((40, 32)); pic('3-double')
+    plays = np.asarray(im, float).std() > 25; result(plays, 'the double click plays the film')
+    if not plays: at(107, 330, 12)                                                        # from Lyra's own list
+    pic('3-small'); mon('sendkey meta_l-f', wait=12); pic('4-full')
     result(wait('played to the end', 90), 'the film ends'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
     print(*sorted(set(re.findall(r'.*(?:audio\].*|sound was late.*|jitter.*)', log())))[:25], sep='\n')
 finally:
