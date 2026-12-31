@@ -1,23 +1,25 @@
-name: Find the freeze
+name: HermOS 12 with and without PCID
 on:
   push:
-    branches: [ "ci/freeze-test" ]
+    branches: [ "ci/pcid-test" ]
 permissions: { contents: write, actions: read }
 concurrency: { group: "freeze-${{ github.run_id }}" }
 jobs:
   freeze:
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { smp: [ 2, 4 ], n: [ 1, 2, 3, 4, 5, 6 ] } }
+    timeout-minutes: 70
+    strategy: { fail-fast: false, matrix: { pcid: [ "on", "off" ], smp: [ 2, 4 ], n: [ 1, 2, 3, 4, 5, 6 ] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: hermos-private-iso, run-id: "52935957989", github-token: "${{ github.token }}", path: iso }
+        with: { name: hermos-private-iso, run-id: "52913058314", github-token: "${{ github.token }}", path: iso }
       - run: |
           set +e
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil xorriso p7zip-full 2>&1 | tail -1; sudo chmod 666 /dev/kvm
           O=/tmp/out; mkdir -p $O; I=$(ls iso/*.iso | head -1)
+          [ ${{ matrix.pcid }} = off ] && sed -i "s/'-cpu', 'host'/'-cpu', 'host,-pcid'/" tools/live-usb-test/*.py; grep -n "'-cpu'" tools/live-usb-test/control_freeze.py | head -2; grep -c pcid /proc/cpuinfo
           timeout 3000 python3 tools/live-usb-test/control_freeze.py "$I" /tmp/fr ${{ matrix.smp }} > $O/r.txt 2>&1
-          tail -c 400000 /tmp/fr.log > $O/end.log; cp /tmp/fr-end.png $O/; cp /tmp/fr-*.png $O/; grep "FROZEN\|mouse:" $O/r.txt
+          { echo "PCID ${{ matrix.pcid }}, host has it: $(grep -c pcid /proc/cpuinfo)"; grep -n "'-cpu'" tools/live-usb-test/control_freeze.py | cut -c1-200; grep -aE "failed to load R|failed to locally|not an ELF|bad state|Unable to|illegal " /tmp/fr.log; echo "program starts: $(grep -ac '+ start ' /tmp/fr.log)"; } > $O/pcid.txt
+          tail -c 3000000 /tmp/fr.log > $O/end.log; cp /tmp/fr-end.png $O/; cp /tmp/fr-*.png $O/; grep "FROZEN\|mouse:" $O/r.txt
           if [ ${{ matrix.n }} = 1 ]; then mkdir x; 7z x -y -ox "$I" boot >/dev/null; find x -type f | head -30 > $O/files.txt; for f in $(find x -name 'hypervisor*'); do cp $f $O/; done; fi
-          b="ci/freeze-${{ matrix.smp }}-${{ matrix.n }}-$GITHUB_RUN_ID"; cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "freeze test" && git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
+          b="ci/pcid-${{ matrix.pcid }}-${{ matrix.smp }}-${{ matrix.n }}-$GITHUB_RUN_ID"; cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "freeze test" && git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
