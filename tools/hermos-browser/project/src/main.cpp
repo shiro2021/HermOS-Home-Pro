@@ -1,5 +1,5 @@
 /*
- * The big browser of HermOS. The engine is Chromium (Qt WebEngine); everything around the page is HermOS's own.
+ * Silvi, the big browser of HermOS. The engine is Chromium (Qt WebEngine); everything around the page is HermOS's own.
  * Nothing is kept: no history, no cookies, no cache on the disk. HTTPS only, advertising and trackers blocked.
  * Fast: pages of tabs in the back stand still, and after a while they give their memory back.
  */
@@ -90,7 +90,7 @@ struct Browser : QWidget
 		field.sign = e ? Ui::SEARCH : u.scheme() == "https" ? Ui::LOCK : Ui::GLOBE; field.update();
 		back.enable(v->history()->canGoBack()); forward.enable(v->history()->canGoForward());
 		reload.show_as(tabs.list[size_t(tabs.now)].busy ? Ui::STOP : Ui::RELOAD);
-		setWindowTitle(e ? "Browser" : v->title());
+		setWindowTitle(e ? "Silvi" : v->title());
 	}
 
 	void choose(int i)
@@ -242,7 +242,7 @@ QWebEngineView *View::createWindow(QWebEnginePage::WebWindowType t) { return b.o
 
 int main(int argc, char **argv)
 {
-	QApplication app(argc, argv); app.setApplicationName("HermOS"); app.setStyle("Fusion");
+	QApplication app(argc, argv); app.setApplicationName("Silvi"); app.setStyle("Fusion");
 	for (char const *f : { ":/Inter-Regular.ttf", ":/Inter-Medium.ttf", "/Inter-Regular.ttf", "/Inter-Medium.ttf" }) if (QFile::exists(f)) QFontDatabase::addApplicationFont(f);
 	app.setFont(Ui::type(13));
 

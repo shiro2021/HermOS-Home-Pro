@@ -132,6 +132,7 @@ jobs:
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           # headphones and line out get the full level of the chip, the built-in speakers stay as they were (V11.22)
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/speaker-level.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/equaliser.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           [ "${PIPESTATUS[0]}" = 0 ] || exit 1
           # reading the clock held its caller for up to a second
           patch -d genode -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/rtc-no-wait.patch" | tee -a "$RUNNER_TEMP/log/STATUS.txt"

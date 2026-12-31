@@ -535,11 +535,41 @@ namespace Hermos {
 		/* the last step before the sound chip (in the sound driver): small speakers get no deep bass */
 		Reporter _tone_report { _env, "config", "tone", 4096 };
 		bool     _speaker_safe { true };
+		Sound::Choice _eq { };
+
+		/* the mouse on the page System > Sound; x, y: canvas */
+		bool _sound_mouse(int x, int y, bool pressed)
+		{
+			Scene::WinRect const wr { float(_win_x(1)), float(_win_y(1)), float(_cell_w(1)), float(_cell_h(1)) };
+			float cx, cy; Scene::system_point(wr, float(x), float(y), cx, cy);
+			int &held = _sstate.sound.held;
+			if (pressed) {
+				Sound::Hit const h = Sound::hit(cx, cy); held = -1;
+				switch (h.part) {
+				case Sound::VOLUME:  held = 10; break;
+				case Sound::BAND:    held = h.index; break;
+				case Sound::PRESET:  _eq.take(h.index); _tone_apply(); _settings_save(); log("HermOS sound: ", Sound::presets[h.index].name); break;
+				case Sound::SPEAKER: _speaker_safe = !_speaker_safe; _tone_apply(); _settings_save(); break;
+				case Sound::NOTHING: return false;
+				}
+			}
+			if (held == 10) { unsigned const v = unsigned(Sound::volume_at(cx)); if (v != _volume) { _volume = v; _volume_apply(); } }
+			else if (held >= 0) { int const v = Sound::db_at(cy); signed char const was = _eq.db[held]; _eq.set(held, v); if (_eq.db[held] != was) _tone_apply(); }
+			_fill_sys_page(); _dirty = true;
+			return true;
+		}
+		void _sound_release()
+		{
+			if (_sstate.sound.held < 0) return;
+			char eq[Sound::BANDS * 4 + 1]; _eq.write(eq); log("HermOS sound: volume ", _volume, ", equaliser ", (char const *)eq);
+			_sstate.sound.held = -1; _settings_save(); _dirty = true;
+		}
 
 		void _tone_apply()
 		{
 			_tone_report.enabled(true);
-			(void)_tone_report.generate([&] (Generator &g) { g.attribute("speaker", _speaker_safe ? "yes" : "no"); });
+			char eq[Sound::BANDS * 4 + 1]; _eq.write(eq);
+			(void)_tone_report.generate([&] (Generator &g) { g.attribute("speaker", _speaker_safe ? "yes" : "no"); g.attribute("eq", (char const *)eq); });
 		}
 
 		/* the volume keys of a keyboard */
@@ -984,6 +1014,7 @@ namespace Hermos {
 					if (is("two"))  _two_there = val[0] == '1';
 					if (is("agents")) _hermes_saved = val[0] == '1';
 					if (is("spk"))  _speaker_safe = val[0] != '0';
+					if (is("eq"))   _eq.read(val);
 					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
 					_wipe(val, sizeof val);
 				}
@@ -996,6 +1027,9 @@ namespace Hermos {
 
 		static int _claude() { return Ai::index_of("claude"); }
 
+		char _eq_buf[Sound::BANDS * 4 + 1] { };
+		char const *_eq_text() { _eq.write(_eq_buf); return _eq_buf; }
+
 		bool _settings_save()
 		{
 			if (!_set_off || _block.constructed()) return false;
@@ -1005,7 +1039,7 @@ namespace Hermos {
 			Genode::String<2600> const text("HERMOSSET1\n", "key=", (char const *)_keys[_claude()], "\nai=", _ai >= 0 ? Ai::providers[_ai].id : "shiro", "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
-			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\nagents=", _hermes_saved ? 1 : 0, "\ntwo=", _two_there ? 1 : 0,
+			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\neq=", (char const *)_eq_text(), "\nagents=", _hermes_saved ? 1 : 0, "\ntwo=", _two_there ? 1 : 0,
 			                               "\nlook=", Genode::String<24>(_look.colour, ",", _look.wall, ",", _look.glow, ",", _look.line), "\ntz=", Zone::list[_zone].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			{
@@ -6821,15 +6855,19 @@ namespace Hermos {
 				_cpy(pg.note1, sizeof pg.note1, "HermOS uses the firmware's boot framebuffer; resolution and brightness cannot be changed yet.");
 				break;
 			case 5:     /* Audio */
-				_cpy(pg.title, sizeof pg.title, "Audio");
+				_cpy(pg.title, sizeof pg.title, "Sound");
 				_cpy(pg.intro, sizeof pg.intro, "Sound devices.");
 				devices("audio", nullptr, "no sound device reported");
 				{
 					bool runs = false;
 					for (int i = 0; i < _sstate.hw_count; ++i)
 						if (!Genode::strcmp(_sstate.hw[i].category, "audio") && _sstate.hw[i].state[0] == 'w') runs = true;
-					_cpy(pg.note1, sizeof pg.note1, runs ? "The sound driver is running. Lyra plays through it."
-					                                     : "No sound output yet: HermOS has no audio driver for this hardware.");
+					_cpy(pg.note1, sizeof pg.note1, !runs ? "No sound output yet: HermOS has no audio driver for this hardware."
+					     : _set_off ? "For everything you hear, with headphones too. Kept on this computer's disk."
+					                : "For everything you hear, with headphones too. Kept until restart only (no installed HermOS found).");
+					auto &so = _sstate.sound; so.works = runs && _audio_enabled(); so.volume = int(_volume); so.safe = _speaker_safe; so.eq = _eq;
+					so.device[0] = 0; for (int i = 0; i < _sstate.hw_count && !so.device[0]; ++i)
+						if (!Genode::strcmp(_sstate.hw[i].category, "audio")) _cpy(so.device, sizeof so.device, _sstate.hw[i].name);
 				}
 				break;
 			case 6:     /* Users */
@@ -7298,21 +7336,40 @@ namespace Hermos {
 			for (char const *c = st.hw_summary; *c; ++c) mix(unsigned(*c));
 			for (int i = 0; i < st.hw_count; ++i) for (char const *c = st.hw[i].state; *c; ++c) mix(unsigned(*c));
 			mix(unsigned(st.page.row_count));
-			for (int i = 0; i < st.page.row_count; ++i) for (char const *c = st.page.rows[i].v; *c; ++c) mix(unsigned(*c));
 			for (int i = 0; i < st.app_count; ++i) { mix(st.apps[i].active); mix(unsigned(st.apps[i].kind)); mix(unsigned(st.apps[i].slot + 1)); for (char const *c = st.apps[i].sub; *c; ++c) mix(unsigned(*c)); }
 			for (char const *c = st.clock; c && *c; ++c) mix(unsigned(*c));
 			for (char const *c = st.prompt; c && *c; ++c) mix(unsigned(*c));
 			return h;
 		}
 
+		/* what the page of the System window shows: when only this changed (a letter was typed, a
+		 * slider moved), only that part of the picture is drawn again */
+		unsigned _scene_page_hash() const
+		{
+			unsigned h = 2166136261u; auto mix = [&] (unsigned v) { h = (h ^ v) * 16777619u; };
+			Scene::SysPage const &p = _sstate.page;
+			for (int i = 0; i < p.row_count; ++i) for (char const *c = p.rows[i].v; *c; ++c) mix(unsigned(*c));
+			char const *const texts[] { p.note0, p.note1, p.note2, _sstate.sound.device };
+			for (char const *t : texts) for (; *t; ++t) mix(unsigned(*t));
+			mix(unsigned(_sstate.sound.volume * 2 + _sstate.sound.safe)); mix(unsigned(_sstate.sound.held + 1)); mix(_sstate.sound.works);
+			for (signed char d : _sstate.sound.eq.db) mix(unsigned(d + 100));
+			return h;
+		}
+		unsigned _scene_page { 0 };
+
 		void _render_scene()
 		{
 			_sync_scene();
 			unsigned const hsh = _scene_state_hash();
-			if (!_scene_valid || hsh != _scene_hash) {
+			unsigned const page = _scene_page_hash();
+			if (!_scene_valid || hsh != _scene_hash || page != _scene_page) {
 				Scene::Canvas c { _scene_px, _w, _h };
+				if (_scene_valid && hsh == _scene_hash) {
+					Scene::Rect const r = Scene::system_page_rect({ float(_win_x(1)), float(_win_y(1)), float(_cell_w(1)), float(_cell_h(1)) });
+					c.cx0 = Genode::max(0, int(r.x)); c.cy0 = Genode::max(0, int(r.y)); c.cx1 = int(r.x + r.w) + 1; c.cy1 = int(r.y + r.h) + 1;
+				}
 				Scene::render_base(c, _sfonts, _sassets, _sstate, _shits);
-				_scene_hash = hsh; _scene_valid = true;
+				_scene_hash = hsh; _scene_page = page; _scene_valid = true;
 			}
 			Pixel *const scanout = _px;
 			if (_back_px) _px = _back_px;        /* every draw below lands in the back buffer */
@@ -7457,6 +7514,7 @@ namespace Hermos {
 						if (Scene::sys_nav_page[k] == Scene::SYS_PAGE_AGENTS) { _open_agents(); return true; }
 						_sstate.sys_page = Scene::sys_nav_page[k]; _fill_sys_page(); _dirty = true; return true; }
 				}
+				if (_sstate.sys_page == 5 && _sstate.sound.works && _sound_mouse(x, y, true)) return true;
 				/* Settings page: each row changes a value or opens its page */
 				if (_sstate.sys_page == 10) {
 					for (int i = 0; i < _sstate.page.row_count && i < 11; ++i) {
@@ -8045,6 +8103,7 @@ namespace Hermos {
 
 				/* apply an active drag/resize to the pointer's new position */
 				_drag_to(_pointer_x, _pointer_y);
+				if (_sstate.sound.held >= 0) (void)_sound_mouse(_pointer_x, _pointer_y, false);
 
 				/* bottom panel: show when the cursor reaches the bottom edge,
 				 * hide when it leaves the panel area */
@@ -8056,7 +8115,7 @@ namespace Hermos {
 				bool shortcut_consumed = false;
 
 				ev.handle_release([&] (Input::Keycode key) {
-					if (key == Input::BTN_LEFT) _drag_end();
+					if (key == Input::BTN_LEFT) { _sound_release(); _drag_end(); }
 					if (key == Input::KEY_LEFTMETA || key == Input::KEY_RIGHTMETA) {
 						_meta_down = false;
 						shortcut_consumed = true;

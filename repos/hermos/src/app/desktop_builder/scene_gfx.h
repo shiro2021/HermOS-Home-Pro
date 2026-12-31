@@ -110,11 +110,16 @@ struct Canvas
 	int       w, h;
 	Ink const *ink      { nullptr };            /* null = paint colours as given (images, wallpaper) */
 	bool       inactive { false };              /* paint the current element with the inactive ink */
+	int        cx0 { 0 }, cy0 { 0 }, cx1 { 1 << 30 }, cy1 { 1 << 30 };   /* only this part is painted */
+	int left(int v)   const { return v < cx0 ? cx0 : v; }
+	int top(int v)    const { return v < cy0 ? cy0 : v; }
+	int right(int v)  const { int const e = w < cx1 ? w : cx1; return v > e ? e : v; }
+	int bottom(int v) const { int const e = h < cy1 ? h : cy1; return v > e ? e : v; }
 };
 
 static inline void put(Canvas &c, int x, int y, float r, float g, float b, float a)
 {
-	if (x < 0 || y < 0 || x >= c.w || y >= c.h || a <= 0.002f) return;
+	if (x < c.cx0 || y < c.cy0 || x >= c.right(c.w) || y >= c.bottom(c.h) || a <= 0.002f) return;
 	if (c.ink) c.ink->map(c.inactive, r, g, b);
 	uint32_t &d = c.px[y * c.w + x];
 	if (a > 0.998f) {
@@ -221,9 +226,9 @@ static inline void fill_sd(Canvas &c, float bx0, float by0, float bx1, float by1
 	/* V10.1: every sd here changes by at most 1 per pixel (1-Lipschitz), so after one
 	 * evaluation the next floor(|d| - 0.5) pixels are known to be fully outside (skipped)
 	 * or fully inside (painted without evaluating sd again). Same pixels, same colours. */
-	int const xe = x1 > c.w ? c.w : x1;
-	for (int y = y0 < 0 ? 0 : y0; y < (y1 > c.h ? c.h : y1); ++y)
-		for (int x = x0 < 0 ? 0 : x0; x < xe; ) {
+	int const xe = c.right(x1);
+	for (int y = c.top(y0); y < c.bottom(y1); ++y)
+		for (int x = c.left(x0); x < xe; ) {
 			float const d = sd(float(x) + 0.5f, float(y) + 0.5f);
 			if (d >= 0.5f) { int const k = int(d - 0.5f); x += k > 1 ? k : 1; continue; }
 			int run = d <= -0.5f ? int(-d - 0.5f) : 0;
@@ -244,9 +249,9 @@ static inline void stroke_sd(Canvas &c, float bx0, float by0, float bx1, float b
 	int const x0 = int(floorf_(bx0 - t)) - 1, y0 = int(floorf_(by0 - t)) - 1;
 	int const x1 = int(floorf_(bx1 + t)) + 2, y1 = int(floorf_(by1 + t)) + 2;
 	float const half = t * 0.5f + 0.5f;
-	int const xe = x1 > c.w ? c.w : x1;
-	for (int y = y0 < 0 ? 0 : y0; y < (y1 > c.h ? c.h : y1); ++y)
-		for (int x = x0 < 0 ? 0 : x0; x < xe; ) {
+	int const xe = c.right(x1);
+	for (int y = c.top(y0); y < c.bottom(y1); ++y)
+		for (int x = c.left(x0); x < xe; ) {
 			float const d = sd(float(x) + 0.5f, float(y) + 0.5f);
 			float const cov = clampf(half - fabsf_(d), 0, 1);
 			if (cov <= 0) { int const k = int(fabsf_(d) - half); x += k > 1 ? k : 1; continue; }   /* 1-Lipschitz skip */
@@ -263,9 +268,9 @@ static inline void glow_sd(Canvas &c, float bx0, float by0, float bx1, float by1
 {
 	int const x0 = int(floorf_(bx0 - reach)), y0 = int(floorf_(by0 - reach));
 	int const x1 = int(floorf_(bx1 + reach)) + 1, y1 = int(floorf_(by1 + reach)) + 1;
-	int const xe = x1 > c.w ? c.w : x1;
-	for (int y = y0 < 0 ? 0 : y0; y < (y1 > c.h ? c.h : y1); ++y)
-		for (int x = x0 < 0 ? 0 : x0; x < xe; ) {
+	int const xe = c.right(x1);
+	for (int y = c.top(y0); y < c.bottom(y1); ++y)
+		for (int x = c.left(x0); x < xe; ) {
 			float const d = sd(float(x) + 0.5f, float(y) + 0.5f);
 			if (d <= 0)     { int const k = int(-d);        x += k > 1 ? k : 1; continue; }   /* 1-Lipschitz skip */
 			if (d > reach)  { int const k = int(d - reach); x += k > 1 ? k : 1; continue; }
@@ -519,7 +524,9 @@ static inline float draw_text(Canvas &c, Font &f, float x, float y, float px, Rg
 		float const fx = pen - floorf_(pen);
 		stbtt_GetCodepointBitmapBoxSubpixel(&f.info, cp, sc, sc, fx, 0, &x0, &y0, &x1, &y1);
 		int const gw = x1 - x0, gh = y1 - y0;
-		if (gw > 0 && gh > 0 && gw <= 256 && gh <= 256) {
+		int const gx = int(floorf_(pen)) + x0, gy = int(floorf_(base)) + y0;
+		bool const seen = gx - 1 < c.right(c.w) && gx + gw + 4 > c.left(0) && gy < c.bottom(c.h) && gy + gh + 2 > c.top(0);
+		if (seen && gw > 0 && gh > 0 && gw <= 256 && gh <= 256) {
 			text_arena().reset();
 			uint8_t *bmp = (uint8_t *)text_arena().alloc(size_t(gw) * size_t(gh));
 			if (bmp) {

@@ -14,6 +14,7 @@
 #define _HERMOS_SCENE_H_
 
 #include "look.h"
+#include "sound.h"
 #include "scene_gfx.h"
 
 namespace Scene {
@@ -258,6 +259,7 @@ struct State
 	/* System Cell page: 0 Overview, 1 Hardware (the other menu entries have no page yet) */
 	int     sys_page    { 0 };
 	SysPage page        { };
+	struct SoundPage { bool works { false }, safe { true }; int volume { 100 }; Sound::Choice eq { }; int held { -1 }; char device[88] { }; } sound { };   /* held: -1 nothing, 0..9 a slider, 10 the volume */
 	/* the hardware cell's inventory; hw_known is false when this build has no hardware cell */
 	bool    hw_enabled  { false };  /* this build runs the hardware cell */
 	bool    hw_known    { false };  /* its report has arrived */
@@ -1198,23 +1200,25 @@ static inline void draw_wallpaper(Ctx &g)
 	unsigned long const n = (unsigned long)c.w * (unsigned long)c.h;
 	if (g.a.wall_cache && g.a.wall_cw == c.w && g.a.wall_ch == c.h && g.a.wall_cached == g.a.wall_kind) {
 		uint32_t const *src = g.a.wall_cache;
-		for (unsigned long i = 0; i < n; ++i) c.px[i] = src[i];
+		int const x0 = c.left(0), x1 = c.right(c.w);
+		for (int y = c.top(0), e = c.bottom(c.h); y < e; ++y) for (int x = x0; x < x1; ++x) { long const i = long(y) * c.w + x; c.px[i] = src[i]; }
 		return;
 	}
 	/* cover-fit by the image's own proportions (the wallpaper is 16:9 since V10.4; the
 	 * earlier 3:2 file was a screenshot cut-out whose right third was a mirrored copy) */
 	float const kc  = maxf(float(c.w) / float(w.w), float(c.h) / float(w.h));
 	float const oxc = (float(c.w) - float(w.w) * kc) * 0.5f, oyc = (float(c.h) - float(w.h) * kc) * 0.5f;
-	for (int y = 0; y < c.h; ++y) {
+	bool const whole = c.left(0) == 0 && c.top(0) == 0 && c.right(c.w) == c.w && c.bottom(c.h) == c.h;
+	for (int y = c.top(0), ye = c.bottom(c.h); y < ye; ++y) {
 		float const v = (float(y) - oyc) / kc;
-		for (int x = 0; x < c.w; ++x) {
+		for (int x = c.left(0), xe = c.right(c.w); x < xe; ++x) {
 			float const u = (float(x) - oxc) / kc;
 			Rgba s = sample(w, u, v);
 			if (g.a.wall_kind) Look::wall_pixel(g.a.wall_kind, float(y) / float(c.h), s.r, s.g, s.b);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}
 	}
-	if (g.a.wall_cache && g.a.wall_cap >= n) {
+	if (whole && g.a.wall_cache && g.a.wall_cap >= n) {
 		for (unsigned long i = 0; i < n; ++i) g.a.wall_cache[i] = c.px[i];
 		g.a.wall_cw = c.w; g.a.wall_ch = c.h; g.a.wall_cached = g.a.wall_kind;
 	}

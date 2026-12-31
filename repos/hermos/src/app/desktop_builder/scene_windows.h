@@ -237,16 +237,84 @@ static inline Rect system_row_rect(WinRect const &r, int i)
 	return { X(333), Y(y - 13), (895 - 333) / 1.9f * sc, 26 / 1.9f * sc };
 }
 
+/* a point of the canvas in the coordinates of the System window */
+static inline void system_point(WinRect const &r, float px, float py, float &cx, float &cy)
+{
+	WinRef const &ref = WIN_REF[1]; float const sc = minf(r.w / ref.w, r.h / ref.h);
+	cx = ((px - r.x) / sc + ref.ox) * 1.9f; cy = ((py - r.y - win_drop(r, ref)) / sc + ref.oy) * 1.9f;
+}
+
+/* the part of the System window that a page fills, for drawing only that */
+static inline Rect system_page_rect(WinRect const &r)
+{
+	WinRef const &ref = WIN_REF[1]; float const sc = minf(r.w / ref.w, r.h / ref.h);
+	float const x = r.x + (298 / 1.9f - ref.ox) * sc, y = r.y + win_drop(r, ref) + (56 / 1.9f - ref.oy) * sc;
+	return { x, y, (902 - 298) / 1.9f * sc, (470 - 56) / 1.9f * sc };
+}
+
+/* System > Sound: volume, equaliser, speakers. Everything here moves with the mouse. */
+static inline void win_system_sound(Loc &l, State const &st)
+{
+	Fonts &f = l.g.f; auto const &s = st.sound; using namespace Sound;
+	Rgba const quiet { 150, 156, 166, 1.0f }, track { 58, 60, 66, 1.0f }, orange { 255, 150, 52, 1.0f }, white { 236, 238, 242, 1.0f };
+	l.text(f.med, 333, 72, 20, Pal::white, "Sound");
+	fit_text(l, f.reg, 406, 78, 13, 480, quiet, s.device);
+
+	char n[8]; auto num = [&] (int v, bool sign) { char *p = n; if (v < 0) { *p++ = '-'; v = -v; } else if (sign && v) *p++ = '+'; if (v > 99) *p++ = char('0' + v / 100); if (v > 9) *p++ = char('0' + v / 10 % 10); *p++ = char('0' + v % 10); *p = 0; return n; };
+	l.text(f.reg, 333, VY - 10, 15, white, "Volume");
+	float const vx = VX0 + (VX1 - VX0) * float(s.volume) / 100;
+	l.ln(VX0, VY, VX1, VY, 3.0f, track); if (s.volume) l.ln(VX0, VY, vx, VY, 3.0f, orange);
+	if (s.held == 10) l.disc(vx, VY, 15, Rgba { 255, 150, 52, 0.22f });
+	l.disc(vx, VY, 8.5f, white); l.textr(f.med, 880, VY - 10, 15, white, num(s.volume, false)); l.text(f.reg, 882, VY - 8, 12, quiet, "%");
+
+	int const now = s.eq.preset();
+	for (int i = 0; i < PRESETS; ++i) {
+		float const x = PX + float(i) * PSTEP; bool const on = i == now;
+		l.rr(x, PY - PH / 2, PW, PH, PH / 2, on ? orange : Rgba { 255, 255, 255, 0.06f }, on ? Rgba { 0, 0, 0, 0 } : Rgba { 255, 255, 255, 0.10f }, 0.8f);
+		l.textc(on ? f.semi : f.reg, x + PW / 2, PY - 8, 12.5f, on ? Rgba { 24, 16, 8, 1.0f } : Rgba { 206, 210, 217, 1.0f }, presets[i].name);
+	}
+
+	/* the lines of +12, 0 and -12 */
+	for (int d = -12; d <= 12; d += 6) l.ln(364, db_y(float(d)), 896, db_y(float(d)), d ? 0.6f : 1.0f, d ? Rgba { 255, 255, 255, 0.07f } : Rgba { 255, 255, 255, 0.20f });
+	l.textr(f.reg, 357, db_y(12) - 7, 10.5f, quiet, "+12"); l.textr(f.reg, 357, db_y(0) - 7, 10.5f, quiet, "0 dB"); l.textr(f.reg, 357, db_y(-12) - 7, 10.5f, quiet, "-12");
+	for (int i = 0; i < BANDS; ++i) l.ln(band_x(i), TOP, band_x(i), BOT, 2.0f, track);
+
+	/* one soft curve through all of them (Catmull-Rom), and light below it */
+	auto v = [&] (int i) { return db_y(float(s.eq.db[i < 0 ? 0 : i >= BANDS ? BANDS - 1 : i])); };
+	float px = band_x(0), py = v(0);
+	for (int i = 0; i + 1 < BANDS; ++i) for (int k = 1; k <= 10; ++k) {
+		float const t = float(k) / 10, a = v(i - 1), b = v(i), c = v(i + 1), d = v(i + 2);
+		float y = 0.5f * (2*b + (c - a)*t + (2*a - 5*b + 4*c - d)*t*t + (3*b - a - 3*c + d)*t*t*t); y = y < TOP ? TOP : y > BOT ? BOT : y;
+		float const x = band_x(i) + BSTEP * t, z = db_y(0), y0 = minf(minf(y, py), z), y1 = maxf(maxf(y, py), z);
+		(void)y0; (void)y1;
+		l.rrg(px, minf((y + py) / 2, z), x - px + 0.3f, fabsf_((y + py) / 2 - z), 0, Solid { Rgba { 255, 150, 52, 0.13f } });
+		l.ln(px, py, x, y, 1.6f, Rgba { 255, 150, 52, 0.85f }); px = x; py = y;
+	}
+	for (int i = 0; i < BANDS; ++i) {
+		float const y = v(i); bool const h = s.held == i;
+		if (h) l.disc(band_x(i), y, 15, Rgba { 255, 150, 52, 0.22f });
+		l.disc(band_x(i), y, 8, h ? orange : white); l.disc(band_x(i), y, 3.2f, h ? white : orange);
+		l.textc(h || s.eq.db[i] ? f.med : f.reg, band_x(i), TOP - 27, 11.5f, h ? orange : s.eq.db[i] ? white : quiet, num(s.eq.db[i], true));
+		l.textc(f.reg, band_x(i), BOT + 12, 12, quiet, hz[i]);
+	}
+
+	l.ln(333, 404, 895, 404, 0.8f, Rgba { 255, 255, 255, 0.10f });
+	l.text(f.reg, 333, SY - 10, 14.5f, white, "Protect the laptop's speakers"); l.text(f.reg, 545, SY - 8, 12.5f, quiet, "takes out the deep bass that makes them rattle");
+	float const tx = 855; l.rr(tx, SY - 10, 40, 20, 10, s.safe ? orange : track, Rgba { 0, 0, 0, 0 }); l.disc(s.safe ? tx + 30 : tx + 10, SY, 7.5f, white);
+	fit_text(l, f.reg, 333, 439, 12, 560, quiet, st.page.note1);
+}
+
 static inline void win_system(Loc &l, State const &st)
 {
 	Fonts &f = l.g.f; Canvas &c = l.g.c;
 	l.text(f.med, 88 + 22, 62, 21, Pal::white, "System");
-	static char const *const items[SYS_NAV] = { "Overview", "Hardware", "Storage", "Network", "Displays", "Audio", "Users", "AI", "Agents", "Look", "Updates", "Security", "About" };
+	static char const *const items[SYS_NAV] = { "Overview", "Hardware", "Storage", "Network", "Displays", "Sound", "Users", "AI", "Agents", "Look", "Updates", "Security", "About" };
 	static Pic const pics[SYS_NAV] = { Pic::CELLS, Pic::SYSTEM, Pic::STORAGE, Pic::NETWORK, Pic::DEVICES, Pic::SOUND, Pic::USERS, Pic::LOCAL_AI, Pic::AGENT, Pic::DEVICES, Pic::UPDATES, Pic::SECURITY, Pic::HELP };
 	for (int i = 0; i < SYS_NAV; ++i) nav_item(l, f.med, f.reg, 100, 124, sys_nav_y(i), 14.5f, items[i], sys_nav_page[i] == st.sys_page, i % 7, 78, 283, 28, pics[i]);
 	l.ln(295, 88, 295, 468, 1.0f, Rgba { 92, 78, 62, 0.7f });
 
 	if (st.sys_page == 1) { win_system_hardware(l, st); return; }
+	if (st.sys_page == 5 && st.sound.works) { win_system_sound(l, st); return; }
 	if (st.sys_page >= 2) {
 		SysPage const &pg = st.page;
 		l.text(f.med, 333, 80, 20, Pal::white, pg.title);

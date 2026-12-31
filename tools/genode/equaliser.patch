@@ -1,0 +1,118 @@
+diff -Nru a/repos/dde_bsd/src/driver/audio/main.cc b/repos/dde_bsd/src/driver/audio/main.cc
+--- a/repos/dde_bsd/src/driver/audio/main.cc	2027-01-01 00:30:47.402575817 +0100
++++ b/repos/dde_bsd/src/driver/audio/main.cc	2027-01-01 00:30:47.433930881 +0100
+@@ -505,7 +505,18 @@
+ 		c.speaker = node.attribute_value("speaker", c.speaker);
+ 		c.bass_hz = node.attribute_value("bass_hz", c.bass_hz);
+ 		c.max     = node.attribute_value("max",     c.max);
++		{       /* "3,-2,0,...": ten numbers */
++			String<64> const eq = node.attribute_value("eq", String<64>());
++			char const *s = eq.string();
++			for (unsigned i = 0; i < Tone::Config::BANDS && *s; i++) {
++				int sign = 1, v = 0; if (*s == '-') { sign = -1; s++; }
++				for (; *s >= '0' && *s <= '9'; s++) if (v < 100) v = v*10 + (*s - '0');
++				c.eq[i] = sign*v; while (*s && *s != ',') s++;
++				if (*s == ',') s++;
++			}
++		}
+ 		_tone.config(c);
++		log("equaliser: ", _tone._eq_on ? "on" : "off");
+ 		log("speaker protection: ", _tone._config.speaker ? "on" : "off");
+ 	}
+ 
+diff -Nru a/repos/dde_bsd/src/driver/audio/tone.h b/repos/dde_bsd/src/driver/audio/tone.h
+--- a/repos/dde_bsd/src/driver/audio/tone.h	2027-01-01 00:30:47.405861315 +0100
++++ b/repos/dde_bsd/src/driver/audio/tone.h	2027-01-01 00:30:47.433730219 +0100
+@@ -22,6 +22,8 @@
+ 	double max      = 0.85;     /* loudest peak for the speakers, 1 = everything the chip has */
+ 	double level    = 0.9;      /* the chip runs at full level since V11.22; the built-in speakers were
+ 	                               held at 0.46 until V11.23: too quiet beside Windows (Shiro, N97) */
++	enum { BANDS = 10 };
++	double eq[BANDS] { };       /* the equaliser: 31 Hz to 16 kHz, in decibels, for speakers and headphones */
+ };
+ 
+ 
+@@ -44,6 +46,24 @@
+ 		b0 = n; b1 = -2*n; b2 = n; a1 = 2*(k*k - 1)*n; a2 = (1 - k/q + k*k)*n;
+ 	}
+ 
++	/* 10^(db/20) without a libm */
++	static double gain(double db)
++	{
++		double const x = db*0.11512925464970228/16;      /* ln(10)/20, in 16 steps */
++		double e = 1 + x*(1 + x/2*(1 + x/3*(1 + x/4*(1 + x/5))));
++		for (unsigned i = 0; i < 4; i++) e *= e;
++		return e;
++	}
++
++	/* louder or quieter around one frequency; 0 dB: nothing changes */
++	void peak(double hz, double rate, double q, double db)
++	{
++		double const k = tan_(3.14159265358979*hz/rate), v = gain(db < 0 ? -db : db);
++		double const up = db < 0 ? 1 : v, down = db < 0 ? v : 1, n = 1/(1 + down*k/q + k*k);
++		b0 = (1 + up*k/q + k*k)*n; b1 = 2*(k*k - 1)*n; b2 = (1 - up*k/q + k*k)*n;
++		a1 = b1; a2 = (1 - down*k/q + k*k)*n;
++	}
++
+ 	void reset() { for (unsigned c = 0; c < 2; c++) z1[c] = z2[c] = 0; }
+ 
+ 	double run(unsigned c, double x)
+@@ -100,6 +120,9 @@
+ 	bool   _headphones = false;
+ 	Biquad _hp[2] { };
+ 	Limiter _limiter { };
++	Biquad _eq[Config::BANDS] { };
++	bool   _eq_on = false;
++	double _eq_pre = 1, _eq_now = 1;      /* room for what gets louder; it moves there slowly, without a click */
+ 
+ 	Chain(double rate) : _rate(rate) { config(_config); }
+ 
+@@ -110,6 +133,19 @@
+ 		if (!(_config.max >= 0.1 && _config.max <= 1))          _config.max = 0.7;
+ 		_hp[0].high_pass(_config.bass_hz, _rate, 0.54119610);    /* Butterworth, fourth order */
+ 		_hp[1].high_pass(_config.bass_hz, _rate, 1.30656296);
++
++		static double const hz[Config::BANDS] = { 31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
++		bool const was = _eq_on; double most = 0; _eq_on = false;
++		for (unsigned i = 0; i < Config::BANDS; i++) {
++			double db = _config.eq[i];
++			if (!(db >= -12 && db <= 12)) db = db > 12 ? 12 : db < -12 ? -12 : 0;
++			_eq[i].peak(hz[i], _rate, 1.41, db);
++			if (db > most) most = db;
++			if (db < -0.01 || db > 0.01) _eq_on = true;
++		}
++		/* half of the largest rise as room, the limiter catches the rest: louder, but never broken */
++		_eq_pre = _eq_on ? Biquad::gain(-most*0.5) : 1;
++		if (_eq_on && !was) { for (Biquad &b : _eq) b.reset(); }
+ 	}
+ 
+ 	void headphones(bool plugged)
+@@ -118,11 +154,27 @@
+ 		_headphones = plugged;
+ 	}
+ 
+-	void reset() { _hp[0].reset(); _hp[1].reset(); _limiter.reset(); }
++	void reset() { _hp[0].reset(); _hp[1].reset(); _limiter.reset(); for (Biquad &b : _eq) b.reset(); }
+ 
+ 	/* interleaved left and right */
+ 	void run(float *s, unsigned frames)
+ 	{
++		if (_eq_on || _eq_now < 0.999) {
++			for (unsigned i = 0; i < frames; i++) {
++				_eq_now += (_eq_pre - _eq_now)*0.002;
++				for (unsigned c = 0; c < 2; c++) {
++					double v = double(s[2*i + c])*_eq_now;
++					if (_eq_on) for (Biquad &b : _eq) v = b.run(c, v);
++					s[2*i + c] = float(v);
++				}
++			}
++			/* the speakers have their own limiter below */
++			if (_headphones || !_config.speaker)
++				for (unsigned i = 0; i < frames; i++) {
++					double l = double(s[2*i]), r = double(s[2*i + 1]); _limiter.run(l, r, 0.98);
++					s[2*i] = float(l); s[2*i + 1] = float(r);
++				}
++		}
+ 		if (_headphones) return;
+ 		if (!_config.speaker) {      /* the whole bass */
+ 			for (unsigned i = 0; i < 2*frames; i++) s[i] = float(s[i]*_config.level);

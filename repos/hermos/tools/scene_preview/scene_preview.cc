@@ -111,6 +111,13 @@ int main(int argc, char **argv)
 		setstr(pg.note1, sizeof pg.note1, "Passphrase for Neighbour-5G: ********_");
 		setstr(pg.note2, sizeof pg.note2, "Type it (8 to 63 characters), Enter connects, Esc cancels. Kept in memory only.");
 	}
+	/* HERMOS_PREVIEW_SOUND="4,3,...": System > Sound, over the whole screen, a slider held; also how long one drag step takes */
+	if (getenv("HERMOS_PREVIEW_SOUND")) {
+		st.sys_page = 5; st.active_win = 1; st.sound.works = true; st.sound.volume = 70; st.sound.eq.read(getenv("HERMOS_PREVIEW_SOUND")); st.sound.held = 5;
+		setstr(st.sound.device, sizeof st.sound.device, "Intel audio"); setstr(st.page.note1, sizeof st.page.note1, "For everything you hear, with headphones too. Kept on this computer's disk.");
+		for (int oi = 0, j = 0; oi < 6; ++oi) if (oi != 1) st.order[j++] = oi; st.order[5] = 1;
+		if (getenv("HERMOS_PREVIEW_BIG")) st.win[1] = { 0, 118, float(W) - 60, float(H) - 118 - 46 };
+	}
 	if (getenv("HERMOS_PREVIEW_HARDWARE")) {
 		using namespace Hermos::Hw;
 		st.sys_page = 1; st.hw_enabled = st.hw_known = true; st.active_win = 1;
@@ -166,6 +173,17 @@ int main(int argc, char **argv)
 
 	static uint32_t *buf; buf = (uint32_t *)calloc((size_t)W * H, 4);
 	Scene::Canvas c { buf, W, H };
+	if (getenv("HERMOS_PREVIEW_SOUND")) {
+		static Scene::Canvas b { new uint32_t[size_t(W) * size_t(H)], W, H }; auto t = [] { timespec q; clock_gettime(CLOCK_MONOTONIC, &q); return q.tv_sec * 1e3 + q.tv_nsec / 1e6; };
+		assets.wall_cap = size_t(W) * size_t(H); assets.wall_cache = new uint32_t[assets.wall_cap];
+		Scene::render_base(b, fonts, assets, st, hits); double const t0 = t(); Scene::render_base(b, fonts, assets, st, hits); double const t1 = t();
+		static Scene::Canvas d { new uint32_t[size_t(W) * size_t(H)], W, H }; memcpy(d.px, b.px, size_t(W) * size_t(H) * 4);
+		Scene::Rect const r = Scene::system_page_rect(st.win[1]); d.cx0 = int(r.x); d.cy0 = int(r.y); d.cx1 = int(r.x + r.w) + 1; d.cy1 = int(r.y + r.h) + 1;
+		double const t2 = t(); Scene::render_base(d, fonts, assets, st, hits); double const t3 = t();
+		fprintf(stderr, "whole picture %.0f ms, only the page %.0f ms, same picture: %s\n", t1 - t0, t3 - t2, memcmp(b.px, d.px, size_t(W) * size_t(H) * 4) ? "NO" : "yes");
+		int n = 0, big = 0, ax = 9999, ay = 9999, bx = 0, by = 0; for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) { uint32_t p = b.px[y*W+x], q = d.px[y*W+x]; if (p != q) { ++n; int m = 0; for (int s = 0; s < 24; s += 8) { int v = int(p >> s & 255) - int(q >> s & 255); v = v < 0 ? -v : v; m = v > m ? v : m; } big = m > big ? m : big; ax = x < ax ? x : ax; ay = y < ay ? y : ay; bx = x > bx ? x : bx; by = y > by ? y : by; } }
+		fprintf(stderr, "%d points differ by at most %d, in %d,%d..%d,%d\n", n, big, ax, ay, bx, by);
+	}
 	if (getenv("HERMOS_PREVIEW_BENCH")) {
 		auto now = [] { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6; };
 		static uint32_t cachebuf[1920 * 1200]; assets.wall_cache = cachebuf; assets.wall_cap = 1920 * 1200;
