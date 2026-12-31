@@ -1,3 +1,3 @@
-Lyra: the sound starts with a reserve, and it is louder on headphones and loudspeakers
-System > AI: DeepSeek is there, too, and somebody comes to greet you
-Notes gets its letters again while a key field is open in System
+Hermes: say what an agent should do, read his plan, say yes, and he works (System > Agents)
+A real bottom bar with your open windows, a HermOS menu, and your own colours (Look)
+The last big download: from now on an update loads only what changed
