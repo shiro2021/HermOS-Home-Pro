@@ -19,7 +19,7 @@ static Out tone(double hz, double amp, Tone::Config c, bool phones = false)
 }
 int main()
 {
-	Tone::Config c; Out o;
+	Tone::Config c; Out o; o = tone(1000, .5, c); ck(fabs(o.level + 6.74) < .05, "speakers stay as loud as before, dB", o.level); o = tone(1000, 1., c, true); ck(o.peak > .999, "headphones get everything, peak", o.peak); c.level = 1;
 	o = tone(40,  .5, c); ck(o.level < -45, "40 Hz is taken out, dB", o.level);
 	o = tone(80,  .5, c); ck(o.level < -23, "80 Hz is much weaker, dB", o.level);
 	o = tone(170, .5, c); ck(fabs(o.level + 3) < .2, "170 Hz is the edge, dB", o.level);

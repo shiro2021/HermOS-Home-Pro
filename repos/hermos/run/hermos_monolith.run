@@ -1022,7 +1022,7 @@ if {$audio} {
 + start audio | caps: 200 | ram: 8M
   + binary pci_audio
   + config | report_mixer: no | record_play: yes | verbose: yes | tone: yes
-    + mixer | field: outputs.master | value: 230
+    + mixer | field: outputs.master | value: 255
   + route
     + service ROM | label: tone | + parent
     + service Platform | + child platform

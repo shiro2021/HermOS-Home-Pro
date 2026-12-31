@@ -1469,6 +1469,7 @@ namespace Hermos {
 
 			g.node("start", [&] {
 				g.attribute("name", Genode::String<24>(net ? "update_net" : "update_disk", _upd_run));
+				g.attribute("priority", -1);
 				g.attribute("caps", net ? 1500 : 300);
 				g.attribute("ram",  net ? "48M" : "12M");
 				g.node("binary", [&] { g.attribute("name", net ? "update_fetch" : "update_writer"); });
@@ -4160,6 +4161,7 @@ namespace Hermos {
 			/* terminal: GUI terminal, routed to the desktop's Gui root */
 			g.node("start", [&] {
 				g.attribute("name", term.string());
+				g.attribute("priority", -1);
 				g.attribute("caps", 110);
 				g.attribute("ram", "16M");
 				g.node("provides", [&] {
@@ -4180,6 +4182,7 @@ namespace Hermos {
 			/* vfs: bash + coreutils filesystem served to the shell */
 			g.node("start", [&] {
 				g.attribute("name", vfs.string());
+				g.attribute("priority", -1);
 				g.attribute("caps", 200);
 				g.attribute("ram", "16M");
 				g.node("provides", [&] {
@@ -4245,6 +4248,7 @@ namespace Hermos {
 			/* fs_rom: expose the shell's /bin (from the vfs) as ROMs */
 			g.node("start", [&] {
 				g.attribute("name", fsrom.string());
+				g.attribute("priority", -1);
 				g.attribute("caps", 200);
 				g.attribute("ram", "8M");
 				g.node("provides", [&] {
@@ -4264,6 +4268,7 @@ namespace Hermos {
 			/* bash: the shell, stdin/stdout wired to the terminal */
 			g.node("start", [&] {
 				g.attribute("name", bash.string());
+				g.attribute("priority", -1);
 				g.attribute("caps", 1000);
 				g.attribute("ram", "16M");
 				g.node("binary", [&] { g.attribute("name", "/bin/bash"); });
@@ -4314,6 +4319,7 @@ namespace Hermos {
 			g.node("start", [&] {
 				/* the Gui server puts a client into the Cell with the number in its name */
 				g.attribute("name", Genode::String<24>(a.name, slot));
+				g.attribute("priority", -1);
 				g.attribute("caps", a.caps);
 				g.attribute("ram", a.ram);
 				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
@@ -4364,6 +4370,7 @@ namespace Hermos {
 			Genode::String<16> const name { "files", i };
 			g.node("start", [&] {
 				g.attribute("name", name.string());
+				g.attribute("priority", -1);
 				g.attribute("caps", 400);
 				g.attribute("ram", "40M");
 				g.node("binary", [&] { g.attribute("name", "hermos_app"); });
@@ -4413,6 +4420,7 @@ namespace Hermos {
 			Genode::String<16> const name { "netsurf", i };
 			g.node("start", [&] {
 				g.attribute("name", name.string());
+				g.attribute("priority", -1);
 				g.attribute("caps", 1500);
 				g.attribute("ram", "192M");
 				g.node("binary", [&] { g.attribute("name", "netsurf"); });
@@ -4498,6 +4506,7 @@ namespace Hermos {
 
 			g.node("start", [&] {
 				g.attribute("name", rom);
+				g.attribute("priority", -1);
 				g.attribute("caps", 150);
 				g.attribute("ram", "128M");   /* keeps a copy of each report: page, bundle (up to 32 MB), answers */
 				g.node("binary", [&] { g.attribute("name", "report_rom"); });
@@ -4533,6 +4542,7 @@ namespace Hermos {
 
 			g.node("start", [&] {
 				g.attribute("name", reader);
+				g.attribute("priority", -1);
 				g.attribute("caps", 200);
 				g.attribute("ram", "80M");   /* page and scripts for the script cell (up to 32 MB), twice */
 				g.node("binary", [&] { g.attribute("name", "web_reader"); });
@@ -4546,6 +4556,7 @@ namespace Hermos {
 			/* hosts one W1 cell per page */
 			g.node("start", [&] {
 				g.attribute("name", cell);
+				g.attribute("priority", -1);
 				g.attribute("caps", 800);
 				g.attribute("ram", "420M");   /* W1, and the script cell when a page needs it */
 				g.node("binary", [&] { g.attribute("name", "init"); });
@@ -4559,6 +4570,7 @@ namespace Hermos {
 			/* the only child with network access: no files, keys, or GUI */
 			g.node("start", [&] {
 				g.attribute("name", fetch);
+				g.attribute("priority", -1);
 				g.attribute("caps", 1500);
 				g.attribute("ram", "112M");   /* downloads of up to 16 MB (scripts of web apps) */
 				g.node("binary", [&] { g.attribute("name", "page_fetch"); });
@@ -4605,6 +4617,7 @@ namespace Hermos {
 			static char const *const folders[] = { "Videos", "Music", "Downloads" };
 			if (downloads) g.node("start", [&] {
 				g.attribute("name", load);
+				g.attribute("priority", -1);
 				g.attribute("caps", 1500);
 				g.attribute("ram", "64M");
 				g.node("binary", [&] { g.attribute("name", "file_fetch"); });
@@ -4657,6 +4670,7 @@ namespace Hermos {
 
 			g.node("start", [&] {
 				g.attribute("name", app);
+				g.attribute("priority", -1);
 				g.attribute("caps", 300);
 				g.attribute("ram", "48M");
 				g.node("binary", [&] { g.attribute("name", "w1_browser"); });
@@ -4784,6 +4798,7 @@ namespace Hermos {
 		{
 			g.node("start", [&] {
 				g.attribute("name", "folders");
+				g.attribute("priority", -1);
 				g.attribute("caps", 200);
 				g.attribute("ram", "4M");
 				g.node("binary", [&] { g.attribute("name", "hermos_folders"); });
@@ -4805,6 +4820,8 @@ namespace Hermos {
 		void _emit_apps_config()
 		{
 			Reporter::Result const result = _apps_report.generate([&] (Generator &g) {
+				/* the file system and the partition stand before the programs that wait for them */
+				g.attribute("prio_levels", 2);
 				g.node("parent-provides", [&] {
 					g.node("service", [&] { g.attribute("name", "ROM"); });
 					g.node("service", [&] { g.attribute("name", "CPU"); });
@@ -4839,6 +4856,7 @@ namespace Hermos {
 					g.node("start", [&] {
 						Genode::String<8> const name { "app", i };
 						g.attribute("name", name.string());
+						g.attribute("priority", -1);
 						g.attribute("caps", 300);
 						g.attribute("ram", "8M");
 						g.node("binary", [&] { g.attribute("name", _app_binary(_app_kind[i])); });

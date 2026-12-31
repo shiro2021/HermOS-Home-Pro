@@ -19,7 +19,7 @@ struct Player : Program
 	File *_file; Name *_names; int _files = 0, _top = 0, _now = -1; int _tab = 0;     /* 0 films, 1 music */
 	Media_cell   *_m;
 	bool  _open = false, _playing = false, _wide = false, _ended = false, _muted = false;
-	float _vol = 0.8f; int _drag = 0; float _seek_to = -1;
+	float _vol = 1.0f; int _drag = 0; float _seek_to = -1;
 	Rect  _bar { 0, 0, 1, 1 }, _volume { 0, 0, 1, 1 }, _stage { 0, 0, 1, 1 };
 	uint64_t _asked = 0, _moved = 0; float _lx = 0, _ly = 0; bool _controls = true;
 	u32   _shown = ~0u; int _vw = 0, _vh = 0, _fitw = 0, _fith = 0; long _second = -1; s64 _length = 0;

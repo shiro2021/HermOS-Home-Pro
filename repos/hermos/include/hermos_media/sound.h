@@ -22,7 +22,26 @@ struct Hermos_media::Sound
 	volatile u32   serial  = 0;            /* of the run the numbers below belong to */
 	volatile u64   passed  = 0;            /* frames since its start, silent ones included */
 	volatile float peak    = 0;            /* the loudest sample sent to the loudspeaker */
+	volatile u32   gaps    = 0;            /* how often the store ran empty since the start */
 	float _gain = 0;
+
+	/*
+	 * The sound starts when there is a store of it, not with the first piece: the first time a file is
+	 * played it comes from the disk, and the disk can be late (N97, V11.21: cuts at the first play of a
+	 * file, none at the second). When the store has run empty it is filled again first: one short pause
+	 * instead of a series of cuts.
+	 */
+	enum { STORE = RATE*7/10, PATIENCE = 300 };      /* 0.7 s; after 3 s it goes on with what there is */
+	bool     _filling = true;
+	unsigned _waited  = 0;
+
+	bool _store_ready(Stream const &s, u32 avail)
+	{
+		if (!_filling) return true;
+		if (avail < STORE && !s.audio_done && s.status != ENDED && (!avail || ++_waited < PATIENCE)) return false;
+		_filling = false; _waited = 0; _gain = 0;
+		return true;
+	}
 
 	/*
 	 * From here to the ear: what the loudspeaker thread hands over ahead (100 ms), the mixer (10 ms) and
@@ -54,7 +73,7 @@ struct Hermos_media::Sound
 		Control *c = control; Stream const *s = stream;
 		if (!c || !s) return;
 		observe();
-		if (serial != c->serial) { passed = 0; serial = c->serial; }
+		if (serial != c->serial) { passed = 0; serial = c->serial; _filling = true; _waited = 0; gaps = 0; }
 		if (!_ready(*c, *s)) return;
 
 		float const want = playing ? volume : 0;
@@ -62,6 +81,7 @@ struct Hermos_media::Sound
 
 		u32 const at = c->used_audio; u32 avail = s->made_audio - at;
 		if (avail > AUDIO_FRAMES) avail = 0;                              /* nonsense from the Cell */
+		if (playing && !_store_ready(*s, avail)) return;
 		u32 const take = avail < n ? avail : n;
 		for (u32 i = 0; i < take; i++) {
 			_gain += (want - _gain)*0.004f;                               /* no clicks at pause and play */
@@ -77,6 +97,7 @@ struct Hermos_media::Sound
 		if (take < n && s->audio_done && playing) step = n;               /* a film without sound, or with less of it */
 		passed = passed + step;
 		if (!playing && take < n) _gain = 0;
+		if (playing && take < n && !s->audio_done && s->status != ENDED) { _filling = true; gaps = gaps + 1; }
 		c->clock_ms = position(); publish();
 	}
 };

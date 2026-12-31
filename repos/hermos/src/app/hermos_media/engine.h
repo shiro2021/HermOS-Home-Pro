@@ -49,7 +49,7 @@ struct Hermos_media::Engine
 		void pop() { if (!n) return; bytes -= size_t(p[head]->size); av_packet_free(&p[head]); head = (head + 1) % MAX; n--; }
 		void clear() { while (n) pop(); }
 	} _vq, _aq;
-	enum { QUEUE_BYTES = 24*1024*1024 };
+	enum { QUEUE_BYTES = 24*1024*1024, AHEAD_BYTES = 8*1024*1024 };
 
 	Engine(Control const &c, Stream &o, int threads) : _c(c), _o(o), _threads(threads)
 	{
@@ -261,6 +261,8 @@ struct Hermos_media::Engine
 			if (!_v_done && !_have_v && !_vq.n) _v_done = true; else _end_audio();
 			worked = true;
 		}
+		/* nothing else to do: read on, so a disk that is late for some seconds is not heard */
+		if (!worked && _vq.bytes + _aq.bytes < AHEAD_BYTES && _read()) worked = true;
 		return worked;
 	}
 };

@@ -1,0 +1,31 @@
+diff -Nru a/repos/dde_bsd/src/driver/audio/tone.h b/repos/dde_bsd/src/driver/audio/tone.h
+--- a/repos/dde_bsd/src/driver/audio/tone.h	2026-12-31 18:12:35.240142406 +0100
++++ b/repos/dde_bsd/src/driver/audio/tone.h	2026-12-31 18:12:50.065853296 +0100
+@@ -20,6 +20,8 @@
+ 	bool   speaker  = true;     /* protect the built-in speakers */
+ 	double bass_hz  = 170;      /* what is below is taken out */
+ 	double max      = 0.7;      /* loudest peak for the speakers, 1 = everything the chip has */
++	double level    = 0.46;     /* the chip runs at full level since V11.22 (+7 dB for headphones and
++	                               line out); the built-in speakers stay as loud as they were */
+ };
+ 
+ 
+@@ -121,12 +123,16 @@
+ 	/* interleaved left and right */
+ 	void run(float *s, unsigned frames)
+ 	{
+-		if (!_config.speaker || _headphones) return;
++		if (_headphones) return;
++		if (!_config.speaker) {      /* the whole bass, but no louder than before */
++			for (unsigned i = 0; i < 2*frames; i++) s[i] = float(s[i]*_config.level);
++			return;
++		}
+ 		for (unsigned i = 0; i < frames; i++) {
+ 			double v[2];
+ 			for (unsigned c = 0; c < 2; c++) v[c] = _hp[1].run(c, _hp[0].run(c, double(s[2*i + c])));
+ 			_limiter.run(v[0], v[1], _config.max);
+-			s[2*i] = float(v[0]); s[2*i + 1] = float(v[1]);
++			s[2*i] = float(v[0]*_config.level); s[2*i + 1] = float(v[1]*_config.level);
+ 		}
+ 	}
+ };
