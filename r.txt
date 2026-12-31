@@ -1,0 +1,93 @@
+run 52922640192
+total 1206820
+-rw-r--r-- 1 runner runner       419 Dec 31 07:49 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575029248 Dec 31 07:49 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660336640 Dec 31 07:49 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 07:49 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 07:49 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387458 Dec 31 07:49 build-system-image.log
+26df5e08614cdc540f170df516b4ac4a6c2becc22252fc5c79bdd9bb76f6b2c2  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 26387615 Dec 31 07:50 /tmp/film.mkv
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 176.81 s: full screen
+at 202.52 s: small again
+PASS the film ends
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+ ROM: [000000007cbd5000,000000007cbe7720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 107?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 2298?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+[init -> log_tap] [audio] speaker protection: on
+recorded 224.3 s, highest 0.15
+film sound from 158.24 s, 60.2 s long; 0 holes: 
+pitch, Hz: middle 996.29, 98 of 100 between 996.22 and 996.37, worst 993.8 998.8
+0 jumps: 
+dirt beside the tone, second by second, %: 0.26 0.25 0.26 0.26 0.27 0.27 0.25 0.26 0.27 0.26 4.12 0.26 0.27 0.25 0.28 0.26 0.25 0.28 0.26 0.26 0.28 0.27 0.27 0.26 0.24 0.25 0.26 0.24 0.27 0.27 0.26 0.26 0.27 0.25 0.27 0.28 0.27 0.27 0.25 0.27 0.26 0.25 0.28 0.26 0.24 0.27 0.26 0.26 0.27 0.24 6.14 0.28 0.24 0.26 0.27 0.25 0.26 0.25 0.24 0.30
+PASS the sound is clean
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 189.57 s: full screen
+at 215.25 s: small again
+PASS the film ends
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1379 pictures shown, 58 skipped, 66 s for 60 s, loudest sound 14 %
+ ROM: [000000007cbd5000,000000007cbe7720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 9?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+[init -> log_tap] [audio] speaker protection: on
+[init -> report_rom]           + jitterentropy | name: random
+recorded 242.3 s, highest 0.20
+film sound from 176.12 s, 60.5 s long; 1 holes: 217.87 s (230 ms)
+pitch, Hz: middle 995.42, 98 of 100 between 995.12 and 995.75, worst 992.7 998.1
+0 jumps: 
+dirt beside the tone, second by second, %: 2.90 5.73 0.33 0.27 0.83 5.80 0.32 10.56 4.60 1.72 0.30 8.87 0.40 6.32 0.32 6.35 0.99 3.57 0.35 0.40 7.69 1.62 1.64 6.73 4.04 1.16 0.40 0.29 7.21 5.08 9.63 0.29 5.47 0.42 0.30 2.95 1.11 0.33 3.34 7.31 3.18 17.92 0.30 4.48 3.46 2.53 4.16 11.55 3.02 0.33 6.11 7.13 1.82 0.33 6.42 1.05 3.55 4.97 0.30 0.29
+FAIL the sound is clean
