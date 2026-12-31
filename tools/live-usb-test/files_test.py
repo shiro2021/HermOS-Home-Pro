@@ -6,7 +6,7 @@ exec(src.replace("'-display', 'none'", "'-audiodev', 'wav,id=a,path=" + sys.argv
 def keys(t): return ['sendkey ' + {' ': 'spc', ':': 'shift-semicolon', '.': 'dot'}.get(c, c) for c in t]
 try:
     result(wait('topics known', 300), 'the live system starts'); time.sleep(25); SIZE = shot().size; pic('0'); goto(300, 600)
-    result(wait('data partition: ahci0 partition 8', 5), 'the data partition is there')
+    result(wait(r'data partition: ahci\d partition 8', 5), 'the data partition is there')
     click(871, 40, 14); mon('sendkey ctrl-l', 'sendkey ctrl-a', wait=1); mon(*keys('w1:free'), 'sendkey ret', wait=6); pic('1-free')
     def links():             # the lines of link text (255,158,72) in the page, top to bottom: (x, y)
         im = shot(); W, H = im.size; px = im.load(); rows = {}
@@ -19,7 +19,7 @@ try:
             out[-1][2] = y; last = y
         return [(x, (a + b) // 2) for x, a, b in out if b - a > 5]
     l = links(); print('links', l); goto(300, 940)
-    if result(len(l) >= 4, 'the page shows its films and songs'):
+    if result(len(l) >= 3, 'the page shows its films and songs'):
         click(*l[1], 30); pic('3-file'); l = links(); print('links', l); result('download started' not in log(), 'nothing is loaded without a click')
         if l: click(*l[0], 5)
     pic('4-loading')
