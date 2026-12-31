@@ -198,7 +198,7 @@ struct Hermos_media::Engine
 		u32 at = _o.made_audio; u8 const *const *in = _af->extended_data; int in_n = _af->nb_samples;
 		for (int i = 0; i < 8; i++) {
 			u32 const pos = at % AUDIO_FRAMES, room = AUDIO_FRAMES - pos; u8 *out[1] = { (u8 *)&_o.audio[pos*2] };
-			int const got = swr_convert(_swr, out, int(room), in, in_n); in = nullptr; in_n = 0;
+			int const got = swr_convert(_swr, out, int(room), (uint8_t const **)in, in_n); in = nullptr; in_n = 0;
 			if (got <= 0) break;
 			at += u32(got); if (u32(got) < room) break;
 		}
@@ -242,11 +242,13 @@ struct Hermos_media::Engine
 
 		bool worked = false;
 		if (!_a_done) {
-			if (!_have_a) { int const r = _pull(_ac, _aq, _af, _asent); if (r > 0) _have_a = true; else if (r < 0) { _end_audio(); worked = true; } }
+			if (!_have_a) { unsigned const n = _aq.n; int const r = _pull(_ac, _aq, _af, _asent); if (_aq.n < n) worked = true; if (r > 0) _have_a = true; else if (r < 0) { _end_audio(); worked = true; } }
 			if (_have_a && _put_audio()) { av_frame_unref(_af); _have_a = false; worked = true; }
 		}
+		/* sound first: a missing picture is hardly seen, a hole in the sound is always heard */
+		if (!_a_done && !_v_done && !_have_a && _o.made_audio - _c.used_audio < RATE) { if (_aq.n || worked) return true; if (_read()) return true; }
 		if (!_v_done) {
-			if (!_have_v) { int const r = _pull(_vc, _vq, _vf, _vsent); if (r > 0) _have_v = true; else if (r < 0) { _v_done = true; worked = true; } }
+			if (!_have_v) { unsigned const n = _vq.n; int const r = _pull(_vc, _vq, _vf, _vsent); if (_vq.n < n) worked = true; if (r > 0) _have_v = true; else if (r < 0) { _v_done = true; worked = true; } }
 			if (_have_v && _put_picture()) { av_frame_unref(_vf); _have_v = false; worked = true; if (_cover) _v_done = true; }
 		}
 		if (_v_done && _a_done) { _o.status = ENDED; publish(); return true; }

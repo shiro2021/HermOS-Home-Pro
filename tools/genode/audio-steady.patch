@@ -17,7 +17,7 @@ diff -Nru a/repos/dde_bsd/include/audio/audio.h b/repos/dde_bsd/include/audio/au
  
 diff -Nru a/repos/dde_bsd/src/driver/audio/main.cc b/repos/dde_bsd/src/driver/audio/main.cc
 --- a/repos/dde_bsd/src/driver/audio/main.cc	2026-12-31 05:41:16.326193145 +0100
-+++ b/repos/dde_bsd/src/driver/audio/main.cc	2026-12-31 05:41:16.324954664 +0100
++++ b/repos/dde_bsd/src/driver/audio/main.cc	2026-12-31 08:19:57.174787015 +0100
 @@ -26,7 +26,9 @@
  
  /* local includes */
@@ -182,8 +182,8 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/main.cc b/repos/dde_bsd/src/driver/au
  				_for_each_frame([&] (Frame const frame) {
 diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/audio/steady.h
 --- a/repos/dde_bsd/src/driver/audio/steady.h	1970-01-01 01:00:00.000000000 +0100
-+++ b/repos/dde_bsd/src/driver/audio/steady.h	2026-12-31 06:51:39.334060079 +0100
-@@ -0,0 +1,90 @@
++++ b/repos/dde_bsd/src/driver/audio/steady.h	2026-12-31 08:19:57.174986733 +0100
+@@ -0,0 +1,102 @@
 +/*
 + * \brief  The time of each block of sound, counted instead of guessed
 + * \author HermOS
@@ -208,8 +208,15 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/a
 +{
 +	unsigned const _block_us;                /* duration of a block */
 +
++	/*
++	 * After a pause of the whole computer the clock goes on where it was: the free blocks are filled at
++	 * once with the sound that follows, nothing is missing but the pause itself. Only when the clock is
++	 * wrong for good (the earliest of the last blocks) it begins anew.
++	 */
 +	enum { BEHIND_US = 10*1000,              /* the newest block ends this long before 'now' */
-+	       LOST_US   = 45*1000 };            /* further away than this: begin anew */
++	       GONE_US   = 200*1000,             /* the mixer has forgotten this sound */
++	       LATE_US   = 110*1000,             /* so far behind the picture: begin anew */
++	       EARLY_US  = 60*1000 };            /* so far ahead that the programs cannot keep up */
 +
 +	unsigned _next = 0;                      /* start of the next block */
 +	bool     _runs = false;
@@ -244,7 +251,9 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/a
 +	{
 +		int const away = int(now - BEHIND_US - _block_us - _next);     /* > 0: we are late */
 +
-+		if (!_runs || away > LOST_US || away < -LOST_US) {
++		int const place = _runs ? _earliest(away) : 0;
++
++		if (!_runs || away > GONE_US || place > LATE_US || place < -EARLY_US) {
 +			bool const anew = _runs;
 +			_next = now - BEHIND_US - _block_us; _runs = true; _rest = 0; _speed = QUICK;
 +			for (int &v : _last) v = 0;
@@ -252,20 +261,23 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/a
 +			return { start, _next, anew };
 +		}
 +
-+		int const place = _earliest(away);
-+
-+		_rate += _speed*_speed*place;
++		/* a hiccup says nothing about the quartz */
++		int const seen = place > 500 ? 500 : place < -500 ? -500 : place;
++		_rate += _speed*_speed*(_speed > QUICK/4 ? place : seen);
 +		double const most = _block_us*0.02;
 +		if (_rate >  most) _rate =  most;
 +		if (_rate < -most) _rate = -most;
 +
-+		double const want = _rate + 1.5*_speed*place + _rest;
++		/* once the quartz is known, never more than 0.25 % faster or slower: nobody hears that */
++		double chase = 1.5*_speed*place, limit = _speed > QUICK/4 ? _block_us*0.02 : _block_us*0.0025;
++		if (chase >  limit) chase =  limit;
++		if (chase < -limit) chase = -limit;
++
++		double const want = _rate + chase + _rest;
 +		int    const adjust = int(want < 0 ? want - 0.5 : want + 0.5);
 +		_rest = want - adjust;
 +
-+		/* calmer with every block, at once quicker when it runs away */
-+		if (place > LOST_US/4 || place < -LOST_US/4) { if (_speed < QUICK/3) _speed = QUICK/3; }
-+		else if (_speed > SLOW) _speed *= 0.995;
++		if (_speed > SLOW) _speed *= 0.995;      /* calmer with every block */
 +
 +		unsigned const start = _next;
 +		_next += _block_us + adjust;
@@ -301,9 +313,27 @@ diff -Nru a/repos/dde_bsd/src/lib/audio/driver.cc b/repos/dde_bsd/src/lib/audio/
  	/*
  	 * One block is being played, the others are the reserve
  	 */
+diff -Nru a/repos/os/include/play_session/play_session.h b/repos/os/include/play_session/play_session.h
+--- a/repos/os/include/play_session/play_session.h	2026-12-31 08:19:57.149007566 +0100
++++ b/repos/os/include/play_session/play_session.h	2026-12-31 08:19:57.134738247 +0100
+@@ -57,8 +57,12 @@
+ 	 */
+ 	struct Shared_buffer
+ 	{
+-		static const unsigned NUM_SLOTS   = 20;
+-		static const unsigned MAX_SAMPLES = 8*1024; /* 160 ms at 50 KHz */
++		/*
++		 * Lyra hands over 100 ms ahead. The rest is memory: after a pause of
++		 * the computer the driver goes on with the sound where it was.
++		 */
++		static const unsigned NUM_SLOTS   = 40;
++		static const unsigned MAX_SAMPLES = 16*1024; /* 340 ms at 48 KHz */
+ 
+ 		struct Slot
+ 		{
 diff -Nru a/repos/os/src/server/record_play_mixer/play_session.h b/repos/os/src/server/record_play_mixer/play_session.h
 --- a/repos/os/src/server/record_play_mixer/play_session.h	2026-12-31 05:41:16.349501360 +0100
-+++ b/repos/os/src/server/record_play_mixer/play_session.h	2026-12-31 05:41:16.348240658 +0100
++++ b/repos/os/src/server/record_play_mixer/play_session.h	2026-12-31 08:19:57.177340095 +0100
 @@ -131,25 +131,51 @@
  			}
  		};

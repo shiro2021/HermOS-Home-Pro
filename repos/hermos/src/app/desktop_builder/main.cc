@@ -3313,9 +3313,11 @@ namespace Hermos {
 		/* forward a desktop input event into the hosted Cell (translated) */
 		void _forward_input(Input::Event const &ev)
 		{
-			Cell_session *h = _gui_root.cells().focused();
-			if (!h || _paused || !h->fb_valid() || _bar_focused) return;
-			int const idx = _gui_root.cells().focused_index();
+			/* only the program in front gets mouse and keys, never one that is hidden or lies below another window */
+			int const idx = _front_cell();
+			Cell_session *h = idx < 0 ? nullptr : _gui_root.cells().at(idx);
+			if (!h || _paused || !h->fb_valid() || _bar_focused || _installer_mode) return;
+			if (idx != _gui_root.cells().focused_index()) { _gui_root.cells().focus(idx); _pointer_target = nullptr; }
 			if (idx >= 0 && idx < MAX_APPS && _app_held[idx]) return;   /* on hold: keys must not pile up */
 
 			/* pointer events go to a popup when the pointer is over it, keys to the main window */
@@ -3329,7 +3331,7 @@ namespace Hermos {
 				/* tell the program that the pointer left it: the small apps save then, as the next click
 				 * may close them */
 				Content const k = _content(idx);
-				bool const inside = sx >= k.l && sx < k.r && sy >= k.t && sy < k.b;
+				bool const inside = sx >= k.l && sx < k.r && sy >= k.t && sy < k.b && _top_cell(sx, sy) == idx;
 				if (!inside && _pointer_target) h->submit_input(Input::Event(Input::Hover_leave { }));
 				_pointer_target = inside ? h : nullptr;
 				_cell_point(sx, sy, idx, h, ax, ay);
@@ -3349,13 +3351,15 @@ namespace Hermos {
 				pointer_to(x * (_w - 1) / 32767, y * (_h - 1) / 32767);
 			});
 			ev.handle_press([&] (Input::Keycode key, Input::Codepoint cp) {
+				if (button(key) && !_pointer_target) return;          /* a click beside it is not for the program */
 				target(key).submit_input(Input::Event(Input::Press_char { key, cp }));
 			});
 			ev.handle_release([&] (Input::Keycode key) {
 				target(key).submit_input(Input::Event(Input::Release { key }));
 			});
 			ev.handle_wheel([&] (int x, int y) {
-				Cell_session &t = _pointer_target ? target(Input::BTN_LEFT) : *h;
+				if (!_pointer_target) return;
+				Cell_session &t = target(Input::BTN_LEFT);
 				t.submit_input(Input::Event(Input::Wheel { x, y }));
 			});
 			ev.handle_relative_motion([&] (int x, int y) {
@@ -5776,6 +5780,18 @@ namespace Hermos {
 			_draw_order[NUM_CELLS - 1] = cell;
 		}
 
+		/* the open Cell in front, and the one that is seen at a place of the screen; -1: none */
+		int _front_cell() const
+		{
+			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) if (_win_open[_draw_order[oi]]) return _draw_order[oi];
+			return -1;
+		}
+		int _top_cell(int x, int y) const
+		{
+			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) { int const i = _draw_order[oi]; if (_win_open[i] && _in_cell(i, x, y)) return i; }
+			return -1;
+		}
+
 		bool _in_cell(int cell, int x, int y) const
 		{
 			Cell_geom const &g = _geom[cell];
@@ -5892,7 +5908,7 @@ namespace Hermos {
 			/* hit-test cells top-down (reverse z-order): focus / move / resize */
 			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) {
 				int const i = _draw_order[oi];
-				if (!_in_cell(i, x, y)) continue;
+				if (!_win_open[i] || !_in_cell(i, x, y)) continue;
 
 				_bring_to_front(i);
 				_gui_root.cells().focus(i);
@@ -5932,17 +5948,17 @@ namespace Hermos {
 		
 		}
 
-		void _click(int x, int y)
+		/* true: the click was for the desktop itself, no program gets it */
+		bool _click(int x, int y)
 		{
-			if (_installer_mode) { _installer_click(x, y); return; }
+			if (_installer_mode) { _installer_click(x, y); return true; }
 			if (_scene_ready) {
-				if (_web_click(x, y)) return;
-				if (_ai_click(x, y)) return;
-				if (_scene_click(x, y)) return;
+				if (_web_click(x, y) || _ai_click(x, y) || _scene_click(x, y)) return true;
 				_click_cells(x, y);
-				return;
+				return _drag_mode != DRAG_NONE;
 			}
 			_click_legacy(x, y);
+			return false;
 		}
 
 		void _click_legacy(int x, int y)
@@ -7024,7 +7040,7 @@ namespace Hermos {
 			}
 
 			/* the single search field */
-			if (m.hit(Scene::search_rect(_sstate), x, y)) {
+			if (_top_cell(x, y) < 0 && m.hit(Scene::search_rect(_sstate), x, y)) {
 				_bar_focused = true; _dirty = true;
 				log("HermOS search field focused");
 				return true;
@@ -7537,7 +7553,7 @@ namespace Hermos {
 						}
 					}
 					if (key == Input::BTN_LEFT) {
-						_click(_pointer_x, _pointer_y);
+						if (_click(_pointer_x, _pointer_y)) shortcut_consumed = true;
 					} else if (key == Input::KEY_ESC && _bar_focused && (_web_open || _ai_response.length() > 1)) {
 						_web_open = false; _ai_response = Genode::String<2048>(); _dirty = true;
 					} else if (_key_edit && _sstate.sys_page == Scene::SYS_PAGE_AI) {

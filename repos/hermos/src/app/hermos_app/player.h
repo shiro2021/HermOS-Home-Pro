@@ -71,12 +71,18 @@ struct Player : Program
 		return s && c && s->magic == Hermos_media::STREAM_MAGIC && s->serial == c->serial ? s : nullptr;
 	}
 
+	/* how large the pictures have to be; the decoder follows from the next picture on, without a break in the sound */
+	void _fit()
+	{
+		Hermos_media::Control *c = _m->control(); _fitw = int(_stage.w*_s); _fith = int(_stage.h*_s); if (_fitw < 64) _fitw = 640; if (_fith < 64) _fith = 360; if (!c) return;
+		c->max_w = u32(_fitw < int(Hermos_media::MAX_W) ? _fitw : int(Hermos_media::MAX_W)); c->max_h = u32(_fith < int(Hermos_media::MAX_H) ? _fith : int(Hermos_media::MAX_H)); Hermos_media::publish();
+	}
+
 	/* a new run: another file, or another place */
 	void _run(s64 at)
 	{
 		Hermos_media::Control *c = _m->control(); if (!c || _now < 0) return;
-		_fitw = int(_stage.w*_s); _fith = int(_stage.h*_s); if (_fitw < 64) _fitw = 640; if (_fith < 64) _fith = 360;
-		c->start_ms = at; c->max_w = u32(_fitw < int(Hermos_media::MAX_W) ? _fitw : int(Hermos_media::MAX_W)); c->max_h = u32(_fith < int(Hermos_media::MAX_H) ? _fith : int(Hermos_media::MAX_H));
+		_fit(); c->start_ms = at;
 		c->used_pictures = 0; c->used_audio = 0; c->clock_ms = at;
 		size_t i = 0; for (; _file[_now].path.s[i]; i++) c->path[i] = _file[_now].path.s[i]; c->path[i] = 0;
 		c->magic = Hermos_media::CONTROL_MAGIC; Hermos_media::publish(); c->serial = c->serial + 1; Hermos_media::publish();
@@ -90,8 +96,8 @@ struct Player : Program
 	}
 	void open_file(char const *p) override
 	{
-		_scan_keep();
-		for (int i = 0; i < _files; i++) if (same(_file[i].path.s, p)) { _tab = _file[i].film ? 0 : 1; play(i); return; }
+		_scan_keep(); while (*p == '/') p++;      /* Files names it without the slash in front */
+		for (int i = 0; i < _files; i++) if (same(_file[i].path.s + 1, p)) { _tab = _file[i].film ? 0 : 1; play(i); return; }
 		_note("Lyra cannot find this file, or does not know its kind.", true);
 	}
 	void _sound() { if (_m) _m->sound(_playing && !_ended && _seek_to < 0, _muted ? 0 : _vol); }
@@ -135,7 +141,7 @@ struct Player : Program
 	{
 		bool const d = _advance(); bool const c = !_wide || !_playing || _ended || host.ms() - _moved < 2800;
 		if (c != _controls) { _controls = c; return true; }
-		if (_open && !_drag && _shown != ~0u && (_absi(int(_stage.w*_s) - _fitw) > 2 || _absi(int(_stage.h*_s) - _fith) > 2) && host.ms() - _asked > 700) { Hermos_media::Stream const *s = _stream(); if (s && s->has_video == 1) { _jump(_m->position()); return true; } _fitw = int(_stage.w*_s); _fith = int(_stage.h*_s); }
+		if (_open && !_drag && _shown != ~0u && (_absi(int(_stage.w*_s) - _fitw) > 2 || _absi(int(_stage.h*_s) - _fith) > 2) && host.ms() - _asked > 700) { Hermos_media::Stream const *s = _stream(); _fit(); if (s && s->has_video == 1 && (!_playing || _ended)) { _jump(_m->position()); return true; } }
 		return d;
 	}
 	static int _absi(int v) { return v < 0 ? -v : v; }

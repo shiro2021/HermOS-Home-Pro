@@ -1,0 +1,33 @@
+Genode's NOVA, branch r10, commit 677162de (3 Dec 2026, Alexander Boettcher):
+Sanitize index calculation in buddy, fixup for "Support multiple buddies".
+For 13 of 2048 pool sizes the last entries of the page index reached up to 24 bytes
+into the list heads behind it. Not in Genode 26.11.
+
+diff --git a/src/buddy.cpp b/src/buddy.cpp
+index b81ac552..3e1f4730 100644
+--- a/src/buddy.cpp
++++ b/src/buddy.cpp
+@@ -68,9 +68,20 @@ Buddy::Buddy (mword phys, mword virt, mword f_addr, size_t size)
+     // Allocate block-index storage
+     size -= size / (PAGE_SIZE + sizeof *index) * sizeof *index;
+     size &= ~PAGE_MASK;
+-    min_idx = page_to_index (virt);
+-    max_idx = page_to_index (virt + size);
+-    index = reinterpret_cast<Block *>(virt + size) - min_idx;
++
++    auto calc_index = [&] {
++        min_idx = page_to_index (virt);
++        max_idx = page_to_index (virt + size);
++        index = reinterpret_cast<Block *>(virt + size) - min_idx;
++    };
++
++    calc_index();
++
++    /* sanitize to avoid last Block overlap with head */
++    while (mword(index_to_block(max_idx - 1)) + sizeof(Block) > mword(head)) {
++        size -= PAGE_SIZE;
++        calc_index();
++    }
+ 
+     for (unsigned i = 0; i < order; i++)
+         head[i].next = head[i].prev = head + i;
