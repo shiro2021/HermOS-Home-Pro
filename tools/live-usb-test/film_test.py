@@ -20,11 +20,13 @@ try:
     for c in ('mouse_button 1', 'mouse_button 0') * 2: m.sendall((c + '\n').encode()); time.sleep(.07)
     time.sleep(1); m.close()
     result(wait('hermos_app: lyra ready', 25), 'the double click opens Lyra')
-    time.sleep(12); rec('a photo of the screen'); im = shot().convert('L').crop((400, 200, 1200, 840)).resize((40, 32)); pic('3-double')
-    plays = np.asarray(im, float).std() > 25; result(plays, 'the double click plays the film')
+    # no photo while the film plays: it halts the virtual machine
+    def loud():
+        time.sleep(1); b = open(sys.argv[2] + '.wav', 'rb'); b.seek(-96000, 2); return abs(np.frombuffer(b.read(), '<i2').astype(float)).max() > 600
+    time.sleep(10); plays = loud(); result(plays, 'the double click plays the film')
     if not plays: at(107, 330, 12)                                                        # from Lyra's own list
-    pic('3-small'); time.sleep(3); rec('full screen'); mon('sendkey meta_l-f', wait=8); rec('a photo'); pic('4-full'); rec('photo done')
-    result(wait('played to the end', 90), 'the film ends'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
+    time.sleep(8); rec('full screen'); mon('sendkey meta_l-f', wait=25); rec('small again'); mon('sendkey meta_l-f', wait=1)
+    result(wait('played to the end', 90), 'the film ends'); time.sleep(3); pic('5-end'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
     print(*sorted(set(re.findall(r'.*(?:audio\].*|sound was late.*|jitter.*)', log())))[:25], sep='\n')
 finally:
     try: mon('quit')
