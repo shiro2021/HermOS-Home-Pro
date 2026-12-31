@@ -1,4 +1,4 @@
-Two repairs of Genode's own kernel (base-hw), see the comments in the code.
+Three repairs of Genode's own kernel (base-hw), see the comments in the code.
 
 diff --git a/repos/base-hw/src/core/kernel/main.cc b/repos/base-hw/src/core/kernel/main.cc
 index f842221..459fe40 100644
@@ -28,7 +28,7 @@ index f842221..459fe40 100644
  	return true;
  }
 diff --git a/repos/base-hw/src/core/kernel/thread.cc b/repos/base-hw/src/core/kernel/thread.cc
-index da614f1..437f501 100644
+index da614f1..2bac020 100644
 --- a/repos/base-hw/src/core/kernel/thread.cc
 +++ b/repos/base-hw/src/core/kernel/thread.cc
 @@ -777,15 +777,17 @@ void Core_thread::_call_thread_pause(Thread &thread)
@@ -54,6 +54,81 @@ index da614f1..437f501 100644
  }
  
  
+@@ -878,15 +880,21 @@ void Core_thread::_call_pd_invalidate_tlb(Pd &pd, addr_t const addr,
+                                           size_t const size)
+ {
+ 	unsigned cnt = 0;
++	Tlb_invalidation::Cpus outstanding { };
+ 
+ 	_cpu_pool.for_each_cpu([&] (Cpu &cpu) {
+ 		/* if a cpu needs to update increase the counter */
+-		if (pd.invalidate_tlb(cpu, addr, size)) cnt++; });
++		if (pd.invalidate_tlb(cpu, addr, size)) {
++			cnt++;
++			outstanding.add((unsigned)cpu.id().value);
++		}
++	});
+ 
+ 	/* insert the work item in the list if there are outstanding cpus */
+ 	if (cnt) {
+ 		_tlb_invalidation.construct(
+ 			_cpu_pool.work_list(), *this, pd, addr, size, cnt);
++		_tlb_invalidation->outstanding = outstanding;
+ 	}
+ }
+ 
+diff --git a/repos/base-hw/src/core/kernel/thread.h b/repos/base-hw/src/core/kernel/thread.h
+index fffeb7f..a8d5234 100644
+--- a/repos/base-hw/src/core/kernel/thread.h
++++ b/repos/base-hw/src/core/kernel/thread.h
+@@ -352,6 +352,32 @@ class Kernel::Core_thread : public Kernel::Thread
+ 			size_t                     size;
+ 			unsigned                   cnt;    /* count of cpus left */
+ 
++			/*
++			 * The CPUs that still have to flush. Every inter-processor interrupt
++			 * executes the global work list, whatever it was sent for, also on the
++			 * caller's CPU and on CPUs that are done already. Before, each of them
++			 * was counted: 'cnt' became zero too early, and a CPU that had not
++			 * flushed yet never did.
++			 */
++			struct Cpus
++			{
++				Genode::uint64_t bits[4] { };
++
++				static Genode::uint64_t _bit(unsigned id) { return 1ULL << (id % 64); }
++
++				void add(unsigned id) { bits[(id / 64) % 4] |= _bit(id); }
++
++				bool remove(unsigned id)
++				{
++					Genode::uint64_t &b = bits[(id / 64) % 4];
++					bool const contained = b & _bit(id);
++					b &= ~_bit(id);
++					return contained;
++				}
++			};
++
++			Cpus outstanding { };
++
+ 			Tlb_invalidation(Inter_processor_work_list &global_work_list,
+ 			                 Core_thread               &caller,
+ 			                 Pd                        &pd,
+diff --git a/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc b/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc
+index 083a22e..62c7ad7 100644
+--- a/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc
++++ b/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc
+@@ -55,6 +55,10 @@ void Thread::Syscall_arguments::write(Kernel::time_t const t)
+ 
+ void Core_thread::Tlb_invalidation::execute(Cpu &cpu)
+ {
++	/* woken up for something else, or done already */
++	if (!outstanding.remove((unsigned)cpu.id().value))
++		return;
++
+ 	cpu.invalidate_tlb(pd.mmu_regs, addr, size, !pd.id());
+ 
+ 	/*
 diff --git a/repos/base-hw/src/include/hw/page_table_allocator.h b/repos/base-hw/src/include/hw/page_table_allocator.h
 index 9be52d5..b8518be 100644
 --- a/repos/base-hw/src/include/hw/page_table_allocator.h

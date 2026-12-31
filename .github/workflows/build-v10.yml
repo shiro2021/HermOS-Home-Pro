@@ -321,6 +321,7 @@ jobs:
             # core gave page tables back that other programs' PCIDs still walked through; a thread paused in a page fault never ran again
             patch -d "$GENODE" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/hw-stale-directories.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
             grep -q "_table_alloc.destroyed()" "$GENODE/repos/base-hw/src/core/kernel/main.cc"
+            grep -q "outstanding.remove" "$GENODE/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc"
             echo "kernel: base-hw, image from 16 MB" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           fi
 
