@@ -68,12 +68,17 @@ class Pc:
     def click(s, x, y, w=3):
         W0, H0 = s.shot().size; k = min(W0 / 1536, H0 / 1024); X = (W0 - 1536 * k) / 2 + x * k; Y = (H0 - 1024 * k) / 2 + y * k
         s.goto(X, Y); s.mon('mouse_button 1', 'mouse_button 0', wait=w)
-    def row(s, i): s.click(840, 626.5 + 13.68 * i)
+    def row(s, i): s.click(840, 629.5 + 13.68 * i)
     def up(s, sec=150):
         ok = s.wait(r'topics known', sec); time.sleep(20); return ok
     def page(s): s.click(1128, 190); s.click(601, 734)
     def off(s): s.q.kill(); s.q.wait()          # like pulling the plug
     def area(s): m = s.wait(r'HermOS update: running from area (.*)', 5); return m.group(1).strip() if m else 'unknown'
+    def press(s, i, sign):    # a click beside the line is repeated
+        for _ in range(4):
+            s.row(i)
+            if s.wait(sign, 10): return
+            s.page()
     def look(s):
         for _ in range(4):        # the relative mouse sometimes ends on the neighbouring menu entry
             s.page(); s.row(1)
@@ -104,7 +109,7 @@ try:
     p.wait(r'update_writer: write', 120); p.pic('4-install'); time.sleep(1); result('update_writer: write' in p.log() and 'update_writer: verify' not in p.log(), 'power cut in the middle of writing'); p.off()
 
     p = Pc(); result(p.up(), 'after the power cut HermOS starts'); result(p.area().startswith('a'), 'still from area a: ' + p.area())
-    m = p.look(); result(m, 'it finds the new version again'); p.row(4)
+    m = p.look(); result(m, 'it finds the new version again'); p.press(4, r'step 5')
     result(p.wait(r'step 5', 120), 'the finished download is used again')
     ok = p.wait(r'step 6', 900); result(ok, 'written and read back'); ok = p.wait(r'update: ended 11.98[\s\S]*update: ended 11.98', 60); p.pic('5-ready'); result(ok, 'ready to restart')
     p.mark = len(p.log()); p.pos = None; p.row(2); result(p.up(200), 'the new version starts'); result(p.area().startswith('b, the update came up'), 'from area b: ' + p.area()); p.pic('6-after')
@@ -120,7 +125,7 @@ try:
         p = Pc(); result(not p.wait(r'running from area', 45), f'a destroyed system does not start ({i})'); p.off()
     p = Pc(); result(p.up(), 'the third start takes the other area by itself'); result(p.area().startswith('a, the other area failed twice'), p.area())
     publish('11.99', broken=True)
-    result(p.look(), 'it finds the next version'); p.row(4); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
+    result(p.look(), 'it finds the next version'); p.press(4, r'step 4'); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
     # switched off during the restart: after a warm restart, the good system of before can still be in the memory
     p.row(2); result(p.wait(r'state: reset', 20), 'restart by click'); p.off()
     # the plug can come out before or after GRUB has used up the one try: then this start is the old version already
