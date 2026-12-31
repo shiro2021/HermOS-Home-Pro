@@ -48,6 +48,7 @@ int main(int argc, char **argv)
 	snprintf(p, sizeof p, "%s/Inter-SemiBold.ttf", argv[2]); fonts.semi.load(slurp(p, &n));
 	assets.wall = load_img(argv[1], "wallpaper.png"); assets.compass = load_img(argv[1], "compass.png");
 	assets.hydro_thumb = load_img(argv[1], "hydro_thumb.png"); assets.hydro_big = load_img(argv[1], "hydro_big.png");
+	assets.app_icons = load_img(argv[1], "app_icons.png");
 
 	st.cw = W; st.ch = H;
 	float const k = Scene::minf(W / Scene::DW, H / Scene::DH);
@@ -65,6 +66,12 @@ int main(int argc, char **argv)
 	setstr(st.sys.graphics,sizeof st.sys.graphics,"1536x1024, 32 bpp (UEFI)");
 	setstr(st.sys.storage, sizeof st.sys.storage, "QEMU NVMe Ctrl, 8 GB");
 	st.payload_ok = true;
+	{ struct { char const *n; int k; bool second; } t[] = { {"Files",0,false},{"Notes",7,false},{"Calendar",8,false},{"Clock",9,false},{"Calculator",10,false},{"Lyra",11,false},{"Iris",6,false},{"Terminal",1,false},{"MyKee",12,true} };
+	  for (auto &e : t) { auto &i = st.top[st.top_count++]; setstr(i.name, sizeof i.name, e.n); i.kind = e.k; i.second_row = e.second; i.running = e.second; i.held = false; }
+	  /* HERMOS_PREVIEW_MENU=1: the open HermOS menu */
+	  st.menu_open = getenv("HERMOS_PREVIEW_MENU"); st.menu_hover = 5;
+	  struct { char const *n; int k, w; bool o, f; } b[] = { {"Welcome",-1,0,true,false},{"System",-1,1,true,true},{"Terminal",1,2,true,false},{"Lyra",11,3,false,false},{"A very long name of a film",11,4,false,false} };
+	  for (auto &e : b) { auto &i = st.bar[st.bar_count++]; setstr(i.name, sizeof i.name, e.n); i.kind = e.k; i.win = e.w; i.open = e.o; i.front = e.f; i.held = false; } }
 	struct { char const *n, *sub; int kind; bool act; int slot; } demo[] = {
 		{ "Hermes Agent", "Ready", 3, true, -1 }, { "Terminal", "Running", 1, true, 2 },
 		{ "Files", "Ready", 0, false, -1 }, { "Terminal", "Ready", 1, false, -1 }, { "Install HermOS", "Live session", 2, false, -1 } };

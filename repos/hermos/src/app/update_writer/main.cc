@@ -2,7 +2,8 @@
  * \brief  Installs a downloaded HermOS into the free system area
  *
  * Has the download (read-only) and the one partition that the running system does not use, nothing
- * else: no network, no GUI, no other partition. Config: size, area, sha256. Started a second time
+ * else: no network, no GUI, no other partition. Config: size, area, sha256. For a small update also
+ * change_size and change_sha256, and /dev/old, the running system area, read-only. Started a second time
  * with "switch: a|b", it has only the boot partition and makes GRUB start that area next time. Answers with the report
  * "state": "<step> <percent>\n" while it works, "done ok\n" or "done <reason>\n" at the end.
  */
@@ -83,6 +84,9 @@ void Libc::Component::construct(Libc::Env &env)
 	uint64_t const area = config.node().attribute_value("area", (Genode::uint64_t)0);
 	Genode::String<65> const sha = config.node().attribute_value("sha256", Genode::String<65>());
 
+	uint64_t const change_size = config.node().attribute_value("change_size", (Genode::uint64_t)0);
+	Genode::String<65> const change_sha = config.node().attribute_value("change_sha256", Genode::String<65>());
+
 	state.run = config.node().attribute_value("run", 0u);
 	Genode::String<4> const area_name = config.node().attribute_value("switch", Genode::String<4>());
 
@@ -100,7 +104,17 @@ void Libc::Component::construct(Libc::Env &env)
 		if (f >= 0 && a < 0) result = "no_area";
 		if (f >= 0 && a >= 0) {
 			Update::Io const io { f, a, &state, State::progress, pwrite, pread };
-			result = Update::write_system(io, size, area, sha.string(), buf);
+			if (change_size) {
+				static Update::Change change { };
+				int const old = open("/dev/old", O_RDONLY);
+				if (old < 0) result = "other_system";
+				else {
+					Update::Small const small { change_size, change_sha.string(), old };
+					result = Update::write_system(io, size, area, sha.string(), buf, &change, small);
+					close(old);
+				}
+			} else
+				result = Update::write_system(io, size, area, sha.string(), buf);
 		}
 		if (f >= 0) close(f);
 		if (a >= 0) close(a);

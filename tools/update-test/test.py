@@ -15,10 +15,20 @@ def result(ok, what): print('PASS' if ok else 'FAIL', what, flush=True); bad[0] 
 sh('g++', '-O2', '-std=c++17', '-I', repo + '/repos/hermos/src/app/desktop_builder', repo + '/repos/hermos/tools/installer_test/installer_test.cc', '-o', W + '/inst')
 if os.path.exists(D): os.unlink(D)
 sh('truncate', '-s', '477G' if iso else '16G', D); sh(W + '/inst', img, D, '100')
+part = W + '/old.part'; open(W + '/none', 'w').close(); sh('bash', here + '/make-update.sh', img, '11.0', 'p', W + '/none', W + '/old'); os.replace(W + '/old/p', part)
+HERE = re.search(r'HERMOS_VERSION "([^"]+)"', open(repo + '/repos/hermos/src/app/desktop_builder/updates.h').read()).group(1)
+def newer():                  # the next version: a name in the head of the partition, and 3 MB that are new
+    b = bytearray(open(img, 'rb').read()); at = b.find(open(part, 'rb').read(1 << 20)); n = os.path.getsize(part)
+    b[at + 1024 + 136:at + 1024 + 144] = b'NEXT-ONE'; e = at + n - (3 << 20)
+    if not any(b[e:at + n - 4096]): b[e:at + n - 4096] = os.urandom((3 << 20) - 4096)
+    open(W + '/newer.img', 'wb').write(b); return W + '/newer.img'
 def publish(ver, broken=False):
     open(W + '/news', 'w').write('First line of the news\nSecond line of the news\n')
     os.makedirs(R + '/latest/download', exist_ok=True)
-    sh('bash', here + '/make-update.sh', img, ver, 'hermos-system.img', W + '/news', R + f'/download/HermOS-V{ver}')
+    base = part
+    if broken:                # changes against a system that this computer does not have
+        base = W + '/other.part'; d = bytearray(open(part, 'rb').read()); i = len(d) // 3; d[i:i + 4096] = os.urandom(4096); open(base, 'wb').write(d)
+    sh('bash', here + '/make-update.sh', newer(), ver, 'hermos-system.img', W + '/news', R + f'/download/HermOS-V{ver}', f'{HERE}={base}')
     p = R + f'/download/HermOS-V{ver}'
     if broken:        # a system whose kernel is garbage, with a right checksum
         d = bytearray(open(p + '/hermos-system.img', 'rb').read()); i = len(d) // 4; d[i:i + (len(d) // 2)] = os.urandom(len(d) // 2)
@@ -71,7 +81,7 @@ class Pc:
     def row(s, i): s.click(840, 629.5 + 13.68 * i)
     def up(s, sec=150):
         ok = s.wait(r'topics known', sec); time.sleep(20); return ok
-    def page(s): s.click(1128, 190); s.click(601, 734)
+    def page(s): s.click(1128, 190); s.click(601, 753)
     def off(s): s.q.kill(); s.q.wait()          # like pulling the plug
     def area(s): m = s.wait(r'HermOS update: running from area (.*)', 5); return m.group(1).strip() if m else 'unknown'
     def press(s, i, sign):    # a click beside the line is repeated
@@ -101,15 +111,16 @@ try:
     time.sleep(20); result('step 4' not in p.log(), 'nothing is downloaded without a click')
     
     for _ in range(3):            # the mouse of the test sometimes ends beside the line
-        p.row(4)
+        p.row(5)
         if p.wait(r'step 4', 8): break
         p.page()
     result(p.wait(r'step 4', 3), 'the click starts the download'); time.sleep(3); p.pic('3-download')
     result(p.wait(r'step 5', 900), 'the download is complete')
+    sent = [os.path.getsize(os.path.join(a, f)) for a, _, c in os.walk(R) for f in c if f.endswith('.change')]; print('size of the small update:', sent, 'of', os.path.getsize(part), flush=True)
     p.wait(r'update_writer: write', 120); p.pic('4-install'); time.sleep(1); result('update_writer: write' in p.log() and 'update_writer: verify' not in p.log(), 'power cut in the middle of writing'); p.off()
 
     p = Pc(); result(p.up(), 'after the power cut HermOS starts'); result(p.area().startswith('a'), 'still from area a: ' + p.area())
-    m = p.look(); result(m, 'it finds the new version again'); p.press(4, r'step 5')
+    m = p.look(); result(m, 'it finds the new version again'); p.press(5, r'step 5')
     result(p.wait(r'step 5', 120), 'the finished download is used again')
     ok = p.wait(r'step 6', 900); result(ok, 'written and read back'); ok = p.wait(r'update: ended 11.98[\s\S]*update: ended 11.98', 60); p.pic('5-ready'); result(ok, 'ready to restart')
     p.mark = len(p.log()); p.pos = None; p.row(2); result(p.up(200), 'the new version starts'); result(p.area().startswith('b, the update came up'), 'from area b: ' + p.area()); p.pic('6-after')
@@ -125,7 +136,8 @@ try:
         p = Pc(); result(not p.wait(r'running from area', 45), f'a destroyed system does not start ({i})'); p.off()
     p = Pc(); result(p.up(), 'the third start takes the other area by itself'); result(p.area().startswith('a, the other area failed twice'), p.area())
     publish('11.99', broken=True)
-    result(p.look(), 'it finds the next version'); p.press(4, r'step 4'); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
+    result(p.look(), 'it finds the next version'); p.press(5, r'step 4'); ok = p.wait(r'failed: other_system', 300); time.sleep(3); p.pic('7-does-not-fit'); result(ok, 'changes that do not fit are refused before anything is written'); result('update_writer: write' not in p.log(), 'nothing was written')
+    p.mark += len(p.log()); p.press(2, r'step 4'); ok = p.wait(r'step 6', 1200); time.sleep(8); p.pic('7-broken-ready'); result(ok, 'a broken version with a right checksum is installed')
     # switched off during the restart: after a warm restart, the good system of before can still be in the memory
     p.row(2); result(p.wait(r'state: reset', 20), 'restart by click'); p.off()
     # the plug can come out before or after GRUB has used up the one try: then this start is the old version already

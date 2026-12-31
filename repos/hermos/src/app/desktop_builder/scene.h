@@ -112,6 +112,8 @@ static constexpr int MAX_APP_ENTRIES = 14;
 static constexpr int MAX_TOP_ICONS   = 16;   /* programs in the first row, components behind them in the second */
 
 /* hit areas the desktop_builder uses for the panels */
+enum { MENU_PLACES = 7, MAX_MENU = MAX_TOP_ICONS + MENU_PLACES + 2 };   /* programs, places, restart, switch off */
+
 struct Hits
 {
 	Rect left_grip, bottom_grip, left_panel, bottom_panel;
@@ -119,12 +121,14 @@ struct Hits
 	Rect pane_close;                    /* the X of the Agents & Workers pane (hides it) */
 	Rect rail[6];                       /* navigation rail tiles; tile 0 (Agents) toggles the pane */
 	Rect launcher[4];
-	Rect top_hold[MAX_TOP_ICONS], top_stop[MAX_TOP_ICONS];   /* below a running one: hold or continue, stop */
 	Rect top[MAX_TOP_ICONS];            /* the icon row between the logo and the navigation rail */
 	int  launcher_count { 0 };
 	Rect app_play[MAX_APP_ENTRIES];     /* launch (inactive) */
 	Rect app_close[MAX_APP_ENTRIES];    /* stop (active) */
 	Rect hermes { };                    /* his card: opens the page of the agents */
+	Rect bar[6] { };                    /* bottom bar: one button for each open or minimised Cell */
+	Rect bar_start { }, bar_screen { }, bar_sound { }, bar_net { }, bar_clock { };
+	Rect menu_panel { }, menu[MAX_MENU] { };        /* the HermOS menu; all zero while it is closed */
 	int  app_play_n { 0 };
 };
 
@@ -217,12 +221,18 @@ struct State
 	/* the icon row: only programs that open and work */
 	struct TopIcon { char name[16]; int kind; bool running, held, second_row; } top[MAX_TOP_ICONS] { };
 	int      top_count { 0 };
+	/* the bottom bar: Cells that are open or minimised, in the order of their slots */
+	struct BarItem { char name[24]; int kind, win; bool open, front, held; } bar[6] { };
+	int      bar_count { 0 };
+	bool     menu_open { false };
+	int      menu_hover { -1 };      /* index into Hits::menu, by the pointer or the arrow keys */
+	int      power_asked { 0 };      /* 1 restart, 2 switch off: clicked once */
 	bool     payload_ok { false };   /* this medium can install HermOS */
 	bool     preview    { false };   /* show the mock-up preview windows */
 
 	int   cw { 1536 }, ch { 1024 };
 	Panel left   { Edge::Left,   Visibility::AutoHide,      78.0f };
-	Panel bottom { Edge::Bottom, Visibility::AlwaysVisible, 28.0f };
+	Panel bottom { Edge::Bottom, Visibility::AlwaysVisible, 44.0f };
 	Panel right  { Edge::Right,  Visibility::AlwaysVisible, 356.0f };   /* Agents & Workers pane + rail */
 	float right_slim { 26.0f };
 	float right_rail { 92.0f };            /* width of the navigation rail beside the pane (design px) */            /* width of the slim bar that stays when the pane is hidden (design px) */
@@ -272,7 +282,7 @@ static inline Map map_for(int w, int h)
 }
 
 static constexpr float DW = 1536.0f, DH = 1024.0f;   /* design size */
-static constexpr float TASKBAR_H = 28.0f;
+static constexpr float TASKBAR_H = 44.0f;
 /* the bottom bar: full width, on the bottom edge of the screen */
 static constexpr Rect TASKBAR_RECT { 0, DH - TASKBAR_H, DW, TASKBAR_H };
 
@@ -694,45 +704,25 @@ static inline Pic app_pic(int kind)
 	}
 }
 
-/* the icon row at the top, centred between the logo and the navigation rail */
+/* the icon row at the top, centred between the logo and the navigation rail: programs only. Hold and
+ * stop are on the Cells; the components without a window are not on the desktop (V11.23) */
 static inline void draw_top_icons(Ctx &g, State const &st, Hits &hits)
 {
 	float const left = 372, right = 1074;
-	int in_row[2] { }, at[2] { };
-	for (int i = 0; i < st.top_count; ++i) ++in_row[st.top[i].second_row];
-	for (int i = 0; i < MAX_TOP_ICONS; ++i) hits.top[i] = hits.top_hold[i] = hits.top_stop[i] = { 0, 0, 0, 0 };
+	int n = 0, at = 0;
+	for (int i = 0; i < st.top_count; ++i) if (!st.top[i].second_row) ++n;
+	for (int i = 0; i < MAX_TOP_ICONS; ++i) hits.top[i] = { 0, 0, 0, 0 };
 	for (int i = 0; i < st.top_count; ++i) {
 		State::TopIcon const &t = st.top[i];
-		int const row = t.second_row, n = in_row[row];
-		float const step = minf(row ? 84.0f : 74.0f, (right - left) / float(n));
-		float const cx = (left + right) * 0.5f - step * float(n - 1) * 0.5f + step * float(at[row]++), y0 = row ? 104.0f : 0.0f;
-		float const size = row ? 40.0f : 48.0f, cy = y0 + (row ? 36.0f : 40.0f), ty = y0 + (row ? 59.0f : 67.0f), by = ty + 17.0f;
-		/* on hold or stopped: a pale picture, as a component of the second row has no window to show it */
-		bool const pale = t.held || (row && !t.running);
-		if (!picture(g, app_pic(t.kind), cx, cy, size, pale ? 0.45f : 1.0f)) app_icon(g, t.kind, cx, cy, 1.5f, Pal::white);
+		if (t.second_row) continue;
+		float const step = minf(74.0f, (right - left) / float(n));
+		float const cx = (left + right) * 0.5f - step * float(n - 1) * 0.5f + step * float(at++), cy = 40.0f, ty = 67.0f;
+		if (!picture(g, app_pic(t.kind), cx, cy, 48.0f, t.held ? 0.45f : 1.0f)) app_icon(g, t.kind, cx, cy, 1.5f, Pal::white);
 		/* the name, legible over a bright sky */
 		for (int k = 0; k < 4; ++k)
 			g.textc(g.f.med, cx + (k == 0 ? 1.2f : k == 1 ? -1.2f : 0), ty + (k == 2 ? 1.2f : k == 3 ? -1.2f : 0), 11.6f, Rgba { 6, 10, 18, 0.45f }, t.name);
 		g.textc(g.f.med, cx, ty, 11.6f, Pal::white, t.name);
-		hits.top[i] = { cx - step * 0.5f, y0 + 12, step, ty + 15 - (y0 + 12) };
-		if (!t.running) continue;
-
-		/* two small buttons: hold (or continue), stop */
-		auto button = [&] (float bx) {
-			g.rr_fill(bx, by, 24, 17, 5, Rgba { 14, 14, 16, 0.88f });
-			g.rr_stroke(bx, by, 24, 17, 5, 1.0f, Rgba { 214, 120, 44, 0.9f }); };
-		button(cx - 26);
-		if (t.held) {
-			for (int k = 0; k < 9; ++k)      /* a triangle: continue */
-				g.rr_fill(cx - 17.5f + float(k), by + 4 + float(k) * 0.5f, 1.3f, 9 - float(k), 0.2f, Pal::orange);
-		} else {
-			g.rr_fill(cx - 17.5f, by + 4, 2.6f, 9, 0.6f, Pal::white);
-			g.rr_fill(cx - 13.0f, by + 4, 2.6f, 9, 0.6f, Pal::white);
-		}
-		button(cx + 2);
-		g.rr_fill(cx + 10, by + 4.5f, 8, 8, 1.0f, Pal::white);
-		hits.top_hold[i] = { cx - 28, by - 2, 28, 22 };
-		hits.top_stop[i] = { cx, by - 2, 28, 22 };
+		hits.top[i] = { cx - step * 0.5f, 12, step, ty + 15 - 12 };
 	}
 }
 
@@ -928,40 +918,112 @@ static inline void draw_sidebar(Ctx &g, State const &st, Hits &hits)
 
 /* ------------------------------------------------------------- taskbar */
 
-static inline void draw_taskbar(Ctx &g, State const &st)
+/* the places in the right column of the HermOS menu; main.cc opens the page of the same index */
+struct Place { char const *name; Pic pic; int page; };
+static Place const places[MENU_PLACES] = {
+	{ "System", Pic::SYSTEM, 0 }, { "Network", Pic::NETWORK, 3 }, { "Sound", Pic::SOUND, 5 }, { "AI", Pic::LOCAL_AI, 11 },
+	{ "Agents", Pic::AGENT, 12 }, { "Updates", Pic::UPDATES, 7 }, { "Settings", Pic::SETTINGS, 10 } };
+
+/* text that ends inside a width */
+static inline void text_fit(Ctx &g, Font &f, float x, float y, float size, float w, Rgba col, char const *t)
 {
+	char b[32]; size_t n = 0; while (t[n] && n + 1 < sizeof b) { b[n] = t[n]; ++n; } b[n] = 0;
+	while (n > 1 && text_width(f, size * g.k, b) > w * g.k) { b[--n] = 0; if (n > 2) { b[n - 1] = '.'; b[n - 2] = '.'; } }
+	g.text(f, x, y, size, col, b);
+}
+
+static inline void draw_taskbar(Ctx &g, State const &st, Hits &hits)
+{
+	Rect const none { 0, 0, 0, 0 };
+	for (Rect &r : hits.bar) r = none;
+	hits.bar_start = hits.bar_screen = hits.bar_sound = hits.bar_net = hits.bar_clock = none;
 	float const sh = st.bottom.shown();
 	if (sh <= 0.002f) return;
-	float const full = TASKBAR_H;
-	float const y = TASKBAR_RECT.y + (1.0f - sh) * (full + 8);
-	/* the bar spans the whole screen width, also beyond the 3:2 design area on wider
-	 * screens (design coordinates of the canvas edges); the HermOS button stays where
-	 * its hit box is (design x < 110) */
-	float const left  = -g.ox / g.k;
-	float const right = (float(g.c.w) - g.ox) / g.k;
-	Rect const r { left, y, right - left, full };
-	float const dx = right - 1090.0f;            /* the status cluster is anchored to the right edge */
-	Poly p; chamfer_poly(p, g.X(r.x), g.Y(r.y), g.L(r.w), g.L(r.h), 0, g.L(14), 0, 0);
-	fill_poly(g.c, p, VGrad { g.Y(r.y), g.Y(r.y + r.h), Rgba { 14, 15, 18, 0.93f }, Rgba { 8, 9, 11, 0.95f } });
-	g.ln(left, r.y + 0.5f, right, r.y + 0.5f, 1.0f, Rgba { 90, 80, 70, 0.55f });
+	float const full = TASKBAR_H, y = TASKBAR_RECT.y + (1.0f - sh) * (full + 8), cy = y + full * 0.5f;
+	/* the bar and everything on it use the whole width of the screen, also beyond the 3:2 design area */
+	float const left  = -g.ox / g.k, right = (float(g.c.w) - g.ox) / g.k;
+	Poly p; chamfer_poly(p, g.X(left), g.Y(y), g.L(right - left), g.L(full), 0, 0, 0, 0);
+	fill_poly(g.c, p, VGrad { g.Y(y), g.Y(y + full), Rgba { 16, 17, 20, 0.96f }, Rgba { 8, 9, 11, 0.98f } });
+	g.ln(left, y + 0.5f, right, y + 0.5f, 1.0f, Rgba { 120, 96, 72, 0.7f });
 
-	/* small emblem + wordmark */
-	draw_image(g.c, g.a.compass, g.X(10), g.Y(y + 4), g.L(20), g.L(20),
-	           [&](float px, float py) { return sd_circle(px, py, g.X(20), g.Y(y + 14), g.L(10)); });
-	g.text(g.f.med, 34, y + 6.0f, 10.9f, Pal::white, "HermOS");
+	/* HermOS: opens the menu */
+	Rect const b { left + 6, y + 5, 112, full - 10 };
+	g.rr_fill(b.x, b.y, b.w, b.h, 8, st.menu_open ? Rgba { 74, 44, 20, 0.95f } : Rgba { 34, 35, 39, 0.95f });
+	g.rr_stroke(b.x, b.y, b.w, b.h, 8, 1.1f, st.menu_open ? Pal::orange : Rgba { 110, 94, 76, 0.8f });
+	draw_image(g.c, g.a.compass, g.X(b.x + 7), g.Y(cy - 13), g.L(26), g.L(26),
+	           [&](float px, float py) { return sd_circle(px, py, g.X(b.x + 20), g.Y(cy), g.L(13)); });
+	g.text(g.f.semi, b.x + 41, cy - 9, 14.5f, Pal::white, "HermOS");
+	hits.bar_start = { left, y, 122, full };
 
-	/* status glyphs: display, volume, network */
-	Icon::monitor(g, 843 + dx, y + 13.5f, 0.62f, Rgba { 214, 218, 224, 1.0f });
-	{
-		float const vx = 876 + dx, vy = y + 13.5f;
-		g.rr_fill(vx - 5, vy - 2.6f, 3.4f, 5.2f, 1.0f, Rgba { 214, 218, 224, 1.0f });
-		Poly sp; sp.n = 0; sp.add(g.X(vx - 3), g.Y(vy - 2.8f)); sp.add(g.X(vx + 1.5f), g.Y(vy - 6)); sp.add(g.X(vx + 1.5f), g.Y(vy + 6)); sp.add(g.X(vx - 3), g.Y(vy + 2.8f)); sp.finish();
-		fill_poly(g.c, sp, Solid { Rgba { 214, 218, 224, 1.0f } });
-		g.arcs(vx + 2, vy, 4.2f, -0.8f, 0.8f, 1.1f, Rgba { 214, 218, 224, 1.0f });
-		g.arcs(vx + 2, vy, 7.0f, -0.8f, 0.8f, 1.1f, Rgba { 214, 218, 224, 1.0f });
+	/* one button for each Cell: in front, open, or minimised */
+	float const x0 = left + 130, x1 = right - 258, n = float(st.bar_count);
+	float const bw = st.bar_count ? minf(172.0f, (x1 - x0) / n) : 0;
+	for (int i = 0; i < st.bar_count && i < 6; ++i) {
+		State::BarItem const &t = st.bar[i];
+		float const x = x0 + bw * float(i), w = bw - 6;
+		g.rr_fill(x, y + 5, w, full - 10, 7, t.front ? Rgba { 62, 42, 26, 0.95f } : t.open ? Rgba { 38, 39, 43, 0.95f } : Rgba { 22, 23, 26, 0.9f });
+		float const a = t.open && !t.held ? 1.0f : 0.62f;
+		if (t.kind < 0 || !picture(g, app_pic(t.kind), x + 21, cy, 25, a)) picture(g, t.win == 1 ? Pic::SYSTEM : Pic::CELLS, x + 21, cy, 25, a);
+		text_fit(g, g.f.med, x + 40, cy - 8, 13.0f, w - 48, Rgba { 240, 241, 244, a }, t.name);
+		/* the line below: long and orange in front, gray when open, a dot when minimised */
+		if (t.front)     g.rr_fill(x + 8, y + full - 8, w - 16, 2.6f, 1.3f, Pal::orange);
+		else if (t.open) g.rr_fill(x + 8, y + full - 8, w - 16, 2.0f, 1.0f, Rgba { 128, 130, 136, 0.9f });
+		else             g.rr_fill(x + w * 0.5f - 7, y + full - 8, 14, 2.6f, 1.3f, Rgba { 232, 150, 70, 0.9f });
+		hits.bar[i] = { x, y, bw, full };
 	}
-	Icon::network(g, 912 + dx, y + 12.5f, 0.5f, Rgba { 214, 218, 224, 1.0f }, 1.9f);
-	g.text(g.f.reg, 939 + dx, y + 6.0f, 11.4f, Pal::text, st.clock);
+
+	/* display, sound, network, clock: each opens its place */
+	Rgba const ink { 220, 223, 228, 1.0f };
+	float const dx = right - 1096.0f;
+	Icon::monitor(g, 862 + dx, cy, 0.78f, ink);
+	{
+		float const vx = 896 + dx;
+		g.rr_fill(vx - 6, cy - 3.2f, 4.2f, 6.4f, 1.0f, ink);
+		Poly sp; sp.n = 0; sp.add(g.X(vx - 3.6f), g.Y(cy - 3.4f)); sp.add(g.X(vx + 1.8f), g.Y(cy - 7.4f)); sp.add(g.X(vx + 1.8f), g.Y(cy + 7.4f)); sp.add(g.X(vx - 3.6f), g.Y(cy + 3.4f)); sp.finish();
+		fill_poly(g.c, sp, Solid { ink });
+		g.arcs(vx + 2.4f, cy, 5.0f, -0.8f, 0.8f, 1.3f, ink);
+		g.arcs(vx + 2.4f, cy, 8.4f, -0.8f, 0.8f, 1.3f, ink);
+	}
+	Icon::network(g, 932 + dx, cy - 1, 0.6f, ink, 1.9f);
+	g.text(g.f.med, right - 14 - g.tw(g.f.med, 12.6f, st.clock), cy - 8, 12.6f, Pal::white, st.clock);
+	hits.bar_screen = { 845 + dx, y, 34, full };
+	hits.bar_sound  = { 879 + dx, y, 36, full };
+	hits.bar_net    = { 915 + dx, y, 35, full };
+	hits.bar_clock  = { 950 + dx, y, 146, full };
+}
+
+/* the HermOS menu above the bar: programs on the left, places on the right, power at the bottom */
+static inline void draw_menu(Ctx &g, State const &st, Hits &hits)
+{
+	for (Rect &r : hits.menu) r = { 0, 0, 0, 0 };
+	hits.menu_panel = { 0, 0, 0, 0 };
+	if (!st.menu_open || !st.bottom.visible()) return;
+	int programs = 0;
+	for (int i = 0; i < st.top_count; ++i) if (!st.top[i].second_row) ++programs;
+	int const rows = programs > MENU_PLACES ? programs : MENU_PLACES;
+	float const row = 42, w = 440, h = 46 + float(rows) * row + 12 + 54, x = -g.ox / g.k + 6, y = TASKBAR_RECT.y - 8 - h;
+	Poly p; chamfer_poly(p, g.X(x), g.Y(y), g.L(w), g.L(h), g.L(18), g.L(18), g.L(18), g.L(18));
+	glow_poly(g.c, p, g.L(16), g.L(7), Rgba { 0, 0, 0, 0.6f });
+	fill_poly(g.c, p, VGrad { g.Y(y), g.Y(y + h), Rgba { 20, 21, 24, 0.985f }, Rgba { 10, 11, 13, 0.99f } });
+	stroke_poly(g.c, p, g.L(1.6f), Solid { Pal::orange });
+	g.text(g.f.semi, x + 24, y + 15, 13.0f, Rgba { 178, 182, 190, 1.0f }, "Programs");
+	g.text(g.f.semi, x + 246, y + 15, 13.0f, Rgba { 178, 182, 190, 1.0f }, "Places");
+	g.ln(x + 228, y + 18, x + 228, y + 46 + float(rows) * row, 1.0f, Rgba { 92, 78, 62, 0.7f });
+	hits.menu_panel = { x, y, w, h };
+
+	auto entry = [&] (int i, float ex, float ey, float ew, Pic pic, char const *name, bool warn) {
+		if (st.menu_hover == i) g.rr_fill(ex, ey, ew, row - 4, 7, Rgba { 92, 54, 24, 0.95f });
+		if (pic != Pic::NONE) picture(g, pic, ex + 23, ey + (row - 4) * 0.5f, 28);
+		g.text(g.f.med, ex + (pic != Pic::NONE ? 47.0f : 16.0f), ey + 10, 14.5f, warn ? Pal::orange : Pal::white, name);
+		hits.menu[i] = { ex, ey, ew, row - 4 }; };
+	int at = 0;
+	for (int i = 0; i < st.top_count; ++i)
+		if (!st.top[i].second_row) { entry(i, x + 12, y + 44 + float(at) * row, 206, app_pic(st.top[i].kind), st.top[i].name, false); ++at; }
+	for (int i = 0; i < MENU_PLACES; ++i) entry(MAX_TOP_ICONS + i, x + 238, y + 44 + float(i) * row, 190, places[i].pic, places[i].name, false);
+	float const py = y + h - 50;
+	g.ln(x + 18, py - 6, x + w - 18, py - 6, 1.0f, Rgba { 92, 78, 62, 0.7f });
+	entry(MAX_TOP_ICONS + MENU_PLACES,     x + 12,  py, 206, Pic::NONE, st.power_asked == 1 ? "Click again: restart" : "Restart", st.power_asked == 1);
+	entry(MAX_TOP_ICONS + MENU_PLACES + 1, x + 238, py, 190, Pic::NONE, st.power_asked == 2 ? "Click again: off" : "Switch off", st.power_asked == 2);
 }
 
 /* --------------------------------------------------------- hideable left dock */
@@ -1264,7 +1326,7 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 			for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i].x += pdx + edge; hits.app_play[i].x += pdx + edge; }
 		}
 	}
-	draw_taskbar(g, st);
+	draw_taskbar(g, st, hits);
 	/* at the screen's real left edge: on wide screens the design is centred, and the grip stood in
 	 * the middle of every maximized window (N97) */
 	float const off = g.ox / g.k;
@@ -1276,6 +1338,7 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 	hits.bottom_grip = { DW * 0.5f - 165, DH - 20, 330, 20 };
 	if (!st.bottom.visible()) g.rr_fill(DW * 0.5f - 25, DH - 12, 50, 4, 2, Rgba { 255, 170, 80, 0.55f });
 	if (!st.left.visible())   gl.rr_fill(3, 245, 4, 80, 2, Rgba { 255, 170, 80, 0.55f });
+	draw_menu(g, st, hits);
 }
 
 /* whole frame in one call (host preview) */

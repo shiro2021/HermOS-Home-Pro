@@ -43,7 +43,12 @@ jobs:
           # the two files of the online update (System > Updates)
           sys=$(ls iso/*system.img 2>/dev/null | head -1)
           if [ -n "${UPDATE_VERSION:-}" ]; then
-            bash tools/update-test/make-update.sh "$sys" "$UPDATE_VERSION" hermos-system.img .github/update-news.txt out
+            # small updates from the last three versions; they fit only systems packed in pieces (from V11.23)
+            old=()
+            for t in $(gh release list -R "$GITHUB_REPOSITORY" -L 30 --json tagName -q '.[].tagName' | sed -n 's/^HermOS-V\(11\.[0-9]*\)$/\1/p' | sort -t. -k2 -rn | awk -F. -v n="${UPDATE_VERSION#*.}" '$2 >= 23 && $2 < n' | head -3); do
+              mkdir -p "old/$t"; gh release download "HermOS-V$t" -R "$GITHUB_REPOSITORY" -p hermos-system.img -D "old/$t" && old+=("$t=old/$t/hermos-system.img")
+            done
+            bash tools/update-test/make-update.sh "$sys" "$UPDATE_VERSION" hermos-system.img .github/update-news.txt out "${old[@]}"
           fi
           (cd out && sha256sum "$ISO_NAME" $(ls | grep hermos-) > SHA256SUMS)
           [ -f iso/BUILD-INFO.txt ] && grep -vi model iso/BUILD-INFO.txt > out/BUILD-INFO.txt || true

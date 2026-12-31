@@ -10,7 +10,11 @@
  *   4. the first 64 KiB are written
  *   5. the area is read back and its SHA-256 compared
  *
- * The running system is in the other area and not reachable from here. Whoever starts the writer
+ * With a small update (change.h) step 1 is: the change file is compared with its own SHA-256, then the
+ * new system is composed once without writing it and compared ("other_system" if it is not right).
+ *
+ * The running system is in the other area: never writeable from here, and readable only for a small
+ * update. Whoever starts the writer
  * switches GRUB over only after "ok".
  */
 
@@ -21,6 +25,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <unistd.h>
+#include "change.h"
 
 namespace Update {
 
@@ -97,7 +102,15 @@ namespace Update {
 		void (*progress)(void *ctx, char const *step, unsigned percent);
 		ssize_t (*write_at)(int fd, void const *, size_t, off_t);
 		ssize_t (*read_at) (int fd, void *,       size_t, off_t);
+		Change *change { nullptr };                       /* small update: 'file' is a change file */
 	};
+
+	/* bytes of the new system, from the complete file or composed */
+	static inline bool read_all(Io const &io, int fd, uint8_t *p, size_t n, uint64_t off);
+	static inline bool read_new(Io const &io, uint8_t *p, size_t n, uint64_t off)
+	{
+		return io.change ? io.change->read(p, n, off) : read_all(io, io.file, p, n, off);
+	}
 
 	static inline bool read_all(Io const &io, int fd, uint8_t *p, size_t n, uint64_t off)
 	{
@@ -119,13 +132,13 @@ namespace Update {
 		return true;
 	}
 
-	static inline bool hash_is(Io const &io, int fd, uint64_t size, char const *want, uint8_t *buf, char const *step, bool &readable)
+	static inline bool hash_is(Io const &io, int fd, uint64_t size, char const *want, uint8_t *buf, char const *step, bool &readable, bool composed = false)
 	{
 		Sha256 s { };
 		readable = true;
 		for (uint64_t off = 0; off < size; ) {
 			size_t const n = size - off < CHUNK ? size_t(size - off) : size_t(CHUNK);
-			if (!read_all(io, fd, buf, n, off)) { readable = false; return false; }
+			if (composed ? !read_new(io, buf, n, off) : !read_all(io, fd, buf, n, off)) { readable = false; return false; }
 			s.add(buf, n); off += n;
 			io.progress(io.ctx, step, unsigned(off * 100 / size));
 		}
@@ -133,14 +146,24 @@ namespace Update {
 		return !strncmp(hex, want, 64) && strlen(want) == 64;
 	}
 
-	/* "ok" or the reason; buf: CHUNK bytes */
-	static inline char const *write_system(Io const &io, uint64_t size, uint64_t area_size, char const *sha256, uint8_t *buf)
+	struct Small { uint64_t size { 0 }; char const *sha256 { "" }; int old { -1 }; };      /* the change file, the running area */
+
+	/* "ok" or the reason; buf: CHUNK bytes; change and small: only for a small update */
+	static inline char const *write_system(Io io, uint64_t size, uint64_t area_size, char const *sha256, uint8_t *buf,
+	                                       Change *change = nullptr, Small const &small = Small())
 	{
+		io.change = nullptr;
 		if (size <= HEAD || size % 512)  return "bad_size";
 		if (size > area_size)            return "too_large";
 
 		bool readable = false;
-		if (!hash_is(io, io.file, size, sha256, buf, "check", readable)) return readable ? "damaged_file" : "file_unreadable";
+		if (change) {
+			if (!hash_is(io, io.file, small.size, small.sha256, buf, "check", readable)) return readable ? "damaged_file" : "file_unreadable";
+			if (!change->open(io.file, small.size, small.old, area_size, size, io.read_at)) return "other_system";
+			io.change = change;
+			if (!hash_is(io, -1, size, sha256, buf, "compose", readable, true)) return "other_system";
+		}
+		else if (!hash_is(io, io.file, size, sha256, buf, "check", readable)) return readable ? "damaged_file" : "file_unreadable";
 
 		memset(buf, 0, HEAD);
 		if (!write_all(io, buf, HEAD, 0)) return "write_failed";
@@ -148,13 +171,13 @@ namespace Update {
 
 		for (uint64_t off = HEAD; off < size; ) {
 			size_t const n = size - off < CHUNK ? size_t(size - off) : size_t(CHUNK);
-			if (!read_all(io, io.file, buf, n, off)) return "file_unreadable";
+			if (!read_new(io, buf, n, off)) return "file_unreadable";
 			if (!write_all(io, buf, n, off))         return "write_failed";
 			off += n;
 			io.progress(io.ctx, "write", unsigned(off * 100 / size));
 		}
 		fsync(io.area);
-		if (!read_all(io, io.file, buf, HEAD, 0)) return "file_unreadable";
+		if (!read_new(io, buf, HEAD, 0)) return "file_unreadable";
 		if (!write_all(io, buf, HEAD, 0))         return "write_failed";
 		fsync(io.area);
 

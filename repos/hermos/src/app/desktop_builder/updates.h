@@ -14,7 +14,7 @@
 namespace Updates {
 
 	/* the version of this system, the only place where it is written */
-	#define HERMOS_VERSION "11.22"
+	#define HERMOS_VERSION "11.23"
 
 	/* "11.15" -> 11015; 0: not a version */
 	static inline unsigned number(char const *v)
@@ -36,6 +36,41 @@ namespace Updates {
 		int      news_count { 0 };
 		bool     valid { false };
 
+		/* small update from exactly this version: "change=<version> <size> <sha256> <file>" */
+		struct Small { char file[96] { }, sha256[65] { }; uint64_t size { 0 }; bool valid { false }; } small { };
+
+		static bool _hex(char const *s)
+		{
+			int n = 0; while (n < 64 && ((s[n] >= '0' && s[n] <= '9') || (s[n] >= 'a' && s[n] <= 'f'))) ++n;
+			return n == 64;
+		}
+
+		/* the file name continues the address of the releases: no other server, no way up */
+		static bool _name_ok(char const *file)
+		{
+			if (!file[0] || file[0] == '/') return false;
+			for (char const *p = file; *p; ++p) {
+				bool const c = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.' || *p == '/';
+				if (!c || (p[0] == '.' && p[1] == '.')) return false;
+			}
+			return true;
+		}
+
+		void _change(char const *s, char const *e, char const *installed)
+		{
+			char f[4][96] { };
+			for (int i = 0; i < 4; ++i) {
+				char const *w = s; while (w < e && *w != ' ') ++w;
+				_take(f[i], sizeof f[i], s, w); s = w < e ? w + 1 : w;
+			}
+			if (!number(installed) || number(f[0]) != number(installed)) return;
+			Small n { };
+			for (char const *p = f[1]; *p >= '0' && *p <= '9' && n.size < (1ull << 40); ++p) n.size = n.size * 10 + unsigned(*p - '0');
+			_take(n.sha256, sizeof n.sha256, f[2], f[2] + 64); _take(n.file, sizeof n.file, f[3], f[3] + 95);
+			n.valid = _hex(n.sha256) && _name_ok(n.file) && n.size > 24;
+			if (n.valid) small = n;
+		}
+
 		static bool _is(char const *s, char const *k) { while (*k) if (*s++ != *k++) return false; return true; }
 
 		static void _take(char *out, size_t cap, char const *s, char const *end)
@@ -45,7 +80,7 @@ namespace Updates {
 			out[n] = 0;
 		}
 
-		void read(char const *s)
+		void read(char const *s, char const *installed = HERMOS_VERSION)
 		{
 			*this = Info();
 			if (!_is(s, "HERMOS-UPDATE 1\n")) return;
@@ -55,18 +90,12 @@ namespace Updates {
 				else if (_is(s, "file="))    _take(file, sizeof file, s + 5, e);
 				else if (_is(s, "sha256="))  _take(sha256, sizeof sha256, s + 7, e);
 				else if (_is(s, "size="))    { size = 0; for (char const *p = s + 5; p < e && *p >= '0' && *p <= '9' && size < (1ull << 40); ++p) size = size * 10 + unsigned(*p - '0'); }
+				else if (_is(s, "change=")) _change(s + 7, e, installed);
 				else if (_is(s, "news=") && news_count < 3) _take(news[news_count++], sizeof news[0], s + 5, e);
 				s = *e ? e + 1 : e;
 			}
-			int hex = 0;
-			while (hex < 64 && ((sha256[hex] >= '0' && sha256[hex] <= '9') || (sha256[hex] >= 'a' && sha256[hex] <= 'f'))) ++hex;
-			/* the file name continues the address of the releases: no other server, no way up */
-			bool name_ok = file[0] != 0 && file[0] != '/';
-			for (char const *p = file; *p; ++p) {
-				bool const c = (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '_' || *p == '.' || *p == '/';
-				if (!c || (p[0] == '.' && p[1] == '.')) name_ok = false;
-			}
-			valid = number(version) && hex == 64 && name_ok && size > 64*1024 && size % 512 == 0 && size <= (3ull << 30) - 4096;
+			valid = number(version) && _hex(sha256) && _name_ok(file) && size > 64*1024 && size % 512 == 0 && size <= (3ull << 30) - 4096;
+			if (!valid || small.size >= size) small.valid = false;
 		}
 	};
 
@@ -107,6 +136,7 @@ namespace Updates {
 			{ "disk_full",       "not enough space on the data partition" },
 			{ "too_large",       "the file is larger than announced" },
 			{ "damaged_file",    "the download was damaged. Click to download it again" },
+			{ "other_system",    "the changes do not fit this system. The complete one is needed" },
 			{ "file_unreadable", "the downloaded file cannot be read" },
 			{ "write_failed",    "the disk refused to write" },
 			{ "verify_failed",   "the disk did not keep what was written" },

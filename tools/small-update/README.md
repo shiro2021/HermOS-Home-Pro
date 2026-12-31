@@ -6,4 +6,4 @@ list of "copy from the running area" / "take from the file". The result is check
 whole area; if it does not match, the complete image is loaded instead.
 
 Measured 11.17 -> 11.19 (16 KiB pieces): 636 of 33617 pieces are new, 6.5 MB instead of 572 MB; `gzip -t` accepts the file.
-Not done yet: GRUB start of such an image, the layout of the ext2 area, update_writer, the test.
+Written for V11.23: change.h + slot_writer.h (update_writer), mkchange.cc, tools/genode/pack-in-pieces.patch, publish-iso.yml. 11.21 -> 11.22 packed this way: 33.5 MB instead of 604. V11.22 and older can only load a complete system, so the first small one is the update after V11.23. NOT TESTED in a running system yet (tools/update-test/test.py).

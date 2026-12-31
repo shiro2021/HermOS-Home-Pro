@@ -1332,6 +1332,9 @@ namespace Hermos {
 		char           _upd_error[24] { };
 		unsigned       _upd_run     { 0 };       /* reports of earlier starts are ignored */
 		bool           _upd_fresh   { false };   /* throw the damaged download away */
+		bool           _upd_complete { false };  /* the changes did not fit: load the complete system */
+		bool _upd_small() const { return _upd_info.valid && _upd_info.small.valid && !_upd_complete; }
+		uint64_t _upd_load_size() const { return _upd_small() ? _upd_info.small.size : _upd_info.size; }
 		bool           _upd_failed_start { false };   /* the last update did not come up */
 		int            _upd_row     { -1 };
 		Installer::Grub_env _areas  { };         /* a, b: partition numbers, 0: installed without areas */
@@ -1432,13 +1435,15 @@ namespace Hermos {
 			if (_upd_state.done) {
 				if (!_upd_state.ok) {
 					_upd_fresh = !Genode::strcmp(_upd_state.arg, "damaged_file");
+					if (_upd_small() && (!Genode::strcmp(_upd_state.arg, "other_system") || !Genode::strcmp(_upd_state.arg, "not_found")))
+						_upd_complete = true;
 					_upd_end(Updates::FAILED, _upd_state.arg);
 				}
 				else if (_upd == Updates::LOOK) {
 					copy(*_upd_info_rom);
 					unsigned run = 0; size_t i = Genode::ascii_to(text, run);
 					while (text[i] == ' ') ++i;
-					_upd_info = Updates::Info();
+					_upd_info = Updates::Info(); _upd_complete = false;
 					if (run == _upd_run && text[i] == '\n') _upd_info.read(text + i + 1);
 					if (!_upd_info.valid) _upd_end(Updates::FAILED, "not_found");
 					else _upd_end(Updates::number(_upd_info.version) > Updates::number(HERMOS_VERSION)
@@ -1475,7 +1480,7 @@ namespace Hermos {
 				g.attribute("name", Genode::String<24>(net ? "update_net" : "update_disk", _upd_run));
 				g.attribute("priority", -1);
 				g.attribute("caps", net ? 1500 : 300);
-				g.attribute("ram",  net ? "48M" : "12M");
+				g.attribute("ram",  net ? "48M" : "16M");
 				g.node("binary", [&] { g.attribute("name", net ? "update_fetch" : "update_writer"); });
 				g.node("config", [&] {
 					g.attribute("run", _upd_run);
@@ -1484,14 +1489,18 @@ namespace Hermos {
 					if (_upd == Updates::LOOK) {
 						g.attribute("url", Genode::String<256>(base, "latest/download/hermos-update.txt"));
 					} else if (_upd == Updates::LOAD) {
-						g.attribute("url",  Genode::String<256>(base, "download/", (char const *)_upd_info.file));
-						g.attribute("size", _upd_info.size);
-						g.attribute("name", (char const *)_upd_info.sha256);   /* a part of another file is thrown away */
+						g.attribute("url",  Genode::String<256>(base, "download/", (char const *)(_upd_small() ? _upd_info.small.file : _upd_info.file)));
+						g.attribute("size", _upd_load_size());
+						g.attribute("name", (char const *)(_upd_small() ? _upd_info.small.sha256 : _upd_info.sha256));   /* a part of another file is thrown away */
 						g.attribute("fresh", _upd_fresh);
 					} else if (_upd == Updates::INSTALL) {
 						g.attribute("size",   _upd_info.size);
 						g.attribute("area",   _area_bytes);
 						g.attribute("sha256", (char const *)_upd_info.sha256);
+						if (_upd_small()) {
+							g.attribute("change_size",   _upd_info.small.size);
+							g.attribute("change_sha256", (char const *)_upd_info.small.sha256);
+						}
 					} else
 						g.attribute("switch", free_area == 'a' ? "a" : "b");
 					libc();
@@ -1500,6 +1509,7 @@ namespace Hermos {
 							g.node("log"); g.node("null"); g.node("rtc");
 							if (net) g.node("jitterentropy", [&] { g.attribute("name", "random"); });
 							if (_upd == Updates::INSTALL) g.node("block", [&] { g.attribute("name", "area"); g.attribute("label", "area"); g.attribute("writeable", "yes"); g.attribute("io_buffer", "1M"); });
+							if (_upd == Updates::INSTALL && _upd_small()) g.node("block", [&] { g.attribute("name", "old"); g.attribute("label", "old"); g.attribute("writeable", "no"); g.attribute("io_buffer", "1M"); });
 							if (_upd == Updates::SWITCH)  g.node("block", [&] { g.attribute("name", "boot"); g.attribute("label", "boot"); g.attribute("writeable", "yes"); });
 						});
 						if (net) {
@@ -2778,7 +2788,7 @@ namespace Hermos {
 		 * them (the master-stack), toggled with Meta+T. The region comes from
 		 * the theme's slot grid — no hardcoded geometry. */
 		bool _tiled { false };
-		bool _meta_down { false };
+		bool _meta_down { false }, _meta_alone { false };   /* alone: no other key while it is down */
 		bool _tile_snapshot { false };
 		Cell_geom _tile_orig[NUM_CELLS] { };
 		int _tile_rx { 0 }, _tile_ry { 0 }, _tile_rw { 0 }, _tile_rh { 0 };
@@ -3728,6 +3738,7 @@ namespace Hermos {
 			if (_app_kind[slot] == APP_LYRA)  _open_file[0].nr = 0;     /* the next start is an empty one */
 			if (_app_kind[slot] == APP_NOTES) _open_file[1].nr = 0;
 			_app_kind[slot] = APP_NONE;
+			_win_min[slot]  = false;
 			_maxed[slot]    = false;
 			_app_held[slot] = false;
 			log("HermOS: slot ", slot, " released, init reconfigured (quota returned)");
@@ -5093,15 +5104,16 @@ namespace Hermos {
 						g.attribute("partition", _data_part);
 						g.attribute("writeable", "yes");
 					});
-					/* the updater reaches the area that is not running, never the running one */
+					/* the updater writes only the area that is not running; the running one it can read */
 					if (_upd_possible()) {
-						auto area = [&] (char const *suffix, uint32_t part) {
+						auto area = [&] (char const *suffix, uint32_t part, bool writeable = true) {
 							g.node("policy", [&] {
 								g.attribute("label_prefix", "update_disk");
 								g.attribute("label_suffix", suffix);
 								g.attribute("partition", part);
-								g.attribute("writeable", "yes"); }); };
+								g.attribute("writeable", writeable ? "yes" : "no"); }); };
 						area(" -> area", _areas.booted == 'a' ? _areas.b : _areas.a);
+						area(" -> old",  _areas.booted == 'a' ? _areas.a : _areas.b, false);
 						area(" -> boot", _part_boot);
 					}
 				});
@@ -6123,7 +6135,7 @@ namespace Hermos {
 			for (int i = 0; i < NUM_CELLS; ++i) if (_win_open[i]) any_open = true;
 
 			if (any_open) {
-				for (int i = 0; i < NUM_CELLS; ++i) { _desk_saved[i] = _win_open[i]; _win_open[i] = false; }
+				for (int i = 0; i < NUM_CELLS; ++i) { _desk_saved[i] = _win_open[i]; if (_win_open[i]) _win_min[i] = true; _win_open[i] = false; }
 				log("HermOS: all Cells hidden (Meta+D)");
 				return;
 			}
@@ -6851,13 +6863,15 @@ namespace Hermos {
 					auto action = [&] (char const *k, char const *v, bool warn = false) {
 						row(k, v, warn); _upd_row = pg.row_count - 1; pg.rows[_upd_row].link = true; };
 					using S = Genode::String<88>;
-					S const mb((unsigned)((_upd_info.size + (1u << 20) - 1) >> 20), " MB");
+					S const mb((unsigned)((_upd_load_size() + (1u << 20) - 1) >> 20), " MB");
 					switch (_upd) {
 					case Updates::IDLE:    action("New version", "click to look for one"); break;
 					case Updates::LOOK:    row("New version", "looking..."); break;
 					case Updates::CURRENT: row("New version", "none, this is the newest one"); action("Look again", "click"); break;
 					case Updates::AVAILABLE:
-						row("New version", S("HermOS V", (char const *)_upd_info.version, ", ", mb).string());
+						row("New version", S("HermOS V", (char const *)_upd_info.version).string());
+						if (_upd_small()) row("Download", S(mb, ": only what changed (the whole system: ", (unsigned)(_upd_info.size >> 20), " MB)").string());
+						else              row("Download", S(mb, ": the whole system").string());
 						for (int i = 0; i < _upd_info.news_count; ++i) row(i ? "" : "What is new", _upd_info.news[i]);
 						if (_upd_possible()) action("Update", "click to download and install it");
 						else row("Update", _payload_ok() ? "not on the USB stick: install HermOS first"
@@ -6865,14 +6879,18 @@ namespace Hermos {
 						break;
 					case Updates::LOAD:    row("Downloading", S(_upd_state.percent, "% of ", mb).string()); break;
 					case Updates::INSTALL:
-						row(!Genode::strcmp(_upd_state.word, "write") ? "Installing" : !Genode::strcmp(_upd_state.word, "verify") ? "Checking the disk" : "Checking the file",
+						row(!Genode::strcmp(_upd_state.word, "write") ? "Installing" : !Genode::strcmp(_upd_state.word, "verify") ? "Checking the disk"
+						    : !Genode::strcmp(_upd_state.word, "compose") ? "Putting it together" : "Checking the file",
 						    S(_upd_state.percent, "%").string()); break;
 					case Updates::SWITCH:  row("Installing", "last step"); break;
 					case Updates::READY:
 						row("Installed next to it", S("HermOS V", (char const *)_upd_info.version).string());
 						action("Restart", "click to restart into the new version"); break;
 					case Updates::FAILED:
-						row("Not done", Updates::reason(_upd_error), true); action("Try again", "click"); break;
+						row("Not done", Updates::reason(_upd_error), true);
+						if (_upd_complete) action("Download it all", S("click, ", mb).string());
+						else               action("Try again", "click");
+						break;
 					}
 					if (_upd_failed_start) row("Last update", "did not start, so HermOS went back to this version", true);
 				}
@@ -7166,6 +7184,77 @@ namespace Hermos {
 				st.win_held[i] = _cell_is_app(i) && _app_held[i];
 			}
 			for (int oi = 0; oi < NUM_CELLS; ++oi) st.order[oi] = _draw_order[oi];
+
+			/* the bottom bar: what is open, and what was minimised and can come back */
+			st.bar_count = 0;
+			int const front = _front_cell();
+			for (int i = 0; i < NUM_CELLS; ++i) {
+				if (_win_open[i]) _win_min[i] = false;
+				if (!_win_open[i] && !(_win_min[i] && _restorable(i))) continue;
+				Scene::State::BarItem &b = st.bar[st.bar_count++];
+				b.win = i; b.open = _win_open[i]; b.front = i == front; b.held = st.win_held[i]; b.kind = -1;
+				_cpy(b.name, sizeof b.name, st.win_title[i] ? st.win_title[i] : i == 0 ? "Welcome" : i == 1 ? "System" : "Cell");
+				for (int a = 0; a < st.app_count; ++a)
+					if (st.apps[a].active && st.apps[a].slot == i) { _cpy(b.name, sizeof b.name, st.apps[a].name); b.kind = st.apps[a].kind; }
+			}
+			st.power_asked = _power_asked;
+		}
+
+		/* a click on the button of a Cell: forward, or away if it is the one in front */
+		bool _win_min[NUM_CELLS] { };
+		void _bar_click(int i)
+		{
+			if (i == _front_cell()) { _win_open[i] = false; _win_min[i] = true; }
+			else { _win_open[i] = true; _win_min[i] = false; _bar_focused = false; _bring_to_front(i); }
+			log("HermOS bar: cell ", i, _win_open[i] ? " in front" : " minimized");
+		}
+
+		void _menu_show(bool open)
+		{
+			if (open && !_sstate.bottom.visible()) _sstate.bottom.toggle();
+			_sstate.menu_open = open; _sstate.menu_hover = -1; _power_asked = 0; _dirty = true;
+			log("HermOS menu: ", open ? "open" : "closed");
+		}
+
+		void _menu_choose(int i)
+		{
+			if (i < 0) return;
+			if (i < Scene::MAX_TOP_ICONS) {
+				if (i >= _sstate.top_count) return;
+				int const kind = _sstate.top[i].kind; bool const held = _sstate.top[i].held;
+				_menu_show(false);
+				if (held) _set_state(kind, RUNNING);
+				_open_program(kind);
+			} else if (i < Scene::MAX_TOP_ICONS + Scene::MENU_PLACES) {
+				int const page = Scene::places[i - Scene::MAX_TOP_ICONS].page;
+				_menu_show(false);
+				if (page == Scene::SYS_PAGE_AGENTS) _open_agents(); else _open_sys_page(page);
+			} else {
+				_power_click(i - Scene::MAX_TOP_ICONS - Scene::MENU_PLACES + 1);
+				if (_power_going) _menu_show(false);
+			}
+			_dirty = true;
+		}
+
+		/* arrows and Enter in the open menu; Left and Right change the column */
+		void _menu_key(Input::Keycode key)
+		{
+			int list[Scene::MAX_MENU], n = 0, at = -1, places = 0;
+			for (int i = 0; i < Scene::MAX_MENU; ++i) if (_shits.menu[i].w > 0) {
+				if (i == Scene::MAX_TOP_ICONS) places = n;
+				if (i == _sstate.menu_hover) at = n;
+				list[n++] = i; }
+			if (!n) return;
+			switch (key) {
+			case Input::KEY_DOWN:  at = (at + 1) % n; break;
+			case Input::KEY_UP:    at = at <= 0 ? n - 1 : at - 1; break;
+			case Input::KEY_RIGHT: if (at < places) at = Genode::min(places + Genode::max(at, 0), n - 1); break;
+			case Input::KEY_LEFT:  if (at >= places) at = Genode::min(at - places, places - 1); break;
+			case Input::KEY_ENTER: _menu_choose(_sstate.menu_hover); return;
+			case Input::KEY_ESC:   _menu_show(false); return;
+			default: return;
+			}
+			_sstate.menu_hover = list[at]; _dirty = true;
 		}
 
 		unsigned _scene_state_hash() const
@@ -7246,6 +7335,9 @@ namespace Hermos {
 			bool const lh = _sstate.left.hovering, bh = _sstate.bottom.hovering;
 			_sstate.left.hovering   = m.hit(_shits.left_grip, px, py)   || (lv && m.hit(_shits.left_panel, px, py));
 			_sstate.bottom.hovering = m.hit(_shits.bottom_grip, px, py) || (bv && m.hit(Scene::TASKBAR_RECT, px, py));
+			if (_sstate.menu_open)
+				for (int i = 0; i < Scene::MAX_MENU; ++i)
+					if (_shits.menu[i].w > 0 && m.hit(_shits.menu[i], px, py) && _sstate.menu_hover != i) { _sstate.menu_hover = i; _dirty = true; }
 			if (lh != _sstate.left.hovering || bh != _sstate.bottom.hovering) _dirty = true;
 		}
 
@@ -7253,6 +7345,25 @@ namespace Hermos {
 		bool _scene_click(int x, int y)
 		{
 			Scene::Map const m = Scene::map_for(_w, _h);
+
+			/* the bottom bar and the HermOS menu lie above everything else */
+			if (_sstate.menu_open) {
+				bool const button = m.hit(_shits.bar_start, x, y);
+				if (m.hit(_shits.menu_panel, x, y)) {
+					for (int i = 0; i < Scene::MAX_MENU; ++i) if (_shits.menu[i].w > 0 && m.hit(_shits.menu[i], x, y)) { _menu_choose(i); break; }
+					return true; }
+				_menu_show(false);
+				if (button || y < int(m.Y(Scene::TASKBAR_RECT.y))) return true;
+			}
+			if (_sstate.bottom.visible() && y >= int(m.Y(Scene::TASKBAR_RECT.y))) {
+				if      (m.hit(_shits.bar_start,  x, y)) _menu_show(true);
+				else if (m.hit(_shits.bar_screen, x, y)) _open_sys_page(4);
+				else if (m.hit(_shits.bar_sound,  x, y)) _open_sys_page(5);
+				else if (m.hit(_shits.bar_net,    x, y)) _open_sys_page(3);
+				else if (m.hit(_shits.bar_clock,  x, y)) _open_program(8);
+				else for (int i = 0; i < _sstate.bar_count; ++i) if (m.hit(_shits.bar[i], x, y)) { _bar_click(_sstate.bar[i].win); break; }
+				_dirty = true; return true;
+			}
 
 			/* the right group: the pane's X hides it; the rail's Agents tile hides or reveals it */
 			if (m.hit(_shits.pane_reveal, x, y)) { _sstate.right.toggle(); _dirty = true; return true; }
@@ -7299,8 +7410,6 @@ namespace Hermos {
 				{
 					int const kind = _sstate.top[i].kind;
 					bool const held = _sstate.top[i].held;
-					if (m.hit(_shits.top_hold[i], x, y)) { _set_state(kind, held ? RUNNING : HELD); return true; }
-					if (m.hit(_shits.top_stop[i], x, y)) { _set_state(kind, STOPPED); return true; }
 					if (!m.hit(_shits.top[i], x, y)) continue;
 					if (_sstate.top[i].second_row || held) _set_state(kind, RUNNING);
 					if (!_sstate.top[i].second_row) _open_program(kind);
@@ -7417,7 +7526,7 @@ namespace Hermos {
 						_close_app(idx);
 						log("HermOS cell ", idx, " closed: session destroyed, quota returned");
 					} else if (k == Scene::CTRL_MIN) {
-						_win_open[idx] = false;
+						_win_open[idx] = false; _win_min[idx] = true;
 						log("HermOS cell ", idx, " minimized");
 					} else if (k == Scene::CTRL_MAX) {
 						/* a second press puts the Cell back where it was (hosted Cells have no undo control) */
@@ -7457,17 +7566,6 @@ namespace Hermos {
 			if (!_sstate.left.visible() && m.hit(_shits.left_grip, x, y))     { _sstate.left.toggle();   _dirty = true; return true; }
 			if (!_sstate.bottom.visible() && m.hit(_shits.bottom_grip, x, y)) { _sstate.bottom.toggle(); _dirty = true; return true; }
 
-			/* taskbar: the HermOS button restores minimised windows; the chevron hides the bar */
-			if (_sstate.bottom.visible() && m.hit(Scene::TASKBAR_RECT, x, y)) {
-				if (x < int(m.X(110))) {
-						/* restore minimised Cells; the invented mock-up Cells stay hidden unless preview="yes" */
-						for (int i = 0; i < NUM_CELLS; ++i)
-							if (i < 2 || _preview || _app_kind[i] != APP_NONE || _gui_root.cells().at(i)) _win_open[i] = true;
-						_dirty = true; return true;
-					}
-				if (x >= int(m.X(Scene::DW * 0.5f - 165)) && x < int(m.X(Scene::DW * 0.5f + 165))) { _sstate.bottom.toggle(); _dirty = true; return true; }
-			}
-
 			/* the single search field */
 			if (_top_cell(x, y) < 0 && m.hit(Scene::search_rect(_sstate), x, y)) {
 				_bar_focused = true; _dirty = true;
@@ -7500,7 +7598,7 @@ namespace Hermos {
 				if (f) { if (fresh >= 0) several = true; fresh = i; }
 			}
 			if (fresh < 0 || several || _dirty || !_clean_valid || !_back_px || !_scene_ready || _server_mode || _installer_mode
-			 || !_input_seen || _drag_mode != DRAG_NONE || _web_open || _ai_waiting || _ai_response.length() > 1
+			 || !_input_seen || _drag_mode != DRAG_NONE || _sstate.menu_open || _web_open || _ai_waiting || _ai_response.length() > 1
 			 || !_win_open[fresh] || (fresh < MAX_APPS && _app_held[fresh])) return false;
 			for (int oi = NUM_CELLS - 1; oi >= 0; --oi) {
 				int const i = _draw_order[oi];
@@ -7513,6 +7611,7 @@ namespace Hermos {
 			int const x0 = _max2(0, _win_x(fresh)), y0 = _max2(0, _win_y(fresh)),
 			          x1 = _min2(_w - _sb_w_live(), _win_x(fresh) + _cell_w(fresh)), y1 = _min2(_h, _win_y(fresh) + _cell_h(fresh));
 			if (_win_x(fresh) + _cell_w(fresh) > x1 || x1 <= x0 || y1 <= y0) return false;     /* under the rail */
+			if (_sstate.bottom.visible() && y1 > int(Scene::map_for(_w, _h).Y(Scene::TASKBAR_RECT.y))) return false;   /* under the bar */
 
 			/* the two reveal grips lie over the windows: keep their few pixels */
 			Scene::Map const m = Scene::map_for(_w, _h);
@@ -7944,6 +8043,8 @@ namespace Hermos {
 					if (key == Input::KEY_LEFTMETA || key == Input::KEY_RIGHTMETA) {
 						_meta_down = false;
 						shortcut_consumed = true;
+						if (_meta_alone && _scene_ready && !_installer_mode) _menu_show(!_sstate.menu_open);
+						_meta_alone = false;
 					}
 				});
 
@@ -7953,10 +8054,12 @@ namespace Hermos {
 						return;
 					}
 					if (key == Input::KEY_LEFTMETA || key == Input::KEY_RIGHTMETA) {
-						_meta_down = true;
+						_meta_down = true; _meta_alone = true;
 						shortcut_consumed = true;
 						return;
 					}
+					_meta_alone = false;
+					if (_sstate.menu_open && !_meta_down && key != Input::BTN_LEFT) { shortcut_consumed = true; _menu_key(key); return; }
 					if (_meta_down) {
 						_meta_down = false;   /* consumed */
 						shortcut_consumed = true;

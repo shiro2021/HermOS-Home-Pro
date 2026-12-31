@@ -1,0 +1,12 @@
+--- a/tool/run/boot_dir/nova	2026-12-31 20:55:08.275034300 +0100
++++ b/tool/run/boot_dir/nova	2026-12-31 20:55:08.275069226 +0100
+@@ -79,7 +79,8 @@
+ 		#
+ 		# Compress Genode image, to be uncompressed by GRUB
+ 		#
+-		exec gzip -n [run_dir]/boot/image.elf
++		exec cgz [run_dir]/boot/image.elf [run_dir]/boot/image.elf.gz 14
++		exec rm [run_dir]/boot/image.elf
+ 
+ 		if {[have_include "image/disk"]} {
+ 			install_disk_bootloader_to_run_dir

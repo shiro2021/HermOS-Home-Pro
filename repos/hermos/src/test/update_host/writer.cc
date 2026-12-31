@@ -42,6 +42,42 @@ int main()
 		check("power cut leaves nothing that starts", c == 0 ? now[0] == 0xee : (head_empty && !whole));
 	}
 	for (int c = 1; c < all; ++c) { reset(); flip = c; check("bad disk", run(sha) == "verify_failed"); load(); check("bad disk: does not start", now[100] == 0 && now[1080] == 0); }
+	/* small update: the new system = pieces of an old one + new bytes */
+	{
+		std::vector<uint8_t> was(6*1024*1024); for (auto &b : was) b = uint8_t(rand() >> 7);
+		struct { size_t to, len, from; } const part[] = { { 0, 3000, 777 }, { 5000, 2*1024*1024 + 13, 1000003 }, { 3*1024*1024 + 1, 1024*1024, 4*1024*1024 }, { size - 100, 100, was.size() - 100 } };
+		for (auto const &e : part) memcpy(was.data() + e.from, img.data() + e.to, e.len);
+		std::vector<uint8_t> tab, data; uint32_t n = 0; size_t at = 0;
+		auto piece = [&] (uint64_t from, uint32_t len) { tab.insert(tab.end(), (uint8_t *)&from, (uint8_t *)&from + 8); tab.insert(tab.end(), (uint8_t *)&len, (uint8_t *)&len + 4); ++n; };
+		for (auto const &e : part) {
+			if (e.to > at) { piece(Update::Change::NEW, uint32_t(e.to - at)); data.insert(data.end(), img.begin() + at, img.begin() + e.to); }
+			piece(e.from, uint32_t(e.len)); at = e.to + e.len; }
+		uint64_t const total = size; uint32_t const cnt[2] = { n, 0 };
+		std::vector<uint8_t> file((uint8_t *)"HERMOSC1", (uint8_t *)"HERMOSC1" + 8);
+		file.insert(file.end(), (uint8_t *)&total, (uint8_t *)&total + 8); file.insert(file.end(), (uint8_t *)cnt, (uint8_t *)cnt + 8);
+		file.insert(file.end(), tab.begin(), tab.end()); file.insert(file.end(), data.begin(), data.end());
+		int const c = open("u.change", O_RDWR|O_CREAT|O_TRUNC, 0600), o = open("u.old", O_RDWR|O_CREAT|O_TRUNC, 0600);
+		static Update::Change ch; char csha[65] { };
+		auto put = [&] (std::vector<uint8_t> const &d) { if (ftruncate(c, 0) || pwrite(c, d.data(), d.size(), 0) < 0) exit(1);
+			Update::Sha256 h { }; h.add(d.data(), d.size()); h.hex(csha); };
+		auto small = [&] (size_t len) { Update::Io i2 { c, a, nullptr, pr, wr, rd };
+			return std::string(Update::write_system(i2, size, 8*1024*1024, sha, buf.data(), &ch, Update::Small { len, csha, o })); };
+		if (pwrite(o, was.data(), was.size(), 0) < 0 || ftruncate(o, 8*1024*1024)) return 1;
+		put(file); reset(); check("small update", small(file.size()) == "ok"); load();
+		check("small: content", !memcmp(now.data(), img.data(), size) && now[size] == 0xee);
+		csha[3] ^= 1; reset(); check("small: damaged download", small(file.size()) == "damaged_file" && writes == 0);
+		put(file); was[1000003 + 99] ^= 1; if (pwrite(o, was.data(), was.size(), 0) < 0) return 1;
+		reset(); check("small: another running system", small(file.size()) == "other_system" && writes == 0);
+		was[1000003 + 99] ^= 1; if (pwrite(o, was.data(), was.size(), 0) < 0) return 1;
+		for (int k = 0; k < all; ++k) { reset(); cut = k; check("small: power cut is noticed", small(file.size()) != "ok"); load();
+			bool e = true; for (int i = 0; i < Update::HEAD; ++i) if (now[i]) e = false; check("small: power cut leaves nothing that starts", k == 0 ? now[0] == 0xee : e); }
+		/* a hostile file with a right checksum: garbage in head and table, never a write, never outside */
+		for (int k = 0; k < 4000; ++k) { auto g = file; size_t const m = 24 + tab.size();
+			for (int j = 0; j <= k % 3; ++j) g[8 + size_t(rand()) % (m - 8)] = uint8_t(rand() >> 5);
+			if (g == file) continue; put(g); if (k < 60) reset(); writes = 0; std::string const r = small(g.size()); check("small: hostile table", (r == "other_system" && writes == 0) || (r == "ok")); if (r == "ok") reset(); }
+		for (size_t k : { size_t(0), size_t(7), size_t(24), size_t(40), file.size() - 1 }) { auto g = file; g.resize(k); put(g); reset(); check("small: cut file", small(k) != "ok" && writes == 0); }
+		unlink("u.change"); unlink("u.old");
+	}
 	unlink("u.file"); unlink("u.area");
 	printf("update writer: %d right, %d wrong (%d writes)\n", right, wrong, all); return wrong != 0;
 }
