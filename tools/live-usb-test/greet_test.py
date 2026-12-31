@@ -17,6 +17,8 @@ try:
         for k in range(9):
             im = shot(); im.save(f'{o}-{name}-{k}.png'); time.sleep(.15)
         time.sleep(5); pic(name + '-end')
+    # an open key field must not take the letters of Notes
+    at(975, 677.5 + 14.6 * 1, 2); mon(*['sendkey ' + ch for ch in 'abc'], wait=1); pic('n0-field'); at(678, 45, 9); pic('n1-notes'); mon(*['sendkey ' + ch for ch in 'hello'], wait=3); pic('n2-typed')
     print(*re.findall(r'.*(?:greeting|no greetings).*', log()), sep='\n')
 finally:
     try: mon('quit')
