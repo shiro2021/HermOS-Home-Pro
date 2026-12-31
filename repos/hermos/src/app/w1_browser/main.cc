@@ -250,7 +250,8 @@ struct W1_browser::Main
 		while (*typed == ' ') typed++;
 		if (_starts_with(typed, "w1:")) return Url(typed);
 		/* without a colon: not everybody finds it on the keyboard */
-		for (char const *name : { "free films", "free music", "hermos films" }) {
+		static char const *const names[] = { "free films", "free music", "hermos films" };
+		for (char const *name : names) {
 			char const *t = typed, *n = name;
 			while (*n && (*t | 0x20) == *n) { ++t; ++n; }
 			while (*t == ' ') ++t;
