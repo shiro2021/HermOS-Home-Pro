@@ -1,3 +1,3 @@
-Hermes: say what an agent should do, read his plan, say yes, and he works (System > Agents)
+Agents: say what one should do, read the plan, say yes, and he works (System > Agents)
 A real bottom bar with your open windows, a HermOS menu, and your own colours (Look)
 The last big download: from now on an update loads only what changed
