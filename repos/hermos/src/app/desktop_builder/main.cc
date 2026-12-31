@@ -3490,6 +3490,25 @@ namespace Hermos {
 		}
 		Signal_handler<Main> _open_sigh { _env.ep(), *this, &Main::_handle_open_request };
 
+		/* a download of Iris has ended: say so where Shiro answers, whatever is on the screen */
+		Constructible<Attached_rom_dataspace> _load_in { };
+		void _handle_load_done()
+		{
+			_load_in->update();
+			Node const &n = _load_in->node();
+			if (!n.has_type("load_done") || !n.attribute_value("nr", 0u)) return;
+			Genode::String<160> const name = n.attribute_value("name", Genode::String<160>());
+			char const *const s = name.string();
+			bool const media = !Genode::strcmp(s, "Videos/", 7) || !Genode::strcmp(s, "Music/", 6);
+			if (n.attribute_value("ok", false))
+				_ai_response = Genode::String<2048>("Your download is ready: ", name, ". ",
+				                                    media ? "Double-click it in Files and Lyra plays it." : "You find it in Files.");
+			else
+				_ai_response = Genode::String<2048>("The download did not finish: ", name, ". Iris says why.");
+			_web_open = false; _last_question[0] = 0; _dirty = true;
+		}
+		Signal_handler<Main> _load_sigh { _env.ep(), *this, &Main::_handle_load_done };
+
 		/* spawn an app into the first free Cell slot via the nested init */
 		void _launch_app(App_kind kind)
 		{
@@ -3773,6 +3792,8 @@ namespace Hermos {
 			} catch (...) { error("HermOS: no shell command"); }
 			try { _open_in.construct(_env, "open_request"); _open_in->sigh(_open_sigh); }
 			catch (...) { error("HermOS: Files cannot open other programs"); }
+			try { _load_in.construct(_env, "load_done"); _load_in->sigh(_load_sigh); }
+			catch (...) { error("HermOS: no word when a download has ended"); }
 		}
 
 		void _shell_say(auto const &...args)
@@ -4640,7 +4661,10 @@ namespace Hermos {
 					if (start.length() > 1) g.attribute("start", start);
 					g.attribute("downloads", downloads ? "yes" : "no"); });
 				g.node("route", [&] {
-					route_rom("answer"); route_rom("card"); route_report();
+					route_rom("answer"); route_rom("card");
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "load_done");
+						g.node("parent", [&] { g.attribute("label", "load_done"); }); });
+					route_report();
 					if (downloads) route_rom("load_state");
 					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
 					parent_rest();

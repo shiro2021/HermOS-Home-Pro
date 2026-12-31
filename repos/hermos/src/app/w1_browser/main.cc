@@ -63,6 +63,8 @@ struct W1_browser::Main
 	                                      { _env, "Inter-Medium.ttf" } };
 	W1b::Font _fonts[3] { };
 
+	Constructible<Expanding_reporter> _done_report { };
+
 	Expanding_reporter _request { _env, "request", "request",
 	                              Expanding_reporter::Initial_buffer_size { 4096 } };
 
@@ -349,6 +351,10 @@ struct W1_browser::Main
 		String<300> const where { "It is in Home/", _load_name, ". ",
 			strcmp(_load_name.string(), "Downloads/", 10) ? "Open Lyra to play it." : "Open Files to see it." };
 		_status_right = String<64>(ok ? "Download complete" : "Download not complete");
+		/* nobody has to watch it: the desktop says when it is there */
+		if (!_done_report.constructed()) _done_report.construct(_env, "load_done", "load_done");
+		_done_report->generate([&] (Generator &g) {
+			g.attribute("nr", _load_id); g.attribute("ok", ok); g.attribute("name", _load_name); });
 		if (_load_page) _file_page(ok ? "Downloaded" : "Not downloaded", _load_name.string(), ok ? where.string() : text,
 		                           ok ? nullptr : "w1:load", "Try again");
 		_render();
