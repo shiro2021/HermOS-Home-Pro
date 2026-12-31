@@ -4585,13 +4585,17 @@ namespace Hermos {
 		 * so the Gui server places it in Cell N) sees W1's card of the page, nothing else.
 		 * Their reports stay in their own report_rom. Closing the window removes all five.
 		 */
-		void _emit_w1_browser_stack(Generator &g, int i)
-		{
-			using Name = Genode::String<24>;
-			Name const app { "app", i }, rom { "wbrom", i }, reader { "wbreader", i },
-			           cell { "wbcell", i }, fetch { "wbfetch", i }, load { "wbload", i };
-			bool const downloads = _data_mounted();      /* a live system would lose the files */
+		/*
+		 * A web reader of a program's own: message board, reader, the init that hosts one cell for each
+		 * page, and the only part with network. 'Web_size' in MiB: with scripts a page needs much more.
+		 */
+		using Name = Genode::String<24>;
+		struct Web_size { unsigned rom, reader, cell, fetch, page; };
 
+		void _emit_web_stack(Generator &g, Name const &app, Name const &rom, Name const &reader, Name const &cell,
+		                     Name const &fetch, Name const &load, bool downloads, Web_size const size)
+		{
+			auto ram = [&] (unsigned mib) { g.attribute("ram", Genode::String<16>(mib, "M")); };
 			auto route_rom = [&] (char const *label) {
 				g.node("service", [&] {
 					g.attribute("name", "ROM"); g.attribute("label", label);
@@ -4616,7 +4620,7 @@ namespace Hermos {
 				g.attribute("name", rom);
 				g.attribute("priority", -1);
 				g.attribute("caps", 150);
-				g.attribute("ram", "128M");   /* keeps a copy of each report: page, bundle (up to 32 MB), answers */
+				ram(size.rom);   /* keeps a copy of each report: page, bundle (up to 32 MB), answers */
 				g.node("binary", [&] { g.attribute("name", "report_rom"); });
 				g.node("provides", [&] {
 					g.node("service", [&] { g.attribute("name", "Report"); });
@@ -4652,7 +4656,7 @@ namespace Hermos {
 				g.attribute("name", reader);
 				g.attribute("priority", -1);
 				g.attribute("caps", 200);
-				g.attribute("ram", "80M");   /* page and scripts for the script cell (up to 32 MB), twice */
+				ram(size.reader);   /* page and scripts for the script cell (up to 32 MB), twice */
 				g.node("binary", [&] { g.attribute("name", "web_reader"); });
 				g.node("route", [&] {
 					route_rom("request"); route_rom("status"); route_rom("card");
@@ -4666,7 +4670,7 @@ namespace Hermos {
 				g.attribute("name", cell);
 				g.attribute("priority", -1);
 				g.attribute("caps", 800);
-				g.attribute("ram", "420M");   /* W1, and the script cell when a page needs it */
+				ram(size.cell);   /* W1, and the script cell when a page needs it */
 				g.node("binary", [&] { g.attribute("name", "init"); });
 				g.node("route", [&] {
 					route_rom("config"); route_rom("page"); route_rom("bundle"); route_rom("rendered");
@@ -4680,10 +4684,10 @@ namespace Hermos {
 				g.attribute("name", fetch);
 				g.attribute("priority", -1);
 				g.attribute("caps", 1500);
-				g.attribute("ram", "112M");   /* downloads of up to 16 MB (scripts of web apps) */
+				ram(size.fetch);   /* downloads of up to 16 MB (scripts of web apps) */
 				g.node("binary", [&] { g.attribute("name", "page_fetch"); });
 				g.node("config", [&] {
-					g.attribute("max_bytes", 16*1024*1024ul);
+					g.attribute("max_bytes", size.page*1024*1024ul);
 					g.node("libc", [&] {
 						g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log");
 						g.attribute("socket", "/socket");  g.attribute("rng", "/dev/random");
@@ -4720,6 +4724,28 @@ namespace Hermos {
 					parent_rest();
 				});
 			});
+		}
+
+		void _emit_w1_browser_stack(Generator &g, int i)
+		{
+			Name const app { "app", i }, rom { "wbrom", i }, reader { "wbreader", i },
+			           cell { "wbcell", i }, fetch { "wbfetch", i }, load { "wbload", i };
+			bool const downloads = _data_mounted();      /* a live system would lose the files */
+			_emit_web_stack(g, app, rom, reader, cell, fetch, load, downloads, { 128, 80, 420, 112, 16 });
+
+			auto route_rom = [&] (char const *label) {
+				g.node("service", [&] {
+					g.attribute("name", "ROM"); g.attribute("label", label);
+					g.node("child", [&] { g.attribute("name", rom); });
+				});
+			};
+			auto route_report = [&] {
+				g.node("service", [&] {
+					g.attribute("name", "Report");
+					g.node("child", [&] { g.attribute("name", rom); });
+				});
+			};
+			auto parent_rest = [&] { g.node("any-service", [&] { g.node("parent"); }); };
 
 			/* writes what the person downloads: these three folders and the network, nothing else */
 			static char const *const folders[] = { "Videos", "Music", "Downloads" };
@@ -4798,12 +4824,63 @@ namespace Hermos {
 			});
 		}
 
+		/* ---- Hermes and his agents (src/app/hermes) ----
+		 * He runs when the person has opened the Agents page or has agents; the disk stays unmounted otherwise. */
+		bool _hermes_on { false };
+
+		void _emit_hermes(Generator &g)
+		{
+			Name const app { "hermes" }, rom { "hrom" };
+			bool const disk = _data_mounted();
+			_emit_web_stack(g, app, rom, "hreader", "hcell", "hfetch", "", false, { 24, 24, 72, 64, 4 });
+
+			g.node("start", [&] {
+				g.attribute("name", "hermes");
+				g.attribute("priority", -1);
+				g.attribute("caps", 400);
+				g.attribute("ram", "48M");
+				g.node("config", [&] {
+					g.attribute("tz", _tz == 0x7fff ? 0 : _tz);
+					g.node("libc", [&] {
+						g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log"); g.attribute("rtc", "/dev/rtc"); });
+					g.node("vfs", [&] {
+						g.node("dir", [&] { g.attribute("name", "dev"); g.node("log"); g.node("null"); g.node("rtc"); });
+						/* 'ready' first: it comes when the folders of a new disk exist */
+						if (disk) g.node("rom", [&] { g.attribute("name", "ready"); g.attribute("binary", "no"); });
+						auto folder = [&] (char const *dir, char const *label) {
+							g.node("dir", [&] {
+								g.attribute("name", dir);
+								if (disk) g.node("fs", [&] { g.attribute("label", Genode::String<32>(label, " -> /")); g.attribute("writeable", "yes"); }); }); };
+						folder("hermes", "Hermes"); folder("notes", "Notes");
+					});
+				});
+				g.node("route", [&] {
+					auto own = [&] (char const *service, char const *label) {
+						g.node("service", [&] {
+							g.attribute("name", service); g.attribute("label", label);
+							g.node("child", [&] { g.attribute("name", rom); }); }); };
+					auto up = [&] (char const *service, char const *label) {
+						g.node("service", [&] {
+							g.attribute("name", service); g.attribute("label", label);
+							g.node("parent", [&] { g.attribute("label", label); }); }); };
+					own("ROM", "answer"); own("ROM", "card"); own("Report", "request");
+					up("ROM", "hermes_command"); up("ROM", "hermes_response");
+					up("Report", "hermes_request"); up("Report", "hermes_state");
+					g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+						g.node("child", [&] { g.attribute("name", "folders"); }); });
+					g.node("service", [&] { g.attribute("name", "File_system");
+						g.node("child", [&] { g.attribute("name", "data_fs"); }); });
+					g.node("any-service", [&] { g.node("parent"); });
+				});
+			});
+		}
+
 		/* emit the nested "apps" init config (one <start> per running app) */
 		/* the persistent data partition is served only while some app can use it */
 		bool _data_mounted() const
 		{
 			if (!_data_part || _data_hold) return false;
-			if (_upd_needs_disk()) return true;
+			if (_upd_needs_disk() || _hermes_on) return true;
 			for (int i = 0; i < MAX_APPS; ++i) if (_app_kind[i] != APP_NONE) return true;
 			return false;
 		}
@@ -4874,6 +4951,8 @@ namespace Hermos {
 						policy(Genode::String<24>("vfs",   i, " ->").string(), "/");   /* the Terminal's /home */
 					}
 					policy("folders ->", "/");
+					policy("hermes -> Hermes ->", "/Hermes");
+					policy("hermes -> Notes ->",  "/Notes");
 					policy("update_net",  "/Updates");
 					policy("update_disk", "/Updates", false);
 					for (int i = 0; i < MAX_APPS; ++i) {
@@ -4913,7 +4992,7 @@ namespace Hermos {
 				g.node("provides", [&] { g.node("service", [&] { g.attribute("name", "ROM"); }); });
 				g.node("config", [&] {
 					g.node("vfs", [&] { g.node("fs", [&] { g.attribute("writeable", "yes"); }); });
-					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Videos", "Music", "Notes", "Calendar", "Trash", "Updates" };
+					static char const *const list_3[] = { "Documents", "Downloads", "Pictures", "Videos", "Music", "Notes", "Calendar", "Trash", "Updates", "Hermes" };
 					for (char const * name : list_3)
 						g.node("folder", [&] { g.attribute("name", name); });
 				});
@@ -4954,6 +5033,7 @@ namespace Hermos {
 				g.node("report", [&] { g.attribute("child_ram", "yes"); });
 				if (_data_mounted()) { _emit_data_stack(g); _emit_folders(g); }
 				_emit_update(g);
+				if (_hermes_on) _emit_hermes(g);
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (_app_kind[i] == APP_NONE) continue;
 					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a, i); continue; }

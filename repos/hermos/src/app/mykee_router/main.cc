@@ -319,12 +319,12 @@ namespace {
 	}
 
 	/* POST a prompt to ONE route. Empty on any failure, so that the next route can answer. */
-	std::string route_call(Route const &r, std::string const &prompt, std::string const &key)
+	std::string route_call(Route const &r, std::string const &prompt, std::string const &key, bool plain = false)
 	{
 		json req;
 		req["model"] = r.model;
 		req["messages"] = json::array();
-		{
+		if (!plain) {
 			std::string sys = read_file("/ai/shiro.system");
 			trim(sys);
 			/* the text is written for Claude: another AI gets its own name */
@@ -446,6 +446,29 @@ namespace {
 		printf("MyKee: test of %s:%s\n", log_safe(choice.ai, 12).c_str(), out.c_str());
 	}
 
+	/*
+	 * Hermes' own line (src/app/hermes): plans and work of the agents. Only the AI that the person chose;
+	 * the small local model does not answer here, it cannot plan. "<seq>\n<ok|failed>\n<text>"
+	 */
+	void answer_hermes(std::string &last, Choice const &choice, bool rng_ok)
+	{
+		std::string req = read_file("/mykee/hermes_request"); trim(req);
+		if (req.empty() || req == last) return;
+		last = req;
+		size_t const nl = req.find('\n'); if (nl == std::string::npos) return;
+		std::string const seq = req.substr(0, nl); std::string out;
+		printf("MyKee: Hermes asks, %u bytes\n", (unsigned)(req.size() - nl - 1));
+		int const provider = Ai::index_of(choice.ai.c_str()); g_last_error.clear();
+		if (provider < 0 || choice.key.empty()) g_last_error = "Agents need an AI with a key: System > AI";
+		else if (!rng_ok) g_last_error = "no source of randomness, so no safe connection";
+		else {
+			Route const route = provider_route(provider, choice.key, false);
+			if (!route.url.empty()) out = route_call(route, req.substr(nl + 1), choice.key, true);
+		}
+		if (out.size() > 60000) out.resize(60000);
+		write_file("/mykee/hermes_response", seq + (out.empty() ? "\nfailed\n" + (g_last_error.empty() ? std::string("the AI sent no answer") : g_last_error) : "\nok\n" + out));
+	}
+
 } /* anonymous namespace */
 
 
@@ -507,7 +530,7 @@ void Libc::Component::construct(Libc::Env &env)
 
 		printf("MyKee router ready (%zu routes, fallback chain)\n", routes.size());
 
-		std::string last;
+		std::string last, last_hermes;
 		unsigned tested = current_choice().test;
 
 		for (;;) {
@@ -515,6 +538,7 @@ void Libc::Component::construct(Libc::Env &env)
 			if (cloud) {
 				Choice const choice = current_choice();
 				if (choice.test && choice.test != tested) { tested = choice.test; answer_test(choice, rng_ok); }
+				answer_hermes(last_hermes, choice, rng_ok);
 			}
 
 			std::string req = read_file("/mykee/mykee_request");

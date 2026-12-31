@@ -40,7 +40,7 @@ set hermos_build {
 	app/theme_engine
 	app/bottom_dock
 	app/agents_sidebar
-	app/hermos_app app/hermos_pdf app/hermos_media app/hermos_folders lib/sandbox
+	app/hermos_app app/hermos_pdf app/hermos_media app/hermos_folders app/hermes lib/sandbox
 	lib/stdcxx lib/libc lib/vfs lib/libm
 	lib/libpng lib/blit lib/file
 	server/nic_router driver/nic lib/vfs_lwip lib/vfs_jitterentropy lib/curl-minimal lib/libssl-minimal lib/libcrypto-minimal lib/zlib
@@ -240,6 +240,10 @@ config
 @BRAIN_POLICY@
     + policy | label: services -> hermes_agent -> mykee_response | report: services -> mykee_router -> mykee_response
     + policy | label: desktop_builder -> ai_state | report: services -> mykee_router -> ai_state
+    + policy | label: services -> mykee_router -> hermes_request | report: apps -> hermes_request
+    + policy | label: apps -> hermes_response | report: services -> mykee_router -> hermes_response
+    + policy | label: apps -> hermes_command  | report: desktop_builder -> hermes_command
+    + policy | label: desktop_builder -> hermes_state | report: apps -> hermes_state
     + policy | label: desktop_builder -> theme_state | report: desktop_builder -> theme_state@HW_REPORT_POLICY@
     + policy | label: desktop_builder -> network_state | report: nic_router -> state@WIFI_REPORT_POLICY@@PKG_REPORT_POLICY@
     + policy | label: desktop_builder -> ahci_ports | report: drivers -> ahci -> ports
@@ -273,6 +277,7 @@ config
     + service Report      | + child report_rom
     + service ROM | label: ai_command | + child report_rom
     + service ROM | label: ai_state | + child report_rom
+    + service ROM | label: hermes_state | + child report_rom
     + service ROM | label: shell_request | + child report_rom
     + service ROM | label: open_request | + child report_rom
     + service ROM | label: load_done | + child report_rom
@@ -845,6 +850,7 @@ config
   + route
     + service ROM | label: mykee_request | + parent
     + service ROM | label: mykee_key     | + parent
+    + service ROM | label: hermes_request | + parent
 @BRAIN_ROUTER_ROUTE@
     + service Report | + parent
     + service ROM | label_suffix: .lib.so | + parent
@@ -874,6 +880,8 @@ config
         + rom | name: mykee_request | label: mykee_request | binary: no
         + report | name: mykee_response | label: mykee_response | buffer: 8192
         + report | name: ai_state | label: ai_state | buffer: 512
+        + rom | name: hermes_request | label: hermes_request | binary: no
+        + report | name: hermes_response | label: hermes_response | buffer: 65536
 @BRAIN_ROUTER_VFS@
 
 @BRAIN_CHILD@
