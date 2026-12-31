@@ -67,7 +67,7 @@ try:
     log=open(L,errors='replace').read()
     print('PASS' if re.search(r'^\[init -> apps -> vfs\d\] .*hermos-shell',log,re.M) or re.search(r'\] hermos-shell',log) else 'FAIL','terminal: the shell answers'); print('PASS' if not re.search(r'child "bash\d" exited',log) else 'FAIL','terminal: the shell keeps running')
     m=re.search(r'search \d+: done, (\d+) pages, (\d+) sentences',log); print('PASS' if m and int(m[2]) else 'FAIL','internet search:',m[0] if m else 'no result')
-    print('PASS' if "hermos_files: scanned '/Home'" in log else 'FAIL','files'); print('PASS' if "Cell 2 hosting 'apps -> wbcell2" in log or 'w1_script: ok' in log else 'FAIL','iris')
+    print('PASS' if 'hermos_app: files ready' in log else 'FAIL','files'); print('PASS' if "Cell 2 hosting 'apps -> wbcell2" in log or 'w1_script: ok' in log else 'FAIL','iris')
     if 'DISK' in os.environ: print('PASS' if 'HermOS data partition: ahci0 partition 8' in log and 'hermos_folders: created Calendar' in log else 'FAIL','data partition in use')
     for x in ['notes','calendar','clock','calculator','lyra']: print('PASS' if f'hermos_app: {x} ready' in log and f"Cell 2 hosting 'apps -> {x}2" in log else 'FAIL',x)
 finally:

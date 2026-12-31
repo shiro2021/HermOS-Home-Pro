@@ -11,10 +11,12 @@ try:
     if result(wait(r'Settings open, first row at', 6), 'Settings opens'):
         m = [int(v) for v in re.findall(r'first row at (\d+),(\d+) height (\d+)/10', log())[-1]]; print('first row', m)
         def row(i): goto(m[0] + 260, m[1] + m[2] / 10 * (i + .5)); mon('mouse_button 1', 'mouse_button 0', wait=2.5)
-        row(1); result(wait('sound volume 0 %', 5), 'volume: off'); row(1); result(wait('sound volume 20 %', 5), 'volume: 20 %'); pic('3-volume')
-        row(6); pic('4-restart-asked'); result(q.poll() is None and not count('power: '), 'one click does not restart')
-        row(7); pic('5-off-asked'); result(q.poll() is None and not count('power: '), 'one click does not switch off')
-        row(7); time.sleep(.5)
+        # rows (V11.20): keyboard, time zone, volume, speakers, network, key, updates, devices, restart, off
+        row(1); pic('2b-zone')
+        row(2); result(wait('sound volume 0 %', 5), 'volume: off'); row(2); result(wait('sound volume 10 %', 5), 'volume: 10 %'); pic('3-volume')
+        row(8); pic('4-restart-asked'); result(q.poll() is None and not count('power: '), 'one click does not restart')
+        row(9); pic('5-off-asked'); result(q.poll() is None and not count('power: '), 'one click does not switch off')
+        row(9); time.sleep(.5)
         try: pic('6-closing')
         except Exception: pass
         t = time.time()
