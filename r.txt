@@ -1,0 +1,76 @@
+run 52906287170
+total 1206864
+-rw-r--r-- 1 runner runner       417 Dec 31 05:37 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575045632 Dec 31 05:37 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660363264 Dec 31 05:37 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 05:37 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 05:37 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387456 Dec 31 05:37 build-system-image.log
+f96cc59f2987aef81e3ead23ca587d42ba53dff13d459de4abbd5398375c6e07  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 21325105 Dec 31 05:38 /tmp/film.mp4
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+FAIL the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10729?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11011?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 2357?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 2713?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4112?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4678?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4964?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5250?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5406?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5558?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5843?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6412?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6696?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6983?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 7269?[0m
+recorded 299.5 s, highest 0.00
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+PASS the live system starts
+PASS Files opens
+FAIL the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10417?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10720?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10998?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11284?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 1142?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 3043?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 3525?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4322?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5170?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5756?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6326?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6608?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6894?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 7180?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 7465?[0m
+recorded 304.1 s, highest 0.00
