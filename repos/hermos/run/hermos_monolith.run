@@ -339,6 +339,7 @@ config
     + service ROM | label: config | + child report_rom
     + service ROM | label: mykee_router -> mykee_key      | + child secret_rom
     + service ROM | label: mykee_router -> mykee_request  | + child report_rom
+    + service ROM | label: mykee_router -> hermes_request | + child report_rom
     + service ROM | label: mykee_router -> brain_response | + child report_rom
     + service ROM | label: hermes_agent -> ui_intent      | + child report_rom
     + service ROM | label: hermes_agent -> mykee_response | + child report_rom
@@ -357,6 +358,8 @@ config
     + service Block | + child drivers
     + service ROM | label: config | + child report_rom
     + service ROM | label: shell_result | + child report_rom
+    + service ROM | label: hermes_command | + child report_rom
+    + service ROM | label: hermes_response | + child report_rom
 @UPDATE_APPS_ROUTE@    + service Report | + child report_rom
     + service Timer | + child timer
     + service Gui | + child desktop_builder
