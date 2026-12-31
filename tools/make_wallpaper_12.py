@@ -1,73 +1,67 @@
 # make_wallpaper_12.py OUT.png : the wallpaper of HermOS 12, painted by this program alone (no picture of anybody is used):
-# a Japanese evening: red sun, mountains in mist, a gate in the water, a cherry branch
+# ink on dark paper at night: the zen circle, drawn with one stroke of a dry brush, as the moon; steep mountains in fog,
+# mended with gold like a broken bowl (kintsugi); a boat with one lantern. Dark and quiet on purpose.
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-W, H, S = 1672, 941, 2; w, h = W * S, H * S; rs = np.random.RandomState(12)
-yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx / w, yy / h
-def noise1(n, octs, seed):
-    r = np.random.RandomState(seed); x = np.linspace(0, 1, n); y = np.zeros(n)
-    for o in range(octs): k = 4 * 2 ** o + 1; y += np.interp(x, np.linspace(0, 1, k), r.rand(k) - .5) * .55 ** o
-    return y
-def lerp(a, b, t): return np.array(a, np.float32) + (np.array(b, np.float32) - np.array(a, np.float32)) * np.clip(t, 0, 1)[..., None]
-HOR = .70
-a = lerp((22, 26, 58), (96, 58, 92), v / .42); a = np.where((v > .42)[..., None], lerp((96, 58, 92), (226, 128, 96), (v - .42) / .26), a)
-sx, sy, sr = .655, .43, .118; d = np.sqrt(((u - sx) * W / H) ** 2 + (v - sy) ** 2)      # the sun and its light
-a += np.exp(-(d / .30) ** 2)[..., None] * np.array([58, 18, 6], np.float32)
-m = np.clip((sr - d) * H * .9 + .5, 0, 1)[..., None]; sun = lerp((222, 44, 40), (246, 104, 66), (v - sy + sr) / (2 * sr)); a = a * (1 - m) + sun * m
-for i, (y0, col, amp) in enumerate(((.30, (214, 120, 104), .018), (.485, (240, 150, 116), .012), (.56, (236, 158, 128), .014))):   # bands of cloud
-    c = y0 + np.interp(u[0], np.linspace(0, 1, w), noise1(w, 4, 40 + i)) * amp; t = np.exp(-((v - c[None]) / (.006 + .004 * i)) ** 2) * (.30 + .3 * np.sin(u * 7 + i * 2) ** 2) 
-    a = a * (1 - t[..., None]) + np.array(col, np.float32) * t[..., None]
-def ridge(top, col, foot, mist):
+W, H, S = 1672, 941, 2; w, h = W * S, H * S; rs = np.random.RandomState(7)
+yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); x = np.arange(w, dtype=np.float32) / h; X, Y = xx / h, yy / h      # both in heights; X up to 1.777
+def soft(ny, nx, seed, mode=Image.BICUBIC):
+    r = np.random.RandomState(seed); return np.asarray(Image.fromarray(r.rand(ny, nx).astype(np.float32)).resize((w, h), mode))
+def cloud(seed, ny=3, nx=5, o=5): return sum(soft(ny * 2 ** i, nx * 2 ** i, seed + i) * .5 ** i for i in range(o)) / sum(.5 ** i for i in range(o))
+def line(k, seed): r = np.random.RandomState(seed); return np.interp(np.linspace(0, k, w), np.arange(k + 1), r.rand(k + 1) - .5)
+C = lambda *c: np.array(c, np.float32)
+fog = cloud(100); a = C(15, 18, 22) + (np.clip(Y - .1, 0, 1)[..., None] * C(20, 24, 28)) + ((fog - .5)[..., None] * C(30, 33, 36))
+# the circle: one stroke, wet at the beginning, dry at the end
+cx, cy, R = 1.300, .400, .262; dx, dy = X - cx, (Y - cy) * 1.03; r = np.hypot(dx, dy); an = (np.arctan2(dy, dx) - 2.05) % (2 * np.pi) / (2 * np.pi)
+R_ = R + .010 * np.sin(an * 5.1 + 1) - .020 * an; wd = .030 * (1 - .60 * an ** 1.4) * (.90 + .16 * np.sin(an * 9)); q = (r - R_) / wd
+hair = np.random.RandomState(3).rand(90); hair = np.interp(q * 44 + 45, np.arange(90), hair); drag = soft(60, 90, 9) * .35 + soft(400, 700, 10) * .65
+body = np.clip((1 - np.abs(q)) * 7, 0, 1) * np.clip(an / .006, 0, 1) * np.clip((.955 - an - .05 * (hair - .5)) / .010, 0, 1)
+dry = np.clip((hair * .75 + drag * .35 - (an * 1.02 - .16)) * 5, 0, 1); ink = body * dry * (.72 + .28 * drag)
+halo = np.exp(-np.abs(r - R) / .055) * .10 + np.exp(-(r / R) ** 4) * .055
+a += halo[..., None] * C(190, 140, 84); a = a * (1 - ink[..., None] * .92) + (C(196, 146, 78) * (.78 + .30 * (1 - an))[..., None]) * ink[..., None] * .92
+HOR = .800; gold = Image.new('L', (w, h)); gd = ImageDraw.Draw(gold)
+def range_(peaks, base, col, mist, seed, vein):
     global a
-    m = np.clip((v - top[None]) * h + .5, 0, 1) * (v < HOR); t = np.clip((v - top[None]) / mist, 0, 1) ** 1.3
-    a = a * (1 - m[..., None]) + lerp(col, foot, t) * m[..., None]
-x = np.linspace(0, 1, w)
-cone = .335 + .33 * (1 - np.exp(-np.abs(x - .30) * 3.6)) * 1.15 + noise1(w, 9, 3) * .010 * (np.abs(x - .30) > .012); cone = np.maximum(cone, .352 + noise1(w, 9, 5) * .008)
-ridge(cone, (58, 54, 98), (206, 124, 112), .36)
-snow = .425 + noise1(w, 11, 8) * .075; ms = (np.clip((v - cone[None]) * h + .5, 0, 1) * np.clip((snow[None] - v) * h / 3, 0, 1)); shade = np.where(u > .30, .80, 1.0)[..., None]
-a = a * (1 - .92 * ms[..., None]) + np.array([236, 214, 220], np.float32) * shade * .92 * ms[..., None]
-ridge(.575 + noise1(w, 8, 21) * .10, (74, 54, 92), (216, 134, 116), .14)
-ridge(.625 + noise1(w, 8, 22) * .085 - .05 * np.exp(-((x - .95) / .16) ** 2), (48, 40, 74), (190, 114, 110), .11)
-def pines(x0, x1, base, size, seed):                                                         # a wooded shore
-    r = np.random.RandomState(seed); im = Image.new('L', (w, h)); dr = ImageDraw.Draw(im)
-    for px in np.arange(x0, x1, .0052): 
-        s = size * (.55 + r.rand() * .6); cx = (px + r.rand() * .004) * w; by = base * h
-        for k in range(6): t = k / 6; hw = s * h * .20 * (1 - t) + 1; ty = by - s * h * t; dr.polygon([(cx - hw, ty), (cx + hw, ty), (cx, ty - s * h * .34)], fill=255)
-    dr.rectangle([x0 * w, base * h - 3, x1 * w, HOR * h], fill=255); return np.asarray(im, np.float32) / 255
-for args, col in (((-.01, .24, .698, .060, 5), (30, 27, 52)), ((.84, 1.01, .698, .075, 6), (30, 27, 52))): t = pines(*args)[..., None]; a = a * (1 - t) + np.array(col, np.float32) * t
-hy = int(HOR * h); n = h - hy                                                                # water: the picture above, upside down, broken by waves
-src = a[:hy][::-1]; rows = np.arange(n); f = rows / n
-wy = np.clip((rows[:, None] * 1.45 + np.sin(xx[:n] / (26 + 50 * f[:, None]) + rows[:, None] / (2.2 + 9 * f[:, None])) * (1 + 13 * f[:, None])).astype(int), 0, hy - 1)
-wx = np.clip((xx[:n] + np.sin(rows[:, None] / (1.8 + 7 * f[:, None])) * (2 + 16 * f[:, None])).astype(int), 0, w - 1)
-water = src[wy, wx] * .66 * (1 - .52 * f[:, None, None]) + np.array([10, 13, 30], np.float32)
-glint = np.exp(-((u[:n] - sx) / (.035 + .10 * f[:, None])) ** 2) * (np.sin(rows[:, None] / (1.7 + 6 * f[:, None]) + np.sin(xx[:n] / 90) * 1.5) > .35) * (.55 - .30 * f[:, None])
-a[hy:] = water * (1 - glint[..., None]) + np.array([255, 128, 84], np.float32) * glint[..., None]
-t = np.exp(-((v - HOR) / .016) ** 2)[..., None] * .55; a = a * (1 - t) + np.array([232, 160, 138], np.float32) * t
-im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(im)
-def gate(cx, foot, s, col, dark, up=True):                                                   # torii
-    k = s * h; X = cx * w; Y = foot * h; g = 1 if up else -1; P = lambda p: [(X + a_ * k, Y - b_ * k * g) for a_, b_ in p]
-    for sgn in (-1, 1): dr.polygon(P([(sgn * .345 - .030, 0), (sgn * .345 + .030, 0), (sgn * .300 + .025, .80), (sgn * .300 - .025, .80)]), fill=col); dr.polygon(P([(sgn * .345 - .036, 0), (sgn * .345 + .036, 0), (sgn * .341 + .034, .06), (sgn * .341 - .034, .06)]), fill=dark)
-    dr.polygon(P([(-.43, .60), (.43, .60), (.43, .655), (-.43, .655)]), fill=col); dr.polygon(P([(-.03, .655), (.03, .655), (.03, .80), (-.03, .80)]), fill=col)
-    q = np.linspace(-1, 1, 41); lo = [(.50 * z, .80 + .035 * z * z) for z in q]; mi = [(.53 * z, .855 + .045 * z * z) for z in q]; hi = [(.565 * z, .905 + .065 * z * z) for z in q]
-    dr.polygon(P(lo + mi[::-1]), fill=col); dr.polygon(P(mi + hi[::-1]), fill=dark)
-ref = im.copy(); keep = dr; dr = ImageDraw.Draw(ref); gate(.655, .775, .235, (112, 30, 40), (30, 16, 34), up=False)
-ra, ba = np.asarray(ref, np.float32), np.asarray(im, np.float32); y0 = int(.775 * h); r2 = np.arange(h - y0); sh = (np.sin(r2 / 7.0) * (2 + r2 * .035)).astype(int); out = ba.copy()
-for i in r2: out[y0 + i] = ba[y0 + i] * .45 + np.roll(ra[y0 + i], sh[i], 0) * .55 if i < .235 * h * 1.02 else ba[y0 + i]
-im = Image.fromarray(out.astype(np.uint8)); dr = ImageDraw.Draw(im); gate(.655, .775, .235, (196, 46, 40), (38, 20, 38))
-def branch(x, y, ang, ln, th, depth):                                                        # cherry branch from the upper right, away from the name
-    for i in range(int(ln)):
-        ang += rs.randn() * .035; nx, ny = x + np.cos(ang) * 6, y + np.sin(ang) * 6; dr.line([(w - x, y), (w - nx, ny)], fill=(30, 18, 30), width=max(2, int(th * (1 - .7 * i / ln)))); x, y = nx, ny; tips.append((x, y, depth))
-        if depth < 3 and rs.rand() < (.050 if depth else .070): branch(x, y, ang + rs.choice([-1, 1]) * (.45 + rs.rand() * .5), ln * (.34 + rs.rand() * .25), th * .5, depth + 1)
-tips = []; branch(-20, .17 * h, -.10, 165, 34, 0); branch(-20, .30 * h, -.30, 80, 20, 1)
-def blossom(x, y, r):
-    a0 = rs.rand() * 6.28; c = [(250, 196, 208), (244, 170, 190), (255, 222, 228)][rs.randint(3)]
-    for k in range(5): q = a0 + k * 1.2566; px, py = x + np.cos(q) * r * .62, y + np.sin(q) * r * .62; dr.ellipse([px - r * .52, py - r * .52, px + r * .52, py + r * .52], fill=c)
-    dr.ellipse([x - r * .24, y - r * .24, x + r * .24, y + r * .24], fill=(196, 60, 92))
-for x_, y_, dp in tips:
-    if dp and rs.rand() < .20: blossom(w - x_ + rs.randn() * 14, y_ + rs.randn() * 14, 9 + rs.rand() * 10)
-for _ in range(46): x_, y_ = (.25 + rs.rand() * .75) * w, (.12 + rs.rand() * .8) * h; r = 4 + rs.rand() * 5; dr.ellipse([x_ - r, y_ - r * .6, x_ + r, y_ + r * .6], fill=(246, 186, 200))      # petals in the wind
-for bx, by, s in ((.50, .235, 1.0), (.535, .215, .8), (.565, .245, .7), (.475, .262, .65), (.60, .222, .55)):                                                                       # cranes far away
-    for g in (-1, 1): dr.line([(bx * w, by * h), (bx * w + g * 20 * s, by * h - 13 * s), (bx * w + g * 44 * s, by * h - 4 * s)], fill=(34, 26, 52), width=int(5 * s) + 1, joint='curve')
-a = np.asarray(im.resize((W, H), Image.LANCZOS), np.float32); g = rs.randn(H // 2, W // 2) * 1.0       # a breath of paper
-a += np.asarray(Image.fromarray(g.astype(np.float32)).resize((W, H), Image.BICUBIC))[..., None] * 1.6
-Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(sys.argv[1], optimize=True)
+    top = np.full(w, base, np.float32)
+    for px, ph, pw, sk in peaks:                                                             # steep towers of stone with round heads
+        t = (x - px) / pw; t = np.where(t < 0, t * (1 + sk), t * (1 - sk)); top = np.minimum(top, base - ph * np.exp(-np.abs(t) ** 2.6))
+    ph_ = np.clip((base - top) / .12, 0, 1); top = top + (line(60, seed) * .022 + line(210, seed + 1) * .010 + line(700, seed + 2) * .004) * (.3 + .7 * ph_)
+    dep = Y - top[None]; m = np.clip(dep * h + .5, 0, 1) * (Y < HOR + .002)
+    rock = soft(9, 260, seed + 5) * .6 + soft(26, 520, seed + 6) * .4                          # strokes running down the stone
+    f = np.clip(dep / mist, 0, 1) ** .85; f = np.clip(f + (cloud(seed + 20, 4, 7, 4) - .5) * .55, 0, 1)
+    c = C(*col) * (.62 + .75 * rock)[..., None]; un = a.copy(); lit = np.exp(-dep / .012) * .16; c = c + lit[..., None] * C(150, 150, 140)
+    back = C(34, 39, 44) * (.9 + .5 * (fog - .5))[..., None]; c = c + (back - c) * (f * .80)[..., None]; a = un * (1 - m[..., None]) + c * m[..., None]
+    a += (m * f * np.exp(-((Y - base) / .16) ** 2))[..., None] * C(17, 19, 21)
+    r_ = np.random.RandomState(seed + 50)
+    for px, ph, pw, sk in vein:                                                              # a crack from the head down, mended with gold
+        i = int(px * h); px_, py_ = i, top[min(i, w - 1)] * h; g = r_.choice([-1, 1]); th = 5.2
+        while th > .8 and py_ < (base - .05) * h:
+            nx, ny = px_ + g * r_.rand() * 34 + r_.randn() * 9, py_ + 16 + r_.rand() * 34
+            gd.line([(px_, py_), (nx, ny)], fill=int(225 * min(1, th / 3)), width=max(1, int(th * (.7 + .5 * r_.rand()))))
+            if r_.rand() < .30:
+                bx, by, bt = nx, ny, th * .55; b_ = -g
+                for _ in range(r_.randint(2, 6)): ex, ey = bx + b_ * (10 + r_.rand() * 26), by + r_.rand() * 24; gd.line([(bx, by), (ex, ey)], fill=int(190 * min(1, bt / 2)), width=max(1, int(bt))); bx, by, bt = ex, ey, bt * .75
+            if r_.rand() < .35: g = -g
+            px_, py_, th = nx, ny, th * .935
+range_([(.10, .30, .09, .1), (.32, .38, .075, -.1), (.50, .25, .08, .2), (.86, .27, .09, 0), (1.02, .33, .070, .15), (1.40, .30, .085, -.1), (1.62, .38, .080, .1), (1.76, .28, .07, 0)], .78, (50, 57, 63), .30, 200, [])
+range_([(-.01, .40, .10, 0), (.21, .33, .070, .15), (.42, .20, .09, 0), (.71, .17, .08, .1), (1.16, .23, .075, -.1), (1.30, .15, .07, 0), (1.52, .27, .075, .1), (1.71, .47, .095, .1)], .79, (30, 35, 40), .30, 300, [(1.725, 0, 0, 0), (.215, 0, 0, 0)])
+range_([(.045, .27, .085, .1), (.135, .16, .06, 0), (.33, .09, .08, 0), (1.42, .10, .08, 0), (1.60, .21, .060, 0), (1.77, .24, .08, 0)], .797, (14, 17, 21), .32, 400, [(.050, 0, 0, 0), (1.605, 0, 0, 0)])
+G = np.asarray(gold, np.float32) / 255; gl = np.asarray(gold.filter(ImageFilter.GaussianBlur(9)), np.float32) / 255; tone = (.75 + .5 * soft(60, 110, 77))[..., None]
+a = a * (1 - G[..., None] * .95) + C(214, 158, 78) * tone * G[..., None] * .95 + gl[..., None] * C(120, 74, 26)
+# water: what stands above, upside down, soft and dark
+hy = int(HOR * h); n = h - hy; f = np.arange(n) / n; mir = a[:hy].copy(); hot = np.clip((mir[..., 0] - mir[..., 2] - 24) / 60, 0, 1)[..., None]; mir = mir * (1 - hot * .88) + C(30, 28, 27) * hot * .88; src = np.asarray(Image.fromarray(np.clip(mir, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)), np.float32)[::-1]
+wv = np.sin(np.arange(n) / (1.6 + 6 * f)) * (1 + 11 * f); ry = np.clip((np.arange(n) * 2.6).astype(int), 0, hy - 1)
+sx = np.clip((xx[:n] + wv[:, None] + 14 * f[:, None] * (soft(60, 14, 61)[:n] - .5)).astype(int), 0, w - 1); a[hy:] = src[ry[:, None], sx] * (.62 - .34 * f)[:, None, None] + C(5, 7, 9)
+a += (np.exp(-((Y - HOR) / .020) ** 2) * (.55 + .9 * (cloud(500, 3, 9) - .5)))[..., None] * C(30, 33, 35)
+# the boat
+im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); bx, by, s = .800 * h, .868 * h, .030 * h; dr = ImageDraw.Draw(im); I = (7, 8, 10); P = lambda p: [(bx + u * s, by - v_ * s) for u, v_ in p]
+dr.polygon(P([(-2.3, .34), (-1.6, .06), (-.8, -.10), (.9, -.10), (1.7, .06), (2.4, .42), (1.7, .24), (.8, .14), (-.8, .14), (-1.6, .22)]), fill=I)
+dr.pieslice([bx - 1.0 * s, by - .85 * s, bx + .55 * s, by + .55 * s], 180, 360, fill=(12, 13, 16)); dr.line(P([(1.45, .15), (1.42, 1.62)]), fill=I, width=5)
+dr.polygon(P([(1.42, 1.30), (1.18, .20), (1.72, .20)]), fill=I); dr.ellipse([bx + 1.30 * s, by - 1.52 * s, bx + 1.56 * s, by - 1.24 * s], fill=I); dr.polygon(P([(1.12, 1.40), (1.43, 1.68), (1.76, 1.40)]), fill=I); dr.line(P([(1.62, 1.0), (2.35, -.25)]), fill=I, width=4)
+dr.line(P([(-1.75, .10), (-1.85, 1.02), (-2.0, 1.0)]), fill=I, width=4); a = np.asarray(im, np.float32).copy(); lx, ly = (bx - 2.02 * s) / h, (by - .78 * s) / h
+d = np.hypot((X - lx), (Y - ly) * .82); a += (np.exp(-(d / .0065) ** 2) * 1.0)[..., None] * C(250, 176, 92) + (np.exp(-d / .022) * .42)[..., None] * C(200, 112, 40) + (np.exp(-d / .11) * .11)[..., None] * C(200, 112, 40)
+t = np.clip((Y - by / h - .004) / .10, 0, 1); a += (np.exp(-((X - lx + np.sin(Y * 1500 / (1 + t * 3)) * .0035 * (1 + 3 * t)) / (.004 + .010 * t)) ** 2) * (Y > by / h + .004) * (1 - t) ** 1.5 * .60)[..., None] * C(214, 126, 50)
+# into the size of the screen, with the grain of paper
+im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); im = im.resize((W, H), Image.LANCZOS); a = np.asarray(im, np.float32)
+a = a + rs.randn(H, W).astype(np.float32)[..., None] * 1.1
+Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(sys.argv[1], optimize=True); print('mean brightness', a.mean().round(1))
