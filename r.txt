@@ -1,0 +1,76 @@
+run 52911588414
+total 1206856
+-rw-r--r-- 1 runner runner       417 Dec 31 06:23 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575041536 Dec 31 06:24 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660359168 Dec 31 06:24 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 06:24 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 06:24 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387456 Dec 31 06:24 build-system-image.log
+60e9dc637d21f4da8a92034607dadcb7c529b71e3615e92edba5c780d7ef545b  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 21325105 Dec 31 06:25 /tmp/film.mp4
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13219?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13247?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13248?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 17191?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 17215?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 18634?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 18661?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 8096?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 8124?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+recorded 276.5 s, highest 0.00
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11057?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11083?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11557?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4880?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5169?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5197?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5198?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5204?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6327?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6902?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 7477?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 7503?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+recorded 282.2 s, highest 0.00
