@@ -56,7 +56,7 @@ function carries one of these marks:
 | Hide/show panels: hover, `Meta+L`, `Meta+B`, grip tabs, taskbar button | VERIFIED | Animated by elapsed time. |
 | Hide/show all Cells: `Meta+D` | BUILT | V9.01, not yet boot-tested. With any Cell open it hides all open Cells and remembers them; pressed with none open it shows them again (only Cells that still have something to show). Apps keep running while hidden, as with minimise. |
 | Agents & Workers pane: running apps with a close button, ▶ to launch | VERIFIED | Lists real apps only; "Active (n)" / "Inactive (n)". Hides and reveals by user click: the pane's X, the rail's Agents tile, or `Meta+A`; a slim full-height bar stays on the edge while it is hidden (click it to reveal; width `panels > right > slim`) with the rail docked beside it; Cells may use the freed width. **V9.01 (BUILT, not yet boot-tested): the rail now leaves the screen with the pane; only the slim bar stays, and the work area grows by the rail width too.** Mode and width are `panels > right` in `theme.hid`. The mock-up's per-card ⋯ menu and sample thumbnails are not drawn (nothing real behind them). |
-| "Hermes Agent: Ready" status | BUILT | Always shows Ready; the agent's real state is not queried. |
+| Hermes card in the pane | BUILT, NOT PROVEN | Up to V11.22 it always said "Ready" without asking the agent. From V11.23 it shows the state that `app/hermes` reports; a click opens System > Agents. |
 | Windows: frame, close, minimise, restore from the taskbar | VERIFIED | |
 | Window maximise (uses the Plasma-style client area) | BUILT | |
 | Cell drag by the title strip | VERIFIED | Moves; a grab in the top 10 px is an edge resize, not a move. |
@@ -68,7 +68,7 @@ function carries one of these marks:
 | Hosted app follows its Cell's size (Gui `info` ROM `xpos ypos width height`, signalled on change) | VERIFIED | Terminal re-lays out to the Cell at launch and on maximise (1:1, no stretching). While a drag is running the old buffer is stretched; the new size is applied on release. Apps that ignore the info ROM (Files) still stretch. |
 | Tiling and quick-tile (`Meta+T`, `Meta+arrows`, `Home/End/PgUp/PgDn`, `F`, `R`) | BUILT | Legacy code, untested. |
 | Hosted apps (render inside Cells, receive input) | VERIFIED | Terminal and Files; Cell numbering bug fixed. |
-| Theme (`theme.hid` → `theme_state`, 1/10000 geometry, panel modes, Cell frame look) | VERIFIED | The `+ frame` section (border width, glow, shadow, active/carbon colours) was changed in the file and the Cells followed. |
+| Theme (`theme.hid` → `theme_state`, 1/10000 geometry, panel modes, Cell frame look) | BUILD TIME ONLY | The file is read once at start and is part of the image: the Cells follow a changed file only after a new build. **There is no way for the user to change colours, wallpaper, frames or text size.** The theme page is not written yet. |
 | System window: version, kernel, CPUs, graphics, storage, uptime, memory | VERIFIED | All measured; memory is the desktop's own heap usage. |
 | System window side list (Hardware, Storage, Network, …) | VISUAL | Not clickable. |
 | Navigation rail (Agents, System, Files, Network, Devices, Settings) | BUILT | V9.01, not yet boot-tested: Agents hides/reveals the pane; System shows the System Cell (not if an app holds that slot); Files brings a running Files app forward or starts one. Network, Devices and Settings have no component yet: drawn dimmed and not clickable. V11.18: Network, Devices and Settings open their page in the System window. |
@@ -94,6 +94,12 @@ function carries one of these marks:
 
 ## 5. Hermes agent and network services
 
+**What "Hermes" was up to V11.22:** `hermes_agent_cpp` answers from built-in knowledge about HermOS and passes
+every other question to MyKee. No tools, no memory, no jobs of its own, no agents a user can create. Earlier
+papers and sessions called this "the Hermes agent": that promised more than was there. The behaviour list
+of a full Hermes, with what is there and what is missing, is `HERMES_REA.md`. From V11.23, `app/hermes`
+(plan, approval, run, diary) is BUILT; it counts as there when it has run in a started system.
+
 | Function | State | Notes |
 |---|---|---|
 | Network stack (NIC → NAT router → agent, 10.0.3.0/24) | VERIFIED | DHCP lease and agent interface up in QEMU. |
@@ -111,7 +117,7 @@ function carries one of these marks:
 | Shiro-Mini (the shipped model): 4.2 million parameters, trained from scratch here to answer from the retrieved facts; answers are copied from the facts, so they cannot be garbled | VERIFIED | Scores 27/40 on loosely worded questions it was not trained on (the first stand-in scored 14/40). It does not reason; a wrong fact can be chosen; a question the facts do not cover may get a loosely related fact. Replaceable by a larger base model without other changes. |
 | Component proposals: the brain writes a minimal component, the Forge checks it (paths, files, manifest, libraries, banned calls, the word window), the name comes from the request | VERIFIED | Boot-tested: "Create a component named stopwatch." gives three files that pass. It writes a skeleton only, and nothing is stored: no Vault, no approval step yet. |
 | Agent HTTP status page on port 80 | BUILT | Listens (logged). The router has no forward for it, so it is reachable only from inside. |
-| Hermes Core Director, workers, procedure registry | SOURCE ONLY | Part of `hermos_desktop.run`, not the V5 image. |
+| Hermes Core Director, workers, procedure registry | SOURCE ONLY | Part of `hermos_desktop.run`, never in an image that users got. |
 | Nitpicker shell, installer UI/executor, test clients | SOURCE ONLY | Same. |
 | `agents_sidebar`, `bottom_dock` | BUILT | Run, but superseded by the scene; vestigial. |
 | Rust `hermes_agent` | SOURCE ONLY | Replaced by the C++ agent. |
