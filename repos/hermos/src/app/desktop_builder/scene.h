@@ -164,6 +164,7 @@ struct SysPage
 	int  row_count  { 0 };
 	char note1[120] { "" };
 	char note2[120] { "" };
+	char note0[120] { "" };      /* one line more, above the other two */
 };
 
 /* one device from the hardware cell's "hardware" report (doc/HARDWARE.md) */

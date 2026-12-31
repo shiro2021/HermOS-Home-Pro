@@ -260,6 +260,7 @@ static inline void win_system(Loc &l, State const &st)
 			         : pg.rows[i].warn ? Rgba { 255, 194, 122, 1.0f } : Rgba { 232, 234, 238, 0.97f }, pg.rows[i].v);
 			if (i + 1 < pg.row_count) l.ln(333, y + 12.5f, 895, y + 12.5f, 1.0f, Rgba { 92, 88, 84, 0.35f });
 		}
+		fit_text(l, f.reg, 333, 414, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note0);
 		fit_text(l, f.reg, 333, 432, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note1);
 		fit_text(l, f.reg, 333, 450, 12.5f, 560, Rgba { 170, 174, 182, 1.0f }, pg.note2);
 

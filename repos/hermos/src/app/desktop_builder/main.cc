@@ -46,6 +46,7 @@
 #include "installer_disk.h"
 #include "zone.h"
 #include "updates.h"
+#include "greeting.h"
 #include <hermos_ai/providers.h>
 #include <hermos_keyboard/layout.h>
 #include "font_renderer.h"
@@ -3127,6 +3128,110 @@ namespace Hermos {
 			_cur_x = x0; _cur_y = y0; _cur_w = _cur_mw; _cur_h = _cur_mh;
 		}
 
+		/* ---- the greeting when another AI answers (greeting.h) ----
+		 * It lies over everything but the pointer and never touches the clean frame: each step
+		 * brings back what is below it and draws the figure again. */
+		Constructible<Attached_rom_dataspace> _greet_rom { };
+		Greeting::Show _greet_show { };
+		bool     _greeting   { false };
+		uint64_t _greet_t0   { 0 };
+		Greeting::Look _greet_look { -1, 0, 0, 0 };
+		Png_rgba _greet_pic  { nullptr, 0, 0 }, _greet_say { nullptr, 0, 0 };
+		int      _greet_pic_at { -1 };
+
+		int _greet_x() const { return _w - _sb_w_live() - int(Greeting::W) - int(Greeting::SLIDE) - 8; }
+		int _greet_y() const { return _h - int(Greeting::H) - 44; }
+
+		void _greet_free(Png_rgba &p) { if (p.px) _stb_free(p.px); p = { nullptr, 0, 0 }; }
+
+		void _greet_start()
+		{
+			_greet_end();
+			if (!_scene_ready || !_back_px || _w < 900 || _h < 600) return;
+			try {
+				if (!_greet_rom.constructed()) _greet_rom.construct(_env, "greetings.bin");
+				if (!_greet_rom->valid() || !_greet_show.open(_greet_rom->local_addr<unsigned char const>(), _greet_rom->size())) return;
+			} catch (...) { log("HermOS: no greetings"); return; }
+			using namespace Greeting;
+			char const *const id = _ai_ready() ? Ai::providers[_ai].id : "";
+			bool const mistral = Ai::same(id, "mistral");
+			_greet_show.who  = !*id ? SHIRO : mistral ? MADAME : MONSIEUR;
+			_greet_show.says = !*id ? HELLO : mistral ? FRANCE : Ai::same(id, "deepseek") ? CHINESE : AMERICAN;
+			unsigned const again = _greet_show.costume;
+			_greet_show.costume = unsigned(_timer.elapsed_ms()/7 % COSTUMES);
+			if (_greet_show.costume == again) _greet_show.costume = (again + 1) % COSTUMES;
+			Picture const say = _greet_show.picture(_greet_show.says_picture());
+			if (say.png) _greet_say = load_png_rgba(say.png, say.size);
+			_greet_t0 = _timer.elapsed_ms(); _greet_look = { -1, 0, 0, 0 }; _greeting = true;
+			log("HermOS: greeting ", unsigned(_greet_show.who), " in costume ", _greet_show.costume);
+		}
+
+		void _greet_blend(Png_rgba const &p, int X, int Y, int alpha)
+		{
+			if (!p.px || alpha <= 0) return;
+			for (int y = _max2(0, -Y); y < p.h && Y + y < _h; ++y) for (int x = _max2(0, -X); x < p.w && X + x < _w; ++x) {
+				unsigned char const *const s = p.px + 4*(size_t(y)*size_t(p.w) + size_t(x));
+				unsigned const a = unsigned(s[3])*unsigned(alpha)/255;
+				if (!a) continue;
+				Pixel &d = _px[size_t(Y + y)*size_t(_w) + size_t(X + x)];
+				d = Pixel(uint8_t((s[0]*a + d.r()*(255 - a))/255), uint8_t((s[1]*a + d.g()*(255 - a))/255), uint8_t((s[2]*a + d.b()*(255 - a))/255));
+			}
+		}
+
+		/* the figure over what is there now */
+		void _greet_draw()
+		{
+			if (!_greeting || _greet_look.picture < 0) return;
+			if (_greet_pic_at != _greet_look.picture) {
+				_greet_free(_greet_pic);
+				Greeting::Picture const p = _greet_show.picture(_greet_look.picture);
+				if (p.png) _greet_pic = load_png_rgba(p.png, p.size);
+				_greet_pic_at = _greet_look.picture;
+			}
+			Greeting::Picture const p = _greet_show.picture(_greet_look.picture), b = _greet_show.picture(_greet_show.says_picture());
+			int const X = _greet_x() + _greet_look.shift, Y = _greet_y();
+			_greet_blend(_greet_pic, X + int(p.x), Y + int(p.y), _greet_look.alpha);
+			_greet_blend(_greet_say, X + int(b.x), Y + int(b.y), _greet_look.says_alpha);
+		}
+
+		/* what is below it comes back */
+		void _greet_erase()
+		{
+			if (!_clean_valid || !_back_px) return;
+			int const x0 = _max2(0, _greet_x()), x1 = _min2(_w, _greet_x() + int(Greeting::W) + int(Greeting::SLIDE));
+			for (int y = _max2(0, _greet_y()); y < _min2(_h, _greet_y() + int(Greeting::H)); ++y)
+				if (x1 > x0) Genode::memcpy(_px + size_t(y)*size_t(_w) + x0, _back_px + size_t(y)*size_t(_w) + x0, size_t(x1 - x0) * 4);
+		}
+
+		void _greet_refresh()
+		{
+			int const x0 = _max2(0, _greet_x()), y0 = _max2(0, _greet_y());
+			_fb.refresh(Rect(Point(x0, y0), Area(unsigned(_min2(_w, x0 + int(Greeting::W) + int(Greeting::SLIDE)) - x0), unsigned(_min2(_h, y0 + int(Greeting::H)) - y0))));
+		}
+
+		void _greet_end()
+		{
+			if (_greeting) { _greeting = false; if (_clean_valid) { _greet_erase(); _cursor(); _greet_refresh(); } }
+			_greet_free(_greet_pic); _greet_free(_greet_say); _greet_pic_at = -1;
+		}
+
+		void _greet_tick()
+		{
+			if (!_greeting || !_clean_valid) return;
+			uint64_t const t = _timer.elapsed_ms() - _greet_t0;
+			if (t >= _greet_show.length() || _installer_mode) { _greet_end(); return; }
+			Greeting::Look const l = _greet_show.at(unsigned(t));
+			if (l.picture == _greet_look.picture && l.shift == _greet_look.shift && l.alpha == _greet_look.alpha && l.says_alpha == _greet_look.says_alpha) return;
+			_greet_look = l;
+			_greet_erase(); _greet_draw(); _cursor(); _greet_refresh();
+		}
+
+		bool _greet_click(int x, int y)
+		{
+			if (!_greeting || x < _greet_x() || y < _greet_y() || x >= _greet_x() + int(Greeting::W) + int(Greeting::SLIDE) || y >= _greet_y() + int(Greeting::H)) return false;
+			_greet_end(); return true;
+		}
+
 		/* pointer moved and nothing else changed: repair the old cursor rect, draw the new one */
 		void _move_cursor()
 		{
@@ -3136,7 +3241,9 @@ namespace Hermos {
 				int const x = _max2(0, ox), xe = _min2(_w, ox + ow);
 				if (xe > x) Genode::memcpy(_px + y * _w + x, _back_px + y * _w + x, size_t(xe - x) * 4);
 			}
+			if (_greeting) { _greet_erase(); _greet_draw(); }
 			_cursor();
+			if (_greeting) _greet_refresh();
 			auto refresh = [&] (int x, int y, int w, int h) {
 				int const x1 = _max2(0, x), y1 = _max2(0, y), x2 = _min2(_w, x + w), y2 = _min2(_h, y + h);
 				if (x2 > x1 && y2 > y1) _fb.refresh(Rect(Point(x1, y1), Area(unsigned(x2 - x1), unsigned(y2 - y1))));
@@ -5971,6 +6078,7 @@ namespace Hermos {
 		{
 			if (_installer_mode) { _installer_click(x, y); return true; }
 			if (_scene_ready) {
+				if (_greet_click(x, y)) return true;
 				if (_web_click(x, y) || _ai_click(x, y) || _scene_click(x, y)) return true;
 				_click_cells(x, y);
 				return _drag_mode != DRAG_NONE;
@@ -6244,7 +6352,8 @@ namespace Hermos {
 		{
 			int i = _ai;
 			for (int n = 0; n <= Ai::COUNT; ++n) { if (++i >= Ai::COUNT) i = -1; if (i < 0 || _keys[i][0]) break; }
-			_ai = i; _ai_changed();
+			bool const other = i != _ai;
+			_ai = i; _ai_changed(); if (other) _greet_start();
 		}
 
 		void _ai_changed() { _ai_testing = false; _ai_result[0] = 0; _ai_test = 0; _apply_settings(); _settings_save(); }
@@ -6530,6 +6639,7 @@ namespace Hermos {
 					else _ai_test_row = link("Test", _ai_result[0] ? _ai_result : S("click: does the key of ", _ai_name(), " work?").string());
 					if (!_ai_testing && _ai_result[0] && !_ai_tested_ok) { pg.rows[_ai_test_row].warn = true; pg.rows[_ai_test_row].link = false; }
 				}
+				_cpy(pg.note0, sizeof pg.note0, "The companies: ChatGPT, Claude, Gemini and OpenRouter USA, DeepSeek China, Mistral France. Shiro: this computer.");
 				if (_key_edit) {
 					char stars[61] { }; unsigned k = 0;
 					for (; k < _key_buf_len && k < 60; ++k) stars[k] = '*';
@@ -6833,6 +6943,7 @@ namespace Hermos {
 			_draw_input_help(surface);
 			if (_px != scanout) { Genode::memcpy(scanout, _px, size_t(_w) * size_t(_h) * 4); _px = scanout; }
 			_clean_valid = (_back_px != nullptr);   /* the back buffer is now the frame without cursor */
+			_greet_draw();
 			_cursor();
 			_fb.refresh(Rect(Point(0, 0), _fb.mode().area));
 		}
@@ -7169,6 +7280,7 @@ namespace Hermos {
 			if (_volume_changed && _timer.elapsed_ms() - _volume_changed > 1500) { _volume_changed = 0; _settings_save(); }
 			_test_tick();
 			_power_tick();
+			_greet_tick();
 			if (!_input_seen && ++_input_ticks == NO_INPUT_TICKS) _dirty = true;
 			_timer.trigger_once(16 * 1000);   /* re-arm the next tick */
 		}
@@ -7581,12 +7693,14 @@ namespace Hermos {
 								_key_edit = false;
 								_cpy(_keys[_key_for], sizeof _keys[0], _key_buf);
 								_wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
+								bool const other = _ai != _key_for;
 								_ai = _key_for;   /* whoever types a key wants this AI */
-								_ai_changed(); _ai_test_start();
+								_ai_changed(); _ai_test_start(); if (other) _greet_start();
 							} else if (!_key_buf_len) {
 								_key_edit = false; _wipe(_keys[_key_for], sizeof _keys[0]);
-								if (_ai == _key_for) _ai = -1;
-								_ai_changed();
+								bool const other = _ai == _key_for;
+								if (other) _ai = -1;
+								_ai_changed(); if (other) _greet_start();
 							}
 						} else if (key == Input::KEY_ESC) {
 							_key_edit = false; _wipe(_key_buf, sizeof _key_buf); _key_buf_len = 0;
