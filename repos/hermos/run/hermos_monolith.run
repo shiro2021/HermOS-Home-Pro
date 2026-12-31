@@ -694,6 +694,9 @@ if {$web_reader} {
 	append netsurf_nic "\n    + policy | label_prefix: apps -> update_net | domain: downlink"
 	if {$netsurf_apps_nic eq ""} { set netsurf_apps_nic "    + service Nic | + child nic_router" }
 	set apps_caps [expr {$apps_caps + 1600}]
+	# Hermes with a web reader of his own (desktop_builder, _emit_hermes)
+	incr apps_caps 3400
+	set apps_ram "[expr {[string trimright $apps_ram M] + 250}]M"
 	set apps_ram  "[expr {[string trimright $apps_ram M] + 60}]M"
 	set update_url [cmd_arg --hermos-update-url ""]
 	if {$update_url ne ""} { append desktop_preview " | update_url: $update_url" }
