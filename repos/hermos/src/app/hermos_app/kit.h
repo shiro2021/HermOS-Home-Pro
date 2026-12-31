@@ -90,6 +90,8 @@ struct Media_cell
 	virtual void sound(bool playing, float volume) = 0;
 	virtual long long position() = 0;                          /* in ms */
 	virtual int  peak() { return 0; }                          /* the loudest sound so far, in percent */
+	virtual int  gaps() { return 0; }                          /* the store of sound ran empty, since the start of this file */
+	virtual int  late() { return 0; }                          /* the sender of the sound was too late, since the program began */
 	virtual bool loudspeaker() = 0;                            /* is there a sound output? */
 };
 

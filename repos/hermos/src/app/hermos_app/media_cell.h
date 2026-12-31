@@ -124,6 +124,7 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 	{
 		if (_running) return true;
 		_stream.construct(_env.ram(), _env.rm(), size_t(Hermos_media::STREAM_BYTES));
+		Hermos_media::warm(_stream->local_addr<char>(), Hermos_media::STREAM_BYTES);
 		_sound.stream = _stream->local_addr<Hermos_media::Stream const>();
 		_running = true; _version++;
 		_apply();
@@ -146,6 +147,8 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 	void sound(bool playing, float volume) override { _sound.volume = volume; _sound.playing = playing; }
 	long long position() override { return _sound.position(); }
 	int  peak() override { return int(_sound.peak*100); }
+	int  gaps() override { return int(_sound.gaps); }
+	int  late() override { return int(_speaker.late); }
 	bool loudspeaker() override { return _device; }
 
 	/* Sandbox::Local_service_base::Wakeup */

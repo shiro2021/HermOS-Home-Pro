@@ -18,7 +18,7 @@ struct Player : Program
 	struct File { Str<224> path; bool film; };
 	File *_file; Name *_names; int _files = 0, _top = 0, _now = -1; int _tab = 0;     /* 0 films, 1 music */
 	Media_cell   *_m;
-	bool  _open = false, _playing = false, _wide = false, _ended = false, _muted = false;
+	bool  _open = false, _playing = false, _wide = false, _ended = false, _muted = false, _told = false;
 	float _vol = 1.0f; int _drag = 0; float _seek_to = -1;
 	Rect  _bar { 0, 0, 1, 1 }, _volume { 0, 0, 1, 1 }, _stage { 0, 0, 1, 1 };
 	uint64_t _asked = 0, _moved = 0; float _lx = 0, _ly = 0; bool _controls = true;
@@ -86,7 +86,7 @@ struct Player : Program
 		c->used_pictures = 0; c->used_audio = 0; c->clock_ms = at;
 		size_t i = 0; for (; _file[_now].path.s[i]; i++) c->path[i] = _file[_now].path.s[i]; c->path[i] = 0;
 		c->magic = Hermos_media::CONTROL_MAGIC; Hermos_media::publish(); c->serial = c->serial + 1; Hermos_media::publish();
-		_shown = ~0u; _ended = false; _asked = host.ms(); _second = -1; _seek_to = -1; _m->notify();
+		_shown = ~0u; _ended = false; _told = false; _asked = host.ms(); _second = -1; _seek_to = -1; _m->notify();
 	}
 	void play(int i)
 	{
@@ -139,6 +139,7 @@ struct Player : Program
 
 	bool tick() override
 	{
+		if (_playing && !_ended && _open && !_told && host.ms() - _asked > 12000) { _told = true; Str<96> l("lyra: the first 12 s: the store of sound ran empty "); l.num(_m->gaps()).add(" times, its sender was late ").num(_m->late()).add(" times"); host.log(l.s); }
 		bool const d = _advance(); bool const c = !_wide || !_playing || _ended || host.ms() - _moved < 2800;
 		if (c != _controls) { _controls = c; return true; }
 		if (_open && !_drag && _shown != ~0u && (_absi(int(_stage.w*_s) - _fitw) > 2 || _absi(int(_stage.h*_s) - _fith) > 2) && host.ms() - _asked > 700) { Hermos_media::Stream const *s = _stream(); _fit(); if (s && s->has_video == 1 && (!_playing || _ended)) { _jump(_m->position()); return true; } }

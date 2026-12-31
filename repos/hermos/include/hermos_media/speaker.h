@@ -31,6 +31,7 @@ struct Hermos_media::Speaker
 	SOURCE             &_source;
 	Genode::Constructible<Play::Connection> _left { }, _right { };
 
+	volatile unsigned late = 0; /* how often the whole reserve was used up: a gap */
 	bool     _running = false;
 	unsigned _offset  = 0;      /* mixer's clock minus ours; both count microseconds and wrap around */
 	unsigned _next    = 0;      /* start of the next window, mixer's clock */
@@ -95,7 +96,7 @@ struct Hermos_media::Speaker
 		}
 
 		unsigned const t = unsigned(now) + _offset;
-		if (int(t - _next) > int(PERIOD_US)) _next = t;       /* later than the whole reserve: a gap as short as possible, then on */
+		if (int(t - _next) > int(PERIOD_US)) { _next = t; late = late + 1; }       /* later than the whole reserve: a gap as short as possible, then on */
 
 		while (int(t + LEAD_US - _next) > 0) {
 			if (!_fill()) {

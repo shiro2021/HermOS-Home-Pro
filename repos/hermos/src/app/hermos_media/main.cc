@@ -61,6 +61,8 @@ struct Media_cell::Main
 
 	Main(Env &env) : _env(env)
 	{
+		if (_stream.size() >= Hermos_media::STREAM_BYTES)
+			Hermos_media::warm(_stream.local_addr<char>(), Hermos_media::STREAM_BYTES);
 		_control.sigh(_handler);
 		_handler.local_submit();
 	}

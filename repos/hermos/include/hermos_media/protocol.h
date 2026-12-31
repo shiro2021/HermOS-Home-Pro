@@ -65,6 +65,10 @@ namespace Hermos_media {
 	static constexpr unsigned long STREAM_BYTES = sizeof(Stream) + (unsigned long)(SLOTS)*SLOT_BYTES;
 
 	static inline void publish() { __atomic_thread_fence(__ATOMIC_RELEASE); }
+	/* touch every page once: a page is handed over by the kernel at its first use, better before the sound starts */
+	static inline void warm(void const *p, unsigned long bytes)
+	{ for (unsigned long i = 0; i < bytes; i += 4096) (void)*(char const volatile *)((char const *)p + i); }
+
 	static inline void observe() { __atomic_thread_fence(__ATOMIC_ACQUIRE); }
 }
 
