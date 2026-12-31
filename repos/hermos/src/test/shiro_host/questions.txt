@@ -71,7 +71,7 @@ maximise a cell | title bar
 put two cells next to each other | meta
 who are you | shiro
 what can you do | cells
-do you send my questions to the internet | claude
+do you send my questions to the internet | over the internet
 are you an offline ai | component without network
 where do i put my claude key | system > ai
 what is mykee | router
