@@ -29,6 +29,14 @@ jobs:
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 qemu-system-modules-spice ovmf python3-pil python3-cryptography 2>&1 | tail -2; sudo chmod 666 /dev/kvm
           O=/tmp/out; mkdir -p $O; iso=$(ls iso/*.iso | head -1); { echo "run $RUN_ID"; ls -l iso; sha256sum "$iso"; } > $O/r.txt
           publish() { b="ci/live-usb-$RUN_ID-$GITHUB_RUN_ID"; cd $O && git init -q -b "$b" && git add -A && git -c user.name="HermOS CI" -c user.email=ci@users.noreply.github.com commit -qm "live USB test of run $RUN_ID" && git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"; }
+          if [ -f tools/live-usb-test/ONLY_FILM ]; then
+            sudo apt-get install -y -q gdisk e2fsprogs ffmpeg python3-numpy >/dev/null 2>&1; sh tools/live-usb-test/mkdisk.sh /tmp/disk.img
+            ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=24:d=60,noise=alls=14:allf=t" -f lavfi -i "sine=1000:r=48000:d=60,volume=1.5,pan=5.1|c0=c0|c1=c0|c2=c0|c3=c0|c4=c0|c5=c0" -c:v libx264 -b:v 2500k -preset medium -c:a aac -b:a 320k /tmp/film.mp4; ls -l /tmp/film.mp4 >> $O/r.txt
+            m=/tmp/mnt; mkdir -p $m; sudo mount -o loop,offset=$((16779264*512)) /tmp/disk.img $m && sudo mkdir -p $m/Videos && sudo cp /tmp/film.mp4 $m/Videos/film.mp4 && ls $m >> $O/r.txt; sudo umount $m
+            echo "=== film" >> $O/r.txt; timeout 700 /usr/bin/python3 tools/live-usb-test/film_test.py "$iso" /tmp/fm /tmp/disk.img >> $O/r.txt 2>&1
+            echo "=== film, the computer is busy" >> $O/r.txt; (for i in 1 2 3; do timeout 600 sh -c 'while :; do :; done' & done; timeout 700 /usr/bin/python3 tools/live-usb-test/film_test.py "$iso" /tmp/fb /tmp/disk.img >> $O/r.txt 2>&1)
+            cp /tmp/fm.log /tmp/fb.log /tmp/f[mb]-*.png $O/; cat $O/r.txt; publish; exit 0
+          fi
           if [ -f tools/live-usb-test/ONLY_LYRA ]; then
             sudo apt-get install -y -q gdisk e2fsprogs >/dev/null; sh tools/live-usb-test/mkdisk.sh /tmp/disk.img; nproc >> $O/r.txt
             echo "=== Lyra, 4 processors, data disk" >> $O/r.txt; timeout 700 python3 tools/live-usb-test/lyra_test.py "$iso" /tmp/ld 4 /tmp/disk.img >> $O/r.txt 2>&1
