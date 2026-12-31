@@ -1,0 +1,5 @@
+PCID on, host has it: 4
+7:q = subprocess.Popen(['qemu-system-x86_64', '-machine', 'q35,i8042=off', '-m', '4096', '-smp', sys.argv[3], '-cpu', 'host', '-accel', 'kvm',
+[init] [31mError: hermos_fb: illegal announcement of service "Capture"[0m
+[31mError: illegal WRITE at address 0x300000 by pager_object: pd='init -> apps -> clock2' thread='ep' ip=0x100f9e4[0m
+program starts: 45
