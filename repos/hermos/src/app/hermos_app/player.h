@@ -90,8 +90,8 @@ struct Player : Program
 	}
 	void open_file(char const *p) override
 	{
-		_scan_keep();
-		for (int i = 0; i < _files; i++) if (same(_file[i].path.s, p)) { _tab = _file[i].film ? 0 : 1; play(i); return; }
+		_scan_keep(); while (*p == '/') p++;      /* Files names it without the slash in front */
+		for (int i = 0; i < _files; i++) if (same(_file[i].path.s + 1, p)) { _tab = _file[i].film ? 0 : 1; play(i); return; }
 		_note("Lyra cannot find this file, or does not know its kind.", true);
 	}
 	void _sound() { if (_m) _m->sound(_playing && !_ended && _seek_to < 0, _muted ? 0 : _vol); }
