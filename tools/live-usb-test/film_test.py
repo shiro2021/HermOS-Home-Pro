@@ -1,5 +1,5 @@
 # film_test.py ISO OUT DISK : V11.21: a 720p film with six channels of sound from the data disk, small and on the full
-# screen, 4 processors. Its sound is a clean tone of 1 kHz in every channel; the recording shows every gap and all dirt.
+# screen, 4 processors. Its sound is a clean tone, lossless, of 1 kHz in every channel; the recording shows every gap and all dirt.
 import os, sys, wave
 import numpy as np
 disk = sys.argv[3]; LOAD = os.environ.get('LOAD')
@@ -12,16 +12,18 @@ exec(src)
 try:
     result(wait('topics known', 300), 'the live system starts'); time.sleep(25); SIZE = shot().size; pic('0'); goto(300, 700)
     click(427, 40, 14); result(wait('hermos_app: files ready', 10), 'Files opens'); pic('1-files')
+    def rec(what):                                                                      # what I do, in seconds of the recording
+        print('at %.2f s: %s' % (os.path.getsize(sys.argv[2] + '.wav') / 192000, what))
     def at(x, y, w=1): goto(x, y); mon('mouse_button 1', 'mouse_button 0', wait=w)       # 1920x1080
     at(188, 584, 4); pic('2-videos'); goto(342, 545)
     m = socket.socket(socket.AF_UNIX); m.connect(M); time.sleep(.5)                      # quick enough for a double click
     for c in ('mouse_button 1', 'mouse_button 0') * 2: m.sendall((c + '\n').encode()); time.sleep(.07)
     time.sleep(1); m.close()
     result(wait('hermos_app: lyra ready', 25), 'the double click opens Lyra')
-    time.sleep(12); im = shot().convert('L').crop((400, 200, 1200, 840)).resize((40, 32)); pic('3-double')
+    time.sleep(12); rec('a photo of the screen'); im = shot().convert('L').crop((400, 200, 1200, 840)).resize((40, 32)); pic('3-double')
     plays = np.asarray(im, float).std() > 25; result(plays, 'the double click plays the film')
     if not plays: at(107, 330, 12)                                                        # from Lyra's own list
-    pic('3-small'); mon('sendkey meta_l-f', wait=12); pic('4-full')
+    pic('3-small'); time.sleep(3); rec('full screen'); mon('sendkey meta_l-f', wait=8); rec('a photo'); pic('4-full'); rec('photo done')
     result(wait('played to the end', 90), 'the film ends'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
     print(*sorted(set(re.findall(r'.*(?:audio\].*|sound was late.*|jitter.*)', log())))[:25], sep='\n')
 finally:
@@ -31,14 +33,15 @@ finally:
 w = open(sys.argv[2] + '.wav', 'rb').read(); x = np.frombuffer(w[44:len(w) // 4 * 4], '<i2').reshape(-1, 2)[:, 0].astype(float) / 32768
 loud = np.flatnonzero(abs(x) > .02); print('recorded %.1f s, highest %.2f' % (len(x) / 48000, abs(x).max() if len(x) else 0))
 if len(loud):
-    x = x[loud[0]:loud[-1]]; gaps = hole = 0; run = 0
-    for v in abs(x) < .003:
-        run = run + 1 if v else 0
-        if run == 48: gaps += 1
-        if run >= 48: hole += 1
-    print('film sound %.1f s, %d gaps, %.2f s of silence inside' % (len(x) / 48000, gaps, hole / 48000))
-    bad = []
+    t0 = loud[0] / 48000; x = x[loud[0]:loud[-1]]; n = len(x) // 480; b = x[:n * 480].reshape(n, 480)          # blocks of 10 ms
+    t = np.arange(480) / 48000; c = (b * np.exp(-2j * np.pi * 1000 * t)).mean(1) * 2; am = abs(c)
+    loudness = np.median(am); hole = am < loudness / 2; e = np.flatnonzero(np.diff(np.r_[0, hole.astype(int), 0])); holes = [(t0 + a / 100, (z - a) * 10) for a, z in zip(e[::2], e[1::2])]
+    print('film sound from %.2f s, %.1f s long; %d holes: %s' % (t0, len(x) / 48000, len(holes), ', '.join('%.2f s (%d ms)' % h for h in holes)))
+    fr = 1000 + np.diff(np.unwrap(np.angle(c))) * 100 / 2 / np.pi; ok = ~(hole[1:] | hole[:-1])
+    print('pitch, Hz: middle %.2f, 98 of 100 between %.2f and %.2f, worst %.1f %.1f' % (np.median(fr[ok]), *np.percentile(fr[ok], [1, 99]), fr[ok].min(), fr[ok].max()))
+    jump = [(t0 + (i + 1) / 100, fr[i]) for i in np.flatnonzero(ok & (abs(fr - np.median(fr[ok])) > 10))]; print('%d jumps: %s' % (len(jump), ', '.join('%.2f s (%.0f Hz)' % j for j in jump[:30])))
+    fit = (c[:, None] * np.exp(2j * np.pi * 1000 * t)).real; bad = []
     for i in range(0, len(x) - 48000, 48000):
-        y = x[i:i + 48000]; Y = abs(np.fft.rfft(y * np.hanning(48000))) ** 2; k = 990 + Y[990:1011].argmax(); s = Y[k - 6:k + 7].sum(); bad.append(100 * np.sqrt(max(Y[20:].sum() - s, 0) / max(s, 1e-9)))
-    print('dirt beside the tone, second by second, %:', ' '.join('%.1f' % b for b in bad))
-    result(gaps == 0 and len(bad) > 30 and sorted(bad)[len(bad) // 2] < 1, 'the sound is clean')
+        y = x[i:i + 48000]; Y = abs(np.fft.rfft(y * np.hanning(48000))) ** 2; k = 980 + Y[980:1021].argmax(); s = Y[k - 6:k + 7].sum(); bad.append(100 * np.sqrt(max(Y[20:].sum() - s, 0) / max(s, 1e-9)))
+    print('dirt beside the tone, second by second, %:', ' '.join('%.2f' % v for v in bad))
+    result(not holes and not jump and len(bad) > 30 and sorted(bad)[len(bad) // 2] < .5, 'the sound is clean')
