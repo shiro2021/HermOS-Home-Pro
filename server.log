@@ -1,0 +1,5 @@
+127.0.0.1 - - [31/Dec/2026 10:03:30] "GET /latest/download/hermos-update.txt HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 10:04:15] "GET /download/HermOS-V11.98/hermos-system.img HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 10:07:37] "GET /latest/download/hermos-update.txt HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 10:14:26] "GET /latest/download/hermos-update.txt HTTP/1.1" 200 -
+127.0.0.1 - - [31/Dec/2026 10:14:50] "GET /download/HermOS-V11.99/hermos-system.img HTTP/1.1" 200 -
