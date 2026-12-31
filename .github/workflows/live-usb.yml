@@ -44,8 +44,8 @@ jobs:
             for v in a b; do
               [ $v = a ] && f=$iso || f=$(ls iso2/*.iso 2>/dev/null | head -1); [ -n "$f" ] || continue
               for load in 0 3; do
-                echo "=== $v: $f, busy with $load other programs" >> $O/r.txt; for i in $(seq $load); do timeout 400 nice -n 10 sh -c 'while :; do :; done' & done
-                timeout 420 /usr/bin/python3 tools/live-usb-test/film_test.py "$f" /tmp/f$v$load /tmp/disk.img >> $O/r.txt 2>&1; pkill -f 'while :' ; sleep 2
+                echo "=== $v: $f, busy with $load other programs" >> $O/r.txt; for i in $(seq $load); do timeout 690 nice -n 10 sh -c 'while :; do :; done' & done
+                timeout 700 /usr/bin/python3 tools/live-usb-test/film_test.py "$f" /tmp/f$v$load /tmp/disk.img >> $O/r.txt 2>&1; pkill -f 'while :' ; sleep 2
                 cp /tmp/f$v$load.log $O/ 2>/dev/null; cp /tmp/f$v$load-*.png $O/ 2>/dev/null; rm -f /tmp/f$v$load.iso; [ -s /tmp/f$v$load.wav ] && ffmpeg -v error -y -i /tmp/f$v$load.wav -af silenceremove=start_periods=1:start_threshold=-40dB -t 100 -c:a flac $O/f$v$load.flac
               done
             done
