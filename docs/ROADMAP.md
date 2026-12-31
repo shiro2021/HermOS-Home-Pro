@@ -9,3 +9,5 @@
 - The gentleman (preview: repos/hermos/assets/design/mockups/ai-gentleman/preview.html): when the AI is changed he takes
   off his hat, bows and says "Merci, mon American Ami!" (ChatGPT, Claude, Gemini, OpenRouter); for Mistral the hat flies:
   "Enfin! Vive la France!"; for Shiro he keeps the hat on and bows the Japanese way: "Konnichiwa!". Black tailcoat, top hat, looks to the left, where the person works. About four seconds, only on a change, a click sends him away. No frame, no background: he comes in from the right on the desktop itself and leaves again.
+- Three characters with ten costumes each (same preview): Monsieur for the American AIs, Madame with the fan for Mistral
+  ("Enfin! Vive la France!"), Shiro himself in Japanese dress for the local AI. A different costume at each change. No switch to turn them off.
