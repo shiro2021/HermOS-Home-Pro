@@ -102,4 +102,6 @@ set heart [expr {[info exists ::env(FREEZE_HEART)] ? $::env(FREEZE_HEART) : 0}]
 install_config [string map [list @IDLE@ [expr {[info exists ::env(FREEZE_IDLE)] ? "yes" : "no"}] @HEART@ "  + affinity | xpos: $heart | width: 1\n" @CPU@ [expr {$hold ? "+ child hold_cpu" : "+ parent"}]] $c]
 build_boot_image [build_artifacts]
 append qemu_args " -nographic -smp 4 -m 1024 -accel tcg,thread=multi "
+# for a profile: QEMU's monitor at this socket
+if {[info exists ::env(FREEZE_MONITOR)]} { append qemu_args " -monitor unix:$::env(FREEZE_MONITOR),server,nowait " }
 run_genode_until {never} 100000
