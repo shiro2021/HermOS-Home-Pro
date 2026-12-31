@@ -21,7 +21,7 @@ namespace Hermos_media {
 	enum : u32 {
 		CONTROL_MAGIC = 0x43444d48, STREAM_MAGIC = 0x53444d48,
 		RATE          = 48000,                    /* stereo, float */
-		AUDIO_FRAMES  = 1u << 16,                 /* 1.36 seconds */
+		AUDIO_FRAMES  = 1u << 17,                 /* 2.7 seconds */
 		MAX_W = 1920, MAX_H = 1088,
 		SLOTS         = 4,
 		SLOT_BYTES    = MAX_W*MAX_H*4,
