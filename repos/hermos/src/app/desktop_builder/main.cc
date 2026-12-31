@@ -980,6 +980,7 @@ namespace Hermos {
 					if (is("radio")) _saved_radio = val[0] == '1' ? STICK : BUILT_IN;
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
 					if (is("tz"))   _zone = Zone::index_of(val);
+					if (is("look")) _look.read(val);
 					if (is("agents")) _hermes_saved = val[0] == '1';
 					if (is("spk"))  _speaker_safe = val[0] != '0';
 					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
@@ -988,6 +989,7 @@ namespace Hermos {
 				line = *nl ? nl + 1 : nl;
 			}
 			_wipe((char *)buf, SET_BYTES);
+			_look_apply();
 			log("HermOS settings: loaded (", _ai_ready() ? "AI key" : "no AI key", _saved_ssid[0] ? ", a Wi-Fi network" : "", ")");
 		}
 
@@ -1002,7 +1004,8 @@ namespace Hermos {
 			Genode::String<2600> const text("HERMOSSET1\n", "key=", (char const *)_keys[_claude()], "\nai=", _ai >= 0 ? Ai::providers[_ai].id : "shiro", "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
-			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\nagents=", _hermes_saved ? 1 : 0, "\ntz=", Zone::list[_zone].id, "\n");
+			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\nagents=", _hermes_saved ? 1 : 0,
+			                               "\nlook=", Genode::String<24>(_look.colour, ",", _look.wall, ",", _look.glow, ",", _look.line), "\ntz=", Zone::list[_zone].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			{
 				size_t n = Genode::strlen((char const *)buf);
@@ -6671,6 +6674,36 @@ namespace Hermos {
 			_dirty = true;
 		}
 
+		/* System > Look: the choices laid over the theme, seen at once */
+		Look::Choice _look { };
+		Scene::FrameStyle _theme_frame { };     /* as theme.hid says */
+		int _look_row[5] { -1, -1, -1, -1, -1 };
+
+		void _look_apply()
+		{
+			Look::Colour const &c = Look::colours[_look.colour];
+			_sstate.ink.accent = Scene::Rgba { c.r, c.g, c.b, 1.0f };
+			Scene::FrameStyle f = _theme_frame;
+			float const glow = _look.glow == 0 ? 1.0f : _look.glow == 1 ? 0.5f : 0.0f, line = _look.line == 0 ? 1.0f : _look.line == 1 ? 1.8f : 0.55f;
+			f.glow.a *= glow; f.bloom_alpha *= glow; f.border *= line;
+			_sstate.frame = f;
+			_sassets.wall_kind = _look.wall;
+			_scene_valid = false; _dirty = true;
+		}
+
+		bool _look_click(int row)
+		{
+			if      (row == _look_row[0]) _look.colour = (_look.colour + 1) % Look::COLOURS;
+			else if (row == _look_row[1]) _look.wall   = (_look.wall   + 1) % Look::WALLS;
+			else if (row == _look_row[2]) _look.glow   = (_look.glow   + 1) % Look::GLOWS;
+			else if (row == _look_row[3]) _look.line   = (_look.line   + 1) % Look::LINES;
+			else if (row == _look_row[4]) _look = Look::Choice();
+			else return false;
+			_look_apply(); _settings_save();
+			log("HermOS look: ", Look::colours[_look.colour].name, ", ", Look::walls[_look.wall], ", glow ", Look::glows[_look.glow], ", line ", Look::lines[_look.line]);
+			return true;
+		}
+
 		void _settings_click(Set_row what)
 		{
 			if (what != SET_RESTART && what != SET_OFF) _power_asked = 0;
@@ -6958,6 +6991,19 @@ namespace Hermos {
 				break;
 			}
 			case Scene::SYS_PAGE_AGENTS: _fill_agents(pg, row); break;
+			case Scene::SYS_PAGE_LOOK: {
+				_cpy(pg.title, sizeof pg.title, "Look");
+				_cpy(pg.intro, sizeof pg.intro, "Click a line for the next choice. You see it at once.");
+				int n = 0;
+				auto choice = [&] (char const *k, char const *v) { row(k, v); _look_row[n++] = pg.row_count - 1; pg.rows[pg.row_count - 1].link = true; };
+				choice("Colour",     Look::colours[_look.colour].name);
+				choice("Wallpaper",  Look::walls[_look.wall]);
+				choice("Glow",       Look::glows[_look.glow]);
+				choice("Frame line", Look::lines[_look.line]);
+				choice("Everything", (_look != Look::Choice()) ? "back to the look HermOS came with" : "as HermOS came");
+				_cpy(pg.note1, sizeof pg.note1, _set_off ? "Kept on this computer's disk." : "Kept until restart only (no installed HermOS found).");
+				_cpy(pg.note2, sizeof pg.note2, "Not there yet: your own picture, text size, and the colour inside programs.");
+				break; }
 			case 10: {  /* Settings: from the rail, not in the menu of the System window */
 				_cpy(pg.title, sizeof pg.title, "Settings");
 				_cpy(pg.intro, sizeof pg.intro, "Click a line to change it or to open its page.");
@@ -7467,6 +7513,12 @@ namespace Hermos {
 						if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h && _agents_click(i)) {
 							_bar_focused = false; _fill_sys_page(); _dirty = true; return true; }
 					}
+				if (_sstate.sys_page == Scene::SYS_PAGE_LOOK)
+					for (int i = 0; i < _sstate.page.row_count && i < 11; ++i) {
+						Scene::Rect const r = Scene::system_row_rect(wr, i);
+						if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h && _look_click(i)) {
+							_fill_sys_page(); _dirty = true; return true; }
+					}
 				/* AI page: who answers, the keys, the test */
 				if (_sstate.sys_page == Scene::SYS_PAGE_AI) {
 					auto on = [&] (int row) {
@@ -7845,6 +7897,9 @@ namespace Hermos {
 					ink.dim         = float(n.attribute_value("carbon_dim", 40UL)) / 100.0f;
 					_scene_valid = false;
 				});
+
+				_theme_frame = _sstate.frame;
+				_look_apply();
 
 				/* Plasma-style panels: visibility mode + thickness (design px) */
 				theme.with_optional_sub_node("panels", [&] (Node const &panels) {

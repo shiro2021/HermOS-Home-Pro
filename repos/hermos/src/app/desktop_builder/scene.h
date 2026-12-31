@@ -13,6 +13,7 @@
 #ifndef _HERMOS_SCENE_H_
 #define _HERMOS_SCENE_H_
 
+#include "look.h"
 #include "scene_gfx.h"
 
 namespace Scene {
@@ -104,6 +105,7 @@ struct Assets
 	uint32_t     *wall_cache { nullptr };
 	unsigned long wall_cap   { 0 };      /* capacity in pixels */
 	int           wall_cw    { 0 }, wall_ch { 0 };
+	unsigned      wall_kind  { 0 }, wall_cached { 0 };   /* look.h: walls */
 };
 
 struct WinRect { float x, y, w, h; };
@@ -112,7 +114,7 @@ static constexpr int MAX_APP_ENTRIES = 14;
 static constexpr int MAX_TOP_ICONS   = 16;   /* programs in the first row, components behind them in the second */
 
 /* hit areas the desktop_builder uses for the panels */
-enum { MENU_PLACES = 7, MAX_MENU = MAX_TOP_ICONS + MENU_PLACES + 2 };   /* programs, places, restart, switch off */
+enum { MENU_PLACES = 8, MAX_MENU = MAX_TOP_ICONS + MENU_PLACES + 2 };   /* programs, places, restart, switch off */
 
 struct Hits
 {
@@ -683,7 +685,7 @@ static inline bool picture_px(Canvas &c, Assets const &a, Pic pic, float cx, flo
 	if (pic == Pic::NONE || !all.rgba || n <= 0 || all.w < (i + 1) * n) return false;
 	size_t const row = size < 26.0f ? size_t(n) * size_t(all.w) : 0;   /* the simpler drawing */
 	Image const im { all.rgba + (row + size_t(i) * size_t(n)) * 4, n, n, all.w };
-	draw_image_rect(c, im, cx - size / 2, cy - size / 2, size, size, alpha);
+	draw_image_rect(c, im, cx - size / 2, cy - size / 2, size, size, alpha, true);
 	return true;
 }
 
@@ -922,7 +924,7 @@ static inline void draw_sidebar(Ctx &g, State const &st, Hits &hits)
 struct Place { char const *name; Pic pic; int page; };
 static Place const places[MENU_PLACES] = {
 	{ "System", Pic::SYSTEM, 0 }, { "Network", Pic::NETWORK, 3 }, { "Sound", Pic::SOUND, 5 }, { "AI", Pic::LOCAL_AI, 11 },
-	{ "Agents", Pic::AGENT, 12 }, { "Updates", Pic::UPDATES, 7 }, { "Settings", Pic::SETTINGS, 10 } };
+	{ "Agents", Pic::AGENT, 12 }, { "Look", Pic::DEVICES, 13 }, { "Updates", Pic::UPDATES, 7 }, { "Settings", Pic::SETTINGS, 10 } };
 
 /* text that ends inside a width */
 static inline void text_fit(Ctx &g, Font &f, float x, float y, float size, float w, Rgba col, char const *t)
@@ -1195,7 +1197,7 @@ static inline void draw_wallpaper(Ctx &g)
 	 * pillarbox margins on screens wider than 3:2 (16:9, 16:10) to the edge clamp of
 	 * the sampler, which drew smeared stripes. At exactly 3:2 both mappings agree. */
 	unsigned long const n = (unsigned long)c.w * (unsigned long)c.h;
-	if (g.a.wall_cache && g.a.wall_cw == c.w && g.a.wall_ch == c.h) {
+	if (g.a.wall_cache && g.a.wall_cw == c.w && g.a.wall_ch == c.h && g.a.wall_cached == g.a.wall_kind) {
 		uint32_t const *src = g.a.wall_cache;
 		for (unsigned long i = 0; i < n; ++i) c.px[i] = src[i];
 		return;
@@ -1208,13 +1210,14 @@ static inline void draw_wallpaper(Ctx &g)
 		float const v = (float(y) - oyc) / kc;
 		for (int x = 0; x < c.w; ++x) {
 			float const u = (float(x) - oxc) / kc;
-			Rgba const s = sample(w, u, v);
+			Rgba s = sample(w, u, v);
+			if (g.a.wall_kind) Look::wall_pixel(g.a.wall_kind, float(y) / float(c.h), s.r, s.g, s.b);
 			c.px[y * c.w + x] = (uint32_t(s.r) << 16) | (uint32_t(s.g) << 8) | uint32_t(s.b);
 		}
 	}
 	if (g.a.wall_cache && g.a.wall_cap >= n) {
 		for (unsigned long i = 0; i < n; ++i) g.a.wall_cache[i] = c.px[i];
-		g.a.wall_cw = c.w; g.a.wall_ch = c.h;
+		g.a.wall_cw = c.w; g.a.wall_ch = c.h; g.a.wall_cached = g.a.wall_kind;
 	}
 }
 

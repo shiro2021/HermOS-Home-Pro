@@ -85,8 +85,15 @@ struct Ink
 		float const lum = 0.30f * r + 0.59f * g + 0.11f * b;
 		if (accent_px) {
 			if (!inactive) {
-				r = clampf(r * accent.r / ref.r, 0, 255); g = clampf(g * accent.g / ref.g, 0, 255);
-				b = clampf(b * accent.b / ref.b, 0, 255);
+				if (accent.r != ref.r || accent.g != ref.g || accent.b != ref.b) {
+					/* the accent's hue with the brightness and the paleness that the pixel had; darker
+					 * parts of a shade stay darker (deep orange -> deep blue) */
+					float const paint = minf(sat / 0.812f, 1.0f), shade = mx / 255.0f * (0.72f + 0.28f * clampf(g / mx / 0.612f, 0, 1));
+					float const pale = mx * (1.0f - paint);
+					r = clampf(accent.r * shade * paint + pale, 0, 255);
+					g = clampf(accent.g * shade * paint + pale, 0, 255);
+					b = clampf(accent.b * shade * paint + pale, 0, 255);
+				}
 			} else {
 				float const k = lum / (0.30f * ref.r + 0.59f * ref.g + 0.11f * ref.b);
 				r = clampf(carbon.r * k, 0, 255); g = clampf(carbon.g * k, 0, 255); b = clampf(carbon.b * k, 0, 255);
@@ -373,11 +380,13 @@ static inline Rgba sample(Image const &im, float u, float v)   /* u,v in pixels 
  * when shrinking so thumbnails stay smooth) */
 template <class SD>
 static inline void draw_image(Canvas &c, Image const &im, float x, float y, float w, float h,
-                              SD sd, float alpha = 1.0f)
+                              SD sd, float alpha = 1.0f, bool inked = false)
 {
 	if (!im.rgba || im.w <= 0 || im.h <= 0) return;   /* a missing picture is left out, not fatal */
-	Ink const *const saved_ink = c.ink;          /* pictures keep their own colours */
-	c.ink = nullptr;
+	Ink const *const saved_ink = c.ink;          /* pictures keep their own colours; HermOS's icons follow the accent */
+	bool const saved_inactive = c.inactive;
+	if (!inked) c.ink = nullptr;
+	c.inactive = false;
 	float const sx = float(im.w) / w, sy = float(im.h) / h;
 	int const taps = (sx > 1.5f || sy > 1.5f) ? 3 : 1;
 	fill_sd(c, x, y, x + w, y + h, sd, [&](float px, float py) {
@@ -390,13 +399,13 @@ static inline void draw_image(Canvas &c, Image const &im, float x, float y, floa
 		}
 		return Rgba { acc.r / 9, acc.g / 9, acc.b / 9, acc.a / 9 * alpha };
 	});
-	c.ink = saved_ink;
+	c.ink = saved_ink; c.inactive = saved_inactive;
 }
 
-static inline void draw_image_rect(Canvas &c, Image const &im, float x, float y, float w, float h, float alpha = 1.0f)
+static inline void draw_image_rect(Canvas &c, Image const &im, float x, float y, float w, float h, float alpha = 1.0f, bool inked = false)
 {
 	float const cx = x + w * 0.5f, cy = y + h * 0.5f, hw = w * 0.5f, hh = h * 0.5f;
-	draw_image(c, im, x, y, w, h, [=](float px, float py) { return sd_rrect(px, py, cx, cy, hw, hh, 0.0f); }, alpha);
+	draw_image(c, im, x, y, w, h, [=](float px, float py) { return sd_rrect(px, py, cx, cy, hw, hh, 0.0f); }, alpha, inked);
 }
 
 /* ---- arena allocator for stb_truetype ----------------------------------- */

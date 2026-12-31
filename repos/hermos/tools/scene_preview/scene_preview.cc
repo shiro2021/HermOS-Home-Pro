@@ -68,6 +68,8 @@ int main(int argc, char **argv)
 	st.payload_ok = true;
 	{ struct { char const *n; int k; bool second; } t[] = { {"Files",0,false},{"Notes",7,false},{"Calendar",8,false},{"Clock",9,false},{"Calculator",10,false},{"Lyra",11,false},{"Iris",6,false},{"Terminal",1,false},{"MyKee",12,true} };
 	  for (auto &e : t) { auto &i = st.top[st.top_count++]; setstr(i.name, sizeof i.name, e.n); i.kind = e.k; i.second_row = e.second; i.running = e.second; i.held = false; }
+	  /* HERMOS_PREVIEW_LOOK=5,1: colour and wallpaper of look.h */
+	  if (getenv("HERMOS_PREVIEW_LOOK")) { Look::Choice c; c.read(getenv("HERMOS_PREVIEW_LOOK")); auto &q = Look::colours[c.colour]; st.ink.accent = { q.r, q.g, q.b, 1.0f }; assets.wall_kind = c.wall; }
 	  /* HERMOS_PREVIEW_MENU=1: the open HermOS menu */
 	  st.menu_open = getenv("HERMOS_PREVIEW_MENU"); st.menu_hover = 5;
 	  struct { char const *n; int k, w; bool o, f; } b[] = { {"Welcome",-1,0,true,false},{"System",-1,1,true,true},{"Terminal",1,2,true,false},{"Lyra",11,3,false,false},{"A very long name of a film",11,4,false,false} };

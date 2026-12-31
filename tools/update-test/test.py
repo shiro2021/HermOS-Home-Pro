@@ -81,7 +81,7 @@ class Pc:
     def row(s, i): s.click(840, 629.5 + 13.68 * i)
     def up(s, sec=150):
         ok = s.wait(r'topics known', sec); time.sleep(20); return ok
-    def page(s): s.click(1128, 190); s.click(601, 753)
+    def page(s): s.click(1128, 190); s.click(601, 755)
     def off(s): s.q.kill(); s.q.wait()          # like pulling the plug
     def area(s): m = s.wait(r'HermOS update: running from area (.*)', 5); return m.group(1).strip() if m else 'unknown'
     def press(s, i, sign):    # a click beside the line is repeated
