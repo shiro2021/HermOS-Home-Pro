@@ -1,0 +1,92 @@
+run 52885486592
+total 1206840
+-rw-r--r-- 1 runner runner       417 Dec 31 05:08 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575029248 Dec 31 05:08 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660344832 Dec 31 05:08 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 05:08 SHA256SUMS
+-rw-r--r-- 1 runner runner     16841 Dec 31 05:08 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392861 Dec 31 05:08 build-system-image.log
+1041f58c46c61c2972e1d132b109ada79d084a16221b1fc280588d48b005b1d3  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 21325105 Dec 31 05:10 /tmp/film.mp4
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+PASS the live system starts
+PASS Files opens
+FAIL the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d544000,000000007d556720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] ?[31mError: attempt of IPC call to an invalid object?[0m
+[init -> report_rom]           + jitterentropy | name: random
+[init -> report_rom]   + policy | label_suffix: left | record: left | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   + policy | label_suffix: mic_left | record: mic_left | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   config | jitter_ms: 10
+recorded 0.0 s, highest 0.00
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+PASS the live system starts
+PASS Files opens
+FAIL the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d544000,000000007d556720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] ?[31mError: attempt of IPC call to an invalid object?[0m
+[init -> report_rom]           + jitterentropy | name: random
+[init -> report_rom]   + policy | label_suffix: left | record: left | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   + policy | label_suffix: mic_left | record: mic_left | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   config | jitter_ms: 10
+recorded 0.0 s, highest 0.00
+=== b: iso2/HermOS-V10-beta.iso, busy with 0 other programs
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+PASS the live system starts
+PASS Files opens
+FAIL the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] ?[31mError: attempt of IPC call to an invalid object?[0m
+[init -> report_rom]           + jitterentropy | name: random
+[init -> report_rom]   + policy | label_suffix: left | record: left | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   + policy | label_suffix: mic_left | record: mic_left | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   config | jitter_ms: 10
+recorded 0.0 s, highest 0.00
+=== b: iso2/HermOS-V10-beta.iso, busy with 3 other programs
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+audio: Could not create a backend for voice `ac97.pi'
+audio: Could not create a backend for voice `ac97.mc'
+PASS the live system starts
+PASS Files opens
+FAIL the double click opens Lyra
+FAIL the film ends
+
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] ?[31mError: attempt of IPC call to an invalid object?[0m
+[init -> report_rom]           + jitterentropy | name: random
+[init -> report_rom]   + policy | label_suffix: left | record: left | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   + policy | label_suffix: mic_left | record: mic_left | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: mic_right | record: mic_right | period_ms: 12 | jitter_ms: 20 | volume: 1.0
+[init -> report_rom]   + policy | label_suffix: right | record: right | period_ms: 12 | jitter_ms: 20 | volume: 1.00
+[init -> report_rom]   config | jitter_ms: 10
+recorded 0.0 s, highest 0.00
