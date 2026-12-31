@@ -9,6 +9,9 @@
  *   config
  *   + hold | label: apps -> clock0
  *
+ * On Genode's own kernel (base-hw) it also sorts the programs into the kernel's scheduling groups, so
+ * that many busy programs do not slow down the system or a film (see 'group').
+ *
  * A label covers the component and everything below it. Core's thread capabilities go to the clients
  * directly, so nothing is slower while nothing is on hold.
  */
@@ -34,6 +37,43 @@ namespace Hold {
 }
 
 
+/*
+ * Priority for the scheduling group of a component, as base-hw's platform_thread.h reads it after the
+ * init around us has halved it (prio_levels: 2, hold_cpu itself at priority: -1).
+ *
+ * The first level of a label is an init that starts and ends programs: it must not queue behind them.
+ * NOVA has strict priorities, the upper ones would starve the lower ones: there all stay equal.
+ */
+namespace Hold {
+
+	enum { PARENTS = 0, MULTIMEDIA = 0x4000, PROGRAMS = 0x6000, BACKGROUND = 0x8000 };
+
+	static unsigned group(Session_label const &label)
+	{
+		char const *name = nullptr;
+		for (char const *c = label.string(); *c; c++)
+			if (!strcmp(c, " -> ", 4)) { name = c + 4; break; }
+		if (!name) return PARENTS;
+		auto starts = [&] (char const *s) { return !strcmp(name, s, strlen(s)); };
+		if (starts("shiro_brain") || starts("wbload"))                    return BACKGROUND;
+		if (starts("lyra") || starts("mixer") || starts("waveform_player")) return MULTIMEDIA;
+		return PROGRAMS;
+	}
+
+	struct Args
+	{
+		char string[512];
+		Args(char const *args, bool groups)
+		{
+			copy_cstring(string, args, sizeof(string));
+			if (groups)
+				Arg_string::set_arg(string, sizeof(string), "priority",
+				                    String<16>(group(session_label_from_args(args))).string());
+		}
+	};
+}
+
+
 struct Hold::Session : Rpc_object<Cpu_session>
 {
 	struct Thread_entry
@@ -54,10 +94,11 @@ struct Hold::Session : Rpc_object<Cpu_session>
 
 	Registry<Session>::Element _elem;
 
-	Session(Env &env, Allocator &alloc, Registry<Session> &sessions, char const *args, Affinity const &affinity)
+	Session(Env &env, Allocator &alloc, Registry<Session> &sessions, char const *args, Affinity const &affinity,
+	        bool groups)
 	:
 		_env(env), _alloc(alloc),
-		_cpu(env.session<Cpu_session>(_id.id(), Parent::Session_args(args), affinity)),
+		_cpu(env.session<Cpu_session>(_id.id(), Parent::Session_args(Args(args, groups).string), affinity)),
 		_label(session_label_from_args(args)), _elem(sessions, *this)
 	{ }
 
@@ -128,6 +169,20 @@ struct Hold::Root : Rpc_object<Typed_root<Cpu_session>>
 	Attached_rom_dataspace const &_config;
 	Registry<Session> sessions { };
 
+	bool const _groups = _own_kernel();
+
+	bool _own_kernel()
+	{
+		bool result = false;
+		try {
+			Attached_rom_dataspace info { _env, "platform_info" };
+			info.node().with_optional_sub_node("kernel", [&] (Node const &n) {
+				result = n.attribute_value("name", String<16>()) == "hw"; });
+		} catch (...) { }
+		if (result) log("programs are sorted into the kernel's scheduling groups");
+		return result;
+	}
+
 	Root(Env &env, Allocator &alloc, Attached_rom_dataspace const &config)
 	: _env(env), _alloc(alloc), _config(config) { }
 
@@ -141,7 +196,7 @@ struct Hold::Root : Rpc_object<Typed_root<Cpu_session>>
 	{
 		if (!args.valid_string()) return Session_error::DENIED;
 		try {
-			Session &s = *new (_alloc) Session(_env, _alloc, sessions, args.string(), affinity);
+			Session &s = *new (_alloc) Session(_env, _alloc, sessions, args.string(), affinity, _groups);
 			_env.ep().manage(s);
 			s.apply(_config.node());
 			return Session_capability { s.cap() };

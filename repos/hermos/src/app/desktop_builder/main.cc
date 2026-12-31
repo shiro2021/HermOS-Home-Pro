@@ -981,6 +981,7 @@ namespace Hermos {
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
 					if (is("tz"))   _zone = Zone::index_of(val);
 					if (is("look")) _look.read(val);
+					if (is("two"))  _two_there = val[0] == '1';
 					if (is("agents")) _hermes_saved = val[0] == '1';
 					if (is("spk"))  _speaker_safe = val[0] != '0';
 					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
@@ -1004,7 +1005,7 @@ namespace Hermos {
 			Genode::String<2600> const text("HERMOSSET1\n", "key=", (char const *)_keys[_claude()], "\nai=", _ai >= 0 ? Ai::providers[_ai].id : "shiro", "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
-			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\nagents=", _hermes_saved ? 1 : 0,
+			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\nagents=", _hermes_saved ? 1 : 0, "\ntwo=", _two_there ? 1 : 0,
 			                               "\nlook=", Genode::String<24>(_look.colour, ",", _look.wall, ",", _look.glow, ",", _look.line), "\ntz=", Zone::list[_zone].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			{
@@ -1302,7 +1303,9 @@ namespace Hermos {
 					d.existing_known = Installer::existing_partitions(_inst_io, d.existing);
 					d.layout_known   = Installer::scan_disk(_inst_io, _blk_info.block_count, d.layout);
 					Installer::PartInfo pi;
-					bool const gpt = !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					/* a look-only image (--hermos-allow-install no) leaves an installed HermOS alone: no files, no settings */
+					bool const gpt = _blk_info.writeable && !_data_part && Installer::find_partition(_inst_io, "HERMOS-DATA", pi);
+					if (!_blk_info.writeable) log("HermOS disk ", d.label.string(), ": locked by the driver, nothing can be written");
 					if (gpt && pi.found && !_set_off) _settings_scan(d.label);
 					if (gpt && pi.found) _areas_scan();
 					_block.destruct();
@@ -1340,6 +1343,20 @@ namespace Hermos {
 		uint64_t _upd_load_size() const { return _upd_small() ? _upd_info.small.size : _upd_info.size; }
 		bool           _upd_failed_start { false };   /* the last update did not come up */
 		int            _upd_row     { -1 };
+		/* HermOS 12 (Genode's own kernel) next to HermOS 11: it lies in the area that is not in use and
+		 * starts only when chosen; what starts by itself stays HermOS 11 */
+		static constexpr unsigned TWELVE = 12000;
+		int            _two_row     { -1 };
+		bool           _two_job     { false };   /* the steps below are about HermOS 12, not an update */
+		bool           _two_there   { false };   /* it lies in the other area (settings: two=1) */
+		bool _is_twelve()
+		{
+			if (!_platform_info.constructed()) { try { _platform_info.construct(_env, "platform_info"); } catch (...) { return false; } }
+			bool hw = false;
+			_platform_info->node().with_optional_sub_node("kernel", [&] (Node const &k) {
+				hw = k.attribute_value("name", Genode::String<16>("")) == "hw"; });
+			return hw;
+		}
 		Installer::Grub_env _areas  { };         /* a, b: partition numbers, 0: installed without areas */
 		uint32_t       _part_boot   { 0 };
 		uint64_t       _area_bytes  { 0 };
@@ -1378,9 +1395,10 @@ namespace Hermos {
 
 			_upd_failed_start = (env.pending && env.pending != env.booted) || env.fell;
 			bool const was_update = env.pending == env.booted;
-			if (env.active != env.booted || env.pending || env.trying || env.starting || env.fell) {
+			if ((env.active != env.booted && !_is_twelve()) || env.pending || env.trying || env.starting || env.fell) {
 				Installer::Grub_env now = env;
-				now.active = env.booted; now.pending = now.trying = 0;   /* write_to leaves starting and fell out */
+				if (!_is_twelve()) now.active = env.booted;   /* HermOS 12 is only a guest beside HermOS 11 */
+				now.pending = now.trying = 0;   /* write_to leaves starting and fell out */
 				now.write_to(buf);
 				if (_inst_io.write(_inst_io.ctx, at, buf, Installer::ENV_SIZE)
 				 && _inst_io.read(_inst_io.ctx, at, check, Installer::ENV_SIZE)
@@ -1390,7 +1408,7 @@ namespace Hermos {
 			_area_bytes = Genode::min(a.bytes(), b.bytes()) - SET_BYTES;
 			log("HermOS update: running from area ", Genode::Char(env.booted), was_update ? ", the update came up" : "",
 			    env.fell ? ", the other area failed twice" : _upd_failed_start ? ", the updated system did not come up" : "",
-			    env.active == env.booted ? "" : ", start settings could not be written");
+			    env.active == env.booted ? "" : _is_twelve() ? ", only this once" : ", start settings could not be written");
 		}
 
 		void _upd_start(Updates::Step step)
@@ -1413,12 +1431,20 @@ namespace Hermos {
 		void _upd_click()
 		{
 			switch (_upd) {
-			case Updates::IDLE: case Updates::CURRENT: _upd_start(Updates::LOOK); break;
+			case Updates::IDLE: case Updates::CURRENT: _two_job = false; _upd_start(Updates::LOOK); break;
 			case Updates::AVAILABLE: if (_upd_possible()) _upd_start(Updates::LOAD); break;
 			case Updates::FAILED:    _upd_start(_upd_info.valid && _upd_possible() ? Updates::LOAD : Updates::LOOK); break;
 			case Updates::READY:     _reboot(); break;
 			default: break;
 			}
+		}
+
+		/* the row "HermOS 12": start it, or look for it, load it and put it next to this one */
+		void _two_click()
+		{
+			if (_upd_works() || !_upd_possible() || _is_twelve()) return;
+			_two_job = true; _upd_info = Updates::Info();
+			_upd_start(_two_there ? Updates::SWITCH : Updates::LOOK);
 		}
 
 		void _handle_update()
@@ -1449,10 +1475,17 @@ namespace Hermos {
 					_upd_info = Updates::Info(); _upd_complete = false;
 					if (run == _upd_run && text[i] == '\n') _upd_info.read(text + i + 1);
 					if (!_upd_info.valid) _upd_end(Updates::FAILED, "not_found");
+					else if (_two_job && Updates::number(_upd_info.version) < TWELVE) { _upd_info = Updates::Info(); _upd_end(Updates::FAILED, "not_found"); }
+					else if (!_two_job && Updates::number(_upd_info.version) >= TWELVE) _upd_end(Updates::CURRENT, HERMOS_VERSION);   /* never by itself */
 					else _upd_end(Updates::number(_upd_info.version) > Updates::number(HERMOS_VERSION)
 					              ? Updates::AVAILABLE : Updates::CURRENT, _upd_info.version);
 				}
-				else if (_upd == Updates::LOAD)    { _upd_fresh = false; _upd_start(Updates::INSTALL); }
+				else if (_upd == Updates::LOAD) {
+					/* from the first byte on, what lay in the other area is gone */
+					_upd_fresh = false; if (_two_there) { _two_there = false; _settings_save(); }
+					_upd_start(Updates::INSTALL); }
+				else if (_upd == Updates::INSTALL && _two_job) {
+					_two_there = true; _settings_save(); _two_job = false; _upd_end(Updates::IDLE, "HermOS 12 is there"); }
 				else if (_upd == Updates::INSTALL) _upd_start(Updates::SWITCH);
 				else if (_upd == Updates::SWITCH)  _upd_end(Updates::READY, _upd_info.version);
 			}
@@ -1490,7 +1523,7 @@ namespace Hermos {
 					Genode::String<160> const base = _config.node().attribute_value("update_url",
 						Genode::String<160>("https://github.com/shiro2021/HermOS-Home-Pro/releases/"));
 					if (_upd == Updates::LOOK) {
-						g.attribute("url", Genode::String<256>(base, "latest/download/hermos-update.txt"));
+						g.attribute("url", Genode::String<256>(base, _two_job ? "download/HermOS-V12-first/hermos-update.txt" : "latest/download/hermos-update.txt"));
 					} else if (_upd == Updates::LOAD) {
 						g.attribute("url",  Genode::String<256>(base, "download/", (char const *)(_upd_small() ? _upd_info.small.file : _upd_info.file)));
 						g.attribute("size", _upd_load_size());
@@ -6816,7 +6849,14 @@ namespace Hermos {
 				_cpy(pg.title, sizeof pg.title, "Updates");
 				_cpy(pg.intro, sizeof pg.intro, "Keeping HermOS up to date.");
 				row("Installed", si.version);
-				_upd_row = -1;
+				_upd_row = _two_row = -1;
+				if (_is_twelve() && !_payload_ok()) {
+					row("Start HermOS 11", "restart: it starts by itself");
+					row("Start HermOS 12", "at the start choose \"HermOS, the other version\", within 3 seconds");
+					row("Updates", "only from HermOS 11 for now", true);
+					_cpy(pg.note1, sizeof pg.note1, "HermOS 12 is a first look. Your files, Wi-Fi and settings are the same in both.");
+					break;
+				}
 				{
 					auto action = [&] (char const *k, char const *v, bool warn = false) {
 						row(k, v, warn); _upd_row = pg.row_count - 1; pg.rows[_upd_row].link = true; };
@@ -6831,7 +6871,8 @@ namespace Hermos {
 						if (_upd_small()) row("Download", S(mb, ": only what changed (the whole system: ", (unsigned)(_upd_info.size >> 20), " MB)").string());
 						else              row("Download", S(mb, ": the whole system").string());
 						for (int i = 0; i < _upd_info.news_count; ++i) row(i ? "" : "What is new", _upd_info.news[i]);
-						if (_upd_possible()) action("Update", "click to download and install it");
+						if (_two_job && _upd_possible()) action("Put it next to V11", "click to download it. HermOS 11 stays and starts by itself");
+						else if (_upd_possible()) action("Update", _two_there ? "click to install it. It takes the place of HermOS 12" : "click to download and install it");
 						else row("Update", _payload_ok() ? "not on the USB stick: install HermOS first"
 						                                 : "needs one new installation from the USB stick first", true);
 						break;
@@ -6840,8 +6881,9 @@ namespace Hermos {
 						row(!Genode::strcmp(_upd_state.word, "write") ? "Installing" : !Genode::strcmp(_upd_state.word, "verify") ? "Checking the disk"
 						    : !Genode::strcmp(_upd_state.word, "compose") ? "Putting it together" : "Checking the file",
 						    S(_upd_state.percent, "%").string()); break;
-					case Updates::SWITCH:  row("Installing", "last step"); break;
+					case Updates::SWITCH:  row(_two_job ? "HermOS 12" : "Installing", "last step"); break;
 					case Updates::READY:
+						if (_two_job) { row("HermOS 12", "starts at the next restart, once"); action("Restart", "click to start HermOS 12"); break; }
 						row("Installed next to it", S("HermOS V", (char const *)_upd_info.version).string());
 						action("Restart", "click to restart into the new version"); break;
 					case Updates::FAILED:
@@ -6849,6 +6891,10 @@ namespace Hermos {
 						if (_upd_complete) action("Download it all", S("click, ", mb).string());
 						else               action("Try again", "click");
 						break;
+					}
+					if (_upd_possible() && (_upd == Updates::IDLE || _upd == Updates::CURRENT || (_upd == Updates::AVAILABLE && !_two_job))) {
+						row("HermOS 12", _two_there ? "installed next to this one. Click to start it" : "a first look, next to this one. Click to look for it");
+						_two_row = pg.row_count - 1; pg.rows[_two_row].link = true;
 					}
 					if (_upd_failed_start) row("Last update", "did not start, so HermOS went back to this version", true);
 				}
@@ -7006,7 +7052,7 @@ namespace Hermos {
 			_cpy(si.kernel, sizeof si.kernel, kernel == "nova" ? "NOVA microhypervisor, x86_64"
 			     : kernel == "hw" ? "Genode's own kernel, x86_64"
 			     : kernel.valid() && kernel.length() > 1 ? Genode::String<56>(kernel, ", x86_64").string() : "x86_64");
-				if (kernel == "hw") _cpy(si.version, sizeof si.version, "HermOS 12, first look (from V" HERMOS_VERSION ")");
+				if (kernel == "hw") _cpy(si.version, sizeof si.version, "HermOS 12, first look (with all of V" HERMOS_VERSION ")");
 			if (cpus) {
 				Genode::String<72> cpu(cpus, cpus == 1 ? " CPU" : " CPUs", ", family ", fam, " model ", mod);
 				if (khz) cpu = Genode::String<72>(cpu, ", ", (unsigned)(khz / 1000000), ".", (unsigned)((khz / 100000) % 10), " GHz");
@@ -7433,6 +7479,12 @@ namespace Hermos {
 					Scene::Rect const r = Scene::system_row_rect(wr, _upd_row);
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
 						_upd_click(); _fill_sys_page(); _dirty = true; return true;
+					}
+				}
+				if (_sstate.sys_page == 7 && _two_row >= 0) {
+					Scene::Rect const r = Scene::system_row_rect(wr, _two_row);
+					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
+						_two_click(); _fill_sys_page(); _dirty = true; return true;
 					}
 				}
 				if (_sstate.sys_page == Scene::SYS_PAGE_AGENTS)

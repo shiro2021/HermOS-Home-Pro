@@ -785,6 +785,7 @@ struct W1_browser::Main
 		if (key == KEY_F5 || (_ctrl && key == KEY_R)) { _reload(); return; }
 		if (_alt && key == KEY_LEFT)  { _back();    return; }
 		if (_alt && key == KEY_RIGHT) { _forward(); return; }
+		if (_ctrl && key == KEY_S) { if (_own_page) { _own_action(Url("w1:load")); _render(); } return; }   /* like "Download" on the page of a file */
 
 		int const page = max(40, _page_h() - 60);
 		switch (key) {

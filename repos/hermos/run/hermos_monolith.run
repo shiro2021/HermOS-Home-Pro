@@ -897,6 +897,15 @@ set services_config [hid_comments [string map [list @BRAIN_ROUTER_ROUTE@ $brain_
 	@BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $services_config]]
 set fd [open bin/services.config w]; puts $fd [string trim $services_config "\n"]; close $fd
 
+# Genode's own kernel shares the processors between groups: drivers and system first, then these with
+# the programs below them, sorted by hold_cpu. Not on NOVA, whose strict priorities starve the lower ones.
+if {[have_spec hw]} {
+	set grouped [list "config\n+ affinity-space" "config | prio_levels: 2\n+ affinity-space"]
+	foreach n {bottom_dock desktop_builder hold_cpu services apps} {
+		if {![string match "*\n+ start $n | *" $hermos_config]} { puts stderr "no start node $n"; exit 1 }
+		lappend grouped "\n+ start $n | " "\n+ start $n | priority: -1 | " }
+	set hermos_config [string map $grouped $hermos_config]
+}
 # Who goes first when the computer is busy: the drivers and the sound mixer, then the desktop, then the
 # programs, and the local AI last. Without this all had equal rights, and a film in full screen kept
 # the sound waiting (N97, V11.20). Genode's own Sculpt runs sound and mixer above the programs as well.

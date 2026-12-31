@@ -324,6 +324,16 @@ jobs:
             # memory at 8 MB for itself: "Reserved memory 800000+8000 overlaps with phdr" (first start of HermOS 12)
             grep -q 0x00200000 "$GENODE/repos/base-hw/board/pc/image_link_address"
             echo 0x01000000 > "$GENODE/repos/base-hw/board/pc/image_link_address"
+            # a page fault of a dying thread was delivered after its objects were gone: core's pager crashed
+            patch -d "$GENODE" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/hw-withdraw-killed-signal.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            grep -q "_receiver._withdraw" "$GENODE/repos/base-hw/src/core/kernel/signal.cc"
+            # a call to an object that had just been dissolved got no answer, and the kernel killed the called program
+            patch -d "$GENODE" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/hw-answer-dissolved.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            grep -q "INVALID_OBJECT has two meanings" "$GENODE/repos/base-hw/src/lib/base/ipc.cc"
+            # core gave page tables back that other programs' PCIDs still walked through; a thread paused in a page fault never ran again
+            patch -d "$GENODE" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/hw-stale-directories.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+            grep -q "_table_alloc.destroyed()" "$GENODE/repos/base-hw/src/core/kernel/main.cc"
+            grep -q "outstanding.remove" "$GENODE/repos/base-hw/src/core/spec/x86_64/kernel/thread.cc"
             echo "kernel: base-hw, image from 16 MB" | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           fi
 

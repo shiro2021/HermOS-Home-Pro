@@ -1,0 +1,59 @@
+diff --git a/repos/base-hw/src/core/kernel/signal.cc b/repos/base-hw/src/core/kernel/signal.cc
+index 12c1f1e..7b2be69 100644
+--- a/repos/base-hw/src/core/kernel/signal.cc
++++ b/repos/base-hw/src/core/kernel/signal.cc
+@@ -120,6 +120,15 @@ Signal_context::Kill_result Signal_context::kill(Signal_context_killer &k)
+ 	/* kill directly if there is no unacknowledged delivery */
+ 	if (_ack) {
+ 		_killed = true;
++
++		/*
++		 * A submitted signal may still wait for a handler. Take it back, or
++		 * it is delivered after the killer was told that nobody uses the
++		 * context anymore: core's pager on another CPU then worked with the
++		 * pager object and platform thread being destructed.
++		 */
++		_submits = 0;
++		_receiver._withdraw(*this);
+ 		return Kill_result::DONE;
+ 	}
+ 
+@@ -192,14 +201,17 @@ Signal_receiver::Result Signal_receiver::_listen()
+ }
+ 
+ 
+-void Signal_receiver::_context_destructed(Signal_context &c)
++void Signal_receiver::_withdraw(Signal_context &c)
+ {
+-	_contexts.remove(c._contexts_fe);
++	if (c._deliver_fe.enqueued())
++		_deliver.remove(c._deliver_fe);
++}
+ 
+-	if (!c._deliver_fe.enqueued())
+-		return;
+ 
+-	_deliver.remove(c._deliver_fe);
++void Signal_receiver::_context_destructed(Signal_context &c)
++{
++	_contexts.remove(c._contexts_fe);
++	_withdraw(c);
+ }
+ 
+ 
+diff --git a/repos/base-hw/src/core/kernel/signal.h b/repos/base-hw/src/core/kernel/signal.h
+index 8de8fb8..551c121 100644
+--- a/repos/base-hw/src/core/kernel/signal.h
++++ b/repos/base-hw/src/core/kernel/signal.h
+@@ -249,6 +249,11 @@ class Kernel::Signal_receiver
+ 		 */
+ 		void _context_destructed(Signal_context &c);
+ 
++		/**
++		 * Take a submitted signal of context 'c' back that was not delivered yet
++		 */
++		void _withdraw(Signal_context &c);
++
+ 		/**
+ 		 * Notice that handler 'h' has cancelled waiting
+ 		 */

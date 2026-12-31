@@ -1,0 +1,33 @@
+diff --git a/repos/base-hw/src/lib/base/ipc.cc b/repos/base-hw/src/lib/base/ipc.cc
+index dfdfdd1..c3e4844 100644
+--- a/repos/base-hw/src/lib/base/ipc.cc
++++ b/repos/base-hw/src/lib/base/ipc.cc
+@@ -143,14 +143,23 @@ Genode::Rpc_request Genode::ipc_reply_wait(Reply_capability const &,
+ 
+ 		Kernel::Rpc_result ret = Kernel::Rpc_result::OK;
+ 
+-		if (exc.value != Rpc_exception_code::INVALID_OBJECT) {
++		/*
++		 * INVALID_OBJECT has two meanings: nothing has been received yet, or
++		 * the called object was dissolved while the call was under way. The
++		 * second caller needs an answer. Without one, the kernel still had
++		 * the request open and killed the server ("RPC wait called in bad
++		 * state"). In the first case there is nobody, and the reply is void.
++		 */
++		if (exc.value != Rpc_exception_code::INVALID_OBJECT)
+ 			copy_msg_to_utcb(reply_msg, utcb);
+-			utcb.exception_code(exc.value);
+-			ret = Kernel::rpc_reply_and_wait(Msgbuf_base::MAX_CAPS_PER_MSG);
+-		} else {
+-			ret = Kernel::rpc_wait(Msgbuf_base::MAX_CAPS_PER_MSG);
++		else {
++			utcb.cap_cnt(0);
++			utcb.data_size(0);
+ 		}
+ 
++		utcb.exception_code(exc.value);
++		ret = Kernel::rpc_reply_and_wait(Msgbuf_base::MAX_CAPS_PER_MSG);
++
+ 		if (ret == Kernel::Rpc_result::OK)
+ 			break;
+ 
