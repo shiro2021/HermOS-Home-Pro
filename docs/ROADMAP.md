@@ -6,3 +6,6 @@
 - If the chosen one fails, the local Shiro answers. HermOS prefers no provider.
 - One key per provider; MyKee sends a key only to the address of its own provider.
 - Hermes works with whichever AI is chosen, not only with Claude.
+- The gentleman (preview: repos/hermos/assets/design/mockups/ai-gentleman/preview.html): when the AI is changed he takes
+  off his hat, bows and says "Merci, mon American Ami!" (ChatGPT, Claude, Gemini, OpenRouter); for Mistral the hat flies:
+  "Enfin! Vive la France!"; for Shiro nothing. About four seconds, only on a change, a click sends him away.
