@@ -95,7 +95,7 @@ struct Hermos_media::Speaker
 		}
 
 		unsigned const t = unsigned(now) + _offset;
-		if (int(t - _next) > 0) _next = t + LEAD_US;          /* later than the whole reserve: a gap, then on */
+		if (int(t - _next) > int(PERIOD_US)) _next = t;       /* later than the whole reserve: a gap as short as possible, then on */
 
 		while (int(t + LEAD_US - _next) > 0) {
 			if (!_fill()) {
