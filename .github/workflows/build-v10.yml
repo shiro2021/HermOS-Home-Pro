@@ -669,6 +669,7 @@ jobs:
           cp "$rel/SHA256SUMS" "$rel/BUILD-INFO.txt" dist/
           echo "genode: $(git -C "$GENODE" rev-parse HEAD) (tag $GENODE_TAG)" >> dist/BUILD-INFO.txt
           echo "built by GitHub Actions run $GITHUB_RUN_ID; hardware cell: on" >> dist/BUILD-INFO.txt
+          [ -f .github/hermes-test ] && echo "HERMES TEST IMAGE, not for publishing" >> dist/BUILD-INFO.txt || true
           [ -f "$RUNNER_TEMP/model-info.txt" ] && cat "$RUNNER_TEMP/model-info.txt" >> dist/BUILD-INFO.txt
           if [ "$size" -gt 99000000 ]; then
             # GitHub refuses files over 100 MB in git: publish the ISO as a release download
