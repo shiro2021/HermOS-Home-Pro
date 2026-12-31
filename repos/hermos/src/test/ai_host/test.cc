@@ -11,6 +11,9 @@ int main(int argc, char **)
 	is("openai takes chat-latest", pick("openai", R"({"data":[{"id":"gpt-image-2"},{"id":"gpt-5.6-sol"},{"id":"chat-latest"}]})"), "chat-latest");
 	is("gemini without models/", pick("gemini", R"({"data":[{"id":"models/embedding-1"},{"id":"models/gemini-3.8-flash"}]})"), "gemini-3.8-flash");
 	is("mistral", pick("mistral", R"({"data":[{"id":"codestral-latest"},{"id":"mistral-small-latest"}]})"), "mistral-small-latest");
+	is("deepseek takes the flash", pick("deepseek", R"({"data":[{"id":"deepseek-v4-pro"},{"id":"deepseek-flash"}]})"), "deepseek-flash");
+	is("deepseek's answer, not its thoughts", answer_of(R"({"choices":[{"message":{"reasoning_content":"hm","content":"Bread."}}]})"), "Bread.");
+	{ json q; q["thinking"] = {{ "type", "disabled" }}; is("thinking switched off", q.dump(), R"({"thinking":{"type":"disabled"}})"); }
 	is("nothing known", pick("mistral", R"({"data":[{"id":"x"}]})"), "");
 	is("broken list", pick("claude", "<html>"), "");
 	is("answer text", answer_of(R"({"choices":[{"message":{"content":"Bread."}}]})"), "Bread.");

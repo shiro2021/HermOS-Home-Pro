@@ -151,7 +151,7 @@ FACTS = [
 
  # --- AI
  ("What is Shiro? | who are you | what is your name | who am i talking to",
-  "I am Shiro, the assistant of HermOS. What I know about HermOS is built in and works offline. Other questions go to an AI model: the local one on the installed system, or ChatGPT, Claude, Gemini, Mistral or OpenRouter if you have entered a key at System > AI."),
+  "I am Shiro, the assistant of HermOS. What I know about HermOS is built in and works offline. Other questions go to an AI model: the local one on the installed system, or ChatGPT, Claude, DeepSeek, Gemini, Mistral or OpenRouter if you have entered a key at System > AI."),
  ("What can you do? | what can shiro do | help | how can you help me",
   "Ask me about HermOS: Cells, components, shortcuts, installation, network, browsers. I can also answer from a web page if you type its address. I cannot change settings or run commands for you yet, but I tell you the steps."),
  ("What is the Shiro Brain? | local ai | local model | does the ai run on this computer | ai offline | which ai model",

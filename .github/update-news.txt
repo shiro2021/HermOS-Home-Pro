@@ -1,3 +1,2 @@
-Sound: a steady clock instead of guessing, and surround films are mixed cleanly
-Wi-Fi connects again by itself, also when the router answers late
-System > AI: ChatGPT, Claude, Gemini, Mistral or OpenRouter, each with your own key
+Lyra: the sound starts with a reserve, and it is louder on headphones and loudspeakers
+System > AI: DeepSeek is there, too, with your own key

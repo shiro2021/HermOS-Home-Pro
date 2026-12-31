@@ -52,6 +52,7 @@ namespace {
 		std::string url;
 		std::string model;
 		bool        completion_tokens = false;
+		bool        no_thinking = false;
 	};
 
 	std::string read_file(char const *path)
@@ -298,6 +299,7 @@ namespace {
 		route.model = choose_model(p, model_names(body));
 		if (route.model.empty()) { g_last_error = std::string(p.name) + " offers no model that HermOS knows"; return route; }
 		route.completion_tokens = p.completion_tokens;
+		route.no_thinking = p.no_thinking;
 		route.url = std::string(p.base) + "/chat/completions";
 		return route;
 	}
@@ -333,6 +335,7 @@ namespace {
 		req["messages"].push_back({ { "role", "user" }, { "content", prompt } });
 		/* models that think first need room for it, or the answer stays empty */
 		req[r.completion_tokens ? "max_completion_tokens" : "max_tokens"] = 4096;
+		if (r.no_thinking) req["thinking"] = {{ "type", "disabled" }};
 		req["stream"] = false;
 		std::string const body = req.dump();
 
