@@ -601,7 +601,7 @@ namespace Hermos {
 		int      _net_wired_link   { -1 };     /* -1 no wired interface, 0 down, 1 up */
 		int      _net_wifi_link    { -1 };
 		int      _row_ap[11]       { };        /* Network page: row -> access point, -1 none */
-		bool _preview     { false };   /* show the mock-up preview windows (config: preview="yes") */
+		bool _preview     { false };   /* test images: all Cells open at the start (config: preview="yes") */
 		bool _ai_waiting  { false };   /* a prompt was sent and no answer has come back yet */
 
 		/* where a newly launched app Cell opens, in pixels (theme `appcell`) */
@@ -2654,91 +2654,6 @@ namespace Hermos {
 			                         "CPU  6.1/16 GB", "Cores  8", "GPU  VirtIO", "Disk  20 GB" };
 			for (int i = 0; i < 7; ++i)
 				_clip_text(s, cx, y + 42 + i * 20, 14.0f, w - 108, _white(), specs[i]);
-		}
-
-		void _win_files(Surface<Pixel> &s, int x, int y, int w, int h)
-		{
-			char const *menu[8] = { "Home", "Documents", "Pictures", "Videos", "Music",
-			                        "Downloads", "Agents", "Shared" };
-			_menu(s, x + 8, y + 26, 60, menu, 8, 0);
-			_v_line(x + 68, y + 32, h - 74, 90, 105, 125);
-
-			_text(s, x + 82, y + 40, 14.0f, _white(), "Home");
-			char const *folders[6] = { "Documents", "Pictures", "Videos", "Music", "Agents", "Projects" };
-			for (int i = 0; i < 6; ++i) {
-				int const cx = x + 84 + (i % 3) * 34;
-				int const cy = y + 54 + (i / 3) * 44;
-				_draw_icon("folder", cx, cy);
-				_clip_text(s, cx - 16, cy + 13, 13.0f, 32, _white(), folders[i]);
-			}
-		}
-
-		void _win_hydro(Surface<Pixel> &s, int x, int y, int w, int h)
-		{
-			char const *menu[6] = { "Overview", "Live View", "Schedule", "Data",
-			                        "Permissions", "Logs" };
-			_menu(s, x + 8, y + 26, 76, menu, 6, 0);
-			_v_line(x + 84, y + 32, h - 74, 90, 105, 125);
-
-			int const cx = x + 96;
-			_disc(x + w - 40, y + 34, 5, 60, 200, 90);
-			_text(s, x + w - 33, y + 38, 13.0f, _white(), "Active");
-			_draw_icon("leaf", x + w - 60, y + 64);
-
-			_text(s, cx, y + 36, 16.0f, _white(), "Hydroponics Agent");
-			_clip_text(s, cx, y + 52, 13.0f, w - 108, _white(), "Capturing image in 2 min...");
-			_clip_text(s, cx, y + 66, 13.0f, w - 108, _white(), "Connected...");
-			_clip_text(s, cx, y + 84, 13.0f, w - 108, _white(), "Current Task  Capture image");
-			_clip_text(s, cx, y + 100, 13.0f, w - 108, _white(), "Next Run  07:00 (in 2 min)");
-			_clip_text(s, cx, y + 116, 13.0f, w - 108, _white(), "Schedule  07:00/19:00 daily");
-			_clip_text(s, cx, y + 132, 13.0f, w - 108, _white(), "Output  + Hydroponics Agent");
-			_clip_text(s, cx, y + 148, 13.0f, w - 108, _white(), "Last Run  10 Dec 2024 19:00");
-
-			_button(s, x + 12,   y + h - 31, 56, 15, "Pause", false);
-			_button(s, x + 74,   y + h - 31, 62, 15, "Run Now", true);
-			_button(s, x + 142,  y + h - 31, 66, 15, "Settings", false);
-		}
-
-		void _win_worker(Surface<Pixel> &s, int x, int y, int w, int h)
-		{
-			/* left: a cardboard box icon (as in the mockup) */
-			_fill_rrect(x + 14, y + 46, 30, 22, 3, 200, 150, 90);
-			_stroke_rrect(x + 14, y + 46, 30, 22, 3, 255, 180, 100);
-			_fill_rrect(x + 14, y + 38, 30, 10, 3, 170, 120, 70);
-			_stroke_rrect(x + 14, y + 38, 30, 10, 3, 230, 160, 90);
-			_v_line(x + 28, y + 38, 30, 240, 210, 160);
-			_v_line(x + 29, y + 38, 30, 240, 210, 160);
-
-			/* right: the form */
-			int const cx = x + 56;
-			_text(s, cx, y + 32, 13.0f, _muted(), "Task");
-			_clip_text(s, cx, y + 48, 14.0f, w - 64, _white(), "Take a photo of my seedling");
-			_clip_text(s, cx, y + 72, 13.0f, w - 64, _muted(), "Twice daily (07:00 and 19:00)");
-			_clip_text(s, cx, y + 88, 13.0f, w - 64, _muted(), "Requires  Camera Capture");
-			_clip_text(s, cx, y + 104, 13.0f, w - 64, _muted(), "+ Add");
-			_clip_text(s, cx, y + 120, 13.0f, w - 64, _muted(), "Resource Budget  Minimal");
-
-			_button(s, cx,      y + h - 31, 56, 15, "Cancel", false);
-			_button(s, cx + 62, y + h - 31, 104, 15, "Create Worker", true);
-		}
-
-		void _win_updates(Surface<Pixel> &s, int x, int y, int w, int h)
-		{
-			char const *menu[4] = { "Updates", "Installed", "Sources", "Recovery" };
-			_menu(s, x + 8, y + 26, 60, menu, 4, 0);
-			_v_line(x + 68, y + 32, h - 74, 90, 105, 125);
-
-			_disc(x + 76, y + 40, 6, 60, 200, 90);
-			_glyph_check(x + 76, y + 40);
-			_clip_text(s, x + 88, y + 36, 14.0f, w - 96, _white(), "System is up to date");
-
-			_clip_text(s, x + 74, y + 64, 13.0f, w - 82, _white(), "HermOS 0.1 (Prototype)");
-			_clip_text(s, x + 74, y + 82, 13.0f, w - 82, _white(), "Last checked: 10 Dec 07:40");
-			_clip_text(s, x + 74, y + 100, 13.0f, w - 82, _white(), "99 Installed");
-			_clip_text(s, x + 74, y + 118, 13.0f, w - 82, _white(), "Sources  Recovery");
-			_clip_text(s, x + 74, y + 140, 13.0f, w - 82, _white(), "Independent System Evolution");
-
-			_button(s, x + 12, y + h - 31, 100, 15, "Check for Updates", false);
 		}
 
 		/* draw the real wallpaper image (or a dark fallback if it failed to load) */
@@ -6021,7 +5936,7 @@ namespace Hermos {
 			/* ---- six floating Cells, drawn in z-order (bottom -> top) ---- */
 			{
 				char const *titles[6] = { "Welcome to HermOS", "System", "Files",
-				                          "Hydroponics Agent", "Create a New Worker",
+				                          "", "",
 				                          "Software & Updates" };
 
 				/* Step 5b: the sidebar panel sits BEHIND the cells */
@@ -6045,10 +5960,6 @@ namespace Hermos {
 						switch (i) {
 						case 0: _win_welcome(surface, wx, wy, _cell_w(i), _cell_h(i)); break;
 						case 1: _win_system(surface, wx, wy, _cell_w(i), _cell_h(i));  break;
-						case 2: _win_files(surface, wx, wy, _cell_w(i), _cell_h(i));   break;
-						case 3: _win_hydro(surface, wx, wy, _cell_w(i), _cell_h(i));   break;
-						case 4: _win_worker(surface, wx, wy, _cell_w(i), _cell_h(i));  break;
-						case 5: _win_updates(surface, wx, wy, _cell_w(i), _cell_h(i)); break;
 						}
 					}
 				}
@@ -6604,8 +6515,6 @@ namespace Hermos {
 			ok &= font("/assets/Inter-SemiBold.ttf", _sfonts.semi);
 			(void)_scene_load_image("/assets/wallpaper.png",   _sassets.wall);
 			(void)_scene_load_image("/assets/compass.png",     _sassets.compass);
-			(void)_scene_load_image("/assets/hydro_thumb.png", _sassets.hydro_thumb);
-			(void)_scene_load_image("/assets/hydro_big.png",   _sassets.hydro_big);
 			(void)_scene_load_image("/assets/app_icons.png",   _sassets.app_icons);
 			try {
 				_scene_px = (uint32_t *)_asset_heap.alloc(size_t(_w) * size_t(_h) * 4);
@@ -7215,7 +7124,6 @@ namespace Hermos {
 			_sync_sysinfo();
 			_sync_apps();
 			st.payload_ok = _payload_ok();
-			st.preview    = _preview;
 			st.cw = _w; st.ch = _h;
 			st.clock       = _scene_clock();
 			if (_tz_changed) { _tz_changed = false; _emit_apps_config(); }   /* summer time, or another zone */
@@ -7987,25 +7895,7 @@ namespace Hermos {
 
 			_text(s, sx + 16, sy + 24, 15.0f, _white(), "Agents & Workers");
 
-			_text(s, sx + 16, sy + 56, 11.0f, _muted(), "Active (3)");
-			struct { char const *n; char const *st; int r, g, b; } act[3] = {
-				{ "Hydroponics Agent", "Running", 80, 200, 100 },
-				{ "System Maintenance", "82%", 210, 150, 60 },
-				{ "Weather Monitor", "Idle", 100, 160, 220 },
-			};
-			for (int i = 0; i < 3; ++i) {
-				int const cy = sy + 74 + i * 80;
-				_fill_rrect_glass(sx + 12, cy, sw - 24, 64, 9, 22, 32, 46, 90);
-				_disc(sx + 40, cy + 32, 16, act[i].r, act[i].g, act[i].b);
-				_text(s, sx + 66, cy + 22, 13.0f, _white(), act[i].n);
-				_text(s, sx + 66, cy + 44, 11.0f, _muted(), act[i].st);
-			}
-
-			_text(s, sx + 16, sy + 324, 11.0f, _muted(), "Inactive (5)");
-			char const *ina[5] = { "Media Organizer", "Home Security", "Research Assistant",
-			                       "Backup Worker", "Energy Monitor" };
-			for (int i = 0; i < 5; ++i)
-				_text(s, sx + 16, sy + 348 + i * 28, 12.0f, _muted(), ina[i]);
+			_text(s, sx + 16, sy + 56, 11.0f, _muted(), "Fonts are missing: simple view");
 		}
 
 		/* Step 5b: composite the agents_sidebar framebuffer at the theme's

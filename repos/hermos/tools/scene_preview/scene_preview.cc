@@ -47,7 +47,6 @@ int main(int argc, char **argv)
 	snprintf(p, sizeof p, "%s/Inter-Medium.ttf", argv[2]);   fonts.med.load(slurp(p, &n));
 	snprintf(p, sizeof p, "%s/Inter-SemiBold.ttf", argv[2]); fonts.semi.load(slurp(p, &n));
 	assets.wall = load_img(argv[1], "wallpaper.png"); assets.compass = load_img(argv[1], "compass.png");
-	assets.hydro_thumb = load_img(argv[1], "hydro_thumb.png"); assets.hydro_big = load_img(argv[1], "hydro_big.png");
 	assets.app_icons = load_img(argv[1], "app_icons.png");
 
 	st.cw = W; st.ch = H;
@@ -78,7 +77,7 @@ int main(int argc, char **argv)
 		{ "Hermes Agent", "Ready", 3, true, -1 }, { "Terminal", "Running", 1, true, 2 },
 		{ "Files", "Ready", 0, false, -1 }, { "Terminal", "Ready", 1, false, -1 }, { "Install HermOS", "Live session", 2, false, -1 } };
 	for (auto &d : demo) { auto &a = st.apps[st.app_count++]; setstr(a.name, sizeof a.name, d.n); setstr(a.sub, sizeof a.sub, d.sub); a.kind = d.kind; a.active = d.act; a.slot = d.slot; }
-	for (int i = 3; i < 6; ++i) st.win_open[i] = false;
+	for (int i = 2; i < 6; ++i) st.win_open[i] = false;
 	/* HERMOS_PREVIEW_HARDWARE=1: the System Cell's Hardware page, filled by the real classification
 	 * core (hermos_hw/inventory.h) from the device set of a QEMU q35 machine with a USB tablet and an
 	 * Intel Bluetooth dongle. "held" = what the platform/USB reports would say with HermOS's drivers. */

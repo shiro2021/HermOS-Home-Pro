@@ -98,7 +98,7 @@ static inline Rect client_area(Rect screen, Panel const &left, Panel const &bott
 struct Fonts  { Font reg, med, semi; };
 struct Assets
 {
-	Image wall, compass, hydro_thumb, hydro_big;
+	Image wall, compass;
 	Image app_icons;   /* a row of square icons: Files, Terminal, Iris, web reader (tools/make-app-icons.py) */
 
 	/* the wallpaper scaled to the canvas, computed once (V10.1); optional, owned by the caller */
@@ -230,7 +230,6 @@ struct State
 	int      menu_hover { -1 };      /* index into Hits::menu, by the pointer or the arrow keys */
 	int      power_asked { 0 };      /* 1 restart, 2 switch off: clicked once */
 	bool     payload_ok { false };   /* this medium can install HermOS */
-	bool     preview    { false };   /* show the mock-up preview windows */
 
 	int   cw { 1536 }, ch { 1024 };
 	Panel left   { Edge::Left,   Visibility::AutoHide,      78.0f };
