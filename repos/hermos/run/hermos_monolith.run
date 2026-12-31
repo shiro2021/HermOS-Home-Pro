@@ -1386,7 +1386,8 @@ exec cp $asset_dir/terminal.png bin/icon_terminal.png
 exec cp $asset_dir/icon_close.png bin/icon_close.png
 exec cp $asset_dir/icon_minimize.png bin/icon_minimize.png
 exec cp $asset_dir/icon_pause.png bin/icon_pause.png
-exec cp $asset_dir/wallpaper.png bin/wallpaper.png
+# HermOS 12 has a picture of its own, so that one sees which of the two is running
+exec cp $asset_dir/[expr {[have_spec hw] ? "wallpaper_12.png" : "wallpaper.png"}] bin/wallpaper.png
 exec cp $asset_dir/logo.png bin/logo.png
 exec cp $asset_dir/icon_leaf.png bin/icon_leaf.png
 exec cp $asset_dir/apps.registry bin/registry
