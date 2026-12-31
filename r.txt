@@ -1,0 +1,171 @@
+run 53006221859
+total 1206868
+-rw-r--r-- 1 runner runner       417 Dec 31 18:30 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575041536 Dec 31 18:30 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660373504 Dec 31 18:30 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 18:30 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 18:30 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387456 Dec 31 18:30 build-system-image.log
+875118c4352585785318fc7b61d2793b65217b02bf1a7fd9049be3e7b759d02c  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 26387615 Dec 31 18:31 /tmp/film.mkv
+Videos
+lost+found
+processor time 130% of 400%
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 176.92 s: full screen
+at 202.62 s: small again
+PASS the film ends
+at 246.49 s: second time
+at 258.67 s: second end
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 18 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 18 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 1003?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10267?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10834?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11405?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11846?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13405?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13977?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 15529?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 15981?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 3072?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 3874?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4436?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5006?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5599?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6171?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6742?[0m
+recorded 405.0 s, highest 0.10
+--- time 1 the film is played
+film sound from 158.53 s, 60.2 s long; 1 holes: 158.60 s (10 ms)
+pitch, Hz: middle 997.81, 98 of 100 between 997.05 and 1012.11, worst 959.7 1025.8
+99 jumps: 158.54 s (963 Hz), 158.55 s (960 Hz), 158.56 s (960 Hz), 158.57 s (960 Hz), 158.58 s (960 Hz), 158.59 s (960 Hz), 158.62 s (960 Hz), 158.63 s (960 Hz), 158.64 s (960 Hz), 158.65 s (960 Hz), 158.66 s (960 Hz), 158.67 s (960 Hz), 158.68 s (960 Hz), 158.69 s (960 Hz), 158.70 s (960 Hz), 158.71 s (960 Hz), 158.72 s (960 Hz), 158.73 s (960 Hz), 158.74 s (960 Hz), 158.75 s (966 Hz), 158.86 s (1009 Hz), 158.87 s (1010 Hz), 158.88 s (1011 Hz), 158.89 s (1011 Hz), 158.90 s (1012 Hz), 158.91 s (1013 Hz), 158.92 s (1014 Hz), 158.93 s (1014 Hz), 158.94 s (1015 Hz), 158.95 s (1016 Hz)
+dirt beside the tone, second by second, %: 54.33 3.71 4.57 0.27 0.28 0.25 0.29 0.28 0.27 0.27 0.27 0.27 0.28 0.28 0.24 0.29 0.27 12.16 0.70 0.41 0.30 0.26 0.26 0.24 0.24 0.24 0.25 0.25 0.25 0.22 0.25 0.24 0.25 0.26 0.25 0.24 0.24 0.22 0.24 0.26 0.24 0.25 0.24 0.25 0.26 0.25 0.25 0.25 0.25 0.25 0.22 0.25 0.25 0.24 0.25 0.26 0.24 0.24 0.24 0.26
+FAIL the sound is clean
+--- time 2 the film is played
+film sound from 257.59 s, 60.2 s long; 4 holes: 287.28 s (10 ms), 298.64 s (10 ms), 306.77 s (10 ms), 313.71 s (10 ms)
+pitch, Hz: middle 989.63, 98 of 100 between 959.65 and 1020.88, worst 956.1 1049.2
+1194 jumps: 257.60 s (972 Hz), 257.61 s (970 Hz), 257.62 s (968 Hz), 257.63 s (969 Hz), 257.64 s (968 Hz), 257.65 s (967 Hz), 257.66 s (967 Hz), 257.67 s (966 Hz), 257.68 s (965 Hz), 257.69 s (964 Hz), 257.70 s (963 Hz), 257.71 s (961 Hz), 257.72 s (960 Hz), 257.73 s (960 Hz), 257.74 s (960 Hz), 257.75 s (960 Hz), 257.76 s (960 Hz), 257.77 s (960 Hz), 257.78 s (960 Hz), 257.79 s (960 Hz), 257.80 s (960 Hz), 257.81 s (1020 Hz), 257.83 s (971 Hz), 257.84 s (961 Hz), 257.85 s (960 Hz), 257.86 s (960 Hz), 257.87 s (960 Hz), 257.88 s (960 Hz), 257.89 s (960 Hz), 257.90 s (959 Hz)
+dirt beside the tone, second by second, %: 2257.09 297.12 1.65 0.22 33.86 0.30 0.34 0.31 0.23 8.47 0.36 0.37 22.20 0.25 0.33 14.12 0.25 0.30 4.12 0.23 0.22 0.32 0.24 0.64 0.19 0.25 2.04 0.22 0.22 33.60 12.84 0.62 27.81 0.25 0.28 302.95 1.32 1.42 0.22 0.21 15.11 171.56 0.84 41.43 0.26 0.23 40.86 16.43 0.75 56.10 18.03 136.41 105.33 57.48 33.07 160.12 97.62 674.27 99.82 0.52
+FAIL the sound is clean
+processor time 130% of 400%
+=== a: iso/HermOS-V10-beta.iso, busy with 1 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 176.62 s: full screen
+at 202.33 s: small again
+PASS the film ends
+at 246.19 s: second time
+at 258.47 s: second end
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 18 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 18 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 12496?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 12520?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13094?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 15786?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 15974?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 16030?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 163?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 23608?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 24165?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 25157?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 25952?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 25983?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 27250?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 3478?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4143?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4987?[0m
+recorded 404.6 s, highest 0.11
+--- time 1 the film is played
+film sound from 158.21 s, 60.3 s long; 2 holes: 158.35 s (10 ms), 159.28 s (140 ms)
+pitch, Hz: middle 998.30, 98 of 100 between 960.23 and 1000.11, worst 956.1 1009.8
+133 jumps: 158.22 s (963 Hz), 158.23 s (960 Hz), 158.24 s (960 Hz), 158.25 s (960 Hz), 158.26 s (960 Hz), 158.27 s (960 Hz), 158.28 s (960 Hz), 158.29 s (960 Hz), 158.30 s (960 Hz), 158.31 s (960 Hz), 158.32 s (960 Hz), 158.33 s (960 Hz), 158.34 s (960 Hz), 158.37 s (987 Hz), 158.38 s (969 Hz), 158.39 s (961 Hz), 158.40 s (960 Hz), 158.41 s (960 Hz), 158.42 s (960 Hz), 158.43 s (960 Hz), 158.44 s (960 Hz), 158.45 s (960 Hz), 158.46 s (960 Hz), 158.47 s (960 Hz), 158.48 s (960 Hz), 158.49 s (960 Hz), 158.50 s (960 Hz), 158.51 s (960 Hz), 158.52 s (956 Hz), 158.53 s (960 Hz)
+dirt beside the tone, second by second, %: 1021.02 116.26 0.49 1.43 0.28 0.28 0.24 0.25 0.28 0.26 0.28 0.24 0.22 0.20 0.23 0.24 0.23 0.24 0.26 0.25 0.24 0.25 0.25 0.25 0.25 0.26 0.26 0.27 0.28 0.24 0.26 0.25 0.26 0.27 0.25 0.26 0.25 0.29 0.29 0.25 0.27 0.24 0.26 0.26 0.24 0.27 0.29 0.26 0.27 0.25 0.27 0.24 0.24 0.25 0.23 0.26 0.25 0.27 0.25 0.26
+FAIL the sound is clean
+--- time 2 the film is played
+film sound from 257.35 s, 60.5 s long; 10 holes: 258.46 s (110 ms), 270.49 s (130 ms), 278.41 s (10 ms), 289.67 s (10 ms), 298.11 s (10 ms), 304.33 s (10 ms), 308.07 s (10 ms), 309.60 s (10 ms), 310.36 s (10 ms), 313.40 s (10 ms)
+pitch, Hz: middle 994.05, 98 of 100 between 959.63 and 1012.02, worst 951.4 1048.8
+1097 jumps: 257.50 s (1005 Hz), 257.51 s (983 Hz), 257.52 s (976 Hz), 257.53 s (974 Hz), 257.54 s (974 Hz), 257.55 s (972 Hz), 257.56 s (972 Hz), 257.57 s (969 Hz), 257.58 s (968 Hz), 257.59 s (966 Hz), 257.60 s (964 Hz), 257.61 s (961 Hz), 257.62 s (957 Hz), 257.63 s (960 Hz), 257.64 s (960 Hz), 257.65 s (960 Hz), 257.66 s (960 Hz), 257.67 s (960 Hz), 257.68 s (960 Hz), 257.69 s (960 Hz), 257.70 s (960 Hz), 257.71 s (960 Hz), 257.72 s (960 Hz), 257.73 s (960 Hz), 257.74 s (960 Hz), 257.75 s (960 Hz), 257.76 s (1049 Hz), 257.78 s (965 Hz), 257.79 s (962 Hz), 257.80 s (962 Hz)
+dirt beside the tone, second by second, %: 1361.91 55.75 0.56 1.09 30.72 0.22 0.23 0.24 0.20 8.64 0.23 0.23 22.16 80.35 0.59 69.06 0.22 0.15 68.85 6.04 0.45 29.71 0.23 0.24 0.24 0.23 18.50 0.22 0.22 52.99 152.09 0.60 31.93 0.24 0.22 21.68 0.59 0.80 7.84 0.26 13.03 157.74 0.76 29.85 0.26 0.25 29.04 195.36 1.00 121.15 17.01 178.49 214.08 1657.31 8142.08 27166.11 34.85 42890825.33 276.35 15.02
+FAIL the sound is clean
+processor time 130% of 400%
+=== a: iso/HermOS-V10-beta.iso, busy with 2 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 176.94 s: full screen
+at 202.62 s: small again
+PASS the film ends
+at 246.49 s: second time
+at 258.69 s: second end
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 18 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 18 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 1013?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10555?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11133?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 11704?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 12972?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 13980?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 15787?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 16014?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 16059?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 16126?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 24359?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 28?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 4146?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5012?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5460?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 6455?[0m
+recorded 404.7 s, highest 0.12
+--- time 1 the film is played
+film sound from 158.52 s, 60.5 s long; 3 holes: 158.54 s (10 ms), 159.18 s (150 ms), 160.24 s (120 ms)
+pitch, Hz: middle 998.15, 98 of 100 between 960.06 and 1000.94, worst 956.0 1040.3
+149 jumps: 158.53 s (967 Hz), 158.56 s (986 Hz), 158.57 s (980 Hz), 158.58 s (980 Hz), 158.59 s (980 Hz), 158.60 s (980 Hz), 158.61 s (970 Hz), 158.62 s (962 Hz), 158.63 s (960 Hz), 158.64 s (960 Hz), 158.65 s (960 Hz), 158.66 s (960 Hz), 158.67 s (960 Hz), 158.68 s (960 Hz), 158.69 s (960 Hz), 158.70 s (960 Hz), 158.71 s (960 Hz), 158.72 s (960 Hz), 158.73 s (956 Hz), 158.74 s (960 Hz), 158.75 s (960 Hz), 158.76 s (960 Hz), 158.77 s (960 Hz), 158.78 s (960 Hz), 158.79 s (960 Hz), 158.80 s (960 Hz), 158.81 s (956 Hz), 158.82 s (960 Hz), 158.83 s (960 Hz), 158.84 s (960 Hz)
+dirt beside the tone, second by second, %: 914.37 197.66 0.92 0.32 0.29 0.24 0.29 0.27 0.25 0.24 0.24 0.22 0.24 0.24 0.22 0.22 0.23 0.21 0.22 0.22 0.24 0.24 0.25 0.23 0.23 0.23 0.24 0.23 0.23 0.23 0.23 0.23 0.24 0.23 0.24 0.22 0.23 0.24 0.24 0.23 0.23 0.23 0.23 0.23 0.23 0.23 0.23 0.22 0.22 0.23 3.29 0.24 0.23 0.23 0.22 0.23 0.23 0.24 0.23 0.22
+FAIL the sound is clean
+--- time 2 the film is played
+film sound from 257.75 s, 60.0 s long; 1 holes: 314.42 s (10 ms)
+pitch, Hz: middle 982.77, 98 of 100 between 960.05 and 1000.82, worst 951.5 1002.5
+543 jumps: 265.72 s (951 Hz), 266.07 s (994 Hz), 266.08 s (995 Hz), 266.09 s (996 Hz), 266.10 s (996 Hz), 266.11 s (996 Hz), 266.12 s (997 Hz), 266.13 s (998 Hz), 266.14 s (999 Hz), 266.15 s (999 Hz), 266.16 s (1000 Hz), 266.17 s (1000 Hz), 266.18 s (1000 Hz), 266.19 s (1000 Hz), 266.20 s (1001 Hz), 266.21 s (1001 Hz), 266.22 s (1001 Hz), 266.23 s (1001 Hz), 266.24 s (1001 Hz), 266.25 s (1002 Hz), 266.26 s (1002 Hz), 266.27 s (1002 Hz), 266.28 s (1002 Hz), 266.29 s (1002 Hz), 266.30 s (1002 Hz), 266.31 s (1002 Hz), 266.32 s (1002 Hz), 266.33 s (1002 Hz), 266.34 s (1002 Hz), 266.35 s (1002 Hz)
+dirt beside the tone, second by second, %: 0.35 0.27 0.26 0.25 3.32 0.25 0.25 0.31 41.19 31.10 379.04 1.88 10.69 0.49 0.32 6.66 0.37 0.27 1.92 0.32 0.86 0.67 0.26 4.15 0.31 0.24 6.56 0.33 0.25 4.76 0.25 0.25 1.54 0.23 0.23 0.48 0.24 0.23 0.22 0.23 8.56 0.24 0.21 5.27 0.24 0.23 2.40 0.22 0.22 0.23 5.19 4.48 10.92 0.23 2.42 5.98 40.05 144.83 0.58 1.69
+FAIL the sound is clean
