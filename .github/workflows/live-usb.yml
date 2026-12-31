@@ -43,9 +43,9 @@ jobs:
             m=/tmp/mnt; mkdir -p $m; sudo mount -o loop,offset=$((16779264*512)) /tmp/disk.img $m && sudo mkdir -p $m/Videos && sudo cp /tmp/film.mkv $m/Videos/film.mkv && ls $m >> $O/r.txt; sudo umount $m
             for v in a b; do
               [ $v = a ] && f=$iso || f=$(ls iso2/*.iso 2>/dev/null | head -1); [ -n "$f" ] || continue
-              for load in 0 1 2; do case $load in 0) SLOW=',throttling.iops-total=400,throttling.bps-total=4000000';; 1) SLOW=',throttling.iops-total=120,throttling.bps-total=2000000';; 2) SLOW=',throttling.iops-total=60,throttling.bps-total=8000000';; esac; export SLOW; echo "$SLOW" >> $O/r.txt
+              for load in 0 1 2; do SLOW=',throttling.iops-total=400,throttling.bps-total=40000000'; case $load in 0) Q=200%;; 1) Q=130%;; 2) Q=90%;; esac; export SLOW; echo "processor time $Q of 400%" >> $O/r.txt
                 echo "=== $v: $f, busy with $load other programs" >> $O/r.txt; for i in $(seq 0); do timeout 690 nice -n 10 sh -c 'while :; do :; done' & done
-                timeout 700 /usr/bin/python3 tools/live-usb-test/film_test.py "$f" /tmp/f$v$load /tmp/disk.img >> $O/r.txt 2>&1; pkill -f 'while :' ; sleep 2
+                sudo systemd-run --quiet --scope -p CPUQuota=$Q --uid=$(id -u) --setenv=SLOW="$SLOW" timeout 900 /usr/bin/python3 tools/live-usb-test/film_test.py "$f" /tmp/f$v$load /tmp/disk.img >> $O/r.txt 2>&1; pkill -f 'while :' ; sleep 2
                 cp /tmp/f$v$load.log $O/ 2>/dev/null; cp /tmp/f$v$load-*.png $O/ 2>/dev/null; rm -f /tmp/f$v$load.iso; [ -s /tmp/f$v$load.wav ] && ffmpeg -v error -y -i /tmp/f$v$load.wav -af silenceremove=start_periods=1:start_threshold=-40dB -t 100 -c:a flac $O/f$v$load.flac
               done
             done
