@@ -4,9 +4,10 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/tone.h b/repos/dde_bsd/src/driver/aud
 @@ -20,6 +20,8 @@
  	bool   speaker  = true;     /* protect the built-in speakers */
  	double bass_hz  = 170;      /* what is below is taken out */
- 	double max      = 0.7;      /* loudest peak for the speakers, 1 = everything the chip has */
-+	double level    = 0.46;     /* the chip runs at full level since V11.22 (+7 dB for headphones and
-+	                               line out); the built-in speakers stay as loud as they were */
+-	double max      = 0.7;      /* loudest peak for the speakers, 1 = everything the chip has */
++	double max      = 0.85;     /* loudest peak for the speakers, 1 = everything the chip has */
++	double level    = 0.9;      /* the chip runs at full level since V11.22; the built-in speakers were
++	                               held at 0.46 until V11.23: too quiet beside Windows (Shiro, N97) */
  };
  
  
@@ -16,7 +17,7 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/tone.h b/repos/dde_bsd/src/driver/aud
  	{
 -		if (!_config.speaker || _headphones) return;
 +		if (_headphones) return;
-+		if (!_config.speaker) {      /* the whole bass, but no louder than before */
++		if (!_config.speaker) {      /* the whole bass */
 +			for (unsigned i = 0; i < 2*frames; i++) s[i] = float(s[i]*_config.level);
 +			return;
 +		}
