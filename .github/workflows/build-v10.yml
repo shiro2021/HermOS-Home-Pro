@@ -633,7 +633,7 @@ jobs:
             && grep -q "bus: usb" "$L" && echo "Shiro test: PASS" | tee -a "$S" || echo "Shiro test: FAIL" | tee -a "$S"
 
       - name: Online update (test builds; an installation, clicks, a power cut, a version that does not start)
-        if: success() && (github.ref_name == 'ci/test-update' || (github.ref_name == 'ci/test-shiro' && hashFiles('.github/update-test') != ''))
+        if: success() && github.ref_name == 'ci/test-update'   # with .github/update-test on ci/test-shiro: on Shiro's server
         continue-on-error: true
         timeout-minutes: 80
         run: |
