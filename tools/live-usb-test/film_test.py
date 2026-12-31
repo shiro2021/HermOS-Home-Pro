@@ -4,7 +4,7 @@ import os, sys, wave
 import numpy as np
 disk = sys.argv[3]; LOAD = os.environ.get('LOAD')
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'control_test.py')).read().split('\ntry:\n')[0]
-extra = "'-vga', 'none', '-device', 'VGA,edid=on,xres=1920,yres=1080', '-audiodev', 'wav,id=a,out.frequency=48000,path=" + sys.argv[2] + ".wav', '-device', 'AC97,audiodev=a', '-drive', 'file=" + disk + ",format=raw,if=none,id=d,snapshot=on', '-device', 'ide-hd,drive=d,model=G537N,bus=ide.1', "
+extra = "'-vga', 'none', '-device', 'VGA,edid=on,xres=1920,yres=1080', '-audiodev', 'wav,id=a,out.frequency=48000,path=" + sys.argv[2] + ".wav', '-device', 'ich9-intel-hda', '-device', 'hda-output,audiodev=a', '-drive', 'file=" + disk + ",format=raw,if=none,id=d,snapshot=on', '-device', 'ide-hd,drive=d,model=G537N,bus=ide.1', "
 src = src.replace("'-smp', '2'", "'-smp', '4'").replace("'-display', 'none'", extra + "'-display', 'none'")
 data = open(sys.argv[1], 'rb').read(); hd = sys.argv[2] + '.iso'
 open(hd, 'wb').write(data.replace(b'gfxpayload=1536x1024x32,', b'gfxpayload=1920x1080x32,')); del data; sys.argv[1] = hd
@@ -13,7 +13,10 @@ try:
     result(wait('topics known', 300), 'the live system starts'); time.sleep(25); SIZE = shot().size; pic('0'); goto(300, 700)
     click(427, 40, 14); result(wait('hermos_app: files ready', 10), 'Files opens'); pic('1-files')
     def at(x, y, w=1): goto(x, y); mon('mouse_button 1', 'mouse_button 0', wait=w)       # 1920x1080
-    at(188, 584, 4); pic('2-videos'); goto(342, 545); mon('mouse_button 1', 'mouse_button 0', 'mouse_button 1', 'mouse_button 0', wait=1)
+    at(188, 584, 4); pic('2-videos'); goto(342, 545)
+    m = socket.socket(socket.AF_UNIX); m.connect(M); time.sleep(.5)                      # quick enough for a double click
+    for c in ('mouse_button 1', 'mouse_button 0') * 2: m.sendall((c + '\n').encode()); time.sleep(.07)
+    time.sleep(1); m.close()
     result(wait('hermos_app: lyra ready', 25), 'the double click opens Lyra')
     time.sleep(12); pic('3-small'); mon('sendkey meta_l-f', wait=12); pic('4-full')
     result(wait('played to the end', 90), 'the film ends'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
