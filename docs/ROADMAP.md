@@ -8,4 +8,4 @@
 - Hermes works with whichever AI is chosen, not only with Claude.
 - The gentleman (preview: repos/hermos/assets/design/mockups/ai-gentleman/preview.html): when the AI is changed he takes
   off his hat, bows and says "Merci, mon American Ami!" (ChatGPT, Claude, Gemini, OpenRouter); for Mistral the hat flies:
-  "Enfin! Vive la France!"; for Shiro nothing. About four seconds, only on a change, a click sends him away.
+  "Enfin! Vive la France!"; for Shiro he keeps the hat on and bows the Japanese way: "Konnichiwa!". Black tailcoat, top hat, looks to the left, where the person works. About four seconds, only on a change, a click sends him away.
