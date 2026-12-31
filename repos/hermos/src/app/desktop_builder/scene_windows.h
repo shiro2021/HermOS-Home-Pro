@@ -287,6 +287,16 @@ static inline void win_system(Loc &l, State const &st)
 
 }
 
+/* the Install button of the Welcome window (canvas px) */
+static inline Rect welcome_install_rect(WinRect const &r)
+{
+	WinRef const &ref = WIN_REF[0];
+	float const sc = minf(r.w / ref.w, r.h / ref.h);
+	auto X = [&](float cx) { return r.x + (cx / 1.9f - ref.ox) * sc; };
+	auto Y = [&](float cy) { return r.y + win_drop(r, ref) + (cy / 1.9f - ref.oy) * sc; };
+	return { X(673), Y(405), (878 - 673) / 1.9f * sc, (447 - 405) / 1.9f * sc };
+}
+
 /* ------------------------------------------------- window control buttons */
 
 /* They sit on the cut upper corners: minimise, maximise, close on the right one; hold and stop on the
