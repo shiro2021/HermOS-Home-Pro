@@ -1,0 +1,88 @@
+Two repairs of Genode's own kernel (base-hw), see the comments in the code.
+
+diff --git a/repos/base-hw/src/core/kernel/main.cc b/repos/base-hw/src/core/kernel/main.cc
+index f842221..459fe40 100644
+--- a/repos/base-hw/src/core/kernel/main.cc
++++ b/repos/base-hw/src/core/kernel/main.cc
+@@ -287,7 +287,22 @@ bool Core::unmap_local(addr_t virt_addr, size_t num_pages)
+ 
+ 	Mutex::Guard guard(pd._mutex);
+ 	size_t size = num_pages * PAGE_SIZE;
++	unsigned long const destroyed = pd._table_alloc.destroyed();
+ 	pd._table.remove(virt_addr, size, pd._table_alloc);
++
++	/*
++	 * Core's part of the address space is visible in every PD. On x86 with
++	 * PCIDs, 'invlpg' forgets a global page for all PDs, but the way to it
++	 * (the paging-structure caches) only for the PD that is active on the CPU
++	 * (Intel SDM 3A, 4.10.4.1). If a table was given back, the other PDs would
++	 * still walk through it, while it may already be another table: core then
++	 * cleared or read foreign memory. Programs failed to load with "binary is
++	 * not an ELF" or "failed to load RX segment". A range of more than 32
++	 * pages makes the kernel flush everything, for all PDs.
++	 */
++	if (pd._table_alloc.destroyed() != destroyed)
++		size = max(size, size_t(64*PAGE_SIZE));
++
+ 	Kernel::pd_invalidate_tlb(*pd._kobj, virt_addr, size);
+ 	return true;
+ }
+diff --git a/repos/base-hw/src/core/kernel/thread.cc b/repos/base-hw/src/core/kernel/thread.cc
+index da614f1..437f501 100644
+--- a/repos/base-hw/src/core/kernel/thread.cc
++++ b/repos/base-hw/src/core/kernel/thread.cc
+@@ -777,15 +777,17 @@ void Core_thread::_call_thread_pause(Thread &thread)
+ 
+ void Core_thread::_call_thread_resume(Thread &thread)
+ {
+-	if (thread.exception_state() != Exception_state::NO_EXCEPTION) {
+-		thread._restart();
+-		return;
+-	}
+-
+ 	if (thread._state == ACTIVE && thread._paused)
+ 		thread._activate();
+ 
++	/*
++	 * A thread that was paused during a page fault must lose its pause, too.
++	 * Before, it was only restarted, stayed paused, and never ran again.
++	 */
+ 	thread._paused = false;
++
++	if (thread.exception_state() != Exception_state::NO_EXCEPTION)
++		thread._restart();
+ }
+ 
+ 
+diff --git a/repos/base-hw/src/include/hw/page_table_allocator.h b/repos/base-hw/src/include/hw/page_table_allocator.h
+index 9be52d5..b8518be 100644
+--- a/repos/base-hw/src/include/hw/page_table_allocator.h
++++ b/repos/base-hw/src/include/hw/page_table_allocator.h
+@@ -74,6 +74,10 @@ class Hw::Page_table_translator
+ class Hw::Page_table_allocator : public Page_table_translator,
+                                  protected Memory::Constrained_allocator
+ {
++	private:
++
++		unsigned long _destroyed = 0;
++
+ 	public:
+ 
+ 		using Error  = Page_table_error;
+@@ -106,10 +110,16 @@ class Hw::Page_table_allocator : public Page_table_translator,
+ 				 });
+ 		}
+ 
++		/**
++		 * Number of tables given back so far
++		 */
++		unsigned long destroyed() const { return _destroyed; }
++
+ 		template <typename TABLE>
+ 		void destroy(TABLE &table)
+ 		{
+ 			table.~TABLE();
++			_destroyed++;
+ 
+ 			/* deallocate bytes via ~Allocation */
+ 			Constrained_allocator::Allocation { *this, { &table, sizeof(table) } };
