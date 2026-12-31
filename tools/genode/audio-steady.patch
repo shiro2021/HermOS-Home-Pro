@@ -182,8 +182,8 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/main.cc b/repos/dde_bsd/src/driver/au
  				_for_each_frame([&] (Frame const frame) {
 diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/audio/steady.h
 --- a/repos/dde_bsd/src/driver/audio/steady.h	1970-01-01 01:00:00.000000000 +0100
-+++ b/repos/dde_bsd/src/driver/audio/steady.h	2026-12-31 05:41:16.331203383 +0100
-@@ -0,0 +1,62 @@
++++ b/repos/dde_bsd/src/driver/audio/steady.h	2026-12-31 06:51:39.334060079 +0100
+@@ -0,0 +1,90 @@
 +/*
 + * \brief  The time of each block of sound, counted instead of guessed
 + * \author HermOS
@@ -192,8 +192,9 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/a
 + * The mixer derives the time of a block from the moment it is asked for it. The sound chip of a real
 + * laptop does not ask evenly: two blocks at once, then none. Each time the music ran up to some percent
 + * faster and slower, about a hundred times a second. All sound was hoarse (N97, V11.20).
-+ * Here every block is as long as it sounds. The chip's quartz and the clock of the computer differ by a
-+ * few millionths; that is followed over seconds, by at most half a thousandth, which nobody hears.
++ * Here every block is as long as it sounds. The chip's quartz and the clock of the computer never agree
++ * exactly; the difference is learned over the first seconds after the start, while nothing plays, and
++ * then followed so slowly that nobody hears it (a delay-locked loop, as in JACK and PipeWire).
 + * No Genode types: tested on the host (HermOS, src/test/tone_host).
 + */
 +
@@ -212,8 +213,27 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/a
 +
 +	unsigned _next = 0;                      /* start of the next block */
 +	bool     _runs = false;
-+	double   _away = 0;                      /* mean distance from where it should be */
-+	unsigned _young = 0;                     /* blocks since the beginning, find the place faster */
++	double   _rate = 0;                      /* learned: microseconds more or less for each block */
++	double   _rest = 0;                      /* part of a microsecond not used yet */
++	double   _speed = QUICK;                 /* how fast the loop follows */
++
++	static constexpr double QUICK = 0.03, SLOW = 0.0015;
++
++	/*
++	 * A block can be asked for too late, never too early. So the earliest one of the last blocks tells
++	 * where the chip really is, and a busy computer does not disturb the loop.
++	 */
++	enum { LAST = 16 };
++	int      _last[LAST] { };
++	unsigned _at = 0;
++
++	int _earliest(int away)
++	{
++		_last[_at++ % LAST] = away;
++		int e = away;
++		for (int v : _last) if (v < e) e = v;
++		return e;
++	}
 +
 +	struct Block { unsigned start, end; bool anew; };
 +
@@ -226,21 +246,29 @@ diff -Nru a/repos/dde_bsd/src/driver/audio/steady.h b/repos/dde_bsd/src/driver/a
 +
 +		if (!_runs || away > LOST_US || away < -LOST_US) {
 +			bool const anew = _runs;
-+			_next = now - BEHIND_US - _block_us; _runs = true; _away = 0; _young = 0;
++			_next = now - BEHIND_US - _block_us; _runs = true; _rest = 0; _speed = QUICK;
++			for (int &v : _last) v = 0;
 +			unsigned const start = _next; _next += _block_us;
 +			return { start, _next, anew };
 +		}
 +
-+		_away += (away - _away)/(_young < 64 ? 16 : 128);
-+		if (_young < 64) _young++;
++		int const place = _earliest(away);
 +
-+		double const most = _block_us*0.0005;
-+		double adjust = _away/500;
-+		if (adjust >  most) adjust =  most;
-+		if (adjust < -most) adjust = -most;
++		_rate += _speed*_speed*place;
++		double const most = _block_us*0.02;
++		if (_rate >  most) _rate =  most;
++		if (_rate < -most) _rate = -most;
++
++		double const want = _rate + 1.5*_speed*place + _rest;
++		int    const adjust = int(want < 0 ? want - 0.5 : want + 0.5);
++		_rest = want - adjust;
++
++		/* calmer with every block, at once quicker when it runs away */
++		if (place > LOST_US/4 || place < -LOST_US/4) { if (_speed < QUICK/3) _speed = QUICK/3; }
++		else if (_speed > SLOW) _speed *= 0.995;
 +
 +		unsigned const start = _next;
-+		_next += _block_us + int(adjust);
++		_next += _block_us + adjust;
 +		return { start, _next, false };
 +	}
 +};

@@ -4392,7 +4392,7 @@ namespace Hermos {
 					if (_data_mounted())
 						g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
 							g.node("child", [&] { g.attribute("name", "folders"); }); });
-					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "open");
+					g.node("service", [&] { g.attribute("name", "Report"); g.attribute("label", "open_request");
 						g.node("parent", [&] { g.attribute("label", "open_request"); }); });
 					g.node("any-service", [&] { g.node("parent"); });
 				});
