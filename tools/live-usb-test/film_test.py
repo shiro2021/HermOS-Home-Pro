@@ -26,7 +26,7 @@ try:
     time.sleep(10); plays = loud(); result(plays, 'the double click plays the film')
     if not plays: at(107, 330, 12)                                                        # from Lyra's own list
     time.sleep(8); rec('full screen'); mon('sendkey meta_l-f', wait=25); rec('small again'); mon('sendkey meta_l-f', wait=1)
-    result(wait('played to the end', 90), 'the film ends'); time.sleep(3); pic('5-end'); mon('sendkey meta_l-d', wait=3); at(1490, 210, 6); pic('6-system'); at(731, 770, 5); pic('7-ai'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
+    result(wait('played to the end', 90), 'the film ends'); time.sleep(3); pic('5-end'); mon('sendkey meta_l-d', wait=3); at(1490, 210, 6); pic('6-system'); at(731, 770, 5); pic('7-ai'); mon('sendkey spc', wait=2); mon('sendkey ret', wait=2); result(not loud(), 'click and keys in System do not reach Lyra behind it'); at(188, 584, 3); result(not loud(), 'a click on the empty desktop neither'); pic('8-desk'); mon('sendkey meta_l-d', wait=4); pic('9-back'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
     print(*sorted(set(re.findall(r'.*(?:audio\].*|sound was late.*|jitter.*)', log())))[:25], sep='\n')
 finally:
     try: mon('quit')
@@ -35,7 +35,7 @@ finally:
 w = open(sys.argv[2] + '.wav', 'rb').read(); x = np.frombuffer(w[44:len(w) // 4 * 4], '<i2').reshape(-1, 2)[:, 0].astype(float) / 32768
 loud = np.flatnonzero(abs(x) > .02); print('recorded %.1f s, highest %.2f' % (len(x) / 48000, abs(x).max() if len(x) else 0))
 if len(loud):
-    t0 = loud[0] / 48000; x = x[loud[0]:loud[-1]]; n = len(x) // 480; b = x[:n * 480].reshape(n, 480)          # blocks of 10 ms
+    t0 = loud[0] / 48000; q = np.flatnonzero(np.diff(loud) > 48000 * 8); x = x[loud[0]:loud[q[0]] if len(q) else loud[-1]]; n = len(x) // 480; b = x[:n * 480].reshape(n, 480)          # blocks of 10 ms
     t = np.arange(480) / 48000; c = (b * np.exp(-2j * np.pi * 1000 * t)).mean(1) * 2; am = abs(c)
     loudness = np.median(am); hole = am < loudness / 2; e = np.flatnonzero(np.diff(np.r_[0, hole.astype(int), 0])); holes = [(t0 + a / 100, (z - a) * 10) for a, z in zip(e[::2], e[1::2])]
     print('film sound from %.2f s, %.1f s long; %d holes: %s' % (t0, len(x) / 48000, len(holes), ', '.join('%.2f s (%d ms)' % h for h in holes)))
