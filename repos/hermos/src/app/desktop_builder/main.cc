@@ -7139,7 +7139,10 @@ namespace Hermos {
 			if (_tz_changed) { _tz_changed = false; _emit_apps_config(); }   /* summer time, or another zone */
 			st.prompt      = _prompt_len ? _prompt : nullptr;
 			st.search_focus = _bar_focused;
-			st.active_win  = _focus_idx();
+			{	/* the Cell that glows: one of HermOS's own in front, else the program that gets the keys */
+				int const f = _front_cell();
+				st.active_win = f >= 0 && f < 2 && _app_kind[f] == APP_NONE && !_gui_root.cells().at(f) ? f : _focus_idx();
+			}
 			for (int i = 0; i < NUM_CELLS; ++i) {
 				st.win[i]       = { float(_win_x(i)), float(_win_y(i)), float(_cell_w(i)), float(_cell_h(i)) };
 				st.win_open[i]  = _win_open[i];

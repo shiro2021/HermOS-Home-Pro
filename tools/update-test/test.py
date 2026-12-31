@@ -17,7 +17,8 @@ if os.path.exists(D): os.unlink(D)
 sh('truncate', '-s', '477G' if iso else '16G', D); sh(W + '/inst', img, D, '100')
 part = W + '/old.part'; open(W + '/none', 'w').close(); sh('bash', here + '/make-update.sh', img, '11.0', 'p', W + '/none', W + '/old'); os.replace(W + '/old/p', part)
 HERE = re.search(r'HERMOS_VERSION "([^"]+)"', open(repo + '/repos/hermos/src/app/desktop_builder/updates.h').read()).group(1)
-def newer():                  # the next version: a name in the head of the partition, and 3 MB that are new
+def newer():                  # the next version: another build (env NEXT), or a copy with a name in the head of the partition
+    if os.environ.get('NEXT'): return os.environ['NEXT']
     b = bytearray(open(img, 'rb').read()); at = b.find(open(part, 'rb').read(1 << 20)); n = os.path.getsize(part)
     b[at + 1024 + 136:at + 1024 + 144] = b'NEXT-ONE'; e = at + n - (3 << 20)
     if not any(b[e:at + n - 4096]): b[e:at + n - 4096] = os.urandom((3 << 20) - 4096)
@@ -40,11 +41,11 @@ srv = subprocess.Popen([sys.executable, here + '/server.py', R, here + '/test-se
 
 class Pc:
     n = 0
-    def __init__(s, cd=None):
+    def __init__(s, cd=None, slow=False):
         Pc.n += 1; s.o = f'{W}/pc{Pc.n}'; s.M = s.o + '.sock'; s.L = f'{out}/serial-{Pc.n}.log'; s.mark = 0
         s.q = subprocess.Popen(['qemu-system-x86_64', '-machine', 'q35,i8042=off', '-m', '6144', '-smp', '2', '-cpu', 'host', '-accel', 'kvm',
             '-drive', 'if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd', '-nic', 'user,model=e1000',
-            '-drive', f'file={D},format=raw,if=none,id=d,cache={"writeback" if cd else "writethrough"}', '-device', 'nvme,drive=d,serial=hermos,bootindex=2', *(['-drive', f'file={cd},format=raw,if=none,id=c,media=cdrom,readonly=on', '-device', 'ide-cd,drive=c,bootindex=1'] if cd else []),
+            '-drive', f'file={D},format=raw,if=none,id=d,cache={"writeback" if cd else "writethrough"}' + (',throttling.bps-write=80000000' if slow else ''), '-device', 'nvme,drive=d,serial=hermos,bootindex=2', *(['-drive', f'file={cd},format=raw,if=none,id=c,media=cdrom,readonly=on', '-device', 'ide-cd,drive=c,bootindex=1'] if cd else []),
             '-device', 'qemu-xhci,id=x', '-device', 'usb-kbd,bus=x.0', '-device', 'usb-mouse,bus=x.0',
             '-monitor', f'unix:{s.M},server,nowait', '-display', 'none', '-serial', 'file:' + s.L])
     def log(s): return open(s.L, errors='replace').read()[s.mark:] if os.path.exists(s.L) else ''
@@ -105,7 +106,8 @@ try:
         result(p.wait(r'plan: whole disk', 20), 'the plan is the whole disk'); t = time.time()
         ok = p.wait(r'installed and verified|FAILED: .*|cannot start: .*', 1500); p.pic('0-installed')
         result(ok and 'verified' in ok.group(0), f'installed over an older HermOS in {int(time.time() - t)} s: ' + (ok.group(0) if ok else 'no end')); p.off()
-    p = Pc(); result(p.up(), 'the installed system starts'); result(p.area().startswith('a'), 'it runs from area a: ' + p.area())
+    # slow writes: time to pull the plug
+    p = Pc(slow=True); result(p.up(), 'the installed system starts'); result(p.area().startswith('a'), 'it runs from area a: ' + p.area())
     p.page(); p.pic('1-page'); m = p.look(); p.pic('2-available')
     result(m and m.group(1) == '11.98', 'it finds the new version')
     time.sleep(20); result('step 4' not in p.log(), 'nothing is downloaded without a click')
@@ -117,7 +119,7 @@ try:
     result(p.wait(r'step 4', 3), 'the click starts the download'); time.sleep(3); p.pic('3-download')
     result(p.wait(r'step 5', 900), 'the download is complete')
     sent = [os.path.getsize(os.path.join(a, f)) for a, _, c in os.walk(R) for f in c if f.endswith('.change')]; print('size of the small update:', sent, 'of', os.path.getsize(part), flush=True)
-    p.wait(r'update_writer: write', 120); p.pic('4-install'); time.sleep(1); result('update_writer: write' in p.log() and 'update_writer: verify' not in p.log(), 'power cut in the middle of writing'); p.off()
+    p.wait(r'update_writer: write', 120); p.pic('4-install'); result('update_writer: write' in p.log() and 'update_writer: verify' not in p.log(), 'power cut in the middle of writing'); p.off()
 
     p = Pc(); result(p.up(), 'after the power cut HermOS starts'); result(p.area().startswith('a'), 'still from area a: ' + p.area())
     m = p.look(); result(m, 'it finds the new version again'); p.press(5, r'step 5')
