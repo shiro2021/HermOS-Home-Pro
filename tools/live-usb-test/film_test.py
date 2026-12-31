@@ -26,7 +26,7 @@ try:
     time.sleep(10); plays = loud(); result(plays, 'the double click plays the film')
     if not plays: at(107, 330, 12)                                                        # from Lyra's own list
     time.sleep(8); rec('full screen'); mon('sendkey meta_l-f', wait=25); rec('small again'); mon('sendkey meta_l-f', wait=1)
-    result(wait('played to the end', 90), 'the film ends'); time.sleep(3); pic('5-end'); mon('sendkey meta_l-d', wait=3); at(1490, 210, 6); pic('6-system'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
+    result(wait('played to the end', 90), 'the film ends'); time.sleep(3); pic('5-end'); mon('sendkey meta_l-d', wait=3); at(1490, 210, 6); pic('6-system'); at(731, 770, 5); pic('7-ai'); print(*re.findall(r'.*lyra: played.*', log())[-2:], sep='\n')
     print(*sorted(set(re.findall(r'.*(?:audio\].*|sound was late.*|jitter.*)', log())))[:25], sep='\n')
 finally:
     try: mon('quit')
