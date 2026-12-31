@@ -803,10 +803,18 @@ namespace Hermos {
 					});
 				});
 			}
+			for (int radio = 0; radio < RADIOS; ++radio) {
+				if (!_wifi_dev_rom[radio].constructed()) continue;
+				_wifi_dev_rom[radio]->update();
+				_radio_dev[radio] = false;
+				_wifi_dev_rom[radio]->node().for_each_sub_node("nic", [&] (Node const &) { _radio_dev[radio] = true; });
+			}
 			_ap_count = 0; _aps_known = false;
 			for (int radio = 0; radio < RADIOS; ++radio) {
 				if (!_wifi_aps_rom[radio].constructed()) continue;
 				_wifi_aps_rom[radio]->update();
+				/* the driver keeps its last list when the stick is pulled out */
+				if (radio == STICK && _wifi_dev_rom[radio].constructed() && !_radio_dev[radio]) continue;
 				Node const n = _wifi_aps_rom[radio]->node();
 				if (n.has_type("accesspoints")) _aps_known = true;
 				/* strongest first, one row per SSID */
@@ -828,12 +836,6 @@ namespace Hermos {
 					_aps[pos] = ap;
 					if (_ap_count < MAX_APS) ++_ap_count;
 				});
-			}
-			for (int radio = 0; radio < RADIOS; ++radio) {
-				if (!_wifi_dev_rom[radio].constructed()) continue;
-				_wifi_dev_rom[radio]->update();
-				_radio_dev[radio] = false;
-				_wifi_dev_rom[radio]->node().for_each_sub_node("nic", [&] (Node const &) { _radio_dev[radio] = true; });
 			}
 			_wifi_dev = _radio_dev[BUILT_IN] || _radio_dev[STICK];
 
