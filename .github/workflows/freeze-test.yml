@@ -8,11 +8,11 @@ jobs:
   freeze:
     runs-on: ubuntu-24.04
     timeout-minutes: 70
-    strategy: { fail-fast: false, matrix: { pcid: [ "on", "off" ], smp: [ 2, 4 ], n: [ 1, 2, 3, 4, 5, 6 ] } }
+    strategy: { fail-fast: false, matrix: { pcid: [ "on" ], smp: [ 2, 4 ], n: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: hermos-private-iso, run-id: "52913058314", github-token: "${{ github.token }}", path: iso }
+        with: { name: hermos-private-iso, run-id: "52983532371", github-token: "${{ github.token }}", path: iso }
       - run: |
           set +e
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q qemu-system-x86 ovmf python3-pil xorriso p7zip-full 2>&1 | tail -1; sudo chmod 666 /dev/kvm
