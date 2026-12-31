@@ -305,6 +305,8 @@ jobs:
           d=$(ls -d "$GENODE"/contrib/nova-*/src/kernel/nova); [ -f "$d/src/mdb.cpp" ]
           patch -d "$d" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/nova-reparent-children.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
           grep -q "n->prnt = prnt" "$d/src/mdb.cpp"
+          patch -d "$d" -p1 --fuzz=0 < "$GITHUB_WORKSPACE/tools/genode/nova-buddy-index.patch" | sed 's/^/kernel: /' | tee -a "$RUNNER_TEMP/log/STATUS.txt"
+          grep -q "sanitize to avoid last Block overlap" "$d/src/buddy.cpp"
           if [ "$HERMOS_KERNEL" = hw ]; then
             # Genode's own kernel: the image starts at 2 MB and HermOS's is 700 MB, UEFI firmware keeps
             # memory at 8 MB for itself: "Reserved memory 800000+8000 overlaps with phdr" (first start of HermOS 12)
