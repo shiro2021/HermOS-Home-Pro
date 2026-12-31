@@ -1,0 +1,171 @@
+run 52977369012
+total 1206844
+-rw-r--r-- 1 runner runner       418 Dec 31 17:24 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575037440 Dec 31 17:24 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660344832 Dec 31 17:24 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 17:24 SHA256SUMS
+-rw-r--r-- 1 runner runner     16841 Dec 31 17:24 build-installer-iso.log
+-rw-r--r-- 1 runner runner    392862 Dec 31 17:24 build-system-image.log
+b6e71d4b69a549c1b01a0943ba61bb04b3d0df48c08e413ed686898db548a7e3  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 26387615 Dec 31 17:25 /tmp/film.mkv
+Videos
+lost+found
+,throttling.iops-total=400,throttling.bps-total=4000000
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 177.73 s: full screen
+at 203.41 s: small again
+PASS the film ends
+at 247.45 s: second time
+at 259.71 s: second end
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+ ROM: [000000007cbd2000,000000007cbe4720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 1963?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+[init -> log_tap] [audio] speaker protection: on
+[init -> report_rom]           + jitterentropy | name: random
+recorded 405.9 s, highest 0.15
+--- time 1 the film is played
+film sound from 159.41 s, 60.1 s long; 0 holes: 
+pitch, Hz: middle 997.64, 98 of 100 between 997.60 and 997.70, worst 997.0 998.3
+0 jumps: 
+dirt beside the tone, second by second, %: 0.26 0.26 0.26 0.27 0.25 0.25 0.26 0.25 0.27 0.27 0.26 0.25 0.26 0.26 0.26 0.27 0.26 0.25 0.26 0.26 0.26 0.26 0.27 0.26 0.27 0.26 0.26 0.26 0.27 0.27 0.26 0.26 0.26 0.27 0.26 0.27 0.26 0.26 0.26 0.26 0.26 0.26 0.26 0.26 0.26 0.27 0.27 0.26 0.25 0.27 0.26 0.26 0.26 0.26 0.27 0.27 0.28 0.27 0.26 1.90
+PASS the sound is clean
+--- time 2 the film is played
+film sound from 259.19 s, 60.1 s long; 0 holes: 
+pitch, Hz: middle 997.64, 98 of 100 between 994.99 and 997.70, worst 956.0 999.6
+1 jumps: 305.06 s (956 Hz)
+dirt beside the tone, second by second, %: 0.27 0.26 0.27 0.27 0.26 0.26 0.26 0.26 0.26 0.26 0.25 0.26 0.54 0.28 0.26 0.27 0.26 0.26 0.25 0.26 5.86 0.26 0.26 0.26 0.25 0.26 0.27 0.27 0.26 0.26 0.62 0.26 0.26 0.27 0.26 0.25 0.27 0.26 0.28 0.24 2.12 0.27 0.26 0.25 0.26 4.37 0.23 0.23 0.24 0.24 1.93 0.24 0.23 0.22 0.21 0.22 0.23 0.23 0.26 0.28
+FAIL the sound is clean
+,throttling.iops-total=120,throttling.bps-total=2000000
+=== a: iso/HermOS-V10-beta.iso, busy with 1 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 178.15 s: full screen
+at 203.86 s: small again
+PASS the film ends
+at 247.87 s: second time
+at 260.14 s: second end
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 61 s for 60 s, loudest sound 14 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 61 s for 60 s, loudest sound 14 %
+ ROM: [000000007cbd2000,000000007cbe4720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+[init -> log_tap] [audio] speaker protection: on
+[init -> report_rom]           + jitterentropy | name: random
+recorded 406.4 s, highest 0.15
+--- time 1 the film is played
+film sound from 160.46 s, 60.1 s long; 0 holes: 
+pitch, Hz: middle 997.70, 98 of 100 between 997.66 and 997.77, worst 996.8 998.6
+0 jumps: 
+dirt beside the tone, second by second, %: 0.27 0.25 0.26 0.26 0.27 0.25 0.26 0.27 0.26 0.26 0.26 0.25 0.26 0.27 0.26 0.26 0.28 0.26 0.26 0.25 0.24 0.24 0.26 0.28 0.26 0.26 0.27 0.27 0.26 0.24 0.25 0.27 0.23 0.26 0.27 0.26 0.25 0.27 0.24 0.24 0.26 0.25 0.27 0.26 0.26 0.28 0.26 0.27 4.30 0.25 0.26 0.27 0.27 0.28 0.26 0.27 0.26 0.26 3.46 0.27
+PASS the sound is clean
+--- time 2 the film is played
+film sound from 260.28 s, 60.1 s long; 0 holes: 
+pitch, Hz: middle 997.69, 98 of 100 between 995.08 and 997.79, worst 955.3 998.9
+1 jumps: 277.34 s (955 Hz)
+dirt beside the tone, second by second, %: 0.28 0.26 0.23 0.25 0.27 0.24 0.23 0.27 0.36 0.25 0.24 0.25 0.23 0.26 0.25 0.24 0.23 1.58 0.25 0.25 0.24 0.23 0.22 0.23 0.24 0.24 0.21 0.23 7.57 0.25 0.27 0.25 0.27 0.27 0.24 0.23 0.24 0.26 0.26 0.30 0.29 0.24 4.97 0.27 0.26 0.72 0.27 0.29 0.26 0.25 0.26 0.25 0.26 0.24 0.25 0.26 0.25 0.25 0.25 0.25
+FAIL the sound is clean
+,throttling.iops-total=60,throttling.bps-total=8000000
+=== a: iso/HermOS-V10-beta.iso, busy with 2 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+PASS the double click plays the film
+at 178.75 s: full screen
+at 204.44 s: small again
+PASS the film ends
+at 248.47 s: second time
+at 260.71 s: second end
+PASS click and keys in System do not reach Lyra behind it
+PASS a click on the empty desktop neither
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1440 pictures shown, 0 skipped, 60 s for 60 s, loudest sound 14 %
+ ROM: [000000007cbd2000,000000007cbe4720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 10?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+[init -> log_tap] [audio] record.enable=sysctl
+[init -> log_tap] [audio] speaker protection: on
+[init -> report_rom]           + jitterentropy | name: random
+recorded 407.0 s, highest 0.15
+--- time 1 the film is played
+film sound from 160.32 s, 60.3 s long; 0 holes: 
+pitch, Hz: middle 995.34, 98 of 100 between 995.28 and 995.41, worst 993.8 996.7
+0 jumps: 
+dirt beside the tone, second by second, %: 0.26 0.25 0.26 0.27 0.25 0.26 0.26 0.26 0.26 0.26 0.27 0.25 0.26 0.27 0.25 0.26 0.26 0.26 0.27 0.27 0.26 0.26 0.26 0.26 0.25 0.27 0.26 0.26 0.26 0.75 0.26 0.25 0.25 0.25 0.26 0.26 0.26 0.26 0.26 0.25 0.25 0.26 0.26 0.26 0.26 0.26 0.26 0.26 0.28 0.25 0.26 0.27 0.25 0.26 0.25 0.26 0.26 0.26 0.27 0.26
+PASS the sound is clean
+--- time 2 the film is played
+film sound from 260.05 s, 60.3 s long; 0 holes: 
+pitch, Hz: middle 995.30, 98 of 100 between 992.67 and 995.40, worst 992.0 1041.9
+1 jumps: 294.82 s (1042 Hz)
+dirt beside the tone, second by second, %: 0.26 0.26 0.26 0.26 0.26 0.28 0.26 0.25 0.26 7.37 0.26 0.26 0.25 0.27 0.26 0.26 0.26 0.26 0.28 3.95 0.28 0.25 0.26 0.26 0.27 0.25 6.31 0.26 0.27 1.68 0.26 0.26 0.25 0.26 12.76 0.24 0.24 6.69 0.22 1.82 9.76 0.24 0.24 0.25 0.25 0.26 0.27 0.27 0.27 0.25 0.24 0.27 0.24 0.26 0.24 0.23 0.23 0.22 0.25 0.24
+FAIL the sound is clean
