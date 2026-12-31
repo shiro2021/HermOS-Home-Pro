@@ -7006,6 +7006,7 @@ namespace Hermos {
 			_cpy(si.kernel, sizeof si.kernel, kernel == "nova" ? "NOVA microhypervisor, x86_64"
 			     : kernel == "hw" ? "Genode's own kernel, x86_64"
 			     : kernel.valid() && kernel.length() > 1 ? Genode::String<56>(kernel, ", x86_64").string() : "x86_64");
+				if (kernel == "hw") _cpy(si.version, sizeof si.version, "HermOS 12, first look (from V" HERMOS_VERSION ")");
 			if (cpus) {
 				Genode::String<72> cpu(cpus, cpus == 1 ? " CPU" : " CPUs", ", family ", fam, " model ", mod);
 				if (khz) cpu = Genode::String<72>(cpu, ", ", (unsigned)(khz / 1000000), ".", (unsigned)((khz / 100000) % 10), " GHz");
