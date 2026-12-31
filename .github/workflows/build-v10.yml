@@ -66,6 +66,11 @@ jobs:
             echo "HERMOS_W1_BROWSER_SELFTEST=1" >> "$GITHUB_ENV"; echo "W1 browser test image" >> "$RUNNER_TEMP/log/STATUS.txt"
             u=$(grep -m1 '^https://' .github/w1-browser-test); [ -n "$u" ] && echo "HERMOS_W1_BROWSER_START=$u" >> "$GITHUB_ENV"
           fi
+          # a test image for the agents: a key "hermes-test..." gets canned answers. Never published
+          if [ -f .github/hermes-test ]; then
+            [ "$GITHUB_REF_NAME" = ci/test-shiro ] || { echo "hermes-test only on ci/test-shiro"; exit 1; }
+            touch repos/hermos/src/app/mykee_router/TEST_IMAGE; echo "HERMES TEST IMAGE" >> "$RUNNER_TEMP/log/STATUS.txt"
+          fi
           # an early marker, so a watcher sees the run has started
           m="$RUNNER_TEMP/marker"; mkdir -p "$m"; cp "$RUNNER_TEMP/log/STATUS.txt" "$m/"; echo running >> "$m/STATUS.txt"
           git -C "$m" init -q -b ci/v10-log

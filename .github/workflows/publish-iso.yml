@@ -39,7 +39,7 @@ jobs:
           cp "$src" "out/$ISO_NAME"
           cp README.md out/README.md
           # a test build of the updater trusts a test server: never publish it
-          if [ -f iso/BUILD-INFO.txt ] && grep -q "UPDATE TEST BUILD" iso/BUILD-INFO.txt; then echo "test build"; exit 1; fi
+          if [ -f iso/BUILD-INFO.txt ] && grep -qE "UPDATE TEST BUILD|HERMES TEST IMAGE" iso/BUILD-INFO.txt; then echo "test build"; exit 1; fi
           # the two files of the online update (System > Updates)
           sys=$(ls iso/*system.img 2>/dev/null | head -1)
           if [ -n "${UPDATE_VERSION:-}" ]; then

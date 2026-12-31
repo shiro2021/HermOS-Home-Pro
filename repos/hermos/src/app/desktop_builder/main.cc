@@ -980,6 +980,7 @@ namespace Hermos {
 					if (is("radio")) _saved_radio = val[0] == '1' ? STICK : BUILT_IN;
 					if (is("kbd"))  _kbd = Keyboard::index_of(val);
 					if (is("tz"))   _zone = Zone::index_of(val);
+					if (is("agents")) _hermes_saved = val[0] == '1';
 					if (is("spk"))  _speaker_safe = val[0] != '0';
 					if (is("vol"))  { unsigned v = 100; Genode::ascii_to(val, v); _volume = Genode::min(100u, v); }
 					_wipe(val, sizeof val);
@@ -1001,7 +1002,7 @@ namespace Hermos {
 			Genode::String<2600> const text("HERMOSSET1\n", "key=", (char const *)_keys[_claude()], "\nai=", _ai >= 0 ? Ai::providers[_ai].id : "shiro", "\nssid=", (char const *)_saved_ssid,
 			                               "\nprot=", (char const *)_saved_prot, "\npass=", (char const *)_saved_pass,
 			                               "\nradio=", _saved_radio, "\nkbd=", Keyboard::layouts[_kbd].id,
-			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\ntz=", Zone::list[_zone].id, "\n");
+			                               "\nvol=", _volume, "\nspk=", _speaker_safe ? 1 : 0, "\nagents=", _hermes_saved ? 1 : 0, "\ntz=", Zone::list[_zone].id, "\n");
 			_cpy((char *)buf, SET_BYTES - 8, text.string());
 			{
 				size_t n = Genode::strlen((char const *)buf);
@@ -1318,6 +1319,7 @@ namespace Hermos {
 			}
 			if (!_data_part) log("HermOS data partition: none found, /home stays in RAM");
 			_apply_settings();
+			if (_hermes_saved) _hermes_start();
 		}
 
 		/* ---- online update (updates.h, V11.15) ----
@@ -4824,6 +4826,193 @@ namespace Hermos {
 			});
 		}
 
+		/* ---- the page of the agents: everything on it comes from Hermes' report, nothing is invented ---- */
+		Reporter _hermes_command { _env, "command", "hermes_command", 4096 };
+		Constructible<Attached_rom_dataspace> _hermes_rom { };
+		Signal_handler<Main> _hermes_sigh { _env.ep(), *this, &Main::_handle_hermes };
+		bool     _hermes_saved { false };      /* there are agents: Hermes starts with HermOS */
+		bool     _hermes_up    { false };      /* his report has come */
+		unsigned _hermes_cmd   { 0 }, _hermes_tells { 0 };
+		unsigned _agent_open   { 0 };          /* the agent whose page is shown, 0: the list */
+		bool     _agent_sure   { false };      /* delete asks twice */
+		bool     _wish_edit    { false };
+		char     _wish[400]    { };
+		unsigned _wish_len     { 0 };
+		enum Agent_do { DO_NONE, DO_NEW, DO_YES, DO_NO, DO_OPEN, DO_BACK, DO_PAUSE, DO_RUN, DO_STOP, DO_DELETE, DO_AI };
+		struct { Agent_do what; unsigned agent; } _agent_row[11] { };
+
+		static void _quoted_text(Node const &n, char *to, size_t cap)
+		{
+			size_t at = 0; to[0] = 0;
+			n.for_each_quoted_line([&] (Node::Quoted_line const &l) {
+				for (size_t i = 0; i < l.bytes.num_bytes && at + 1 < cap; ++i) to[at++] = l.bytes.start[i];
+				if (!l.last && at + 1 < cap) to[at++] = ' ';
+				to[at] = 0; });
+		}
+
+		void _hermes_say(char const *what, unsigned agent = 0, char const *seal = nullptr, char const *text = nullptr)
+		{
+			(void)_hermes_command.generate([&] (Generator &g) {
+				g.attribute("id", ++_hermes_cmd); g.attribute("do", what);
+				if (agent) g.attribute("agent", agent);
+				if (seal)  g.attribute("seal", seal);
+				if (text)  g.append_quoted(text, Genode::strlen(text)); });
+		}
+
+		void _hermes_start()
+		{
+			if (_hermes_on) return;
+			_hermes_on = true; _emit_apps_config();
+			log("HermOS: Hermes starts with his agents");
+		}
+
+		void _open_agents() { _hermes_start(); _agent_open = 0; _agent_sure = false; _wish_edit = false; _open_sys_page(Scene::SYS_PAGE_AGENTS); }
+
+		Genode::String<40> _hermes_words()
+		{
+			using S = Genode::String<40>;
+			if (!_hermes_on || !_hermes_up || !_hermes_rom.constructed() || !_hermes_rom->valid()) return S("Answers questions. Click: agents");
+			Node const &n = _hermes_rom->node(); unsigned c = 0;
+			n.for_each_sub_node("agent", [&] (Node const &) { ++c; });
+			if (n.attribute_value("running", 0u))      return S("An agent is working");
+			if (n.attribute_value("thinking", false))  return S("Writes a plan...");
+			return c ? S(c, c == 1 ? " agent" : " agents") : S("No agents yet. Click: new agent");
+		}
+
+		void _handle_hermes()
+		{
+			_hermes_rom->update();
+			if (!_hermes_rom->valid()) return;
+			Node const &n = _hermes_rom->node();
+			if (!n.has_type("hermes")) return;
+			_hermes_up = true;
+			unsigned agents = 0; n.for_each_sub_node("agent", [&] (Node const &) { ++agents; });
+			if (n.attribute_value("saves", false) && (agents > 0) != _hermes_saved) { _hermes_saved = agents > 0; _settings_save(); }
+			unsigned const tells = n.attribute_value("tells", 0u);
+			if (tells != _hermes_tells) {
+				_hermes_tells = tells;
+				static char t[620]; n.with_optional_sub_node("tell", [&] (Node const &x) { _quoted_text(x, t, sizeof t); });
+				if (t[0]) _ai_response = Genode::String<2048>("Hermes: ", (char const *)t);
+			}
+			if (_sstate.sys_page == Scene::SYS_PAGE_AGENTS) _fill_sys_page();
+			_dirty = true;
+		}
+
+		void _fill_agents(Scene::SysPage &pg, auto const &row)
+		{
+			using S = Genode::String<88>; char t[200];
+			for (auto &r : _agent_row) r = { DO_NONE, 0 };
+			auto link = [&] (char const *k, char const *v, Agent_do what, unsigned agent = 0) {
+				if (pg.row_count >= 11) return;
+				row(k, v); pg.rows[pg.row_count - 1].link = true; _agent_row[pg.row_count - 1] = { what, agent }; };
+			_cpy(pg.title, sizeof pg.title, "Agents");
+			_cpy(pg.intro, sizeof pg.intro, "Say what an agent should do and when. You read his plan first, then he works by himself.");
+			if (!_hermes_on || !_hermes_up || !_hermes_rom->valid()) { row("Hermes", "is starting...", true); return; }
+			Node const &n = _hermes_rom->node();
+			if (!_ai_ready()) { link("First", "agents need an AI with a key: click to choose one", DO_AI);
+			                    _cpy(pg.note1, sizeof pg.note1, "The local Shiro is too small to write a plan."); }
+			if (!n.attribute_value("saves", false)) _cpy(pg.note2, sizeof pg.note2, "No HermOS disk: the agents are gone after a restart.");
+			n.with_optional_sub_node("why", [&] (Node const &x) { _quoted_text(x, t, sizeof t); _cpy(pg.note0, sizeof pg.note0, t); });
+
+			if (_wish_edit) {
+				row("New agent", "write what he should do and when, then Enter (Esc: stop)");
+				/* the end of a long sentence in four lines */
+				enum { LINE = 66 };
+				unsigned const from = _wish_len > 4*LINE - 1 ? (_wish_len - (4*LINE - 1) + LINE - 1)/LINE*LINE : 0;
+				for (unsigned k = 0; k < 4 && from + k*LINE <= _wish_len; ++k) {
+					char l[LINE + 2] { }; unsigned i = 0; for (; i < LINE && from + k*LINE + i < _wish_len; ++i) l[i] = _wish[from + k*LINE + i];
+					if (from + k*LINE + i == _wish_len && i < LINE) l[i] = '_';
+					row("", l); }
+				_cpy(pg.note1, sizeof pg.note1, "For example: every morning at 8 read https://genode.org/news/ and write three lines about it in Notes.");
+				return;
+			}
+			if (n.attribute_value("thinking", false)) { row("New agent", S(_ai_name(), " is writing the plan...").string()); link("Stop", "click: no plan", DO_NO); return; }
+
+			bool proposal = false;
+			n.with_optional_sub_node("proposal", [&] (Node const &p) {
+				proposal = true;
+				_cpy(pg.intro, sizeof pg.intro, "This is his plan. He may do exactly this and nothing else.");
+				unsigned i = 0, all = 0; p.for_each_sub_node("line", [&] (Node const &) { ++all; });
+				p.for_each_sub_node("line", [&] (Node const &x) {
+					if (i < 8) { _quoted_text(x, t, 88); row(i ? S("Step ", i).string() : "Agent", t); }
+					++i; });
+				if (all > 8) _cpy(pg.note0, sizeof pg.note0, S("And ", all - 8, " more steps: that is a lot. Better ask for less.").string());
+				unsigned const costs = p.attribute_value("costs", 0u);
+				_cpy(pg.note1, sizeof pg.note1, costs ? Genode::String<120>("Each time he works he asks ", _ai_name(), costs == 1 ? " once" : S(" ", costs, " times").string(), ", and that is billed to your key.").string() : "He works without an AI: it costs nothing.");
+				link("Yes", "create this agent", DO_YES); link("No", "forget this plan", DO_NO);
+			});
+			if (proposal) return;
+
+			if (_agent_open) {
+				bool found = false; unsigned const run = n.attribute_value("running", 0u);
+				n.for_each_sub_node("agent", [&] (Node const &a) {
+					if (a.attribute_value("id", 0u) != _agent_open) return;
+					found = true; bool const paused = a.attribute_value("paused", false);
+					a.with_optional_sub_node("name", [&] (Node const &x) { _quoted_text(x, t, 30); _cpy(pg.title, sizeof pg.title, t); });
+					char when[60] { }; a.with_optional_sub_node("when", [&] (Node const &x) { _quoted_text(x, when, sizeof when); });
+					Genode::String<32> const next = a.attribute_value("next", Genode::String<32>());
+					_cpy(pg.intro, sizeof pg.intro, Genode::String<110>((char const *)when, run == _agent_open ? "  -  he is working now" : paused ? "  -  paused" : next.length() > 1 ? "  -  next: " : "", run == _agent_open || paused ? "" : next.string()).string());
+					if (!a.attribute_value("allowed", false)) _cpy(pg.note0, sizeof pg.note0, "His plan was changed outside of HermOS. He does not work any more: delete him and make him anew.");
+					unsigned i = 0; a.for_each_sub_node("line", [&] (Node const &x) { if (i && i < 4) { _quoted_text(x, t, 88); row(S("Step ", i).string(), t); } ++i; });
+					i = 0; a.for_each_sub_node("entry", [&] (Node const &x) { if (i++ < 3) { _quoted_text(x, t, 88); row(i == 1 ? "Diary" : "", t, !x.attribute_value("ok", true)); } });
+					if (run == _agent_open) link("Stop", "click: he stops now", DO_STOP, _agent_open);
+					else link("Work now", "click: he does it once, now", DO_RUN, _agent_open);
+					link(paused ? "Go on" : "Pause", paused ? "click: he works at his times again" : "click: he waits until you say go on", DO_PAUSE, paused ? 0 : _agent_open);
+					link("Delete", _agent_sure ? "click again: he is gone with his diary" : "click", DO_DELETE, _agent_open);
+					link("Back", "all agents", DO_BACK);
+				});
+				if (found) return;
+				_agent_open = 0;
+			}
+			link("New agent", "click and write what he should do", DO_NEW);
+			unsigned shown = 0, all = 0;
+			n.for_each_sub_node("agent", [&] (Node const &a) {
+				++all; if (pg.row_count >= 10) return;
+				++shown; unsigned const id = a.attribute_value("id", 0u); char when[60] { };
+				a.with_optional_sub_node("name", [&] (Node const &x) { _quoted_text(x, t, 28); });
+				a.with_optional_sub_node("when", [&] (Node const &x) { _quoted_text(x, when, sizeof when); });
+				Genode::String<32> const next = a.attribute_value("next", Genode::String<32>());
+				link(t, S(n.attribute_value("running", 0u) == id ? "working now, " : !a.attribute_value("allowed", false) ? "does not work, " : a.attribute_value("paused", false) ? "paused, " : !a.attribute_value("ok", true) ? "last time it failed, " : "",
+				          (char const *)when, next.length() > 1 ? ", next: " : "", next).string(), DO_OPEN, id); });
+			if (!all && !pg.note0[0]) _cpy(pg.note0, sizeof pg.note0, "There are no agents yet.");
+			if (all > shown) _cpy(pg.note0, sizeof pg.note0, S("And ", all - shown, " more.").string());
+			if (!pg.note1[0]) _cpy(pg.note1, sizeof pg.note1, "They can read web pages, search, ask the AI, read and write notes, and show a message. They cannot delete anything.");
+		}
+
+		bool _agents_click(int i)
+		{
+			auto const r = _agent_row[i];
+			if (r.what != DO_DELETE) _agent_sure = false;
+			switch (r.what) {
+			case DO_NONE:  return false;
+			case DO_AI:    _open_sys_page(Scene::SYS_PAGE_AI); return true;
+			case DO_NEW:   if (!_ai_ready()) { _open_sys_page(Scene::SYS_PAGE_AI); return true; } _wish_edit = true; _wish_len = 0; _wish[0] = 0; return true;
+			case DO_YES:   { Genode::String<32> seal; _hermes_rom->node().with_optional_sub_node("proposal", [&] (Node const &p) { seal = p.attribute_value("seal", Genode::String<32>()); }); _hermes_say("yes", 0, seal.string()); return true; }
+			case DO_NO:    _hermes_say("no"); return true;
+			case DO_OPEN:  _agent_open = r.agent; return true;
+			case DO_BACK:  _agent_open = 0; return true;
+			case DO_PAUSE: _hermes_say(r.agent ? "pause" : "resume", _agent_open); return true;
+			case DO_RUN:   _hermes_say("run", r.agent); return true;
+			case DO_STOP:  _hermes_say("stop"); return true;
+			case DO_DELETE: if (!_agent_sure) { _agent_sure = true; return true; } _agent_sure = false; _hermes_say("delete", r.agent); _agent_open = 0; return true;
+			}
+			return false;
+		}
+
+		void _wish_key(Input::Keycode key, Input::Codepoint cp)
+		{
+			if (key == Input::KEY_ESC) _wish_edit = false;
+			else if (key == Input::KEY_ENTER) { if (_wish_len >= 8) { _wish_edit = false; _hermes_say("new", 0, nullptr, _wish); } }
+			else if (key == Input::KEY_BACKSPACE) { if (_wish_len) do --_wish_len; while (_wish_len && (_wish[_wish_len] & 0xc0) == 0x80); _wish[_wish_len] = 0; }
+			else if (cp.valid() && cp.value >= 32 && cp.value != 127 && cp.value < 0x10000 && _wish_len + 4 < sizeof _wish) {
+				unsigned const v = cp.value;       /* UTF-8, for Bulgarian and German sentences */
+				if (v < 0x80) _wish[_wish_len++] = char(v);
+				else if (v < 0x800) { _wish[_wish_len++] = char(0xc0 | v >> 6); _wish[_wish_len++] = char(0x80 | (v & 63)); }
+				else { _wish[_wish_len++] = char(0xe0 | v >> 12); _wish[_wish_len++] = char(0x80 | (v >> 6 & 63)); _wish[_wish_len++] = char(0x80 | (v & 63)); }
+				_wish[_wish_len] = 0;
+			}
+		}
+
 		/* ---- Hermes and his agents (src/app/hermes) ----
 		 * He runs when the person has opened the Agents page or has agents; the disk stays unmounted otherwise. */
 		bool _hermes_on { false };
@@ -5948,7 +6137,7 @@ namespace Hermos {
 		/* rail tile "System": show the System Cell (slot 1) unless an app took that slot */
 		void _open_sys_page(int page)
 		{
-			_wifi_edit = false; _key_edit = false; _power_asked = 0;
+			_wifi_edit = false; _key_edit = false; _wish_edit = false; _power_asked = 0;
 			_show_system_cell();
 			_sstate.sys_page = page; _fill_sys_page(); _dirty = true;
 			if (page == 10 && _win_open[1]) {
@@ -6750,6 +6939,7 @@ namespace Hermos {
 				}
 				break;
 			}
+			case Scene::SYS_PAGE_AGENTS: _fill_agents(pg, row); break;
 			case 10: {  /* Settings: from the rail, not in the menu of the System window */
 				_cpy(pg.title, sizeof pg.title, "Settings");
 				_cpy(pg.intro, sizeof pg.intro, "Click a line to change it or to open its page.");
@@ -6892,6 +7082,7 @@ namespace Hermos {
 		{
 			Scene::State &st = _sstate;
 			st.app_count = 0;
+			Genode::String<40> const hermes_does = _hermes_words();
 			auto add = [&] (char const *name, char const *sub, int kind, bool active, int slot) {
 				if (st.app_count >= Scene::MAX_APP_ENTRIES) return;
 				Scene::AppEntry &a = st.apps[st.app_count++];
@@ -6899,7 +7090,7 @@ namespace Hermos {
 				a.kind = kind; a.active = active; a.slot = slot;
 			};
 			add("Hermes Agent", _service_state(13) == STOPPED ? "Stopped" : _service_state(13) == HELD ? "On hold"
-			                    : _ai_waiting ? "Waiting for an answer..." : "Ready", 3, true, -1);
+			                    : _ai_waiting ? "Waiting for an answer..." : hermes_does.string(), 3, true, -1);
 			for (int i = 0; i < MAX_APPS; ++i) {
 				if (_app_kind[i] == APP_NONE) continue;
 				bool const up = _gui_root.cells().at(i) != nullptr;
@@ -7075,6 +7266,8 @@ namespace Hermos {
 				_show_system_cell(); _sstate.sys_page = 3; _fill_sys_page(); _dirty = true; return true; }
 			if (m.hit(_shits.rail[2], x, y)) { _show_files();       _dirty = true; return true; }
 
+			if (m.hit(_shits.hermes, x, y)) { _open_agents(); return true; }
+
 			/* sidebar: start an app, or stop a running one */
 			for (int i = 0; i < _sstate.app_count; ++i) {
 				Scene::AppEntry const &a = _sstate.apps[i];
@@ -7131,7 +7324,8 @@ namespace Hermos {
 				for (int k = 0; k < Scene::SYS_NAV; ++k) {
 					Scene::Rect const r = Scene::system_nav_rect(wr, k);
 					if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h) {
-						_wifi_edit = false; _key_edit = false;
+						_wifi_edit = false; _key_edit = false; _wish_edit = false;
+						if (Scene::sys_nav_page[k] == Scene::SYS_PAGE_AGENTS) { _open_agents(); return true; }
 						_sstate.sys_page = Scene::sys_nav_page[k]; _fill_sys_page(); _dirty = true; return true; }
 				}
 				/* Settings page: each row changes a value or opens its page */
@@ -7158,6 +7352,12 @@ namespace Hermos {
 						_upd_click(); _fill_sys_page(); _dirty = true; return true;
 					}
 				}
+				if (_sstate.sys_page == Scene::SYS_PAGE_AGENTS)
+					for (int i = 0; i < _sstate.page.row_count && i < 11; ++i) {
+						Scene::Rect const r = Scene::system_row_rect(wr, i);
+						if (float(x) >= r.x && float(x) < r.x + r.w && float(y) >= r.y && float(y) < r.y + r.h && _agents_click(i)) {
+							_bar_focused = false; _fill_sys_page(); _dirty = true; return true; }
+					}
 				/* AI page: who answers, the keys, the test */
 				if (_sstate.sys_page == Scene::SYS_PAGE_AI) {
 					auto on = [&] (int row) {
@@ -7786,6 +7986,10 @@ namespace Hermos {
 						if (_click(_pointer_x, _pointer_y)) shortcut_consumed = true;
 					} else if (key == Input::KEY_ESC && _bar_focused && (_web_open || _ai_response.length() > 1)) {
 						_web_open = false; _ai_response = Genode::String<2048>(); _dirty = true;
+					} else if (_wish_edit && _sstate.sys_page == Scene::SYS_PAGE_AGENTS && _typing_in_system()) {
+						shortcut_consumed = true;
+						_wish_key(key, cp);
+						_fill_sys_page(); _dirty = true;
 					} else if (_key_edit && _sstate.sys_page == Scene::SYS_PAGE_AI && _typing_in_system()) {
 						shortcut_consumed = true;   /* the key never reaches an app */
 						if (key == Input::KEY_ENTER) {
@@ -8056,6 +8260,8 @@ namespace Hermos {
 			_handle_dock();   /* apply the already-published state (if any) */
 
 			_ui_intent.enabled(true);
+			_hermes_command.enabled(true);
+			try { _hermes_rom.construct(_env, "hermes_state"); _hermes_rom->sigh(_hermes_sigh); } catch (...) { error("HermOS: no word from Hermes"); }
 			log("HermOS desktop_builder: ui_intent reporter ready (prompts sent on demand)");
 
 			/* Step 2: spawn theme_engine as a child with the exact screen

@@ -692,6 +692,7 @@ if {$web_reader} {
 	set update_apps_route "    + service Report | label: update_info  | + child web_rom\n    + service Report | label: update_state | + child web_rom\n"
 	# System > Updates (apps -> update_net<N>) looks for a new version and downloads it
 	append netsurf_nic "\n    + policy | label_prefix: apps -> update_net | domain: downlink"
+	append netsurf_nic "\n    + policy | label_prefix: apps -> hfetch | domain: downlink"   ;# the web reader of Hermes
 	if {$netsurf_apps_nic eq ""} { set netsurf_apps_nic "    + service Nic | + child nic_router" }
 	set apps_caps [expr {$apps_caps + 1600}]
 	# Hermes with a web reader of his own (desktop_builder, _emit_hermes)

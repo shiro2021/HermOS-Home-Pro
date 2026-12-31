@@ -124,6 +124,7 @@ struct Hits
 	int  launcher_count { 0 };
 	Rect app_play[MAX_APP_ENTRIES];     /* launch (inactive) */
 	Rect app_close[MAX_APP_ENTRIES];    /* stop (active) */
+	Rect hermes { };                    /* his card: opens the page of the agents */
 	int  app_play_n { 0 };
 };
 
@@ -897,7 +898,10 @@ static inline void draw_sidebar(Ctx &g, State const &st, Hits &hits)
 				g.rr_stroke(1478, cy + 12, 32, 32, 8, 1.0f, Rgba { 150, 100, 60, 0.9f });
 				Icon::close_x(g, 1494, cy + 28, 0.7f, Rgba { 240, 220, 200, 1.0f }, 1.8f);
 				hits.app_close[i] = { 1478, cy + 12, 32, 32 };
-			} else more_dots(g, 1494, cy + ch / 2, Rgba { 236, 238, 242, 0.95f });
+			} else {
+				more_dots(g, 1494, cy + ch / 2, Rgba { 236, 238, 242, 0.95f });
+				if (a.kind == 3) hits.hermes = { 1195, cy, 327, ch };
+			}
 			++ai;
 		} else {
 			if (ii >= 5) continue;
@@ -1242,7 +1246,7 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 			if (sh < 0.5f) hits.pane_reveal = { bx + edge, by, slim, bh };
 		}
 		for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i] = none; hits.app_play[i] = none; }
-		hits.app_play_n = 0;
+		hits.app_play_n = 0; hits.hermes = none;
 
 		/* rail: slides past the screen edge (its left edge is at x 1082, so pane + rail + margin
 		 * clears it); drawing is clipped to the canvas, and its hit boxes leave the screen too */
@@ -1256,6 +1260,7 @@ static inline void render_panels(Canvas &c, Fonts &f, Assets &a, State &st, Hits
 			Ctx gp = ge; gp.ox += g.L(pdx);
 			draw_sidebar(gp, st, hits);
 			hits.pane_close.x += pdx + edge;
+			hits.hermes.x += pdx + edge;
 			for (int i = 0; i < MAX_APP_ENTRIES; ++i) { hits.app_close[i].x += pdx + edge; hits.app_play[i].x += pdx + edge; }
 		}
 	}

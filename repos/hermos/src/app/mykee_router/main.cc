@@ -460,6 +460,17 @@ namespace {
 		printf("MyKee: Hermes asks, %u bytes\n", (unsigned)(req.size() - nl - 1));
 		int const provider = Ai::index_of(choice.ai.c_str()); g_last_error.clear();
 		if (provider < 0 || choice.key.empty()) g_last_error = "Agents need an AI with a key: System > AI";
+#ifdef HERMOS_HERMES_TEST
+		/* only in test images (.github/hermes-test): a plan and an answer without the internet */
+		else if (choice.key.compare(0, 11, "hermes-test") == 0) {
+			std::string const q = req.substr(nl + 1);
+			out = q.find("Write a plan") != std::string::npos
+			    ? (q.find("impossible") != std::string::npos ? "{\"cannot\":\"HermOS has no coffee machine.\"}"
+			     : "Here it is: {\"name\":\"Test agent\",\"when\":{\"daily\":\"08:00\"},\"steps\":[{\"do\":\"ai.ask\",\"in\":{\"text\":\"Say hello\"},\"as\":\"hello\"},"
+			       "{\"do\":\"note.new\",\"in\":{\"title\":\"From Hermes {date}\",\"text\":\"{hello}\"}},{\"do\":\"memory.add\",\"in\":{\"text\":\"The test ran\"}},{\"do\":\"tell\",\"in\":{\"text\":\"I wrote: {hello}\"}}]}")
+			    : "Hello from the test AI.";
+		}
+#endif
 		else if (!rng_ok) g_last_error = "no source of randomness, so no safe connection";
 		else {
 			Route const route = provider_route(provider, choice.key, false);
