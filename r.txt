@@ -1,0 +1,96 @@
+run 52911588414
+total 1206864
+-rw-r--r-- 1 runner runner       417 Dec 31 07:04 BUILD-INFO.txt
+-rw-r--r-- 1 runner runner 575041536 Dec 31 07:05 HermOS-V10-beta-system.img
+-rw-r--r-- 1 runner runner 660359168 Dec 31 07:05 HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner       179 Dec 31 07:05 SHA256SUMS
+-rw-r--r-- 1 runner runner     16850 Dec 31 07:05 build-installer-iso.log
+-rw-r--r-- 1 runner runner    387456 Dec 31 07:05 build-system-image.log
+60e9dc637d21f4da8a92034607dadcb7c529b71e3615e92edba5c780d7ef545b  iso/HermOS-V10-beta.iso
+-rw-r--r-- 1 runner runner 26387615 Dec 31 07:06 /tmp/film.mkv
+Videos
+lost+found
+=== a: iso/HermOS-V10-beta.iso, busy with 0 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+at 170.56 s: a photo of the screen
+FAIL the double click plays the film
+at 206.59 s: full screen
+at 215.27 s: a photo
+at 217.02 s: photo done
+PASS the film ends
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 1025 pictures shown, 0 skipped, 43 s for 60 s, loudest sound 14 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 104?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 121?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 5?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 98?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+recorded 251.5 s, highest 0.17
+film sound from 189.76 s, 60.8 s long; 4 holes: 202.13 s (10 ms), 202.44 s (300 ms), 207.28 s (170 ms), 224.25 s (190 ms)
+pitch, Hz: middle 996.56, 98 of 100 between 980.76 and 1000.50, worst 950.9 1049.9
+111 jumps: 202.32 s (976 Hz), 202.33 s (971 Hz), 202.34 s (966 Hz), 202.35 s (963 Hz), 202.36 s (960 Hz), 202.37 s (954 Hz), 202.38 s (1050 Hz), 202.39 s (1048 Hz), 202.40 s (1044 Hz), 202.41 s (1043 Hz), 202.42 s (1042 Hz), 202.43 s (1042 Hz), 202.75 s (1041 Hz), 202.76 s (1042 Hz), 202.77 s (1043 Hz), 202.78 s (1043 Hz), 202.79 s (1044 Hz), 202.80 s (1044 Hz), 202.81 s (1044 Hz), 202.82 s (1046 Hz), 202.83 s (1047 Hz), 202.84 s (1048 Hz), 202.85 s (1048 Hz), 202.86 s (1049 Hz), 202.87 s (1050 Hz), 202.88 s (951 Hz), 202.89 s (952 Hz), 202.90 s (952 Hz), 202.91 s (953 Hz), 202.92 s (954 Hz)
+dirt beside the tone, second by second, %: 0.23 0.25 0.25 0.23 0.24 0.25 0.25 0.26 0.27 0.27 0.27 0.27 87.62 78.90 27.74 0.66 0.28 23.02 0.28 0.28 0.26 0.24 0.26 0.28 0.26 0.25 0.23 0.23 0.25 0.22 0.23 0.24 0.23 0.23 25.55 0.28 0.25 0.26 0.27 0.27 0.27 0.28 0.26 0.27 0.27 0.28 0.27 0.28 0.27 0.27 0.27 0.27 0.29 0.27 0.25 0.27 0.29 0.27 0.25 0.27
+FAIL the sound is clean
+=== a: iso/HermOS-V10-beta.iso, busy with 3 other programs
+PASS the live system starts
+PASS Files opens
+PASS the double click opens Lyra
+at 185.96 s: a photo of the screen
+FAIL the double click plays the film
+at 223.13 s: full screen
+at 231.83 s: a photo
+at 233.75 s: photo done
+PASS the film ends
+[init -> apps -> lyra3] hermos_app: lyra: played to the end, 929 pictures shown, 234 skipped, 62 s for 60 s, loudest sound 14 %
+ ROM: [000000007d538000,000000007d54a720) vfs_jitterentropy.lib.so
+[init -> log_tap] [audio]   block size:        480
+[init -> log_tap] [audio]   num blocks:        7
+[init -> log_tap] [audio]   playback channels: 2
+[init -> log_tap] [audio]   record channels:   2
+[init -> log_tap] [audio]   sample_rate:       48000
+[init -> log_tap] [audio] --- mixer information ---
+[init -> log_tap] [audio] --- probe drivers ---
+[init -> log_tap] [audio] : 
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 15005?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 531?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 69?[0m
+[init -> log_tap] [audio] ?[34mWarning: sound was late, block 8270?[0m
+[init -> log_tap] [audio] Audio information:
+[init -> log_tap] [audio] audio0 at azalia0
+[init -> log_tap] [audio] azalia0 [8086:293e]
+[init -> log_tap] [audio] azalia0: codecs: 0x1af4/0x0012
+[init -> log_tap] [audio] headphone socket: empty
+[init -> log_tap] [audio] inputs.dac-0:1=126,126
+[init -> log_tap] [audio] inputs.dac-0:1_mute=off
+[init -> log_tap] [audio] output amp 2: 74 steps, 0 dB at step 74, 4/4 dB each
+[init -> log_tap] [audio] outputs.line_source=dac-0:1
+[init -> log_tap] [audio] outputs.master=126,126
+[init -> log_tap] [audio] outputs.mute=off
+[init -> log_tap] [audio] outputs.slaves=dac-0:1
+recorded 287.4 s, highest 0.17
+film sound from 211.54 s, 75.3 s long; 70 holes: 211.64 s (120 ms), 211.86 s (550 ms), 212.51 s (420 ms), 213.02 s (170 ms), 217.19 s (290 ms), 218.72 s (210 ms), 224.47 s (7260 ms), 232.55 s (30 ms), 232.59 s (30 ms), 238.20 s (30 ms), 238.52 s (30 ms), 240.39 s (170 ms), 240.66 s (110 ms), 240.96 s (80 ms), 243.46 s (180 ms), 243.74 s (80 ms), 243.92 s (40 ms), 244.06 s (110 ms), 244.94 s (20 ms), 245.05 s (90 ms), 245.23 s (290 ms), 245.62 s (40 ms), 245.76 s (190 ms), 246.24 s (50 ms), 252.86 s (80 ms), 253.13 s (130 ms), 254.80 s (110 ms), 255.00 s (30 ms), 255.22 s (50 ms), 255.37 s (130 ms), 255.60 s (40 ms), 255.74 s (100 ms), 256.14 s (80 ms), 256.31 s (240 ms), 256.64 s (20 ms), 256.85 s (30 ms), 256.98 s (10 ms), 257.09 s (40 ms), 257.23 s (140 ms), 261.24 s (10 ms), 261.55 s (40 ms), 262.27 s (360 ms), 263.21 s (10 ms), 263.32 s (230 ms), 273.99 s (10 ms), 274.10 s (80 ms), 274.28 s (100 ms), 274.48 s (120 ms), 275.09 s (20 ms), 275.20 s (70 ms), 275.37 s (90 ms), 275.75 s (70 ms), 276.40 s (70 ms), 276.56 s (270 ms), 277.02 s (300 ms), 277.42 s (100 ms), 277.62 s (210 ms), 278.02 s (30 ms), 279.59 s (140 ms), 279.82 s (50 ms), 279.97 s (20 ms), 280.09 s (130 ms), 280.32 s (50 ms), 280.66 s (50 ms), 280.81 s (60 ms), 280.96 s (110 ms), 281.26 s (80 ms), 281.63 s (30 ms), 281.76 s (110 ms), 281.97 s (70 ms)
+pitch, Hz: middle 993.57, 98 of 100 between 966.56 and 1000.51, worst 950.2 1050.0
+229 jumps: 218.43 s (1031 Hz), 218.60 s (978 Hz), 218.61 s (969 Hz), 218.62 s (963 Hz), 218.63 s (961 Hz), 218.64 s (963 Hz), 218.65 s (953 Hz), 218.66 s (1050 Hz), 218.67 s (1048 Hz), 218.68 s (1045 Hz), 218.69 s (1044 Hz), 218.70 s (1043 Hz), 218.71 s (1043 Hz), 218.94 s (1040 Hz), 218.95 s (1040 Hz), 218.96 s (1041 Hz), 218.97 s (1043 Hz), 218.98 s (1043 Hz), 218.99 s (1043 Hz), 219.00 s (1044 Hz), 219.01 s (1044 Hz), 219.02 s (1044 Hz), 219.03 s (1044 Hz), 219.04 s (1046 Hz), 219.05 s (1046 Hz), 219.06 s (1046 Hz), 219.07 s (1048 Hz), 219.08 s (951 Hz), 219.09 s (952 Hz), 219.10 s (952 Hz)
+dirt beside the tone, second by second, %: 44.21 39.88 7.09 0.28 9.45 14.25 6.00 9851.03 7.05 95.03 1.50 9.65 0.78 0.00 0.00 0.00 0.00 0.00 0.00 0.00 27.89 303.18 2.56 66.28 10.21 7.70 16.39 0.23 5.30 27.13 0.28 8.55 39.56 34.21 25.27 16.14 0.27 0.23 8.92 10.44 5.56 31.59 4.94 36.77 31.65 47.29 5.80 0.46 5.40 11.04 17.82 15.12 3.70 7.53 10.25 1.35 0.27 1.16 6.05 0.36 8.89 5.64 31.73 29.81 16.63 30.74 26.88 0.30 48.85 39.11 28.54 0.28 0.47 14.70 2.67
+FAIL the sound is clean
