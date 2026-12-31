@@ -74,6 +74,7 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 		Attached_ram_dataspace buf { _env.ram(), _env.rm(), 8192 };
 		size_t used = 0;
 		Generator::generate({ buf.local_addr<char>(), buf.size() }, "config", [&] (Generator &g) {
+			g.attribute("prio_levels", 2);      /* the decoder stands behind Lyra, whose thread sends the sound */
 			auto service = [&] (char const *name, char const *label, bool local) {
 				g.node("service", [&] {
 					g.attribute("name", name);
@@ -83,6 +84,7 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 			g.node("parent-provides", [&] {
 				for (char const *s : services) g.node("service", [&] { g.attribute("name", s); }); });
 			if (_running) g.node("start", [&] {
+				g.attribute("priority", -1);
 				g.attribute("name", "media");
 				g.attribute("version", _version);
 				g.attribute("caps", 500);

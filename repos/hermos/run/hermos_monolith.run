@@ -884,6 +884,17 @@ set services_config [hid_comments [string map [list @BRAIN_ROUTER_ROUTE@ $brain_
 	@BRAIN_CHILD@ $brain_child @BRAIN_EXTRA_VFS@ $brain_extra_vfs] $services_config]]
 set fd [open bin/services.config w]; puts $fd [string trim $services_config "\n"]; close $fd
 
+# Who goes first when the computer is busy: the drivers and the sound mixer, then the desktop, then the
+# programs, and the local AI last. Without this all had equal rights, and a film in full screen kept
+# the sound waiting (N97, V11.20). Genode's own Sculpt runs sound and mixer above the programs as well.
+if {[have_spec nova]} {
+	set order [list "config\n+ affinity-space" "config | prio_levels: 4\n+ affinity-space"]
+	foreach {n prio} {bottom_dock -1 desktop_builder -1 apps -2 services -3} {
+		if {![string match "*\n+ start $n | *" $hermos_config]} { puts stderr "no start node $n"; exit 1 }
+		lappend order "\n+ start $n | " "\n+ start $n | priority: $prio | "
+	}
+	set hermos_config [string map $order $hermos_config]
+}
 install_config [hid_comments [string map [list @BROWSER_CHILD@ $browser_child @BROWSER_NIC@ $browser_nic \
                                  @AUDIO_MIXER@ $audio_mixer @APPS_AUDIO@ [expr {$audio ? "\n    + service Play | + child mixer" : ""}] @AUDIO_DRIVERS_ROUTE@ $audio_drivers_route \
                                  @UPDATE_APPS_ROUTE@ $update_apps_route @WEB_START@ $web_start @WEB_NIC@ $web_nic @WEB_DESKTOP_ROUTE@ $web_desktop_route \

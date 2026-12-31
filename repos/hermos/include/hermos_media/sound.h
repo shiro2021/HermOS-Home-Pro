@@ -24,6 +24,12 @@ struct Hermos_media::Sound
 	volatile float peak    = 0;            /* the loudest sample sent to the loudspeaker */
 	float _gain = 0;
 
+	/*
+	 * From here to the ear: what the loudspeaker thread hands over ahead (100 ms), the mixer (10 ms) and
+	 * the blocks waiting at the sound chip (60 to 70 ms). The picture waits for the sound that is heard.
+	 */
+	enum { DELAY_MS = 175 };
+
 	bool _ready(Control const &c, Stream const &s) const
 	{
 		if (s.magic != STREAM_MAGIC || s.serial != c.serial || s.status == STARTING || s.status > ENDED) return false;
@@ -37,7 +43,8 @@ struct Hermos_media::Sound
 		if (!c) return 0;
 		if (!s || serial != c->serial || s->serial != c->serial) return c->start_ms;
 		s64 const b = s->audio_start_ms, base = b >= 0 && b < (1ll << 40) ? b : 0;
-		return base + s64(passed*1000/RATE);
+		s64 const heard = base + s64(passed*1000/RATE) - DELAY_MS;
+		return heard > c->start_ms ? heard : c->start_ms;
 	}
 
 	/* the next 'n' frames */

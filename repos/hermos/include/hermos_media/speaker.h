@@ -24,7 +24,7 @@ namespace Hermos_media { template <typename SOURCE> struct Speaker; }
 template <typename SOURCE>
 struct Hermos_media::Speaker
 {
-	enum { PERIOD_US = 10*1000, FRAMES = 480 /* 48 kHz */, LEAD_US = 60*1000 };
+	enum { PERIOD_US = 10*1000, FRAMES = 480 /* 48 kHz */, LEAD_US = 100*1000 };
 
 	Genode::Entrypoint  _ep;
 	Timer::Connection   _timer;
