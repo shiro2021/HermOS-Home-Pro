@@ -1,0 +1,8 @@
+PCID on, host has it: 4
+7:q = subprocess.Popen(['qemu-system-x86_64', '-machine', 'q35,i8042=off', '-m', '4096', '-smp', sys.argv[3], '-cpu', 'host', '-accel', 'kvm',
+[init] [31mError: hermos_fb: illegal announcement of service "Capture"[0m
+[init -> services -> page_fetch] [31mError: LD: binary is not an ELF[0m
+[init -> apps -> clock3] [31mError: LD: binary is not an ELF[0m
+[init -> apps -> bash2 -> 15] [31mError: LD: binary is not an ELF[0m
+[31mError: illegal WRITE at address 0xc34f20 by pager_object: pd='init -> apps -> app3' thread='ep' ip=0x1018120[0m
+program starts: 144
