@@ -5199,13 +5199,23 @@ namespace Hermos {
 		{
 			_ai_command->update();
 			if (_ai_dropped) { _ai_dropped = false; _ai_waiting = false; _dirty = true; return; }   /* the user searches the internet instead */
-			char const *const p = _ai_command->local_addr<char>();
-			size_t const n = _ai_command->size();
+			char const *p = _ai_command->local_addr<char>();
+			size_t n = _ai_command->size();
+			/* "@by <name>": who gave the answer. Without it: Shiro, from this computer */
+			_cpy(_ai_from, sizeof _ai_from, "Shiro");
+			if (n > 5 && !Genode::strcmp(p, "@by ", 4)) {
+				size_t e = 4; while (e < n && e < 40 && p[e] != '\n') ++e;
+				if (e < n && p[e] == '\n') { _cpy(_ai_from, Genode::min(sizeof _ai_from, e - 4 + 1), p + 4); p += e + 1; n -= e + 1; }
+			}
 			_ai_response = Genode::String<2048>(Cstring(p, n < 2047 ? n : 2047));
 			log("HermOS ai_command: ", n, " bytes: '", _excerpt(p, n), "'");
+			_ai_from_len = _ai_response.length();
 			_ai_waiting = false;
 			_render();
 		}
+
+		char   _ai_from[24] { "Shiro" };
+		size_t _ai_from_len { 0 };        /* a message of the desktop itself has another length: from HermOS */
 
 		/* "open iris", "start the terminal": no question for anybody, the desktop does it */
 		bool _submit_open(char const *p)
@@ -5327,7 +5337,7 @@ namespace Hermos {
 
 			_fill_rrect_glass(px, py, pw, ph, 12, 22, 32, 44, 255);   /* solid: a page below made it unreadable (N97) */
 			_stroke_rrect(px, py, pw, ph, 12, _accent_r, _accent_g, _accent_b);
-			_draw_text(surface, px + 16, py + 16, _solar(), "Shiro");
+			_draw_text(surface, px + 16, py + 16, _solar(), thinking ? _ai_name() : _ai_response.length() == _ai_from_len ? (char const *)_ai_from : "HermOS");
 			if (!thinking) {
 				_draw_text(surface, px + pw - 26, py + 14, _white(), "x");
 				_ai_close_rect = Scene::Rect { float(px + pw - 40), float(py), 40.0f, 38.0f };

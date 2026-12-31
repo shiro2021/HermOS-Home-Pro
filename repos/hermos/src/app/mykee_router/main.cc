@@ -396,7 +396,7 @@ namespace {
 				if (!route.url.empty()) {
 					printf("MyKee: asking %s (model %s)\n", route.name.c_str(), log_safe(route.model).c_str());
 					std::string const out = route_call(route, prompt, choice.key);
-					if (!out.empty()) return out;
+					if (!out.empty()) return "@by " + failed + "\n" + out;     /* the desktop writes the name over the answer */
 				}
 			}
 			printf("MyKee: %s failed, advancing\n", failed.c_str());
