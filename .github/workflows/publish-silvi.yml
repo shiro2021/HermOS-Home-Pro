@@ -1,0 +1,23 @@
+# Publishes Silvi's package. It is put together here from the signed archives of depot.genode.org and her own program,
+# and must be the same, byte for byte, as the one that HermOS expects (its checksum is in HermOS).
+name: Publish Silvi
+on: { push: { branches: [ ci/publish-silvi ] } }
+permissions: { contents: write }
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}", TAG: Silvi-1, SHA: d7918f93c3cacdbad9ae43c82e6e2673f6aecc2461895896ff25f80e1f1f8550 }
+        run: |
+          set -e; T=$PWD/.github/silvi; W=$RUNNER_TEMP/w; mkdir -p $W/f; cd $W
+          KEYS=$T/keys bash $T/fetch-signed.sh $(cat $T/depot-archives.txt)
+          mkdir mods; python3 $T/mods.py $W $T; tar -xf mods/browser.tar -C f; cd f
+          for l in hermos_browser *.so; do strip --strip-debug "$l" 2>/dev/null || true; done
+          tar --format=ustar --owner=0 --group=0 --numeric-owner --mtime=@1798800000 --sort=name --mode=600 -cf - * | gzip -9 -n > ../silvi-1.tar.gz; cd ..
+          ls -l silvi-1.tar.gz; echo "$SHA  silvi-1.tar.gz" | tee SHA256SUMS; sha256sum silvi-1.tar.gz; strip --version | head -1; gzip --version | head -1
+          sha256sum -c SHA256SUMS
+          cd $GITHUB_WORKSPACE; gh release view "$TAG" >/dev/null 2>&1 && { echo "is there already"; exit 1; }
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false --title "Silvi 1, the big browser of HermOS" --notes-file .github/silvi/notes.md $W/silvi-1.tar.gz $W/SHA256SUMS
