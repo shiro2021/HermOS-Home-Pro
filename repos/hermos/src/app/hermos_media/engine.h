@@ -232,7 +232,7 @@ struct Hermos_media::Engine
 		av_packet_unref(_pkt); return true;
 	}
 
-	/* do a small piece of work; false: nothing to do until Lyra has used something */
+	/* do a small piece of work; false: nothing to do until Lira has used something */
 	bool step()
 	{
 		observe();

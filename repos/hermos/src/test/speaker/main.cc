@@ -1,7 +1,7 @@
 /*
  * \brief  Plays a tone through the mixer, records it again and counts the faults (run/speaker.run)
  *
- * mode "old": schedule_and_enqueue with catching up, as Lyra did until V11.18; "new": Hermos_media::Speaker.
+ * mode "old": schedule_and_enqueue with catching up, as Lira did until V11.18; "new": Hermos_media::Speaker.
  * "guess" and "steady" (V11.21): a sound chip that asks for two blocks at once and then for none, as on the N97
  * laptop; the mixer guesses the time of each block, or the driver counts it (dde_bsd steady.h).
  * The program is late now and then (config "late_ms"), as on a busy computer.

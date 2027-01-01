@@ -1,10 +1,10 @@
 /*
- * \brief  The media Cell: decodes one file for Lyra, without network, window, and sound
+ * \brief  The media Cell: decodes one file for Lira, without network, window, and sound
  * \author HermOS
  * \date   2026-12-26
  *
  * ROM "control" says what to play and how much has been used, report "stream" carries the pictures and
- * the sound (hermos_media/protocol.h). The media folders are mounted read-only. Lyra destroys the Cell
+ * the sound (hermos_media/protocol.h). The media folders are mounted read-only. Lira destroys the Cell
  * when it is closed or hangs.
  */
 
@@ -52,7 +52,7 @@ struct Media_cell::Main
 			do { more = _engine->step(); } while (more && _timer.elapsed_ms() - start < 12);
 		});
 
-		/* tell Lyra about a new start; it looks at the counters by itself while playing */
+		/* tell Lira about a new start; it looks at the counters by itself while playing */
 		unsigned const serial = _stream.local_addr<Hermos_media::Stream>()->serial;
 		if (serial != _told) { _told = serial; _report.submit(sizeof(Hermos_media::Stream)); }
 

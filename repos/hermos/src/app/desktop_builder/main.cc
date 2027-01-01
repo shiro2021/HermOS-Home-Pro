@@ -3457,7 +3457,7 @@ namespace Hermos {
 				{ APP_NOTES,      "notes",      "Notes",      "Notes and PDF files",      7,  { "Notes", "Documents", "Downloads", "Trash", nullptr }, "290M", 1200 },
 				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar" }, "28M", 400 },
 				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr },    "28M", 400 },
-				{ APP_LYRA,       "lyra",       "Lyra",       "Films and music",           11, { "Videos", "Music", "Downloads" }, "430M", 1500 },
+				{ APP_LYRA,       "lyra",       "Lira",       "Films and music",           11, { "Videos", "Music", "Downloads" }, "430M", 1500 },
 				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr },    "28M", 400 },
 			};
 			for (Small_app const &a : all) if (a.kind == k) return &a;
@@ -3526,7 +3526,7 @@ namespace Hermos {
 			case APP_NOTES:
 				return "+ manifest\n name: Notes\n kind: system\n + caps\n  vfs: /Notes,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 290M\n  cpu: 25";
 			case APP_LYRA:
-				return "+ manifest\n name: Lyra\n kind: system\n + caps\n  vfs: /Videos,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 430M\n  cpu: 80";
+				return "+ manifest\n name: Lira\n kind: system\n + caps\n  vfs: /Videos,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 430M\n  cpu: 80";
 			case APP_CALENDAR:
 				return "+ manifest\n name: Calendar\n kind: system\n + caps\n  vfs: /Calendar,rw\n  nic: none\n  block: none\n  gui: cell\n + quotas\n  ram: 28M\n  cpu: 25";
 			case APP_CLOCK:
@@ -3546,7 +3546,7 @@ namespace Hermos {
 		 */
 		Constructible<Attached_rom_dataspace> _open_in { };
 		unsigned _open_nr = 0;
-		struct Open { unsigned nr; Genode::String<224> path; } _open_file[2] { };   /* 0 Lyra, 1 Notes */
+		struct Open { unsigned nr; Genode::String<224> path; } _open_file[2] { };   /* 0 Lira, 1 Notes */
 		void _handle_open_request()
 		{
 			_open_in->update();
@@ -3578,7 +3578,7 @@ namespace Hermos {
 			bool const media = !Genode::strcmp(s, "Videos/", 7) || !Genode::strcmp(s, "Music/", 6);
 			if (n.attribute_value("ok", false))
 				_ai_response = Genode::String<2048>("Your download is ready: ", name, ". ",
-				                                    media ? "Double-click it in Files and Lyra plays it." : "You find it in Files.");
+				                                    media ? "Double-click it in Files and Lira plays it." : "You find it in Files.");
 			else
 				_ai_response = Genode::String<2048>("The download did not finish: ", name, ". Iris says why.");
 			_web_open = false; _last_question[0] = 0; _dirty = true;
@@ -4078,7 +4078,7 @@ namespace Hermos {
 			case 5: _test_program("Calendar",   APP_CALENDAR,   false); break;
 			case 6: _test_program("Clock",      APP_CLOCK,      true);  break;
 			case 7: _test_program("Calculator", APP_CALCULATOR, false); break;
-			case 8: _test_program("Lyra",       APP_LYRA,       false); break;
+			case 8: _test_program("Lira",       APP_LYRA,       false); break;
 			case 9: if (_web_enabled() && _w1_browser_enabled()) _test_program("Iris", APP_W1_BROWSER, false); else _test_next(); break;
 			case 10:
 				if (!_test_restarted(13, "Hermes")) break;
@@ -4124,7 +4124,7 @@ namespace Hermos {
 				else                                 _test_say(0, "Updates: ", _upd == Updates::LOOK ? "no answer" : Updates::reason(_upd_error));
 				_test_next(); break;
 			default:
-				_shell_say("      I cannot hear or see: play the film in Lyra and listen.");
+				_shell_say("      I cannot hear or see: play the film in Lira and listen.");
 				_test_end("Done");
 			}
 		}
@@ -4419,7 +4419,7 @@ namespace Hermos {
 						g.attribute("sound", _audio_enabled() ? "yes" : "no");
 						g.attribute("fs",    files ? "yes" : "no");
 						g.attribute("demo",  "yes");
-						g.attribute("threads", 0u); });      /* as many as Lyra has processors */
+						g.attribute("threads", 0u); });      /* as many as Lira has processors */
 				});
 				g.node("route", [&] {
 					g.node("service", [&] { g.attribute("name", "Gui"); g.node("parent"); });
@@ -6828,7 +6828,7 @@ namespace Hermos {
 					bool runs = false;
 					for (int i = 0; i < _sstate.hw_count; ++i)
 						if (!Genode::strcmp(_sstate.hw[i].category, "audio") && _sstate.hw[i].state[0] == 'w') runs = true;
-					_cpy(pg.note1, sizeof pg.note1, runs ? "The sound driver is running. Lyra plays through it."
+					_cpy(pg.note1, sizeof pg.note1, runs ? "The sound driver is running. Lira plays through it."
 					                                     : "No sound output yet: HermOS has no audio driver for this hardware.");
 				}
 				break;
@@ -7167,7 +7167,7 @@ namespace Hermos {
 			icon("Calendar", 8);
 			icon("Clock", 9);
 			icon("Calculator", 10);
-			icon("Lyra", 11);
+			icon("Lira", 11);
 			if (_web_enabled() && _w1_browser_enabled()) icon("Iris", 6);
 			icon("Terminal", 1);
 			if (_payload_ok()) icon("Install", 2);

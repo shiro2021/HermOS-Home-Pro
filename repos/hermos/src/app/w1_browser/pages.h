@@ -61,7 +61,7 @@ namespace W1b {
 		w.link_block(ITEM, "BBC News", "https://www.bbc.com/news");
 		w.link_block(ITEM, "example.com", "https://example.com/");
 		w.block(HEADING, "Listen and watch", 2);
-		w.link_block(ITEM, "Free films and music for Lyra", "w1:free");
+		w.link_block(ITEM, "Free films and music for Lira", "w1:free");
 		w.block(HEADING, "Keys", 2);
 		w.block(ROW, "Ctrl+L | Edit the address");
 		w.block(ROW, "Alt+Left, Alt+Right | Back, forward");
@@ -79,7 +79,7 @@ namespace W1b {
 		Page_writer w { doc };
 		w.title("Free films and music");
 		w.block(HEADING, "Free films and music", 1);
-		w.block(PARA, "Click one, then Download. It lands in Videos or Music, and Lyra plays it. "
+		w.block(PARA, "Click one, then Download. It lands in Videos or Music, and Lira plays it. "
 		              "All of them may be copied and shared.");
 		w.block(HEADING, "Film", 2);
 		w.link_block(ITEM, "Big Buck Bunny (animated film, 10 minutes, 64 MB)",

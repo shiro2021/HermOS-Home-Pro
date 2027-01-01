@@ -1,4 +1,4 @@
-/* Host test of Lyra's decoder: test <file> <out.ppm|-> [damaged copies] */
+/* Host test of Lira's decoder: test <file> <out.ppm|-> [damaged copies] */
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>

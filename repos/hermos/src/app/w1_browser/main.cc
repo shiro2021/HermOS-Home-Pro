@@ -349,7 +349,7 @@ struct W1_browser::Main
 		bool const ok = result == "ok";
 		log("w1_browser: download ", result);         /* the name stays out of the log */
 		String<300> const where { "It is in Home/", _load_name, ". ",
-			strcmp(_load_name.string(), "Downloads/", 10) ? "Open Lyra to play it." : "Open Files to see it." };
+			strcmp(_load_name.string(), "Downloads/", 10) ? "Open Lira to play it." : "Open Files to see it." };
 		_status_right = String<64>(ok ? "Download complete" : "Download not complete");
 		/* nobody has to watch it: the desktop says when it is there */
 		if (!_done_report.constructed()) _done_report.construct(_env, "load_done", "load_done");

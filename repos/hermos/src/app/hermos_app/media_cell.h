@@ -1,9 +1,9 @@
 /*
- * \brief  Starts the Cell that decodes films and music for Lyra, and feeds the loudspeaker
+ * \brief  Starts the Cell that decodes films and music for Lira, and feeds the loudspeaker
  * \author HermOS
  * \date   2026-12-26
  *
- * The Cell is a child of Lyra. It gets the media folders read-only, memory, CPUs, and the log: no
+ * The Cell is a child of Lira. It gets the media folders read-only, memory, CPUs, and the log: no
  * window, no sound, no network. The sound leaves in a thread of its own.
  */
 #ifndef _HERMOS_APP__MEDIA_CELL_H_
@@ -34,7 +34,7 @@ struct Hermos_app::Media_report : Session_object<Report::Session>
 	: Session_object<Report::Session>(env.ep(), r, l), _ds(ds) { }
 
 	Dataspace_capability dataspace() override { return _ds.cap(); }
-	void submit(size_t) override { }          /* Lyra looks at the stream by itself */
+	void submit(size_t) override { }          /* Lira looks at the stream by itself */
 	void response_sigh(Signal_context_capability) override { }
 	size_t obtain_response() override { return 0; }
 };
@@ -74,7 +74,7 @@ struct Hermos_app::Media_child : App::Media_cell, Sandbox::Local_service_base::W
 		Attached_ram_dataspace buf { _env.ram(), _env.rm(), 8192 };
 		size_t used = 0;
 		Generator::generate({ buf.local_addr<char>(), buf.size() }, "config", [&] (Generator &g) {
-			g.attribute("prio_levels", 2);      /* the decoder stands behind Lyra, whose thread sends the sound */
+			g.attribute("prio_levels", 2);      /* the decoder stands behind Lira, whose thread sends the sound */
 			auto service = [&] (char const *name, char const *label, bool local) {
 				g.node("service", [&] {
 					g.attribute("name", name);

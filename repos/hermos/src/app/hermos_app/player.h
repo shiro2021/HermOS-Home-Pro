@@ -1,7 +1,7 @@
 /*
- * Lyra: films and music. Hermes made the first lyre, says the myth.
+ * Lira: films and music. Hermes made the first lyre, says the myth.
  *
- * The file is decoded by a Cell of its own (hermos_media). Lyra shows its pictures, plays its sound,
+ * The file is decoded by a Cell of its own (hermos_media). Lira shows its pictures, plays its sound,
  * and does not trust its numbers.
  */
 #ifndef _HERMOS_APP__PLAYER_H_
@@ -29,7 +29,7 @@ struct Player : Program
 	Player(Host &h) : Program(h), _m(h.media())
 	{ _file = (File *)h.alloc(sizeof(File)*MAX_FILES); _names = (Name *)h.alloc(sizeof(Name)*MAX_FILES); _scan(); if (!_films() && _files > _films()) _tab = 1; }
 
-	char const *title() const override { return "Lyra"; }
+	char const *title() const override { return "Lira"; }
 
 	/* ---- files ---- */
 	static int _kind(char const *n)      /* 1 film, 2 music */
@@ -91,14 +91,14 @@ struct Player : Program
 	void play(int i)
 	{
 		if (i < 0 || i >= _files) return;
-		if (!_m || !_m->start()) { _note("Lyra cannot start its media Cell.", true); return; }
+		if (!_m || !_m->start()) { _note("Lira cannot start its media Cell.", true); return; }
 		_now = i; _open = _playing = true; _length = 0; _say.clear(); _run(0); _sound();
 	}
 	void open_file(char const *p) override
 	{
 		_scan_keep(); while (*p == '/') p++;      /* Files names it without the slash in front */
 		for (int i = 0; i < _files; i++) if (same(_file[i].path.s + 1, p)) { _tab = _file[i].film ? 0 : 1; play(i); return; }
-		_note("Lyra cannot find this file, or does not know its kind.", true);
+		_note("Lira cannot find this file, or does not know its kind.", true);
 	}
 	void _sound() { if (_m) _m->sound(_playing && !_ended && _seek_to < 0, _muted ? 0 : _vol); }
 	void _note(char const *t, bool w = false) { _say = Str<200>(t); _warn = w; }
@@ -118,7 +118,7 @@ struct Player : Program
 			_stop(); _note("This file does not work: its Cell was closed.", true); return true;
 		}
 		u32 const st = s->status;
-		if (st > ENDED) { char const *why = st == NO_FILE ? "This file cannot be read." : st == NO_DECODER ? "Lyra does not know the format of this file yet." : "This is not a film or a piece of music."; _stop(); _note(why, true); return true; }
+		if (st > ENDED) { char const *why = st == NO_FILE ? "This file cannot be read." : st == NO_DECODER ? "Lira does not know the format of this file yet." : "This is not a film or a piece of music."; _stop(); _note(why, true); return true; }
 		s64 const d = s->duration_ms; _length = d > 0 && d < (1ll << 40) ? d : 0;
 		bool dirty = false; s64 const at = _m->position();
 
@@ -241,7 +241,7 @@ struct Player : Program
 			else if (_open && !cover) {
 				Str<128> t, a; if (s) { _copy(t, s->title); _copy(a, s->artist); } u.textc(u.f.semi, cx, cy + 52, 20, Col::text, t.n ? t.s : _base(_file[_now].path.s)); if (a.n) u.textc(u.f.reg, cx, cy + 82, 15, Col::dim, a.s);
 				if (!s) u.textc(u.f.reg, cx, cy + 82, 14, Col::dim, "One moment...");
-			} else if (!_open) { u.textc(u.f.semi, cx, cy + 52, 20, Col::text, "Lyra"); u.textc(u.f.reg, cx, cy + 82, 14, Col::dim, _files ? "Choose a film or a piece of music." : "Put films into the folder Videos and music into the folder Music."); }
+			} else if (!_open) { u.textc(u.f.semi, cx, cy + 52, 20, Col::text, "Lira"); u.textc(u.f.reg, cx, cy + 82, 14, Col::dim, _files ? "Choose a film or a piece of music." : "Put films into the folder Videos and music into the folder Music."); }
 		}
 		if (_open && s && _ended && s->has_video == 1) u.textc(u.f.semi, _stage.x + _stage.w/2, _stage.y + _stage.h - (_wide ? 130 : 34), 14, Col::text, "The end. Press Play to watch it again.");
 
