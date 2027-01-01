@@ -8,6 +8,7 @@
 #define _HERMOS_APP__PLAYER_H_
 #include "kit.h"
 #include "subtitles.h"
+#include "lyre.h"
 
 namespace App {
 
@@ -321,7 +322,7 @@ struct Player : Program
 			float const f = g == S_BACK10 ? 1.0f : -1.0f; float px = 0, py = 0;
 			for (int i = 0; i <= 18; i++) { float const a = -1.35f + float(i)*0.29f, nx = Scene::cosf_(a)*9*f, ny = Scene::sinf_(a)*9; if (i) l(px, py, nx, ny, 1.7f); px = nx; py = ny; }
 			l(2*f, -9, 5.5f*f, -12); l(2*f, -9, 5.5f*f, -5.5f); u.textc(u.f.semi, x, y - 6.2f*k, 9.5f*k, c, "10"); break; }
-		case S_SHUFFLE: l(-9, -5, -5, -5); l(-5, -5, 4, 6); l(4, 6, 9, 6); l(-9, 6, -5, 6); l(-5, 6, 4, -5); l(4, -5, 9, -5); for (float e : { -5.0f, 6.0f }) { l(6.4f, e - 2.8f, 9, e); l(6.4f, e + 2.8f, 9, e); } break;
+		case S_SHUFFLE: l(-9, -5, -5, -5); l(-5, -5, 4, 6); l(4, 6, 9, 6); l(-9, 6, -5, 6); l(-5, 6, 4, -5); l(4, -5, 9, -5); for (int o = 0; o < 2; o++) { float const e = o ? 6.0f : -5.0f; l(6.4f, e - 2.8f, 9, e); l(6.4f, e + 2.8f, 9, e); } break;
 		case S_REPEAT: l(-9, 0, -9, -3); l(-9, -3, -6, -6); l(-6, -6, 9, -6); l(6, -9, 9, -6); l(6, -3, 9, -6); l(9, 1, 9, 4); l(9, 4, 6, 7); l(6, 7, -9, 7); l(-6, 4, -9, 7); l(-6, 10, -9, 7); if (_repeat == 2) u.textc(u.f.semi, x, y - 5*k, 9*k, c, "1"); break;
 		case S_SUBS:  u.stroke({ x - 10*k, y - 7.5f*k, 20*k, 15*k }, 3.4f*k, 1.6f*k, c); l(-6, -0.5f, 0, -0.5f); l(3, -0.5f, 6, -0.5f); l(-6, 3.5f, -3, 3.5f); l(0, 3.5f, 6, 3.5f); break;
 		case S_SOUND: case S_MUTE: u.fill({ x - 9*k, y - 3*k, 5*k, 6*k }, 1*k, c); tri(-7, 0, 0, -7.5f, 0, 7.5f);
@@ -358,23 +359,21 @@ struct Player : Program
 		_loud = sum > _loud ? sum : _loud*0.9f; if (_loud < 0.004f) _loud = 0;
 		return moves || before > 0;
 	}
+	Lyre _metal { }, _mark { };
 	void _harp(Ui &u, float cx, float cy, float z)
 	{
 		float const k = z/100, ph = float(host.ms() % 100000)*0.001f;
 		{ float const q = (125 + _loud*30)*k*u.s, X = cx*u.s, Y = cy*u.s, a = 0.15f + _loud*0.22f; Scene::fill_rrect(u.c, X - q, Y - q, 2*q, 2*q, q, [=] (float x, float y) { float const d = 1 - Scene::sqrtf_((x - X)*(x - X) + (y - Y)*(y - Y))/q; return Rgba { 255, 138, 44, d > 0 ? a*d*d : 0 }; }); }
 		auto l = [&] (float x0, float y0, float x1, float y1, float t, Rgba c) { u.line(cx + x0*k, cy + y0*k, cx + x1*k, cy + y1*k, t*k, c); };
-		/* the arms: two swans' necks */
-		for (int m = -1; m <= 1; m += 2) { float const f = float(m), P[7][2] = { { 12, 40 }, { 46, 30 }, { 44, 2 }, { 33, -22 }, { 25, -42 }, { 40, -58 }, { 52, -44 } };
-			for (int seg = 0; seg < 6; seg += 3) { float px = P[seg][0], py = P[seg][1]; for (int i = 1; i <= 18; i++) { float const t = float(i)/18, q = 1 - t, a = q*q*q, b = 3*q*q*t, d = 3*q*t*t, e = t*t*t, nx = a*P[seg][0] + b*P[seg + 1][0] + d*P[seg + 2][0] + e*P[seg + 3][0], ny = a*P[seg][1] + b*P[seg + 1][1] + d*P[seg + 2][1] + e*P[seg + 3][1];
-				float const h = (ny + 60)/100; l(f*px, py, f*nx, ny, 5.2f - 1.6f*(seg ? t : 0), Rgba { 255, 196 - 86*h, 118 - 86*h, 1 }); px = nx; py = ny; } } }
-		l(-30, -31, 30, -31, 4.2f, Rgba { 255, 190, 110, 1 }); for (float f : { -1.0f, 1.0f }) { float const q = 3.6f*k; u.fill({ cx + f*31*k - q, cy - 31*k - q, 2*q, 2*q }, q, Rgba { 255, 214, 150, 1 }); }
+		_metal.draw(u.c, host, cx*u.s, cy*u.s, k*u.s, false);
 		for (int b = 0; b < STRINGS; b++) {
 			float const x0 = (float(b) - 3)*6.4f, x1 = (float(b) - 3)*3.6f, a = _amp[b]*7.5f; float px = x0, py = -29;
-			Rgba const c { 176 + 79*_amp[b], 146 + 54*_amp[b], 116 - 20*_amp[b], 1 }; int const n = a > 0.05f ? 16 : 1;
-			for (int i = 1; i <= n; i++) { float const t = float(i)/float(n), y = -29 + 66*t, swing = a*Scene::sinf_(3.14159265f*t)*Scene::sinf_(ph*(26 + 5*float(b)) + float(b)), nx = x0 + (x1 - x0)*t + swing; l(px, py, nx, y, 1.1f + 0.6f*_amp[b], c); px = nx; py = y; }
+			/* a string of gold wire: a dark side, the metal, a thin light on it. It glows when it sounds */
+			int const n = a > 0.05f ? 20 : 1; float const w = 1.5f + 0.3f*float(3 - (b > 3 ? 3 : b)), g = _amp[b]; struct { float dx, w; Rgba c; } const lay[3] = { { 0.35f, w, { 70, 38, 16, 1 } }, { 0, w*0.80f, { 206 + 49*g, 142 + 60*g, 66 + 60*g, 1 } }, { -0.22f*w, w*0.30f, { 255, 236, 196, 1 } } };
+			for (auto const &q : lay) { px = x0; py = -30; for (int i = 1; i <= n; i++) { float const t = float(i)/float(n), y = -30 + 67*t, nx = x0 + (x1 - x0)*t + a*Scene::sinf_(3.14159265f*t)*Scene::sinf_(ph*(26 + 5*float(b)) + float(b)); l(px + q.dx, py, nx + q.dx, y, q.w, q.c); px = nx; py = y; } }
 		}
-		float const q = 17*k; u.fill({ cx - q, cy + 42*k - q, 2*q, 2*q }, q, Rgba { 224, 112, 28, 1 }); float const i = 12.5f*k; u.fill({ cx - i, cy + 42*k - i, 2*i, 2*i }, i, Rgba { 20, 13, 9, 1 });
-		for (int j = 0; j < 9; j++) { float const z0 = (8.5f + _loud*3)*float(j)/9, t = 2.4f*(1 - float(j)/9); l(-z0, 42, z0, 42, t*0.8f, Col::light); l(0, 42 - z0, 0, 42 + z0, t*0.8f, Col::light); }
+		_metal.draw(u.c, host, cx*u.s, cy*u.s, k*u.s, true);      /* the bowl lies over the ends of the strings */
+		float const st = (0.55f + _loud)*9*k; for (int j = 0; j < 9; j++) { float const z0 = st*float(j)/9, t = 1.5f*k*(1 - float(j)/9); u.line(cx - z0, cy + 42*k, cx + z0, cy + 42*k, t, Rgba { 255, 240, 214, 1 }); u.line(cx, cy + 42*k - z0, cx, cy + 42*k + z0, t, Rgba { 255, 240, 214, 1 }); }
 	}
 
 	/* ---- a picture of the place where a film was stopped ---- */
@@ -484,7 +483,7 @@ struct Player : Program
 		}
 	}
 	float _scroll = 0, _full = 0, _view = 1; bool _lib = true;
-	void _harp_mark(Ui &u, float x, float y) { _lyre(u, x, y - 1, 30, Col::accent); }
+	void _harp_mark(Ui &u, float x, float y) { _mark.draw(u.c, host, x*u.s, (y - 1)*u.s, 0.34f*u.s, false); _mark.draw(u.c, host, x*u.s, (y - 1)*u.s, 0.34f*u.s, true); }
 	void _where(Str<96> &d, int i) { Str<64> f; for (char const *q = _file[i].path.s + 1; *q && *q != '/'; q++) f.chr(*q); d.add(same(f.s, "welcome") ? "Part of HermOS" : f.s); }
 	void _bars(Ui &u, float x, float y) { u.fill({ x - 14, y - 12, 28, 24 }, 7, Rgba { 0, 0, 0, 0.55f }); for (int i = 0; i < 4; i++) { float const h = 3 + 14*Scene::minf(1, _amp[i + 1]*1.6f); u.fill({ x - 9 + float(i)*5, y + 8 - h, 3, h }, 1.2f, Col::accent); } }
 	void _put_button(Ui &u, int i, float x, float y, float a, float b)
