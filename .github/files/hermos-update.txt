@@ -1,7 +1,10 @@
 HERMOS-UPDATE 1
-version=12.0
-file=HermOS-V12-first/hermos-system.img
-size=575156224
-sha256=0171c4220280f8590b33941de11960b094cd9bb9a24b9807514685df35074ae7
-news=HermOS 12 on a kernel of its own, beside HermOS 11
-news=A Japanese picture, so you see at once which one is running
+version=11.25
+file=HermOS-V11.25/hermos-system.img
+size=580554752
+sha256=819959b3cd2749e131c16e67a46849a346f94a5a878c8d0159f071735ffc7874
+news=Lira: golden lyre, search bar, films and music from PeerTube and the Internet Archive
+news=System > Sound: an equaliser with ten bands and nine settings to choose from
+news=A menu at the start: HermOS 11 or 12 (put 12 on the disk again after this update)
+change=11.24 5481843 0e7a434923b5c4c5cc67996956c451b4597914dc0953eaae175981f81f5752cd HermOS-V11.25/hermos-from-11.24.change
+change=11.23 11120068 af17027d7361ef7660633eb2473e60e01b2d1114f866cec745a3ac7baf37fa89 HermOS-V11.25/hermos-from-11.23.change
