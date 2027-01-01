@@ -7,10 +7,10 @@ sys.argv = [sys.argv[0], img, out]; head, rest = src.split("publish('11.98')\n")
 open(W + '/news', 'w').write('Genode\'s own kernel\nSecond line of the news\n')
 sh('bash', here + '/make-update.sh', twelve, '12.0', 'hermos-system.img', W + '/news', R + '/download/HermOS-V12-first')
 q = R + '/download/HermOS-V12-first/hermos-update.txt'; t = open(q).read().replace('HermOS-V12.0/', 'HermOS-V12-first/'); open(q, 'w').write(t)
-FILES = {}
-for i in range(cuts + 2):
-    b = os.urandom(1 << 20) * 1; b = b''.join(hashlib.sha256(b[:64] + str(k).encode()).digest() * 2048 for k in range(16 * (400 if i > 1 else 64)))
-    open(R + f'/f{i}.zip', 'wb').write(b); FILES[f'f{i}.zip'] = hashlib.sha256(b).hexdigest()
+# public files: Iris refuses local addresses, so the test's own server cannot give them
+import urllib.request
+KERNEL = 'https://cdn.kernel.org/pub/linux/kernel/'; SMALL, LARGE = 'v1.0/linux-1.0.tar.gz', 'v6.x/linux-6.6.tar.gz'
+FILES = { 'linux-1.0.tar.gz': hashlib.sha256(urllib.request.urlopen(KERNEL + SMALL, timeout=120).read()).hexdigest() }
 exec(rest.split('\ntry:\n')[0].split('srv = ', 1)[0]); exec('srv = ' + rest.split('\ntry:\n')[0].split('srv = ', 1)[1])
 K = {' ': 'spc', '-': 'minus', '.': 'dot', ':': 'shift-semicolon', '/': 'slash'}
 def typ(p, s): p.mon(*['sendkey ' + K.get(c, c) for c in s], 'sendkey ret', wait=3)
@@ -19,7 +19,7 @@ def iris(p):                  # menu: Files Notes Calendar Clock Calculator Lyra
         p.mon('sendkey meta_l'); p.mon(*['sendkey down'] * n, 'sendkey ret', wait=4)
         if p.wait(r'file_fetch: ready', 60): time.sleep(5); return True
 def load(p, f):
-    p.mon('sendkey ctrl-l', wait=1); typ(p, 'https://10.0.2.2:8443/' + f); n = len(re.findall('download started', p.log())); p.mon('sendkey ctrl-s', wait=1)
+    p.mon('sendkey ctrl-l', wait=1); typ(p, KERNEL + f); n = len(re.findall('download started', p.log())); p.mon('sendkey ctrl-s', wait=1)
     return len(re.findall('download started', p.log())) > n
 def part_of(name): return [int(x) for x in subprocess.check_output("sgdisk -p %s | awk '$NF==\"%s\"{print $2, $3}'" % (D, name), shell=True).split()]
 def fs_check(what, names):    # the data partition from outside: repaired like a start repairs it, then the files byte by byte
@@ -43,15 +43,15 @@ try:
     p.press(5, r'step 4'); ok = p.wait(r'ended HermOS 12', 1500); time.sleep(3); p.pic('d3-there'); result(ok, 'downloaded, written, read back')
     result('step 6' not in p.log(), 'and nothing starts it by itself')
     p.press(2, r'step 6'); time.sleep(8); p.pic('d4-ready'); p.mark = len(p.log()); p.row(2); result(p.up(240), 'HermOS 12 starts'); result(p.area().startswith('b'), p.area()); print('  kernel:', kernel(p), flush=True)
-    p.page(); p.pic('d5-twelve'); result(iris(p), 'Iris opens in HermOS 12'); p.pic('d6-iris'); result(load(p, 'f0.zip'), 'a download starts'); p.pic('d7-load')
+    p.page(); p.pic('d5-twelve'); result(iris(p), 'Iris opens in HermOS 12'); p.pic('d6-iris'); result(load(p, SMALL), 'a download starts'); p.pic('d7-load')
     result(p.wait(r'file_fetch: ok', 600), 'HermOS 12 has written a file'); time.sleep(20); p.pic('d8-loaded')
     p.mark += len(p.log()); p.mon('system_reset', wait=1); result(p.up(200), 'after the restart a system starts'); result(p.area() == 'a', 'it is HermOS 11, without choosing: ' + p.area()); p.page(); time.sleep(2); p.pic('d9-eleven-again')
-    result(iris(p), 'its programs work'); p.off(); fs_check('written by 12', ['f0.zip']); result(sha_a() == before, 'HermOS 11 itself is unchanged, bit by bit')
-    good = ['f0.zip']
+    result(iris(p), 'its programs work'); p.off(); fs_check('written by 12', ['linux-1.0.tar.gz']); result(sha_a() == before, 'HermOS 11 itself is unchanged, bit by bit')
+    good = ['linux-1.0.tar.gz']
     for c in range(cuts):     # 12 writes, the plug comes out; then 11 starts and the older files are still right
         p = Pc(slow=True); p.up(); p.page(); p.press(2, r'step 6'); time.sleep(8); p.mark = len(p.log()); p.row(2)
         if not result(p.up(240) and p.area().startswith('b'), f'cut {c + 1}: HermOS 12 runs'): p.off(); continue
-        iris(p); load(p, f'f{c + 2}.zip'); time.sleep(random.uniform(.5, 14)); p.pic(f'cut-{c + 1}'); done = 'file_fetch: ok' in p.log(); p.off()
+        iris(p); load(p, LARGE); time.sleep(random.uniform(1, 12)); p.pic(f'cut-{c + 1}'); done = 'file_fetch: ok' in p.log(); p.off()
         print('  the file was', 'complete' if done else 'being written', flush=True)
         p = Pc(); result(p.up() and p.area().startswith('a'), f'cut {c + 1}: HermOS 11 starts: ' + p.area()); time.sleep(5); p.off(); fs_check(f'cut {c + 1}', good)
     result(sha_a() == before, 'HermOS 11 itself is unchanged after all cuts')
