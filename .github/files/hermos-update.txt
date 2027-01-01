@@ -1,11 +1,15 @@
 HERMOS-UPDATE 1
-version=11.26
-file=HermOS-V11.26/hermos-system.img
-size=580562944
-sha256=2da39886d7d9002ee1c6f09c79c5ef5c2da0bbe22b61b2c48947f68a2501ec3f
-news=Repaired: the disk could get stuck while Lira played something from the internet
-news=Programs share 70 percent of the free memory: who needs more gets more
-news=No false alarm any more when you do not touch the keyboard in the first minute
-change=11.25 2067048 fef80a9f6149f5d0626c2d8443979dc7d5aeebad7e0eb13446fe592fe1a8f373 HermOS-V11.26/hermos-from-11.25.change
-change=11.24 5322618 c8afd5c30f1ec63837f23127340e8a98263f22e0852c19d864cc41e3158fcca6 HermOS-V11.26/hermos-from-11.24.change
-change=11.23 11138901 8008168759b5d444f654d66de9565b010f13441ebbbd167265b5f0a582877790 HermOS-V11.26/hermos-from-11.23.change
+version=11.27
+file=HermOS-V11.27/hermos-system.img
+size=580583424
+sha256=850602d8dc880f1d836e5d32b700eb9e04e7417ea2ca6ce577d5b59544e7aeea
+news=Lira: radio, over 50,000 stations from the whole world
+news=Lira: podcasts, and music from Audius
+news=Lira: one search for everything; write an address and she plays it
+news=Lira: films begin while they load, and the search shows only what fits
+news=This page shows up to eight lines of what is new, before you update
+news=Gone for good: the false alarm "No keyboard or mouse input"
+change=11.26 4564120 a90f88df5d536ef768bc66b1aab2715cdcd3f3a7a870cdfd18c4eaf0b9c86dec HermOS-V11.27/hermos-from-11.26.change
+change=11.25 4772051 845bdca5886bc9761268218f60c9f1d372ffb1fa290bdbc006bc8c6847864ad3 HermOS-V11.27/hermos-from-11.25.change
+change=11.24 5347955 0cb7f77521c8b90d99d1e5de933aa7908887f61ff199c36f5d687819e9bead03 HermOS-V11.27/hermos-from-11.24.change
+change=11.23 11157140 f8f841c2e71c86da7f94da329798f42bb8a3d8fc3371c3e781a3b9598d4d7670 HermOS-V11.27/hermos-from-11.23.change

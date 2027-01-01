@@ -18,7 +18,8 @@ jobs:
           p old/hermos-system.img $F/*-system.zst out/hermos-system.img; p "old/$FROM_ISO" $F/*-iso.zst "out/$ISO_NAME"
           cp $F/hermos-update.txt $F/SHA256SUMS $F/BUILD-INFO.txt README.md out
           # the small updates from the last versions
-          g++ -O2 -std=c++17 -I repos/hermos/src/app/update_writer tools/small-update/mkchange.cc -o /tmp/mk; /tmp/mk old/hermos-system.img out/hermos-system.img out/hermos-from-11.25.change
+          g++ -O2 -std=c++17 -I repos/hermos/src/app/update_writer tools/small-update/mkchange.cc -o /tmp/mk; /tmp/mk old/hermos-system.img out/hermos-system.img out/hermos-from-11.26.change
+          mkdir old25; gh release download HermOS-V11.25 -p hermos-system.img -D old25; /tmp/mk old25/hermos-system.img out/hermos-system.img out/hermos-from-11.25.change
           mkdir old24; gh release download HermOS-V11.24 -p hermos-system.img -D old24; /tmp/mk old24/hermos-system.img out/hermos-system.img out/hermos-from-11.24.change
           mkdir old23; gh release download HermOS-V11.23 -p hermos-system.img -D old23; /tmp/mk old23/hermos-system.img out/hermos-system.img out/hermos-from-11.23.change
           if grep -qE "UPDATE TEST BUILD|HERMES TEST IMAGE" out/BUILD-INFO.txt; then echo "test build"; exit 1; fi
