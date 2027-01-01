@@ -1,0 +1,9 @@
+HERMOS-UPDATE 1
+version=11.24
+file=HermOS-V11.24/hermos-system.img
+size=580427776
+sha256=c151fdabba85caa42c677bb09b38790e4ce9fd5bb8f6af5d9bf27ba228f7de81
+news=HermOS 12 beside HermOS 11: get it in System > Updates and choose what starts
+news=HermOS 11 stays what starts by itself. HermOS 12 has a picture of its own
+news=The film and music player is called Lira
+change=11.23 8049299 599aaca85c00da8a6acd146b2d4616e9ad0f4f95d4249ec14240ec50f62a24c9 HermOS-V11.24/hermos-from-11.23.change
