@@ -4,7 +4,8 @@
  * Has the download (read-only) and the one partition that the running system does not use, nothing
  * else: no network, no GUI, no other partition. Config: size, area, sha256. For a small update also
  * change_size and change_sha256, and /dev/old, the running system area, read-only. Started a second time
- * with "switch: a|b", it has only the boot partition and makes GRUB start that area next time. Answers with the report
+ * with "switch: a|b" or "menu: yes", it has only the boot partition: it makes GRUB start that area next time,
+ * or brings the start menu up to date (menu.h). Answers with the report
  * "state": "<step> <percent>\n" while it works, "done ok\n" or "done <reason>\n" at the end.
  */
 
@@ -18,6 +19,9 @@
 #include <unistd.h>
 #include "slot_writer.h"
 #include "grub_env.h"
+#include "menu.h"
+
+extern char const _binary_esp_grub_cfg_start[], _binary_esp_grub_cfg_end[];
 
 namespace {
 	struct State
@@ -91,6 +95,17 @@ void Libc::Component::construct(Libc::Env &env)
 	Genode::String<4> const area_name = config.node().attribute_value("switch", Genode::String<4>());
 
 	Libc::with_libc([&] {
+		if (config.node().attribute_value("menu", false)) {
+			int const fd = open("/dev/boot", O_RDWR);
+			char const *r = fd < 0 ? "no_menu" : Update::replace_menu(_binary_esp_grub_cfg_start, size_t(_binary_esp_grub_cfg_end - _binary_esp_grub_cfg_start),
+				[&] (void *p, size_t n, uint64_t at) { return long(pread(fd, p, n, off_t(at))); },
+				[&] (void const *p, size_t n, uint64_t at) { return long(pwrite(fd, p, n, off_t(at))); },
+				[&] { return fsync(fd); });
+			if (fd >= 0) close(fd);
+			Genode::log("update_writer: start menu: ", r);
+			state.submit("done", r);
+			return;
+		}
 		if (area_name == "a" || area_name == "b") {
 			char const *r = switch_to(area_name.string()[0]);
 			Genode::log("update_writer: next start from area ", area_name, ": ", r);

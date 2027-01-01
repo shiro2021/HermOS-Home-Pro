@@ -1,3 +1,3 @@
-HermOS 12 beside HermOS 11: get it in System > Updates and choose what starts
-HermOS 11 stays what starts by itself. HermOS 12 has a picture of its own
-The film and music player is called Lira
+A menu when the computer starts: HermOS 11 or HermOS 12, ten seconds to choose
+Who does nothing gets HermOS 11
+The menu comes when HermOS 12 is put on the disk (again after this update)

@@ -1348,6 +1348,7 @@ namespace Hermos {
 		static constexpr unsigned TWELVE = 12000;
 		int            _two_row     { -1 };
 		bool           _two_job     { false };   /* the steps below are about HermOS 12, not an update */
+		bool           _menu_step   { false };   /* it is on the disk, now the start menu learns its name */
 		bool           _two_there   { false };   /* it lies in the other area (settings: two=1) */
 		bool _is_twelve()
 		{
@@ -1462,7 +1463,9 @@ namespace Hermos {
 			if (!_upd_state.read(text, _upd_run)) return;
 
 			if (_upd_state.done) {
-				if (!_upd_state.ok) {
+				if (_menu_step) {      /* the older menu works as well, so this is never an error */
+					_menu_step = false; _two_job = false; _upd_end(Updates::IDLE, "HermOS 12 is there"); }
+				else if (!_upd_state.ok) {
 					_upd_fresh = !Genode::strcmp(_upd_state.arg, "damaged_file");
 					if (_upd_small() && (!Genode::strcmp(_upd_state.arg, "other_system") || !Genode::strcmp(_upd_state.arg, "not_found")))
 						_upd_complete = true;
@@ -1485,7 +1488,7 @@ namespace Hermos {
 					_upd_fresh = false; if (_two_there) { _two_there = false; _settings_save(); }
 					_upd_start(Updates::INSTALL); }
 				else if (_upd == Updates::INSTALL && _two_job) {
-					_two_there = true; _settings_save(); _two_job = false; _upd_end(Updates::IDLE, "HermOS 12 is there"); }
+					_two_there = true; _settings_save(); _menu_step = true; _upd_start(Updates::SWITCH); }
 				else if (_upd == Updates::INSTALL) _upd_start(Updates::SWITCH);
 				else if (_upd == Updates::SWITCH)  _upd_end(Updates::READY, _upd_info.version);
 			}
@@ -1537,7 +1540,9 @@ namespace Hermos {
 							g.attribute("change_size",   _upd_info.small.size);
 							g.attribute("change_sha256", (char const *)_upd_info.small.sha256);
 						}
-					} else
+					} else if (_menu_step)
+						g.attribute("menu", "yes");
+					else
 						g.attribute("switch", free_area == 'a' ? "a" : "b");
 					libc();
 					g.node("vfs", [&] {
@@ -6883,7 +6888,7 @@ namespace Hermos {
 						    S(_upd_state.percent, "%").string()); break;
 					case Updates::SWITCH:  row(_two_job ? "HermOS 12" : "Installing", "last step"); break;
 					case Updates::READY:
-						if (_two_job) { row("HermOS 12", "starts at the next restart, once"); action("Restart", "click to start HermOS 12"); break; }
+						if (_two_job) { row("HermOS 12", "starts at the next restart"); action("Restart", "click to start HermOS 12"); break; }
 						row("Installed next to it", S("HermOS V", (char const *)_upd_info.version).string());
 						action("Restart", "click to restart into the new version"); break;
 					case Updates::FAILED:
@@ -6893,7 +6898,7 @@ namespace Hermos {
 						break;
 					}
 					if (_upd_possible() && (_upd == Updates::IDLE || _upd == Updates::CURRENT || (_upd == Updates::AVAILABLE && !_two_job))) {
-						row("HermOS 12", _two_there ? "installed next to this one. Click to start it" : "a first look, next to this one. Click to look for it");
+						row("HermOS 12", _two_there ? "there. Choose it when the computer starts, or click here" : "a first look, next to this one. Click to look for it");
 						_two_row = pg.row_count - 1; pg.rows[_two_row].link = true;
 					}
 					if (_upd_failed_start) row("Last update", "did not start, so HermOS went back to this version", true);
