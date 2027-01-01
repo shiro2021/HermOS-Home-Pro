@@ -85,6 +85,48 @@ struct Lyre
 	}
 
 	/*
+	 * The strings: round gold wires, evenly spread, the low ones thicker. One that sounds swings so fast that
+	 * the eye sees a soft spindle of light around it; it never leaves its own place, so they cannot touch
+	 */
+	static void strings(Canvas &c, float cx, float cy, float k, float const *amp, int count, float turn)
+	{
+		float const top = -29, end = 38; int const y0 = int(cy + top*k), y1 = int(cy + end*k); float const mid = float(count - 1)*0.5f;
+		for (int Y = y0 < c.top(0) ? c.top(0) : y0; Y < y1 && Y < c.bottom(c.h); Y++) {
+			float const t = (float(Y) + 0.5f - cy - top*k)/((end - top)*k), swing = Scene::sinf_(3.14159265f*Scene::clampf(t*1.25f, 0, 1));      /* at rest where the bowl begins */
+			for (int b = 0; b < count; b++) {
+				float const o = float(b) - mid, a = Scene::clampf(amp[b], 0, 1), x = cx + o*(7.2f + (4.4f - 7.2f)*t)*k, half = Scene::maxf((0.72f - 0.055f*float(b))*k, 0.55f);
+				float const wide = half + 1.75f*a*swing*k, at = x + 0.55f*a*swing*k*Scene::sinf_(turn*(23 + 4*float(b)) + float(b)), sh = 0.9f*k;
+				int const from = int(x - wide - 2), to_ = int(x + wide + sh + half + 2);
+				for (int X = from < 0 ? 0 : from; X <= to_ && X < c.w; X++) {
+					uint32_t &to = c.px[long(Y)*c.w + X]; float r = float(to >> 16 & 255), g = float(to >> 8 & 255), bl = float(to & 255), const_x = float(X) + 0.5f;
+					auto mix = [&] (float R, float G, float B, float q) { r += (R - r)*q; g += (G - g)*q; bl += (B - bl)*q; };
+					auto cover = [] (float d, float h) { return Scene::clampf(h + 0.5f - (d < 0 ? -d : d), 0, 1); };
+					mix(12, 7, 4, 0.42f*cover(const_x - x - sh, half));                                       /* shadow */
+					if (a > 0.02f) { float const d = (const_x - x)/wide, q = 1 - d*d; if (q > 0) mix(255, 190, 105, (0.20f + 0.30f*a)*q); }      /* the spindle */
+					float const w = cover(const_x - at, half);
+					if (w > 0) {
+						float const n = Scene::clampf((const_x - at)/half, -1, 1), l = 1 - (n + 0.35f)*(n + 0.35f)*0.72f, hot = Scene::clampf(1 - (n + 0.35f)*(n + 0.35f)*9, 0, 1)*0.8f, br = Scene::clampf(l + 0.25f*a, 0.30f, 1.15f);
+						mix(Scene::minf(255, 246*br + 60*hot), Scene::minf(255, (178 + 30*a)*br + 80*hot), Scene::minf(255, (84 + 40*a)*br + 130*hot), w);
+					}
+					to = uint32_t(Scene::clampf(r, 0, 255)) << 16 | uint32_t(Scene::clampf(g, 0, 255)) << 8 | uint32_t(Scene::clampf(bl, 0, 255));
+				}
+			}
+		}
+		/* each is wound around a small gold peg on the bar */
+		for (int b = 0; b < count; b++) {
+			float const px = cx + (float(b) - mid)*7.2f*k, py = cy - 30.2f*k, q = 1.9f*k;
+			for (int Y = int(py - q - 1); Y <= int(py + q + 1.3f*k); Y++) for (int X = int(px - q - 1); X <= int(px + q + 1.3f*k); X++) {
+				if (Y < c.top(0) || Y >= c.bottom(c.h) || X < 0 || X >= c.w) continue;
+				uint32_t &to = c.px[long(Y)*c.w + X]; float const dx = float(X) + 0.5f - px, dy = float(Y) + 0.5f - py, d = Scene::sqrtf_(dx*dx + dy*dy), sx = dx - 0.6f*k, sy = dy - 0.8f*k;
+				float const sh = 0.45f*Scene::clampf(q + 0.5f - Scene::sqrtf_(sx*sx + sy*sy), 0, 1), w = Scene::clampf(q + 0.5f - d, 0, 1);
+				Rgba o { float(to >> 16 & 255)*(1 - sh), float(to >> 8 & 255)*(1 - sh), float(to & 255)*(1 - sh), 1 };
+				if (w > 0) { float const nx = Scene::clampf(dx/q, -1, 1), ny = Scene::clampf(dy/q, -1, 1), n2 = nx*nx + ny*ny; Face f; f.nx = nx; f.ny = ny; f.nz = n2 < 1 ? Scene::sqrtf_(1 - n2) : 0; f.kind = 1; Rgba const m = _light(f, -58); o.r += (m.r - o.r)*w; o.g += (m.g - o.g)*w; o.b += (m.b - o.b)*w; }
+				to = uint32_t(o.r) << 16 | uint32_t(o.g) << 8 | uint32_t(o.b);
+			}
+		}
+	}
+
+	/*
 	 * The star in the bowl: Vega, the bright blue one of the constellation Lyra. Light is added to what is
 	 * there, so it also shines on the gold around it. power: 1 quiet, more with the music; turn: seconds
 	 */

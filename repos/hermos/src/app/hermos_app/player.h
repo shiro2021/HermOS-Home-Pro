@@ -364,14 +364,8 @@ struct Player : Program
 	{
 		float const k = z/100, ph = float(host.ms() % 100000)*0.001f;
 		{ float const q = (125 + _loud*30)*k*u.s, X = cx*u.s, Y = cy*u.s, a = 0.15f + _loud*0.22f; Scene::fill_rrect(u.c, X - q, Y - q, 2*q, 2*q, q, [=] (float x, float y) { float const d = 1 - Scene::sqrtf_((x - X)*(x - X) + (y - Y)*(y - Y))/q; return Rgba { 255, 138, 44, d > 0 ? a*d*d : 0 }; }); }
-		auto l = [&] (float x0, float y0, float x1, float y1, float t, Rgba c) { u.line(cx + x0*k, cy + y0*k, cx + x1*k, cy + y1*k, t*k, c); };
 		_metal.draw(u.c, host, cx*u.s, cy*u.s, k*u.s, false);
-		for (int b = 0; b < STRINGS; b++) {
-			float const x0 = (float(b) - 3)*6.4f, x1 = (float(b) - 3)*3.6f, a = _amp[b]*7.5f; float px = x0, py = -29;
-			/* a string of gold wire: a dark side, the metal, a thin light on it. It glows when it sounds */
-			int const n = a > 0.05f ? 20 : 1; float const w = 1.5f + 0.3f*float(3 - (b > 3 ? 3 : b)), g = _amp[b]; struct { float dx, w; Rgba c; } const lay[3] = { { 0.35f, w, { 70, 38, 16, 1 } }, { 0, w*0.80f, { 206 + 49*g, 142 + 60*g, 66 + 60*g, 1 } }, { -0.22f*w, w*0.30f, { 255, 236, 196, 1 } } };
-			for (auto const &q : lay) { px = x0; py = -30; for (int i = 1; i <= n; i++) { float const t = float(i)/float(n), y = -30 + 67*t, nx = x0 + (x1 - x0)*t + a*Scene::sinf_(3.14159265f*t)*Scene::sinf_(ph*(26 + 5*float(b)) + float(b)); l(px + q.dx, py, nx + q.dx, y, q.w, q.c); px = nx; py = y; } }
-		}
+		Lyre::strings(u.c, cx*u.s, cy*u.s, k*u.s, _amp, STRINGS, ph);
 		_metal.draw(u.c, host, cx*u.s, cy*u.s, k*u.s, true);      /* the bowl lies over the ends of the strings */
 		Lyre::star(u.c, cx*u.s, (cy + 42*k)*u.s, k*u.s, 0.85f + 0.75f*_loud, ph);
 	}
