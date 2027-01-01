@@ -323,7 +323,7 @@ diff -Nru a/repos/os/include/play_session/play_session.h b/repos/os/include/play
 -		static const unsigned NUM_SLOTS   = 20;
 -		static const unsigned MAX_SAMPLES = 8*1024; /* 160 ms at 50 KHz */
 +		/*
-+		 * Lyra hands over 100 ms ahead. The rest is memory: after a pause of
++		 * Lira hands over 100 ms ahead. The rest is memory: after a pause of
 +		 * the computer the driver goes on with the sound where it was.
 +		 */
 +		static const unsigned NUM_SLOTS   = 40;

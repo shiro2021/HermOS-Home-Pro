@@ -101,7 +101,7 @@ struct Hermos_media::Engine
 			if (r > 0) { e._at += r; return int(r); }
 			if (r < 0) return AVERROR(EIO);
 			if (!more) return AVERROR_EOF;
-			if (e._c.serial != e._begun) return AVERROR_EXIT;      /* Lyra wants something else meanwhile */
+			if (e._c.serial != e._begun) return AVERROR_EXIT;      /* Lira wants something else meanwhile */
 			struct timespec const ts { 0, 60*1000*1000 }; nanosleep(&ts, nullptr);
 		}
 	}
@@ -271,7 +271,7 @@ struct Hermos_media::Engine
 		av_packet_unref(_pkt); return true;
 	}
 
-	/* do a small piece of work; false: nothing to do until Lyra has used something */
+	/* do a small piece of work; false: nothing to do until Lira has used something */
 	bool step()
 	{
 		observe();

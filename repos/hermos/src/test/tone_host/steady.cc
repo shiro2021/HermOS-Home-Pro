@@ -30,7 +30,7 @@ int main()
 			prev = x.end; anew += x.anew;
 			if (i > 3000) { double const d = x.end - x.start; mn = std::min(mn, d); mx = std::max(mx, d); old = std::max(old, double(int(now - x.start))); soon = std::min(soon, double(int(now - x.end))); }
 		}
-		/* the pitch stays within 0.35 % of the chip's, the sound is still in the mixer (240 ms) and already there (Lyra is 100 ms ahead) */
+		/* the pitch stays within 0.35 % of the chip's, the sound is still in the mixer (240 ms) and already there (Lira is 100 ms ahead) */
 		bool const ok = !gap && !anew && mn > P*0.9965 - 1 && mx < P*1.0035 + 1 && old < 240000 && soon > -60000; bad += !ok;
 		printf("%s %s, quartz %+.0f ppm: block %.0f..%.0f us (chip %.0f), start at most %.0f ms ago, end at least %.1f ms ago, %d times anew\n", ok ? "PASS" : "FAIL", name[kind], ppm, mn, mx, P, old/1000, soon/1000, anew);
 	}

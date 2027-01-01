@@ -1,8 +1,8 @@
 /*
- * \brief  Searches PeerTube and the Internet Archive for Lyra, and finds the file she plays
+ * \brief  Searches PeerTube and the Internet Archive for Lira, and finds the file she plays
  *
  * libcurl and the C library only; the host test (src/test/lyra_online_host) runs the same code against
- * the real services. Pictures from the internet are decoded here, not in Lyra: she gets plain points
+ * the real services. Pictures from the internet are decoded here, not in Lira: she gets plain points
  * of a fixed size.
  */
 #ifndef _LYRA_ONLINE__ONLINE_H_
@@ -40,7 +40,7 @@ namespace Online {
 		Box box { body, max, w }; body.clear(); std::string none; Page_fetch::Context net { .body = none };
 		CURL *c = curl_easy_init(); w.why = "no_network"; if (!c) return false;
 		curl_easy_setopt(c, CURLOPT_URL, url.c_str());
-		curl_easy_setopt(c, CURLOPT_USERAGENT, "HermOS-Lyra/1.0 (https://github.com/shiro2021/HermOS-Home-Pro)");
+		curl_easy_setopt(c, CURLOPT_USERAGENT, "HermOS-Lira/1.0 (https://github.com/shiro2021/HermOS-Home-Pro)");
 		curl_easy_setopt(c, CURLOPT_PROTOCOLS_STR, "https"); curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS_STR, "https");
 		curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L); curl_easy_setopt(c, CURLOPT_MAXREDIRS, 5L);
 		curl_easy_setopt(c, CURLOPT_SSL_VERIFYPEER, 1L); curl_easy_setopt(c, CURLOPT_SSL_VERIFYHOST, 2L);

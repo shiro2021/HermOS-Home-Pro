@@ -306,7 +306,7 @@ struct Files : Program
 		Path const p = _path(i); Kind const k = kind(_e[i]);
 		if (k == DIR) { _go(p.s); return; }
 		if (_trash()) { _say("It is in the trash. Put it back first: right click, Put back."); return; }
-		if (k == AUDIO || k == VIDEO) { if (!host.open_with("lyra", p.s)) _say("Lyra plays what is in Videos, Music and Downloads.", true); return; }
+		if (k == AUDIO || k == VIDEO) { if (!host.open_with("lyra", p.s)) _say("Lira plays what is in Videos, Music and Downloads.", true); return; }
 		if (k == PDF) { if (!host.open_with("notes", p.s)) _say("Notes opens PDF files in Documents and Downloads.", true); return; }
 		if (k == IMAGE) { _say("HermOS has no program for pictures yet."); return; }
 		if (k == ARCHIVE) { _say("HermOS has no program for archives yet."); return; }

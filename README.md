@@ -39,7 +39,7 @@ There are no pop-ups asking for permission. A Cell that was never given the netw
    |
   Shiro           answers and suggests, cannot change the system
    |
-  Programs        Files, Notes, Calendar, Clock, Calculator, Lyra (films and
+  Programs        Files, Notes, Calendar, Clock, Calculator, Lira (films and
                   music), Iris (web browser), Terminal, web reader, NetSurf
    |
   Services        network router, reports, sound mixer
@@ -109,7 +109,7 @@ HermOS now runs from the stick. **It changes nothing on your disk** unless you s
 | Calendar | days and appointments, without reminders |
 | Clock | clock, stopwatch, timer (without a sound) |
 | Calculator | brackets, percent, roots, last results |
-| Lyra | plays films (MP4, MKV, WebM, AVI) and music (MP3, FLAC, OGG, Opus, M4A, WAV) |
+| Lira | plays films (MP4, MKV, WebM, AVI) and music (MP3, FLAC, OGG, Opus, M4A, WAV) |
 | Iris | the web browser |
 | Terminal | a shell for your files |
 
@@ -170,7 +170,7 @@ Your files are not encrypted, and there is no login. Anyone with access to the c
 - **Web:** YouTube, online banking, webmail and other sites that need forms or logins. JavaScript is a first version: some pages work, others stay empty. Iris shows no images.
 - **Input:** many laptop touchpads. Some built-in keyboards may not work.
 - **Programs:** Linux and Windows programs don't run on HermOS.
-- **Getting files in:** Iris can't download files yet and USB sticks can't be opened, so Notes and Lyra mostly have only what you made in HermOS, and a welcome film.
+- **Getting files in:** Iris can't download files yet and USB sticks can't be opened, so Notes and Lira mostly have only what you made in HermOS, and a welcome film.
 - **Devices:** Bluetooth, camera, printers, USB sticks as storage, graphics acceleration. Films are decoded by the processor, so large ones may stutter.
 - **System:** sleep, and switching off from the menu. To switch off, hold the power button.
 - **Not confirmed on real computers with V11:** Wi-Fi and sound. Both have drivers.

@@ -1,13 +1,13 @@
 /*
- * \brief  What the two helpers of Lyra do: one looks for films and music, one loads what is played
+ * \brief  What the two helpers of Lira do: one looks for films and music, one loads what is played
  *
- * They talk to Lyra through small files in the folder Videos, because she has no network and they have
+ * They talk to Lira through small files in the folder Videos, because she has no network and they have
  * no window. Every file is written aside and renamed, so nobody reads half of one.
- *   .lo-ask     "<nr>\n<music 0|1>\n<page>\n<words>\n"                     Lyra asks for a list
+ *   .lo-ask     "<nr>\n<music 0|1>\n<page>\n<words>\n"                     Lira asks for a list
  *   .lo-hits    "<nr> <ok or reason>\n", then id, title, who, where, seconds separated by tabs
  *   .lo-seen    "<nr> <pictures that are there, as 0 and 1, x: does not come>\n"
  *   .lo-p<slot> one picture: width, height, the number of the question, points; slot = page * HITS + place
- *   .lo-get     "<nr>\n<play|keep|stop>\n<id>\n<music 0|1>\n<title>\n"     Lyra asks for a file
+ *   .lo-get     "<nr>\n<play|keep|stop>\n<id>\n<music 0|1>\n<title>\n"     Lira asks for a file
  *   .lo-state   "<nr> <look|load|ready|kept|a reason> <have> <size>\n<path>\n"
  */
 #ifndef _LYRA_ONLINE__WORK_H_
@@ -55,7 +55,7 @@ namespace Online {
 			for (size_t i = 0; i < h.size(); i++) {
 				CURL *c = s[i].c = curl_easy_init(); s[i].i = i; s[i].box = nullptr; if (!c || !secure(h[i].picture)) { if (c) curl_easy_cleanup(c); s[i].c = nullptr; continue; }
 				s[i].box = new Box { s[i].body, MAX_PICTURE, w };
-				curl_easy_setopt(c, CURLOPT_URL, h[i].picture.c_str()); curl_easy_setopt(c, CURLOPT_USERAGENT, "HermOS-Lyra/1.0 (https://github.com/shiro2021/HermOS-Home-Pro)");
+				curl_easy_setopt(c, CURLOPT_URL, h[i].picture.c_str()); curl_easy_setopt(c, CURLOPT_USERAGENT, "HermOS-Lira/1.0 (https://github.com/shiro2021/HermOS-Home-Pro)");
 				curl_easy_setopt(c, CURLOPT_PROTOCOLS_STR, "https"); curl_easy_setopt(c, CURLOPT_REDIR_PROTOCOLS_STR, "https"); curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L); curl_easy_setopt(c, CURLOPT_MAXREDIRS, 5L);
 				curl_easy_setopt(c, CURLOPT_SSL_VERIFYPEER, 1L); curl_easy_setopt(c, CURLOPT_SSL_VERIFYHOST, 2L); if (!at.ca.empty()) curl_easy_setopt(c, CURLOPT_CAINFO, at.ca.c_str());
 				curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L); curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 10L); curl_easy_setopt(c, CURLOPT_TIMEOUT, 30L); curl_easy_setopt(c, CURLOPT_FAILONERROR, 1L);

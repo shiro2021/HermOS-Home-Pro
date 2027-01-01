@@ -1,7 +1,7 @@
 /*
- * \brief  Lyra's two helpers on the internet: 'role' find or load (work.h)
+ * \brief  Lira's two helpers on the internet: 'role' find or load (work.h)
  *
- * Each sees the folders Videos and Music and the network, nothing else of the computer. Lyra herself and
+ * Each sees the folders Videos and Music and the network, nothing else of the computer. Lira herself and
  * the Cell that decodes the films have no network.
  */
 #include <base/log.h>

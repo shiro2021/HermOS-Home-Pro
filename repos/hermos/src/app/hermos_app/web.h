@@ -1,5 +1,5 @@
 	/*
-	 * Lyra online: part of the Player, included inside it. Two helpers with network (lyra_online) look and
+	 * Lira online: part of the Player, included inside it. Two helpers with network (lyra_online) look and
 	 * load; she talks to them through small files in Videos (the list is in lyra_online/work.h) and does
 	 * not trust what they write.
 	 */
@@ -44,7 +44,7 @@
 		_fsince = host.ms(); _wfind = host.write("Videos/.lo-ask", a.s, a.n) ? 1 : 0; if (!_wfind) _wsay = Str<160>("The disk takes no file.");
 	}
 	static char const *_reason(char const *w)
-	{ return starts(w, "no_network") ? "No connection to the internet." : starts(w, "too_many") ? "The server is busy. Try again in a minute." : starts(w, "bad_cert") ? "The server could not prove who it is, so Lyra did not connect." : starts(w, "no_file") || starts(w, "not_found") ? "This one has no file that Lyra can play." : starts(w, "disk_full") ? "The disk is full." : "The server gives no answer."; }
+	{ return starts(w, "no_network") ? "No connection to the internet." : starts(w, "too_many") ? "The server is busy. Try again in a minute." : starts(w, "bad_cert") ? "The server could not prove who it is, so Lira did not connect." : starts(w, "no_file") || starts(w, "not_found") ? "This one has no file that Lira can play." : starts(w, "disk_full") ? "The disk is full." : "The server gives no answer."; }
 	static bool starts(char const *t, char const *w) { while (*w) if (*t++ != *w++) return false; return true; }
 
 	void _take_list()
@@ -96,7 +96,7 @@
 					if ((starts(f.s, "/Videos/.lo-film") || starts(f.s, "/Music/.lo-film")) && !_has_dots(f.s)) { _file[WEB].path = f; _wload = ready ? 3 : 2; _ctx = 3; play(WEB); if (_file[WEB].film && _tab == 3) _lib = false; dirty = true; } else { _wload = 0; _wplaying = -1; }
 				} else if (_wload == 2 && (ready || kept)) { _wload = 3; _grown(); dirty = true; }
 				if (kept && !_wkept) { Str<224> f; while (*p && *p != '\n') f.chr(*p++); if ((starts(f.s, "/Videos/") || starts(f.s, "/Music/")) && !_has_dots(f.s)) _file[WEB].path = f; _wkept = true; _wkeep = false; _keep_picture(); _scan_keep(); dirty = true; }
-				if (!load && !ready && !kept && !starts(w, "look")) { bool const played = _wload == 2; _wsay = Str<160>(played ? "The connection broke. Lyra plays what has arrived." : _reason(w)); _grown(); _wload = played ? 3 : 0; if (!played) _wplaying = -1; _wkeep = false; dirty = true; }
+				if (!load && !ready && !kept && !starts(w, "look")) { bool const played = _wload == 2; _wsay = Str<160>(played ? "The connection broke. Lira plays what has arrived." : _reason(w)); _grown(); _wload = played ? 3 : 0; if (!played) _wplaying = -1; _wkeep = false; dirty = true; }
 			}
 			if (_wload == 1 && t - _gsince > 90000) { _wload = 0; _wplaying = -1; _wsay = Str<160>("The server gives no answer."); dirty = true; }
 		}
@@ -146,7 +146,7 @@
 
 	void _online(Ui &u, float m, float top, float bot)
 	{
-		if (!host.persistent()) { _unclip(u); _say_big(u, "Online needs a place on the disk", "Install HermOS, then Lyra can search and load here."); return; }
+		if (!host.persistent()) { _unclip(u); _say_big(u, "Online needs a place on the disk", "Install HermOS, then Lira can search and load here."); return; }
 		if (!_hits) {
 			_unclip(u);
 			if (_wfind == 1) _say_big(u, "Looking...", _sought.s); else if (_wsay.n) _say_big(u, _wsay.s, "PeerTube and the Internet Archive");

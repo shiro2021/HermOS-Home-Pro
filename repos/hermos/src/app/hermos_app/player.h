@@ -1,7 +1,7 @@
 /*
- * Lyra: films and music. Hermes made the first lyre, says the myth.
+ * Lira: films and music. Hermes made the first lyre, says the myth.
  *
- * The file is decoded by a Cell of its own (hermos_media). Lyra shows its pictures, plays its sound,
+ * The file is decoded by a Cell of its own (hermos_media). Lira shows its pictures, plays its sound,
  * and does not trust its numbers.
  */
 #ifndef _HERMOS_APP__PLAYER_H_
@@ -33,7 +33,7 @@ struct Player : Program
 	Player(Host &h) : Program(h), _m(h.media())
 	{ _file = (File *)h.alloc(sizeof(File)*(MAX_FILES + 1)); _names = (Name *)h.alloc(sizeof(Name)*MAX_FILES); _scan(); _load(); if (!_films() && _files > _films()) _tab = 1; }
 
-	char const *title() const override { return "Lyra"; }
+	char const *title() const override { return "Lira"; }
 
 	/* ---- files ---- */
 	static int _kind(char const *n)      /* 1 film, 2 music */
@@ -67,7 +67,7 @@ struct Player : Program
 	{ auto lo = [] (char c) { return c >= 'A' && c <= 'Z' ? c + 32 : int((unsigned char)c); }; while (*a && lo(*a) == lo(*b)) { a++; b++; } return lo(*a) < lo(*b); }
 	static char const *_base(char const *p) { char const *n = p; for (; *p; p++) if (*p == '/') n = p + 1; return n; }
 
-	/* ---- what Lyra remembers: the own list, where films were stopped, the choices. A small text file ---- */
+	/* ---- what Lira remembers: the own list, where films were stopped, the choices. A small text file ---- */
 	static constexpr char const *STORE = "Music/.lyra"; enum { STORE_MAX = 96*1024 }; char *_text = nullptr;
 	int _find(char const *p) const { for (int i = 0; i < _files; i++) if (same(_file[i].path.s, p)) return i; return -1; }
 	void _load()
@@ -141,7 +141,7 @@ struct Player : Program
 	void play(int i)
 	{
 		if (i < 0 || (i >= _files && i != WEB)) return;
-		if (!_m || !_m->start()) { _note("Lyra cannot start its media Cell.", true); return; }
+		if (!_m || !_m->start()) { _note("Lira cannot start its media Cell.", true); return; }
 		_remember(); _now = i; _open = _playing = true; _length = 0; _say.clear(); _find_subs();
 		long const from = _file[i].film ? _file[i].seen : 0; _run(from); _sound(); _hint = from ? host.ms() : 0;
 	}
@@ -151,7 +151,7 @@ struct Player : Program
 	{
 		_scan_keep(); while (*p == '/') p++;      /* Files names it without the slash in front */
 		for (int i = 0; i < _files; i++) if (same(_file[i].path.s + 1, p)) { _tab = _file[i].film ? 0 : 1; _choose(i); return; }
-		_note("Lyra cannot find this file, or does not know its kind.", true);
+		_note("Lira cannot find this file, or does not know its kind.", true);
 	}
 	void _sound() { if (_m) _m->sound(_playing && !_ended && _seek_to < 0, _muted ? 0 : _vol); }
 	void _note(char const *t, bool w = false) { _say = Str<200>(t); _warn = w; }
@@ -190,7 +190,7 @@ struct Player : Program
 			_stop(); _note("This file does not work: its Cell was closed.", true); return true;
 		}
 		u32 const st = s->status;
-		if (st > ENDED) { char const *why = st == NO_FILE ? "This file cannot be read." : st == NO_DECODER ? "Lyra does not know the format of this file yet." : "This is not a film or a piece of music."; _stop(); _note(why, true); return true; }
+		if (st > ENDED) { char const *why = st == NO_FILE ? "This file cannot be read." : st == NO_DECODER ? "Lira does not know the format of this file yet." : "This is not a film or a piece of music."; _stop(); _note(why, true); return true; }
 		s64 const d = s->duration_ms; _length = d > 0 && d < (1ll << 40) ? d : _now == WEB ? s64(_web.sec)*1000 : 0;
 		bool dirty = false; s64 const at = _m->position();
 
@@ -451,7 +451,7 @@ struct Player : Program
 	{
 		bool const small = _open; float const foot = small ? 74 : 0, m = 26;
 		Scene::fill_rrect(u.c, 0, 0, u.w*u.s, 230*u.s, 0, Scene::VGrad { 0, 230*u.s, Rgba { 44, 26, 15, 1 }, Rgba { 13, 15, 19, 1 } });
-		_harp_mark(u, m + 15, 36); u.text(u.f.semi, m + 42, 20, 25, Col::text, "Lyra");
+		_harp_mark(u, m + 15, 36); u.text(u.f.semi, m + 42, 20, 25, Col::text, "Lira");
 		static char const *const names[] = { "Films", "Music", "My list", "Online" }; float x = m - 6; _search_bar(u, m + 118, 16, u.w - 2*m - 118);
 		for (int i = 0; i < 4; i++) { float const w = u.width(u.f.med, 15, names[i]) + 30; Rect const q { x, 70, w, 34 }; bool const on = _tab == i, over = q.in(u.mx, u.my); if (on) u.fill(q, 17, Rgba { 255, 255, 255, 0.13f }); else if (over) u.fill(q, 17, Rgba { 255, 255, 255, 0.06f }); u.textc(on ? u.f.semi : u.f.med, x + w/2, 78, 15, on ? Col::text : Rgba { 176, 178, 184, 1 }, names[i]); u.hit(ID_TAB + i, q); x += w + 6; }
 		float right = u.w - m;

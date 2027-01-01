@@ -1,5 +1,5 @@
 /*
- * Subtitles for Lyra: the .srt file beside a film. UTF-8, or the old Windows alphabet of Bulgarian and
+ * Subtitles for Lira: the .srt file beside a film. UTF-8, or the old Windows alphabet of Bulgarian and
  * Russian (1251) and of the West (1252): which one it is, the text itself tells.
  */
 #ifndef _HERMOS_APP__SUBTITLES_H_

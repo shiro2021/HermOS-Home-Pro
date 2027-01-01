@@ -189,7 +189,7 @@ struct AppEntry
 {
 	char name[24] { "" };
 	char sub[40]  { "" };
-	int  kind     { 0 };      /* 0 files, 1 terminal, 2 installer, 3 agent, 5 web reader, 6 Iris, 7 notes, 8 calendar, 9 clock, 10 calculator, 11 Lyra */
+	int  kind     { 0 };      /* 0 files, 1 terminal, 2 installer, 3 agent, 5 web reader, 6 Iris, 7 notes, 8 calendar, 9 clock, 10 calculator, 11 Lira */
 	bool active   { false };
 	int  slot     { -1 };     /* the cell it runs in, -1 = none */
 };

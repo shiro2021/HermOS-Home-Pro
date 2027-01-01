@@ -50,7 +50,7 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 	bool const         _persistent;
 
 	Constructible<Pdf_child>   _pdf   { };    /* Notes only */
-	Constructible<Media_child> _media { };    /* Lyra only */
+	Constructible<Media_child> _media { };    /* Lira only */
 	bool _demo = false;
 	App::Program            *_program = nullptr;
 	Signal_context_capability redraw { };
@@ -212,7 +212,7 @@ struct Hermos_app::System : App::Host, Pdf_child::Reader
 	unsigned _open_nr = 0;
 	bool open_with(char const *program, char const *path) override
 	{
-		/* Lyra and Notes see the files directly in these folders, nothing below them */
+		/* Lira and Notes see the files directly in these folders, nothing below them */
 		static char const *const lyra[] = { "Videos/", "Music/", "Downloads/", nullptr }, *const notes[] = { "Documents/", "Downloads/", nullptr };
 		if (strcmp(path, "Home/", 5)) return false;
 		path += 5;

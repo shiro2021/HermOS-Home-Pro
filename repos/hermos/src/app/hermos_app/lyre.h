@@ -1,5 +1,5 @@
 /*
- * Lyra's lyre as a thing of polished gold. Drawn once for each size (every point asks how far the metal
+ * Lira's lyre as a thing of polished gold. Drawn once for each size (every point asks how far the metal
  * is, which way it faces, and what it mirrors) and kept; the strings are drawn live between its two parts.
  */
 #ifndef _HERMOS_APP__LYRE_H_
