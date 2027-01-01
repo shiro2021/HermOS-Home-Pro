@@ -1,0 +1,24 @@
+run 53066725988 attempt 1, commit 823a9f990eb5016d7f07537bf2f665c2c6505c7b, started 2027-01-01T01:09:28Z
+host packages
+genode debb0cca6056ded5703cd6896def888bf5a67a21 Thu Nov 26 14:07:50 2026 +0100
+patching file repos/dde_bsd/include/audio/audio.h
+patching file repos/dde_bsd/src/driver/audio/main.cc
+patching file repos/dde_bsd/src/driver/audio/tone.h
+patching file repos/dde_bsd/src/lib/audio/driver.cc
+patching file repos/os/src/server/record_play_mixer/play_session.h
+patching file repos/dde_bsd/include/audio/audio.h
+patching file repos/dde_bsd/src/driver/audio/main.cc
+patching file repos/dde_bsd/src/driver/audio/steady.h
+patching file repos/dde_bsd/src/lib/audio/driver.cc
+patching file repos/os/include/play_session/play_session.h
+patching file repos/os/src/server/record_play_mixer/play_session.h
+patching file tool/run/boot_dir/nova
+patching file repos/dde_bsd/src/driver/audio/tone.h
+patching file repos/os/src/driver/rtc/spec/x86/rtc.cc
+patching file repos/base-nova/src/core/pager.cc
+tool chain 25.05
+no prebuilt tool chain 25.05: building it (log: toolchain.log)
+ccache: /home/runner/work/_temp/08952517-c2df-438f-9c23-00b712538a25.sh: line 1: ccache: command not found
+finished 2027-01-01T01:13:50Z, job status: cancelled
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   47G   98G  33% /
