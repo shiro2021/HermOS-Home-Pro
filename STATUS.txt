@@ -1,0 +1,6 @@
+run 53066728772 attempt 1, commit 823a9f990eb5016d7f07537bf2f665c2c6505c7b, started 2027-01-01T01:08:34Z
+host packages
+ccache: /home/runner/work/_temp/cbc0e88f-f284-4b4d-ab1c-c994ade1ebc8.sh: line 1: ccache: command not found
+finished 2027-01-01T01:13:49Z, job status: cancelled
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   44G  101G  31% /
