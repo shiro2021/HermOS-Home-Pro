@@ -61,7 +61,7 @@ struct Lyre
 		float const h = -ry; float sky = h > 0.12f ? 0.50f + 0.75f*Scene::clampf((h - 0.12f)/0.7f, 0, 1) : h > -0.10f ? 0.10f + 0.40f*Scene::clampf((h + 0.10f)/0.22f, 0, 1) : 0.10f + 0.46f*Scene::clampf((-0.10f - h)/0.8f, 0, 1);
 		auto lamp = [&] (float x, float yy, float z, int n) { float const d = rx*x + ry*yy + rz*z; return d > 0 ? _pow(d*d, n) : 0; };
 		float const key = lamp(-0.46f, -0.70f, 0.55f, 11), wide = lamp(-0.46f, -0.70f, 0.55f, 3), side = lamp(0.86f, 0.10f, 0.50f, 9);
-		if (f.kind == 2) { float const g = 0.16f*wide + 0.10f*Scene::clampf(h, 0, 1); return { 18 + 235*g + 200*key, 11 + 170*g + 190*key, 8 + 110*g + 170*key, 1 }; }
+		if (f.kind == 2) { float const g = 0.16f*wide + 0.10f*Scene::clampf(h, 0, 1); return { 6 + 120*g + 190*key, 12 + 165*g + 200*key, 34 + 235*g + 215*key, 1 }; }      /* the night sky behind the star */
 		float const edge = 1 - f.nz, fr = edge*edge*edge, tone = Scene::clampf((y + 60)/125, 0, 1);      /* above lighter gold, below copper */
 		float const gr = 1.0f, gg = 0.70f - 0.20f*tone, gb = 0.34f - 0.20f*tone;
 		float const b = sky + 0.42f*wide + 0.12f; float const hot = 1.05f*key + 0.16f*fr;
@@ -81,6 +81,34 @@ struct Lyre
 				float const ax = fx < 0 ? -fx : fx; bool const bar = fy > -37 && fy < -24 && ax < 37; float best = 1e9f; for (int i = 0; i <= 2*STEPS; i += 3) { float const dx = ax - _arm[i].x, dy = fy - _arm[i].y, d = dx*dx + dy*dy; if (d < best) { best = d; i0 = i; } } if (best > 80 && !bar) continue; i1 = i0 + 8 < 2*STEPS ? i0 + 8 : 2*STEPS; i0 = i0 > 8 ? i0 - 8 : 0; }
 			for (int j = 0; j < S; j++) for (int i = 0; i < S; i++) { float const px = (float(x) + (float(i) + 0.5f)/S)/k - HALF, py = (float(y) + (float(j) + 0.5f)/S)/k - HALF; Face const f = _at(px, py, part, i0, i1); if (!f.kind) continue; Rgba const c = _light(f, py); r += c.r; g += c.g; b += c.b; in++; }
 			if (in) to = uint32_t(in*255/(S*S)) << 24 | uint32_t(r/float(in)) << 16 | uint32_t(g/float(in)) << 8 | uint32_t(b/float(in));
+		}
+	}
+
+	/*
+	 * The star in the bowl: Vega, the bright blue one of the constellation Lyra. Light is added to what is
+	 * there, so it also shines on the gold around it. power: 1 quiet, more with the music; turn: seconds
+	 */
+	static void star(Canvas &c, float cx, float cy, float k, float power, float turn)
+	{
+		float const R = 40*k, flick = 1 + 0.05f*Scene::sinf_(turn*2.1f) + 0.03f*Scene::sinf_(turn*5.3f), P = power*flick, L = (20 + 9*P)*k, D = L*0.48f, mark = k < 1 ? 2.2f : 1;      /* small in a headline: thicker */
+		int const x0 = int(cx - R), x1 = int(cx + R) + 1, y0 = int(cy - R), y1 = int(cy + R) + 1;
+		for (int Y = y0 < c.top(0) ? c.top(0) : y0; Y < y1 && Y < c.bottom(c.h); Y++) for (int X = x0 < 0 ? 0 : x0; X < x1 && X < c.w; X++) {
+			float const x = float(X) + 0.5f - cx, y = float(Y) + 0.5f - cy, d2 = x*x + y*y; if (d2 >= R*R) continue;
+			float const e = 1 - d2/(R*R), fade = e*e, kk = k*k, ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+			auto ray = [&] (float along, float off, float len, float w) { float const q = 1 - along/len; if (q <= 0) return 0.0f; w *= 0.22f + 0.78f*q; float const o = off/w; return q*q/(1 + o*o*o*o + o*o*0.6f); };
+			float const u = (ax + ay)*0.70711f, v = (ax > ay ? ax - ay : ay - ax)*0.70711f;      /* turned by half a right angle */
+			float const core = 1/(1 + d2/(kk*3.4f*mark)), ball = core*core*2.3f, near_ = 1/(1 + d2/(kk*38)), wide = fade*near_;
+			float const r1 = ray(ax, ay, L, 0.95f*k*mark) + ray(ay, ax, L*1.12f, 0.95f*k*mark), r2 = ray(u, v, D, 0.75f*k*mark)*0.75f;
+			/* a thin ring of colour, like in the glass of a lens */
+			float const ring = (d2 - kk*150)/(kk*62), rg = ring*ring < 1 ? (1 - ring*ring)*(1 - ring*ring) : 0, out = ring > 0 ? ring : 0, in = ring < 0 ? -ring : 0;
+			float const far_ = (ax + ay)/L;      /* the rays turn from white to blue to violet */
+			float const r = P*(ball + r1*Scene::clampf(1.15f - 0.55f*far_, 0.35f, 1.1f) + 0.55f*r2 + 0.20f*wide + rg*(0.05f + 0.16f*out)),
+			            g = P*(ball + r1*Scene::clampf(1.20f - 0.60f*far_, 0.30f, 1.1f) + 0.85f*r2 + 0.52f*wide + rg*0.07f),
+			            b = P*(ball*1.1f + r1*1.25f + 1.20f*r2 + 1.15f*wide + rg*(0.08f + 0.18f*in));
+			/* light never clips hard: the more there is, the closer to white */
+			uint32_t &to = c.px[long(Y)*c.w + X]; auto add = [] (uint32_t o, float l) { float const q = float(o)/255; return uint32_t(255*(1 - (1 - q)/(1 + l + l*l*0.9f))); };
+			if (r + g + b < 0.004f) continue;
+			to = add(to >> 16 & 255, r*fade) << 16 | add(to >> 8 & 255, g*fade) << 8 | add(to & 255, b*fade);
 		}
 	}
 

@@ -373,7 +373,7 @@ struct Player : Program
 			for (auto const &q : lay) { px = x0; py = -30; for (int i = 1; i <= n; i++) { float const t = float(i)/float(n), y = -30 + 67*t, nx = x0 + (x1 - x0)*t + a*Scene::sinf_(3.14159265f*t)*Scene::sinf_(ph*(26 + 5*float(b)) + float(b)); l(px + q.dx, py, nx + q.dx, y, q.w, q.c); px = nx; py = y; } }
 		}
 		_metal.draw(u.c, host, cx*u.s, cy*u.s, k*u.s, true);      /* the bowl lies over the ends of the strings */
-		float const st = (0.55f + _loud)*9*k; for (int j = 0; j < 9; j++) { float const z0 = st*float(j)/9, t = 1.5f*k*(1 - float(j)/9); u.line(cx - z0, cy + 42*k, cx + z0, cy + 42*k, t, Rgba { 255, 240, 214, 1 }); u.line(cx, cy + 42*k - z0, cx, cy + 42*k + z0, t, Rgba { 255, 240, 214, 1 }); }
+		Lyre::star(u.c, cx*u.s, (cy + 42*k)*u.s, k*u.s, 0.85f + 0.75f*_loud, ph);
 	}
 
 	/* ---- a picture of the place where a film was stopped ---- */
@@ -483,7 +483,7 @@ struct Player : Program
 		}
 	}
 	float _scroll = 0, _full = 0, _view = 1; bool _lib = true;
-	void _harp_mark(Ui &u, float x, float y) { _mark.draw(u.c, host, x*u.s, (y - 1)*u.s, 0.34f*u.s, false); _mark.draw(u.c, host, x*u.s, (y - 1)*u.s, 0.34f*u.s, true); }
+	void _harp_mark(Ui &u, float x, float y) { _mark.draw(u.c, host, x*u.s, (y - 1)*u.s, 0.34f*u.s, false); _mark.draw(u.c, host, x*u.s, (y - 1)*u.s, 0.34f*u.s, true); Lyre::star(u.c, x*u.s, (y - 1 + 42*0.34f)*u.s, 0.34f*u.s, 0.9f, 0); }
 	void _where(Str<96> &d, int i) { Str<64> f; for (char const *q = _file[i].path.s + 1; *q && *q != '/'; q++) f.chr(*q); d.add(same(f.s, "welcome") ? "Part of HermOS" : f.s); }
 	void _bars(Ui &u, float x, float y) { u.fill({ x - 14, y - 12, 28, 24 }, 7, Rgba { 0, 0, 0, 0.55f }); for (int i = 0; i < 4; i++) { float const h = 3 + 14*Scene::minf(1, _amp[i + 1]*1.6f); u.fill({ x - 9 + float(i)*5, y + 8 - h, 3, h }, 1.2f, Col::accent); } }
 	void _put_button(Ui &u, int i, float x, float y, float a, float b)
