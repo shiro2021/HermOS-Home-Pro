@@ -1,10 +1,11 @@
 HERMOS-UPDATE 1
-version=11.25
-file=HermOS-V11.25/hermos-system.img
-size=580554752
-sha256=819959b3cd2749e131c16e67a46849a346f94a5a878c8d0159f071735ffc7874
-news=Lira: golden lyre, search bar, films and music from PeerTube and the Internet Archive
-news=System > Sound: an equaliser with ten bands and nine settings to choose from
-news=A menu at the start: HermOS 11 or 12 (put 12 on the disk again after this update)
-change=11.24 5481843 0e7a434923b5c4c5cc67996956c451b4597914dc0953eaae175981f81f5752cd HermOS-V11.25/hermos-from-11.24.change
-change=11.23 11120068 af17027d7361ef7660633eb2473e60e01b2d1114f866cec745a3ac7baf37fa89 HermOS-V11.25/hermos-from-11.23.change
+version=11.26
+file=HermOS-V11.26/hermos-system.img
+size=580562944
+sha256=2da39886d7d9002ee1c6f09c79c5ef5c2da0bbe22b61b2c48947f68a2501ec3f
+news=Repaired: the disk could get stuck while Lira played something from the internet
+news=Programs share 70 percent of the free memory: who needs more gets more
+news=No false alarm any more when you do not touch the keyboard in the first minute
+change=11.25 2067048 fef80a9f6149f5d0626c2d8443979dc7d5aeebad7e0eb13446fe592fe1a8f373 HermOS-V11.26/hermos-from-11.25.change
+change=11.24 5322618 c8afd5c30f1ec63837f23127340e8a98263f22e0852c19d864cc41e3158fcca6 HermOS-V11.26/hermos-from-11.24.change
+change=11.23 11138901 8008168759b5d444f654d66de9565b010f13441ebbbd167265b5f0a582877790 HermOS-V11.26/hermos-from-11.23.change
