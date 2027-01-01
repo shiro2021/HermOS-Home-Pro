@@ -39,6 +39,8 @@ namespace Hermos_media {
 		volatile u32 used_audio;                  /* in frames, wraps around */
 		volatile s64 clock_ms;                    /* what is heard and seen now: later pictures only */
 		char path[240];
+		volatile u32 growing;                     /* the file is still being loaded: at its end, wait for more */
+		volatile s64 size;                        /* how large it will be, 0: not known */
 	};
 
 	struct Picture { volatile s64 pts_ms; volatile u32 w, h; };

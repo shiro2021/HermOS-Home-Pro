@@ -22,6 +22,7 @@
 #ifdef WITH_PDF
 #include "engine.h"
 #endif
+#include <unistd.h>
 namespace fs = std::filesystem; using namespace App; using std::string;
 static int bad = 0; static void ck(bool ok, string const &w) { if (!ok) { bad++; printf("WRONG %s\n", w.c_str()); } }
 static std::vector<uint8_t> slurp(string p) { FILE *f = fopen(p.c_str(), "rb"); std::vector<uint8_t> v; if (!f) return v; int c; while ((c = fgetc(f)) != EOF) v.push_back(uint8_t(c)); fclose(f); return v; }
@@ -177,6 +178,17 @@ int main(int, char **a)
 	    p.click(Player::ID_TAB, 0, 0); p.click(Player::ID_FILE + id(p, "Film"), 0, 0); h.m.pass(900, p); k(p, Key::HOME); h.m.pass(6000, p); sh(W + "/n4.ppm", 500, 498); p._stop(); }
 	  srand(5); { std::vector<char> b(200000); for (int i = 0; i < 300; i++) { size_t n = size_t(rand() % 3000); for (size_t j = 0; j < n; j++) b[j] = "0123456789:,.-> \n<i{\\\xc3\xe0" "Abc"[rand() % 27]; put("Videos/x.srt", string(b.data(), n)); Subtitles q; q.load(h, "Videos/x.srt"); for (int m = 0; m < 5; m++) q.at(rand()); } }
 	}
+	/* against the real services, with the helpers of lyra_online running: ONLINE=<folder they work in> */
+	if (char const *dir = getenv("ONLINE")) { HM h; h.root = string(dir) + "/"; fs::current_path("/"); Player p(h);
+	  auto sh = [&] (string f = "", float mx = -1, float my = -1) { shot(p, f, 1500, 960, 1.6f, mx, my); }; auto real = [&] (int ms) { for (int t = 0; t < ms; t += 20) { h.m.pass(20, p); usleep(20000); } };
+	  auto until = [&] (int ms, auto const &f) { for (int t = 0; t < ms && !f(); t += 100) real(100); return f(); }; auto type = [&] (char const *t) { for (; *t; t++) k(p, Key::CHAR, false, false, unsigned(*t)); };
+	  sh(W + "/o0.ppm"); p.click(Player::ID_TAB + 3, 0, 0); sh(W + "/o1.ppm"); p.click(Player::ID_SEARCH, 0, 0); type("big buck bunny"); sh(W + "/o2.ppm"); k(p, Key::ENTER); sh(W + "/o3.ppm"); ck(p._wfind == 1 && p._tab == 3, "Enter searches online");
+	  ck(until(30000, [&] { return p._hits > 0; }), string("a list comes: ") + p._wsay.s); ck(until(30000, [&] { return !p._wfind; }), "the pictures come"); int pics = 0; for (int i = 0; i < p._hits; i++) pics += p._hit[i].there; printf("online: %d hits, %d pictures\n", p._hits, pics); ck(pics > p._hits/2, "most have a picture"); sh(W + "/o4.ppm", 500, 300);
+	  int c = 0; while (c < p._hits && p._hit[c].sec < 100) c++; p.click(Player::ID_HIT + c, 0, 0); real(300); sh(W + "/o5.ppm"); uint64_t const t0 = h.t; ck(until(40000, [&] { return p._now == Player::WEB && p._shown != ~0u; }), string("it plays: ") + p._wsay.s); printf("online: first picture after %.1f s, %lld of %lld bytes\n", double(h.t - t0)/1000, p._whave, p._wsize); real(3000); ck(p._m->position() > 2000, "and goes on"); p._moved = h.t; p._controls = true; sh(W + "/o6.ppm");
+	  p._jump(p._length/2); real(2500); printf("online: at %lld of %lld ms\n", (long long)p._m->position(), p._length); ck(p._m->position() > 2000 && p._shown != ~0u, "jump");
+	  p.click(Player::ID_KEEP, 0, 0); ck(until(60000, [&] { return p._wkept; }), "kept"); int own = 0; for (int i = 0; i < p._files; i++) own += p._file[i].film; printf("online: kept as %s\n", p._file[Player::WEB].path.s); ck(own == 1, "it is in the own films now"); real(1000); ck(p._open && p._playing, "and plays on"); k(p, Key::ESC); sh(W + "/o7.ppm");
+	  p.click(Player::ID_WMUSIC, 0, 0); k(p, Key::CHAR, false, false, '/'); k(p, Key::BACKSPACE, true); type("jazz"); k(p, Key::ENTER); ck(until(30000, [&] { return p._hits > 0 && !p._wfind; }), "music list"); sh(W + "/o8.ppm");
+	  c = 0; while (c < p._hits && strcmp(p._hit[c].where.s, "Internet Archive")) c++; p.click(Player::ID_HIT + c, 0, 0); ck(until(40000, [&] { return p._now == Player::WEB && p._m->position() > 1500; }), string("music plays: ") + p._wsay.s); p._lib = false; sh(W + "/o9.ppm"); p._lib = true; p.click(Player::ID_MORE, 0, 0); ck(until(30000, [&] { return p._hits > 24; }), "more"); printf("online: %d hits with the second page\n", p._hits); p._q.clear(); p.click(Player::ID_TAB, 0, 0); k(p, Key::CHAR, false, false, '/'); type("bunny"); sh(W + "/oa.ppm"); p._stop(); }
 #endif
 	printf(bad ? "%d wrong\n" : "apps: all right\n", bad); return bad != 0;
 }

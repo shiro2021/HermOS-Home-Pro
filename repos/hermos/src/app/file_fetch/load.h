@@ -20,6 +20,7 @@ namespace File_fetch {
 	{
 		std::string url { }, dir { }, name { }, ca { };
 		bool        allow_private { false };             /* host tests only */
+		bool        proxy { false };                     /* host tests only */
 		uint64_t    have { 0 }, size { 0 };              /* size 0: the server does not tell */
 		int         fd { -1 };
 		bool        started { false }, disk_full { false }, page { false }, gone { false }, refused { false };
@@ -124,7 +125,7 @@ namespace File_fetch {
 		curl_easy_setopt(c, CURLOPT_SSL_VERIFYPEER, 1L);
 		curl_easy_setopt(c, CURLOPT_SSL_VERIFYHOST, 2L);
 		if (!j.ca.empty()) curl_easy_setopt(c, CURLOPT_CAINFO, j.ca.c_str());
-		curl_easy_setopt(c, CURLOPT_NOPROXY, "*");
+		if (!j.proxy) curl_easy_setopt(c, CURLOPT_NOPROXY, "*");
 		curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L);
 		curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 15L);
 		curl_easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 200L);
@@ -134,8 +135,7 @@ namespace File_fetch {
 		curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
 		curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, look);
 		curl_easy_setopt(c, CURLOPT_XFERINFODATA, &j);
-		curl_easy_setopt(c, CURLOPT_OPENSOCKETFUNCTION, Page_fetch::open_socket);
-		curl_easy_setopt(c, CURLOPT_OPENSOCKETDATA, &j.net);
+		if (!j.proxy) { curl_easy_setopt(c, CURLOPT_OPENSOCKETFUNCTION, Page_fetch::open_socket); curl_easy_setopt(c, CURLOPT_OPENSOCKETDATA, &j.net); }
 		if (j.have) curl_easy_setopt(c, CURLOPT_RESUME_FROM_LARGE, curl_off_t(j.have));
 
 		CURLcode const res = curl_easy_perform(c);

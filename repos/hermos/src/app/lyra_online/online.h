@@ -11,6 +11,12 @@
 #include "../file_fetch/load.h"
 #include "json.h"
 #include <stdio.h>
+#define STBI_ONLY_JPEG
+#define STBI_ONLY_PNG
+#define STBI_NO_STDIO
+#define STBI_NO_LINEAR
+#define STBI_NO_HDR
+#define STBI_NO_THREAD_LOCALS
 #include <stb_image.h>
 
 namespace Online {
@@ -144,17 +150,17 @@ namespace Online {
 		w.why = "ok"; return true;
 	}
 
-	/* a picture of any size into the fixed size of a card. Format: width, height, points */
+	/* a picture of any size into the fixed size of a card. Format: width, height, a number, points */
 	static inline bool card(std::string const &jpeg, std::vector<uint32_t> &out)
 	{
 		int w = 0, h = 0, n = 0; stbi_uc const *const d = (stbi_uc const *)jpeg.data(); int const l = int(jpeg.size());
 		if (!stbi_info_from_memory(d, l, &w, &h, &n) || w < 8 || h < 8 || w > 4096 || h > 4096) return false;
 		stbi_uc *const p = stbi_load_from_memory(d, l, &w, &h, &n, 3); if (!p) return false;
 		int cw = w, ch = h; if (cw*TH > ch*TW) cw = ch*TW/TH; else ch = cw*TH/TW;
-		int const x0 = (w - cw)/2, y0 = (h - ch)/2; out.assign(size_t(TW)*TH + 2, 0); out[0] = TW; out[1] = TH;
+		int const x0 = (w - cw)/2, y0 = (h - ch)/2; out.assign(size_t(TW)*TH + 3, 0); out[0] = TW; out[1] = TH;
 		for (int y = 0; y < TH; y++) for (int x = 0; x < TW; x++) {
 			unsigned q[3] { }; for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) { stbi_uc const *s = p + 3*(size_t(y0 + (y*3 + a)*ch/(TH*3))*size_t(w) + size_t(x0 + (x*3 + b)*cw/(TW*3))); for (int c = 0; c < 3; c++) q[c] += s[c]; }
-			out[size_t(y)*TW + size_t(x) + 2] = (q[0]/9) << 16 | (q[1]/9) << 8 | q[2]/9; }
+			out[size_t(y)*TW + size_t(x) + 3] = (q[0]/9) << 16 | (q[1]/9) << 8 | q[2]/9; }
 		stbi_image_free(p); return true;
 	}
 }

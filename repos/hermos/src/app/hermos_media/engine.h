@@ -15,6 +15,9 @@ extern "C" {
 #include <libswscale/swscale.h>
 }
 #include <string.h>
+#include <fcntl.h>
+#include <time.h>
+#include <unistd.h>
 #include <hermos_media/protocol.h>
 
 namespace Hermos_media { struct Engine; }
@@ -26,6 +29,9 @@ struct Hermos_media::Engine
 	int const      _threads;
 
 	AVFormatContext *_f  = nullptr;
+	AVIOContext     *_io = nullptr;      /* only for a file that is still being loaded */
+	int              _fd = -1;
+	s64              _at = 0;
 	AVCodecContext  *_vc = nullptr, *_ac = nullptr;
 	int              _vi = -1, _ai = -1;
 	SwsContext      *_sws = nullptr;
@@ -62,7 +68,7 @@ struct Hermos_media::Engine
 	void _close()
 	{
 		_vq.clear(); _aq.clear(); avcodec_free_context(&_vc); avcodec_free_context(&_ac);
-		sws_freeContext(_sws); _sws = nullptr; swr_free(&_swr); avformat_close_input(&_f);
+		sws_freeContext(_sws); _sws = nullptr; swr_free(&_swr); avformat_close_input(&_f); if (_io) { av_freep(&_io->buffer); avio_context_free(&_io); } if (_fd >= 0) { ::close(_fd); _fd = -1; }
 		av_frame_unref(_vf); av_frame_unref(_af); _have_v = _have_a = false; _vi = _ai = -1; _path[0] = 0;
 	}
 
@@ -85,11 +91,43 @@ struct Hermos_media::Engine
 		avcodec_free_context(&c); return nullptr;
 	}
 
+	/* ---- a film from the internet grows while it is seen: at the end of what is there, wait ---- */
+	static int _grow_read(void *p, uint8_t *to, int n)
+	{
+		Engine &e = *static_cast<Engine *>(p);
+		for (;;) {
+			bool const more = e._c.growing; observe();
+			ssize_t const r = lseek(e._fd, off_t(e._at), SEEK_SET) < 0 ? -1 : ::read(e._fd, to, size_t(n));
+			if (r > 0) { e._at += r; return int(r); }
+			if (r < 0) return AVERROR(EIO);
+			if (!more) return AVERROR_EOF;
+			if (e._c.serial != e._begun) return AVERROR_EXIT;      /* Lyra wants something else meanwhile */
+			struct timespec const ts { 0, 60*1000*1000 }; nanosleep(&ts, nullptr);
+		}
+	}
+	static int64_t _grow_seek(void *p, int64_t to, int whence)
+	{
+		Engine &e = *static_cast<Engine *>(p); s64 const there = lseek(e._fd, 0, SEEK_END), all = e._c.growing && e._c.size > there ? s64(e._c.size) : there;
+		whence &= ~AVSEEK_FORCE; if (whence == AVSEEK_SIZE) return all;
+		s64 const at = whence == SEEK_CUR ? e._at + to : whence == SEEK_END ? all + to : to; if (at < 0) return AVERROR(EINVAL);
+		return e._at = at;
+	}
+	u32 _begun = 0;
+	bool _grows(char const *path)
+	{
+		if (!strstr(path, "/.lo-film")) return false;
+		_fd = ::open(path, O_RDONLY); _at = 0; if (_fd < 0) return false;
+		enum { N = 64*1024 }; uint8_t *b = (uint8_t *)av_malloc(N); _io = b ? avio_alloc_context(b, N, 0, this, _grow_read, nullptr, _grow_seek) : nullptr;
+		if (!_io) { av_free(b); ::close(_fd); _fd = -1; return false; }
+		_f = avformat_alloc_context(); if (!_f) return false;
+		_f->pb = _io; return true;
+	}
+
 	u32 _open(char const *path)
 	{
-		_close();
+		_close(); bool const grows = _grows(path);
 		AVDictionary *opt = nullptr; av_dict_set(&opt, "protocol_whitelist", "file", 0); av_dict_set(&opt, "enable_drefs", "0", 0);
-		int const err = avformat_open_input(&_f, path, nullptr, &opt); av_dict_free(&opt);
+		int const err = avformat_open_input(&_f, grows ? nullptr : path, nullptr, &opt); av_dict_free(&opt);
 		if (err < 0) { _f = nullptr; return err == AVERROR(ENOENT) ? NO_FILE : NOT_MEDIA; }
 		_f->max_analyze_duration = 4*AV_TIME_BASE; _f->probesize = 6*1024*1024;
 		if (avformat_find_stream_info(_f, nullptr) < 0) return NOT_MEDIA;
@@ -108,7 +146,7 @@ struct Hermos_media::Engine
 	void _begin()
 	{
 		char path[sizeof(Control::path)]; for (size_t i = 0; i < sizeof path; i++) path[i] = _c.path[i]; path[sizeof path - 1] = 0;
-		u32 const serial = _c.serial; _start = _c.start_ms > 0 ? _c.start_ms : 0;
+		u32 const serial = _c.serial; _begun = serial; _start = _c.start_ms > 0 ? _c.start_ms : 0;
 		u32 st = PLAYING; bool const same = _f && !strcmp(path, _path);
 		if (!same) st = _open(path);
 		_o.status = st;
@@ -118,6 +156,7 @@ struct Hermos_media::Engine
 			_o.codec[0] = 0; if (_vc && !_cover) av_strlcat_(_o.codec, avcodec_get_name(_vc->codec_id)); if (_ac) { if (_o.codec[0]) av_strlcat_(_o.codec, ", "); av_strlcat_(_o.codec, avcodec_get_name(_ac->codec_id)); }
 			_o.duration_ms = _f->duration > 0 ? _f->duration/1000 : 0; _o.has_audio = _ai >= 0; _o.has_video = _vi < 0 ? 0 : _cover ? 2 : 1;
 			_o.video_w = _vc ? u32(_vc->width) : 0; _o.video_h = _vc ? u32(_vc->height) : 0;
+			if (_io) { _io->error = 0; _io->eof_reached = 0; }      /* a wait was broken off */
 			if (same || _start) {
 				s64 const base = _f->start_time != AV_NOPTS_VALUE ? _f->start_time : 0;
 				avformat_seek_file(_f, -1, INT64_MIN, base + _start*1000, base + _start*1000, 0);

@@ -3491,7 +3491,7 @@ namespace Hermos {
 				{ APP_NOTES,      "notes",      "Notes",      "Notes and PDF files",      7,  { "Notes", "Documents", "Downloads", "Trash", nullptr }, "290M", 1200 },
 				{ APP_CALENDAR,   "calendar",   "Calendar",   "Days and appointments",     8,  { "Calendar" }, "28M", 400 },
 				{ APP_CLOCK,      "clock",      "Clock",      "Clock, stopwatch, timer",   9,  { nullptr },    "28M", 400 },
-				{ APP_LYRA,       "lyra",       "Lyra",       "Films and music",           11, { "Videos", "Music", "Downloads" }, "430M", 1500 },
+				{ APP_LYRA,       "lyra",       "Lyra",       "Films and music",           11, { "Videos", "Music", "Downloads" }, "450M", 1500 },
 				{ APP_CALCULATOR, "calculator", "Calculator", "Calculate",                 10, { nullptr },    "28M", 400 },
 			};
 			for (Small_app const &a : all) if (a.kind == k) return &a;
@@ -3825,7 +3825,7 @@ namespace Hermos {
 					g.node("hold", [&] { g.attribute("label", Genode::String<64>(label...)); }); };
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (!_app_held[i] || _app_kind[i] == APP_NONE) continue;
-					if (Small_app const *a = _small_app(_app_kind[i])) { hold("apps -> ", a->name, i); continue; }
+					if (Small_app const *a = _small_app(_app_kind[i])) { hold("apps -> ", a->name, i); if (a->kind == APP_LYRA) { hold("apps -> lyfind", i); hold("apps -> lyload", i); } continue; }
 					switch (_app_kind[i]) {
 					case APP_TERMINAL: hold("apps -> term", i); hold("apps -> bash", i); break;
 					case APP_FILES:    hold("apps -> files", i); break;
@@ -4468,6 +4468,60 @@ namespace Hermos {
 					static char const *const list_1[] = { "ROM", "Timer", "Rtc", "PD", "CPU", "RM", "LOG" };
 					for (char const * s : list_1)
 						g.node("service", [&] { g.attribute("name", s); g.node("parent"); });
+				});
+			});
+		}
+
+		/* Lyra's two helpers on the internet: one looks, one loads. Videos and Music and the network, nothing else */
+		void _emit_lyra_online(Generator &g, char const *name, char const *role, int slot)
+		{
+			bool const load = role[0] == 'l';
+			g.node("start", [&] {
+				g.attribute("name", Genode::String<16>(name, slot));
+				g.attribute("priority", -1);
+				g.attribute("caps", 1500);
+				g.attribute("ram", "64M");
+				g.node("binary", [&] { g.attribute("name", "lyra_online"); });
+				g.node("config", [&] {
+					g.attribute("role", role);
+					g.node("libc", [&] {
+						g.attribute("stdout", "/dev/log"); g.attribute("stderr", "/dev/log");
+						g.attribute("socket", "/socket");  g.attribute("rng", "/dev/random");
+						g.attribute("pipe",   "/pipe");    g.attribute("rtc", "/dev/rtc");
+					});
+					g.node("vfs", [&] {
+						/* first: it comes when the folders of a new disk exist */
+						g.node("rom", [&] { g.attribute("name", "ready"); g.attribute("binary", "no"); });
+						g.node("dir", [&] {
+							g.attribute("name", "home");
+							static char const *const folders[] = { "Videos", "Music" };
+							for (int f = 0; f < (load ? 2 : 1); ++f) g.node("dir", [&] {
+								g.attribute("name", folders[f]);
+								g.node("fs", [&] { g.attribute("label", Genode::String<32>(folders[f], " -> /")); g.attribute("writeable", "yes"); }); });
+						});
+						g.node("dir", [&] {
+							g.attribute("name", "dev");
+							g.node("log"); g.node("null"); g.node("rtc");
+							g.node("jitterentropy", [&] { g.attribute("name", "random"); });
+						});
+						g.node("dir", [&] { g.attribute("name", "socket");
+							g.node("lwip", [&] { g.attribute("dhcp", "yes"); }); });
+						g.node("dir", [&] { g.attribute("name", "pipe"); g.node("pipe"); });
+						g.node("dir", [&] {
+							g.attribute("name", "etc");
+							g.node("dir", [&] {
+								g.attribute("name", "ssl");
+								g.node("rom", [&] { g.attribute("name", "ca-bundle.crt"); g.attribute("binary", "no"); });
+							});
+						});
+					});
+				});
+				g.node("route", [&] {
+					g.node("service", [&] { g.attribute("name", "ROM"); g.attribute("label", "ready");
+						g.node("child", [&] { g.attribute("name", "folders"); }); });
+					g.node("service", [&] { g.attribute("name", "File_system");
+						g.node("child", [&] { g.attribute("name", "data_fs"); }); });
+					g.node("any-service", [&] { g.node("parent"); });
 				});
 			});
 		}
@@ -5151,6 +5205,9 @@ namespace Hermos {
 						static char const *const load_to[] = { "Videos", "Music", "Downloads" };
 						for (char const *f : load_to)
 							policy(Genode::String<48>("wbload", i, " -> ", f, " ->").string(), Genode::String<24>("/", f).string());
+						policy(Genode::String<48>("lyfind", i, " -> Videos ->").string(), "/Videos");
+						policy(Genode::String<48>("lyload", i, " -> Videos ->").string(), "/Videos");
+						policy(Genode::String<48>("lyload", i, " -> Music ->").string(), "/Music");
 					}
 					static App_kind const list_2[] = { APP_NOTES, APP_CALENDAR, APP_LYRA };
 					for (App_kind k : list_2)
@@ -5228,7 +5285,7 @@ namespace Hermos {
 				if (_hermes_on) _emit_hermes(g);
 				for (int i = 0; i < MAX_APPS; ++i) {
 					if (_app_kind[i] == APP_NONE) continue;
-					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a, i); continue; }
+					if (Small_app const *a = _small_app(_app_kind[i])) { _emit_small_app(g, *a, i); if (a->kind == APP_LYRA && _data_mounted()) { _emit_lyra_online(g, "lyfind", "find", i); _emit_lyra_online(g, "lyload", "load", i); } continue; }
 					if (_app_kind[i] == APP_TERMINAL) { _emit_terminal_stack(g, i); continue; }
 					if (_app_kind[i] == APP_FILES)    { _emit_files_stack(g, i);    continue; }
 					if (_app_kind[i] == APP_NETSURF)  { _emit_netsurf_stack(g, i);  continue; }

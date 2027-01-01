@@ -15,10 +15,10 @@ namespace App {
 struct Player : Program
 {
 	using u32 = Hermos_media::u32; using s64 = Hermos_media::s64;
-	enum { ID_TAB = 10, ID_PLAY = 20, ID_BACK, ID_AHEAD, ID_PREV, ID_NEXT, ID_SEEK, ID_VOL, ID_MUTE, ID_STAGE, ID_SHUFFLE, ID_REPEAT, ID_SUBS, ID_LIB, ID_FILE = 1000, ID_LIST = 2000, MAX_FILES = 500 };
+	enum { ID_TAB = 10, ID_PLAY = 20, ID_BACK, ID_AHEAD, ID_PREV, ID_NEXT, ID_SEEK, ID_VOL, ID_MUTE, ID_STAGE, ID_SHUFFLE, ID_REPEAT, ID_SUBS, ID_LIB, ID_SEARCH, ID_CLEAR, ID_GO, ID_MORE, ID_KEEP, ID_WFILM, ID_WMUSIC, ID_HIT = 500, ID_FILE = 1000, ID_LIST = 2000, MAX_FILES = 500 };
 
 	struct File { Str<224> path; bool film; int mine; long seen; };     /* mine: place in the own list, 0 none; seen: where the film was stopped, in ms */
-	File *_file; Name *_names; int _files = 0, _now = -1; int _tab = 0;     /* 0 films, 1 music, 2 the own list */
+	File *_file; Name *_names; int _files = 0, _now = -1; int _tab = 0;     /* 0 films, 1 music, 2 the own list, 3 online */
 	int _ctx = 0, _repeat = 0; bool _shuffle = false, _subs_on = true; int _listed = 0; unsigned _dice = 1;      /* _ctx: the list the playing file was chosen from; _repeat: 0 off, 1 all, 2 this one */
 	Subtitles _subs { }; uint64_t _kept = 0, _hint = 0; bool _changed = false;
 	Media_cell   *_m;
@@ -31,7 +31,7 @@ struct Player : Program
 	float _s = 1;
 
 	Player(Host &h) : Program(h), _m(h.media())
-	{ _file = (File *)h.alloc(sizeof(File)*MAX_FILES); _names = (Name *)h.alloc(sizeof(Name)*MAX_FILES); _scan(); _load(); if (!_films() && _files > _films()) _tab = 1; }
+	{ _file = (File *)h.alloc(sizeof(File)*(MAX_FILES + 1)); _names = (Name *)h.alloc(sizeof(Name)*MAX_FILES); _scan(); _load(); if (!_films() && _files > _films()) _tab = 1; }
 
 	char const *title() const override { return "Lyra"; }
 
@@ -95,7 +95,7 @@ struct Player : Program
 	/* where the film is now; near its end it counts as seen */
 	void _remember()
 	{
-		if (_now < 0 || !_file[_now].film || !_open || !_m || _length < 180000) return;
+		if (_now < 0 || _now == WEB || !_file[_now].film || !_open || !_m || _length < 180000) return;
 		long const at = long(_m->position()); long const v = _ended || at < 20000 || at > long(_length) - (_length > 1200000 ? 120000 : 20000) ? 0 : at;
 		if (v != _file[_now].seen) { _file[_now].seen = v; _changed = true; if (v) _photograph(); }
 	}
@@ -107,7 +107,7 @@ struct Player : Program
 	}
 	void _find_subs()
 	{
-		_subs.count = 0; if (_now < 0 || !_file[_now].film) return;
+		_subs.count = 0; if (_now < 0 || _now == WEB || !_file[_now].film) return;
 		Str<224> b = _file[_now].path; while (b.n && b.s[b.n - 1] != '.') b.n--; if (!b.n) return;
 		static char const *const ends[] = { "srt", "SRT", "bg.srt", "de.srt", "en.srt", "ru.srt", "bul.srt", "ger.srt", "eng.srt", "rus.srt" };
 		for (char const *x : ends) { Str<240> p; p.add(b.s, b.n).add(x); if (_subs.load(host, p.s + (p.s[0] == '/'))) { Str<80> l("lyra: subtitles, "); l.num(_subs.count).add(" texts"); host.log(l.s); return; } }
@@ -133,14 +133,14 @@ struct Player : Program
 	{
 		Hermos_media::Control *c = _m->control(); if (!c || _now < 0) return;
 		_fit(); c->start_ms = at;
-		c->used_pictures = 0; c->used_audio = 0; c->clock_ms = at;
+		c->used_pictures = 0; c->used_audio = 0; c->clock_ms = at; c->growing = _now == WEB && _wload == 2; c->size = _now == WEB ? _wsize : 0;
 		size_t i = 0; for (; _file[_now].path.s[i]; i++) c->path[i] = _file[_now].path.s[i]; c->path[i] = 0;
 		c->magic = Hermos_media::CONTROL_MAGIC; Hermos_media::publish(); c->serial = c->serial + 1; Hermos_media::publish();
 		_shown = ~0u; _ended = false; _told = false; _asked = host.ms(); _second = -1; _seek_to = -1; _m->notify();
 	}
 	void play(int i)
 	{
-		if (i < 0 || i >= _files) return;
+		if (i < 0 || (i >= _files && i != WEB)) return;
 		if (!_m || !_m->start()) { _note("Lyra cannot start its media Cell.", true); return; }
 		_remember(); _now = i; _open = _playing = true; _length = 0; _say.clear(); _find_subs();
 		long const from = _file[i].film ? _file[i].seen : 0; _run(from); _sound(); _hint = from ? host.ms() : 0;
@@ -157,8 +157,8 @@ struct Player : Program
 	void _note(char const *t, bool w = false) { _say = Str<200>(t); _warn = w; }
 	void _stop() { _remember(); if (_changed) _save(); if (_m) { _m->sound(false, 0); _m->stop(); } _open = _playing = false; _now = -1; _lib = true; }
 	void _toggle() { if (!_open) { int const i = _step(-1, 1, _tab); if (i >= 0) _choose(i); return; } if (_ended) { _playing = true; _run(0); } else _playing = !_playing; _sound(); _moved = host.ms(); if (!_playing) { _remember(); if (_changed) _save(); } }
-	void _jump(s64 to) { if (!_open) return; if (_length > 0 && to > _length - 500) to = _length - 500; if (to < 0) to = 0; _run(to); _sound(); _moved = host.ms(); }
-	bool _in(int i, int tab) const { return tab == 2 ? _file[i].mine > 0 : _file[i].film == (tab == 0); }
+	void _jump(s64 to) { if (!_open) return; if (_length > 0 && to > _length - 500) to = _length - 500; if (_now == WEB && _wload == 2 && _wsize > 0 && _length > 0) { s64 const there = s64(double(_length)*double(_whave)/double(_wsize)) - 4000; if (to > there) to = there; } if (to < 0) to = 0; _run(to); _sound(); _moved = host.ms(); }
+	bool _in(int i, int tab) const { return tab == 3 ? false : tab == 2 ? _file[i].mine > 0 : _file[i].film == (tab == 0); }
 	/* the neighbour of 'from' in a list, -1: there is none; from -1: the first or last one */
 	int _step(int from, int d, int tab) const
 	{
@@ -169,6 +169,7 @@ struct Player : Program
 	void _skip(int d, bool by_itself = false)
 	{
 		if (_now < 0) return;
+		if (_now == WEB && !(by_itself && _repeat == 2)) { if (_wplaying >= 0 && (!by_itself || !_file[WEB].film)) { int const n = _wplaying + d; if (n >= 0 && n < _hits) _web_play(n); } return; }
 		if (by_itself && _repeat == 2) { _file[_now].seen = 0; play(_now); return; }
 		if (_shuffle && d > 0) {
 			int n = 0; for (int i = 0; i < _files; i++) n += _in(i, _ctx) && i != _now;
@@ -190,7 +191,7 @@ struct Player : Program
 		}
 		u32 const st = s->status;
 		if (st > ENDED) { char const *why = st == NO_FILE ? "This file cannot be read." : st == NO_DECODER ? "Lyra does not know the format of this file yet." : "This is not a film or a piece of music."; _stop(); _note(why, true); return true; }
-		s64 const d = s->duration_ms; _length = d > 0 && d < (1ll << 40) ? d : 0;
+		s64 const d = s->duration_ms; _length = d > 0 && d < (1ll << 40) ? d : _now == WEB ? s64(_web.sec)*1000 : 0;
 		bool dirty = false; s64 const at = _m->position();
 
 		/* the newest picture whose time has come; its slot stays ours until the next one */
@@ -209,7 +210,8 @@ struct Player : Program
 		return dirty;
 	}
 
-	bool tick() override
+	bool tick() override { bool const w = _web_tick(); return _tick() || w; }
+	bool _tick()
 	{
 		if (_playing && !_ended && _open && !_told && host.ms() - _asked > 12000) { _told = true; Str<96> l("lyra: the first 12 s: the store of sound ran empty "); l.num(_m->gaps()).add(" times, its sender was late ").num(_m->late()).add(" times"); host.log(l.s); }
 		if (_open && _playing && host.ms() - _kept > 30000) { _kept = host.ms(); _remember(); if (_changed) _save(); }
@@ -220,11 +222,21 @@ struct Player : Program
 		return d || strings;
 	}
 	static int _absi(int v) { return v < 0 ? -v : v; }
-	unsigned tick_ms() const override { return _open ? 12 : 0; }
+	unsigned tick_ms() const override { return _open ? 12 : _web_ms(); }
 
 	/* ---- input ---- */
 	void key(Key_event k) override
 	{
+		if (_typing && _lib) {
+			switch (k.key) {
+			case Key::ENTER: if (!_q.n) return; click(ID_GO, 0, 0); return;
+			case Key::BACKSPACE: if (k.ctrl) _q.clear(); else while (_q.n) { unsigned char const c = (unsigned char)_q.s[--_q.n]; _q.s[_q.n] = 0; if ((c & 0xc0) != 0x80) break; } _scroll = _tab == 3 ? _scroll : 0; return;
+			case Key::ESC: if (_q.n) _q.clear(); else _typing = false; return;
+			case Key::CHAR: if (k.ctrl || (k.cp == ' ' && !_q.n)) return; if (_q.n < 100) { char b[8] { }; utf8_put(k.cp, b); _q.add(b); } if (_tab != 3) _scroll = 0; return;
+			default: return;
+			}
+		}
+		if (_lib && k.key == Key::CHAR && (k.cp == '/' || (k.ctrl && k.cp == 'f'))) { _typing = true; return; }
 		if (k.repeat && k.key != Key::UP && k.key != Key::DOWN) return;      /* held keys only change the volume */
 		switch (k.key) {
 		case Key::LEFT:  _jump(_m ? _m->position() - 10000 : 0); return;
@@ -244,10 +256,17 @@ struct Player : Program
 	void click(int id, float x, float y) override
 	{
 		_moved = host.ms();
-		if (id >= ID_TAB && id <= ID_TAB + 2) { _tab = id - ID_TAB; _scroll = 0; _scan_keep(); return; }
+		_typing = id == ID_SEARCH || (id == ID_CLEAR && _lib);
+		if (id >= ID_HIT && id < ID_HIT + _hits) { _web_play(id - ID_HIT); return; }
+		if (id >= ID_TAB && id <= ID_TAB + 3) { _tab = id - ID_TAB; _scroll = 0; _scan_keep(); return; }
 		if (id >= ID_LIST && id < ID_LIST + _files) { _mine(id - ID_LIST); return; }
 		if (id >= ID_FILE && id < ID_FILE + _files) { _say.clear(); _choose(id - ID_FILE); return; }
 		switch (id) {
+		case ID_CLEAR: _q.clear(); _scroll = 0; return;
+		case ID_GO:    if (_tab == 1) _wmusic = true; else if (_tab == 0) _wmusic = false; _web_search(0); return;
+		case ID_MORE:  _web_search(_page + 1); return;
+		case ID_KEEP:  _web_keep(); return;
+		case ID_WFILM: case ID_WMUSIC: if (_wmusic != (id == ID_WMUSIC)) { _wmusic = id == ID_WMUSIC; if (!_q.n) _q = _sought; _hits = 0; _wsay.clear(); _web_search(0); } return;
 		case ID_STAGE: if (_lib) { _lib = false; return; } _toggle(); return;
 		case ID_PLAY: _toggle(); return;
 		case ID_LIB: _lib = true; _remember(); return;
@@ -265,7 +284,7 @@ struct Player : Program
 		}
 	}
 	/* look for new files, but keep the one that is playing */
-	void _scan_keep() { Str<224> p; if (_now >= 0) p = _file[_now].path; _remember(); _save(); _scan(); _load(); if (_now >= 0) { _now = -1; for (int i = 0; i < _files; i++) if (same(_file[i].path.s, p.s)) _now = i; if (_now < 0) _stop(); } }
+	void _scan_keep() { Str<224> p; if (_now >= 0) p = _file[_now].path; _remember(); _save(); _scan(); _load(); if (_now >= 0 && _now != WEB) { _now = -1; for (int i = 0; i < _files; i++) if (same(_file[i].path.s, p.s)) _now = i; if (_now < 0) _stop(); } }
 	void drag(float x, float) override
 	{
 		_moved = host.ms();
@@ -306,7 +325,7 @@ struct Player : Program
 	}
 
 	/* ---- small signs, all drawn ---- */
-	enum Sign { S_PLAY, S_PAUSE, S_PREV, S_NEXT, S_BACK10, S_AHEAD10, S_SHUFFLE, S_REPEAT, S_SUBS, S_SOUND, S_MUTE, S_LIBRARY, S_PLUS, S_MINUS };
+	enum Sign { S_PLAY, S_PAUSE, S_PREV, S_NEXT, S_BACK10, S_AHEAD10, S_SHUFFLE, S_REPEAT, S_SUBS, S_SOUND, S_MUTE, S_LIBRARY, S_PLUS, S_MINUS, S_SEARCH, S_CROSS, S_KEEP, S_DONE };
 	static void _shape(Ui &u, Rgba c, float ax, float ay, float bx, float by, float cx, float cy)
 	{ Scene::Poly p; p.add(ax*u.s, ay*u.s); p.add(bx*u.s, by*u.s); p.add(cx*u.s, cy*u.s); p.finish(); Scene::fill_poly(u.c, p, Scene::Solid { c }); }
 	void _sign(Ui &u, Sign g, float x, float y, float z, Rgba c)      /* centre, size */
@@ -331,6 +350,10 @@ struct Player : Program
 		case S_LIBRARY: l(3.5f, -7, -3.5f, 0, 2); l(-3.5f, 0, 3.5f, 7, 2); break;
 		case S_PLUS: l(0, -6, 0, 6); l(-6, 0, 6, 0); break;
 		case S_MINUS: l(-6, 0, 6, 0); break;
+		case S_SEARCH: u.stroke({ x - 8*k, y - 8*k, 12.5f*k, 12.5f*k }, 6.25f*k, 2*k, c); l(3.4f, 3.4f, 8.5f, 8.5f, 2.3f); break;
+		case S_CROSS: l(-6, -6, 6, 6); l(-6, 6, 6, -6); break;
+		case S_KEEP: l(0, -9, 0, 3.5f, 2); l(-5, -1.5f, 0, 3.5f, 2); l(5, -1.5f, 0, 3.5f, 2); l(-7.5f, 8, 7.5f, 8, 2); break;
+		case S_DONE: l(-7, 0, -2, 5.5f, 2.2f); l(-2, 5.5f, 7.5f, -6, 2.2f); break;
 		}
 	}
 	/* a round button without a frame */
@@ -399,18 +422,27 @@ struct Player : Program
 
 	static Str<224> _name(char const *path) { Str<224> t(_base(path)); while (t.n && t.s[t.n - 1] != '.') t.n--; if (t.n > 1) t.s[--t.n] = 0; for (size_t i = 0; i < t.n; i++) if (t.s[i] == '_') t.s[i] = ' '; return t; }
 
-	/* the picture on a card; without one: quiet colours made of the name, and its first letter */
-	void _poster(Ui &u, int i, Rect r, float rad)
+#include "web.h"
+
+	/* a picture of any size on a card */
+	void _paint(Ui &u, uint32_t const *px, int tw, int th, Rect r, float rad)
 	{
-		Thumb *t = _thumb_of(_file[i].path.s, false);
-		if (t && t->w) { Scene::Canvas &c = u.c; float const X = r.x*u.s, Y = r.y*u.s, W = r.w*u.s, H = r.h*u.s; uint32_t const *px = t->px; int const tw = t->w, th = t->h;
+		Scene::Canvas &c = u.c; float const X = r.x*u.s, Y = r.y*u.s, W = r.w*u.s, H = r.h*u.s; 
 			Scene::fill_rrect(c, X, Y, W, H, rad*u.s, [=] (float x, float y) { float const a = Scene::clampf((x - X)*float(tw)/W - 0.5f, 0, float(tw) - 1.01f), b = Scene::clampf((y - Y)*float(th)/H - 0.5f, 0, float(th) - 1.01f); int const p = int(a), q = int(b); float const f = a - float(p), g = b - float(q);
 				uint32_t const m[4] = { px[q*tw + p], px[q*tw + p + 1], px[(q + 1)*tw + p], px[(q + 1)*tw + p + 1] }; float o[3]; for (int k = 0; k < 3; k++) { int const s = 16 - 8*k; float const e = float(m[0] >> s & 255)*(1 - f) + float(m[1] >> s & 255)*f, d = float(m[2] >> s & 255)*(1 - f) + float(m[3] >> s & 255)*f; o[k] = e*(1 - g) + d*g; } return Rgba { o[0], o[1], o[2], 1 }; });
-			return; }
+	}
+	/* the picture of a film; without one: quiet colours made of the name, and its first letter */
+	void _poster(Ui &u, int i, Rect r, float rad)
+	{
+		if (i == WEB) { if (_web.there) _paint(u, _web.px, WW, WH, r, rad); else _blank(u, _web.title.s, r, rad); return; }
+		Thumb *t = _thumb_of(_file[i].path.s, false); if (t && t->w) _paint(u, t->px, t->w, t->h, r, rad); else _blank(u, _name(_file[i].path.s).s, r, rad);
+	}
+	void _blank(Ui &u, char const *name, Rect r, float rad)
+	{
 		static Rgba const tone[][2] = { { { 122, 58, 28, 1 }, { 38, 20, 16, 1 } }, { { 92, 44, 58, 1 }, { 30, 16, 26, 1 } }, { { 48, 66, 92, 1 }, { 16, 22, 34, 1 } }, { { 50, 82, 74, 1 }, { 15, 27, 27, 1 } }, { { 104, 78, 34, 1 }, { 33, 25, 15, 1 } }, { { 74, 58, 104, 1 }, { 24, 19, 36, 1 } } };
-		u32 h = 7; Str<224> const n = _name(_file[i].path.s); for (char const *p = n.s; *p; p++) h = h*31 + (unsigned char)*p; auto const &q = tone[h % 6];
+		u32 h = 7; for (char const *p = name; *p; p++) h = h*31 + (unsigned char)*p; auto const &q = tone[h % 6];
 		Scene::fill_rrect(u.c, r.x*u.s, r.y*u.s, r.w*u.s, r.h*u.s, rad*u.s, Scene::VGrad { r.y*u.s, (r.y + r.h)*u.s, q[0], q[1] });
-		char one[8] { }; char const *p = n.s; if (*p) { char const *e = p; int const cp = Scene::utf8_next(e); utf8_put(unsigned(cp >= 'a' && cp <= 'z' ? cp - 32 : cp >= 0x430 && cp <= 0x44f ? cp - 32 : cp), one); }
+		char one[8] { }; char const *p = name; if (*p) { char const *e = p; int const cp = Scene::utf8_next(e); utf8_put(unsigned(cp >= 'a' && cp <= 'z' ? cp - 32 : cp >= 0x430 && cp <= 0x44f ? cp - 32 : cp), one); }
 		u.textc(u.f.semi, r.x + r.w/2, r.y + r.h/2 - r.h*0.30f, r.h*0.48f, Rgba { 255, 255, 255, 0.20f }, one);
 	}
 
@@ -420,18 +452,22 @@ struct Player : Program
 		bool const small = _open; float const foot = small ? 74 : 0, m = 26;
 		Scene::fill_rrect(u.c, 0, 0, u.w*u.s, 230*u.s, 0, Scene::VGrad { 0, 230*u.s, Rgba { 44, 26, 15, 1 }, Rgba { 13, 15, 19, 1 } });
 		_harp_mark(u, m + 15, 36); u.text(u.f.semi, m + 42, 20, 25, Col::text, "Lyra");
-		static char const *const names[] = { "Films", "Music", "My list" }; float x = m + 128;
-		for (int i = 0; i < 3; i++) { float const w = u.width(u.f.med, 15, names[i]) + 30; Rect const q { x, 20, w, 34 }; bool const on = _tab == i, over = q.in(u.mx, u.my); if (on) u.fill(q, 17, Rgba { 255, 255, 255, 0.13f }); else if (over) u.fill(q, 17, Rgba { 255, 255, 255, 0.06f }); u.textc(on ? u.f.semi : u.f.med, x + w/2, 28, 15, on ? Col::text : Rgba { 176, 178, 184, 1 }, names[i]); u.hit(ID_TAB + i, q); x += w + 6; }
-		if (_say.n) u.textr(u.f.reg, u.w - m, 30, 13, _warn ? Col::warn : Col::dim, _say.s);
+		static char const *const names[] = { "Films", "Music", "My list", "Online" }; float x = m - 6; _search_bar(u, m + 118, 16, u.w - 2*m - 118);
+		for (int i = 0; i < 4; i++) { float const w = u.width(u.f.med, 15, names[i]) + 30; Rect const q { x, 70, w, 34 }; bool const on = _tab == i, over = q.in(u.mx, u.my); if (on) u.fill(q, 17, Rgba { 255, 255, 255, 0.13f }); else if (over) u.fill(q, 17, Rgba { 255, 255, 255, 0.06f }); u.textc(on ? u.f.semi : u.f.med, x + w/2, 78, 15, on ? Col::text : Rgba { 176, 178, 184, 1 }, names[i]); u.hit(ID_TAB + i, q); x += w + 6; }
+		float right = u.w - m;
+		if (_tab == 3) for (int i = 1; i >= 0; i--) { char const *const t = i ? "Music" : "Films"; float const w = u.width(u.f.med, 13.5f, t) + 24; Rect const q { right - w, 72, w, 30 }; bool const on = _wmusic == bool(i); if (on) u.stroke(q, 15, 1.4f, Col::accent); else if (q.in(u.mx, u.my)) u.fill(q, 15, Rgba { 255, 255, 255, 0.08f }); u.textc(on ? u.f.semi : u.f.med, q.x + w/2, 78.5f, 13.5f, on ? Col::light : Col::dim, t); u.hit(i ? ID_WMUSIC : ID_WFILM, q); right -= w + 4; }
+		if (_tab == 3 && _hits && _wsay.n) u.textr(u.f.reg, right - 14, 79, 13, Col::warn, _wsay.s); else if (_say.n) u.textr(u.f.reg, right, 79, 13, _warn ? Col::warn : Col::dim, _say.s);
 
-		float const top = 78, bot = u.h - foot; float y = top - _scroll; int n = 0; for (int i = 0; i < _files; i++) n += _in(i, _tab);
+		float const top = 126, bot = u.h - foot; float y = top - _scroll; int n = 0; for (int i = 0; i < _files; i++) n += _listed_here(i, _tab);
 		_clip(u, top - 8, bot);
-		if (!n) {
-			_unclip(u); _harp(u, u.w/2, u.h/2 - 60, Scene::minf(150, u.h*0.28f));
-			u.textc(u.f.semi, u.w/2, u.h/2 + 50, 20, Col::text, _tab == 2 ? "Your list is still empty" : _tab ? "No music here yet" : "No films here yet");
-			u.textc(u.f.reg, u.w/2, u.h/2 + 82, 14.5f, Col::dim, _tab == 2 ? "The + on a film or a song puts it here. They play one after the other." : _tab ? "Put songs into the folder Music. Iris loads them there too." : "Put films into the folder Videos. Iris loads them there too."); _full = 0;
+		if (_tab == 3) _online(u, m, top, bot);
+		else if (!n && _q.n) { _unclip(u); _say_big(u, "Nothing of yours has this name", "Enter looks for it on PeerTube and in the Internet Archive."); }
+		else if (!n) {
+			_unclip(u); _harp(u, u.w/2, u.h/2 - 40, Scene::minf(150, u.h*0.28f));
+			u.textc(u.f.semi, u.w/2, u.h/2 + 70, 20, Col::text, _tab == 2 ? "Your list is still empty" : _tab ? "No music here yet" : "No films here yet");
+			u.textc(u.f.reg, u.w/2, u.h/2 + 102, 14.5f, Col::dim, _tab == 2 ? "The + on a film or a song puts it here. They play one after the other." : _tab ? "Put songs into the folder Music. Iris loads them there too." : "Put films into the folder Videos. Iris loads them there too."); _full = 0;
 		} else if (_tab == 0) {
-			int go = -1; for (int i = 0; i < _files; i++) if (_file[i].film && _file[i].seen > 0 && (go < 0 || _file[i].seen > 0)) { if (go < 0) go = i; }
+			int go = -1; if (!_q.n) for (int i = 0; i < _files; i++) if (_file[i].film && _file[i].seen > 0 && (go < 0 || _file[i].seen > 0)) { if (go < 0) go = i; }
 			if (go >= 0) {      /* the first thing one wants: the film from yesterday */
 				Rect const q { m, y, u.w - 2*m, 148 }; bool const over = q.in(u.mx, u.my) && u.my > top - 8 && u.my < bot; float const pw = 148*16.0f/9;
 				u.fill(q, 16, over ? Rgba { 40, 42, 49, 1 } : Rgba { 29, 31, 37, 1 }); _poster(u, go, { q.x, q.y, pw, q.h }, 16);
@@ -441,7 +477,7 @@ struct Player : Program
 			}
 			int cols = int((u.w - 2*m + 16)/226); if (cols < 1) cols = 1; float const cw = (u.w - 2*m - 16*float(cols - 1))/float(cols), ph = cw*9/16, ch = ph + 58; int k = 0;
 			for (int i = 0; i < _files; i++) {
-				if (!_file[i].film) continue;
+				if (!_listed_here(i, 0)) continue;
 				float const cx = m + float(k % cols)*(cw + 16), cy = y + float(k/cols)*ch; k++; if (cy + ch < top - 8 || cy > bot) continue;
 				Rect const q { cx, cy, cw, ph }, all { cx, cy, cw, ch - 10 }; bool const over = all.in(u.mx, u.my) && u.my > top - 8 && u.my < bot;
 				_poster(u, i, q, 12); if (i == _now) u.stroke(q, 12, 2, Col::accent); else if (over) u.stroke(q, 12, 1.4f, Rgba { 255, 255, 255, 0.55f });
@@ -453,7 +489,7 @@ struct Player : Program
 		} else {
 			int k = 0;
 			for (int o = 0; o < (_tab == 2 ? _listed : _files); o++) {
-				int i = o; if (_tab == 2) { for (i = 0; i < _files && _file[i].mine != o + 1; i++) { } if (i == _files) continue; } else if (!_in(i, _tab)) continue;
+				int i = o; if (_tab == 2) { for (i = 0; i < _files && _file[i].mine != o + 1; i++) { } if (i == _files) continue; } if (!_listed_here(i, _tab)) continue;
 				float const ry = y + float(k++)*58; if (ry + 58 < top - 8 || ry > bot) continue;
 				Rect const q { m - 8, ry, u.w - 2*m + 16, 54 }; bool const over = q.in(u.mx, u.my) && u.my > top - 8 && u.my < bot, on = i == _now;
 				if (on) u.fill(q, 12, Rgba { 255, 140, 40, 0.13f }); else if (over) u.fill(q, 12, Rgba { 255, 255, 255, 0.06f });
@@ -486,7 +522,7 @@ struct Player : Program
 	static void _clip(Ui &u, float a, float b) { u.c.cy0 = int(a*u.s); u.c.cy1 = int(b*u.s); }
 	static void _unclip(Ui &u) { u.c.cy0 = 0; u.c.cy1 = 1 << 30; }
 
-	Str<200> _title() { Hermos_media::Stream const *s = _stream(); Str<128> t; if (s) _copy(t, s->title); return Str<200>(t.n && !(_now >= 0 && _file[_now].film) ? t.s : _now >= 0 ? _name(_file[_now].path.s).s : ""); }
+	Str<200> _title() { Hermos_media::Stream const *s = _stream(); Str<128> t; if (s) _copy(t, s->title); return Str<200>(t.n && !(_now >= 0 && _file[_now].film) ? t.s : _now == WEB ? _web.title.s : _now >= 0 ? _name(_file[_now].path.s).s : ""); }
 
 	/* ---- the player: the picture has the whole window, everything else comes and goes with the mouse ---- */
 	void _player(Ui &u)
@@ -515,7 +551,7 @@ struct Player : Program
 		float const m = 30; s64 const at = _m ? _m->position() : 0; float const f = _seek_to >= 0 ? _seek_to : _length > 0 ? Scene::clampf(float(double(at)/double(_length)), 0, 1) : 0;
 		Str<32> const a = _clock(_seek_to >= 0 ? s64(double(_seek_to)*double(_length)) : _ended ? _length : at), b = _clock(_length);
 		float const by = u.h - 100; _bar = { m, by, u.w - 2*m, 5 }; bool const over = Rect { m - 6, by - 10, _bar.w + 12, 25 }.in(u.mx, u.my) || _drag == 1; float const t = over ? 7 : 4;
-		u.fill({ m, by + 2.5f - t/2, _bar.w, t }, t/2, Rgba { 255, 255, 255, 0.20f }); if (f > 0) u.fill({ m, by + 2.5f - t/2, _bar.w*f, t }, t/2, Col::accent); { float const q = over ? 9.0f : 6.5f; u.fill({ m + _bar.w*f - q, by + 2.5f - q, 2*q, 2*q }, q, Rgba { 255, 246, 234, 1 }); } u.hit(ID_SEEK, { m - 6, by - 10, _bar.w + 12, 25 });
+		u.fill({ m, by + 2.5f - t/2, _bar.w, t }, t/2, Rgba { 255, 255, 255, 0.20f }); if (_now == WEB && _wload == 2 && _wsize > 0) u.fill({ m, by + 2.5f - t/2, _bar.w*Scene::clampf(float(double(_whave)/double(_wsize)), 0, 1), t }, t/2, Rgba { 255, 255, 255, 0.30f }); if (f > 0) u.fill({ m, by + 2.5f - t/2, _bar.w*f, t }, t/2, Col::accent); { float const q = over ? 9.0f : 6.5f; u.fill({ m + _bar.w*f - q, by + 2.5f - q, 2*q, 2*q }, q, Rgba { 255, 246, 234, 1 }); } u.hit(ID_SEEK, { m - 6, by - 10, _bar.w + 12, 25 });
 		if (over && _length > 0) { float const q = Scene::clampf((u.mx - m)/_bar.w, 0, 1); Str<32> const z = _clock(s64(double(q)*double(_length))); float const w = u.width(u.f.med, 13, z.s) + 18; u.fill({ u.mx - w/2, by - 38, w, 25 }, 8, Rgba { 13, 15, 19, 0.9f }); u.textc(u.f.med, u.mx, by - 34, 13, Col::text, z.s); }
 
 		float const y = u.h - 48; { Str<80> z(a.s); if (_length) z.add("  /  ").add(b.s); u.text(u.f.med, m, y - 9, 14, Rgba { 214, 217, 224, 1 }, z.s); }
@@ -523,7 +559,7 @@ struct Player : Program
 		_touch(u, ID_BACK, S_BACK10, cx - 62, y, 22); _touch(u, ID_AHEAD, S_AHEAD10, cx + 62, y, 22); if (u.w > 620) { _touch(u, ID_PREV, S_PREV, cx - 114, y, 17); _touch(u, ID_NEXT, S_NEXT, cx + 114, y, 17); }
 		_volume = { u.w - m - 92, y - 2.5f, 92, 5 }; float const v = _muted ? 0 : _vol; u.fill(_volume, 2.5f, Rgba { 255, 255, 255, 0.20f }); if (v > 0) u.fill({ _volume.x, _volume.y, _volume.w*v, 5 }, 2.5f, Rgba { 236, 232, 226, 1 }); u.fill({ _volume.x + _volume.w*v - 6, y - 6, 12, 12 }, 6, Rgba { 255, 246, 234, 1 }); u.hit(ID_VOL, { _volume.x - 7, y - 16, 106, 32 });
 		_touch(u, ID_MUTE, _muted || _vol < 0.01f ? S_MUTE : S_SOUND, _volume.x - 28, y, 19);
-		if (u.w > 780) { float x = _volume.x - 74; _touch(u, ID_REPEAT, S_REPEAT, x, y, 18, _repeat); x -= 44; _touch(u, ID_SHUFFLE, S_SHUFFLE, x, y, 18, _shuffle); x -= 44; if (_subs.count) _touch(u, ID_SUBS, S_SUBS, x, y, 19, _subs_on); }
+		if (u.w > 780) { float x = _volume.x - 74; _touch(u, ID_REPEAT, S_REPEAT, x, y, 18, _repeat); x -= 44; _touch(u, ID_SHUFFLE, S_SHUFFLE, x, y, 18, _shuffle); x -= 44; if (_subs.count) _touch(u, ID_SUBS, S_SUBS, x, y, 19, _subs_on); if (_now == WEB) _touch(u, ID_KEEP, _wkept ? S_DONE : S_KEEP, x, y, 17, _wkeep || _wkept); }
 		if (host.media() && !host.media()->loudspeaker()) u.textr(u.f.reg, u.w - m, 28, 13, Col::dim, "no sound device");
 	}
 
