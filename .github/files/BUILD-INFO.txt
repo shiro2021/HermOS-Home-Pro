@@ -1,6 +1,6 @@
-commit:      ac97c0930d7a7b42e4b7687c63c336e850786906
+commit:      969ad44d650710af85d576c27ed8d17a6d86b768
 dirty:       1 changed files
 genode tree: /home/monami/b/t/genode (debb0cca6056ded5703cd6896def888bf5a67a21)
 variant:     live (live system + installer)
 ai route:    none (local AI only)
-built:       2027-01-02T01:00:24Z on visibilia
+built:       2027-01-02T02:11:10Z on visibilia

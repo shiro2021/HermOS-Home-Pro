@@ -18,7 +18,8 @@ jobs:
           p old/hermos-system.img $F/*-system.zst out/hermos-system.img; p "old/$FROM_ISO" $F/*-iso.zst "out/$ISO_NAME"
           cp $F/hermos-update.txt $F/SHA256SUMS $F/BUILD-INFO.txt README.md out
           # the small updates from the last versions
-          g++ -O2 -std=c++17 -I repos/hermos/src/app/update_writer tools/small-update/mkchange.cc -o /tmp/mk; /tmp/mk old/hermos-system.img out/hermos-system.img out/hermos-from-11.31.change
+          g++ -O2 -std=c++17 -I repos/hermos/src/app/update_writer tools/small-update/mkchange.cc -o /tmp/mk; /tmp/mk old/hermos-system.img out/hermos-system.img out/hermos-from-11.32.change
+          mkdir old31; gh release download HermOS-V11.31 -p hermos-system.img -D old31; /tmp/mk old31/hermos-system.img out/hermos-system.img out/hermos-from-11.31.change
           mkdir old30; gh release download HermOS-V11.30 -p hermos-system.img -D old30; /tmp/mk old30/hermos-system.img out/hermos-system.img out/hermos-from-11.30.change
           mkdir old29; gh release download HermOS-V11.29 -p hermos-system.img -D old29; /tmp/mk old29/hermos-system.img out/hermos-system.img out/hermos-from-11.29.change
           mkdir old28; gh release download HermOS-V11.28 -p hermos-system.img -D old28; /tmp/mk old28/hermos-system.img out/hermos-system.img out/hermos-from-11.28.change
